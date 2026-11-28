@@ -1,36 +1,36 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-28",
   "metrics": {
-    "articles": { "value": 50, "detail": "5 cycles, all completed, avg 11 published/cycle (58 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.8, "target": 1.0, "met": true },
-    "categories": { "politics": 15, "economy": 11, "science": 8, "tech": 16 },
-    "multiSource": { "pct": 26, "target": 30, "met": false },
-    "usDatelines": { "pct": 20, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 6, "target": 5, "met": true },
+    "articles": { "value": 49, "detail": "5 cycles, all completed, avg 10 published/cycle (50 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.5, "max": 0.9, "target": 1.0, "met": true },
+    "categories": { "politics": 20, "economy": 12, "science": 8, "tech": 9 },
+    "multiSource": { "pct": 33, "target": 30, "met": true },
+    "usDatelines": { "pct": 14, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 0, "target": 5, "met": false },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 2,
-    "imageUrlPct": 98,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "EU": 15, "AM": 13, "AS": 10, "AF": 6, "ME": 5, "OC": 0, "GL": 1 } },
-    "sciTech": { "ratio": 48, "target": 25, "met": true },
+    "stateOrAdvocacyOnly": 3,
+    "imageUrlPct": 100,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "EU": 12, "ME": 11, "AS": 11, "AM": 7, "AF": 6, "OC": 2 } },
+    "sciTech": { "ratio": 35, "target": 25, "met": true },
     "topSourceShare": { "source": "Al Jazeera Online", "pct": 14, "target": 20, "met": true },
-    "uniqueSources": 45,
+    "uniqueSources": 55,
     "duplicates": 0,
-    "avgCycleDuration": 1076
+    "avgCycleDuration": 969
   },
-  "experiment": "Skipped. No experiment is active or queued, and there is no pause gate. Multi-source is the only miss, at 26% against 30%. Over the previous ten days it was 34, 30, 32, 38, 34, 34, 33, 35, 32 and 23 percent, so this is one low day on a thin post-Thanksgiving news day, not a trend. The 2026-05-09 attempt to raise multi-source by raising the politics and economy floors was reverted.",
-  "weakestArea": "Multi-source is at 26%, down from 33% yesterday. The mix moved toward tech, with 16 stories against 12 yesterday, and many of them are single-outlet scoops from the Chinese tech press (Zhidx, TechNode, TMTPost) and from crypto outlets (CoinDesk) that no second outlet carries. That pulls the share down without any change in selection quality. Politics fell from 24 to 15. If multi-source stays under 30% for three days, look at the standalone cap in fetch-news-api.js before the category floors, and do not raise NewsAPI token use.",
+  "experiment": "Skipped. No experiment is active and there is no pause gate. Latin America at 0% is the only miss, and it has met 5% on 9 of the last 12 days (5, 8, 11, 6 and 6% over the five days before today), so it is a thin Saturday, not a trend worth a parameter change.",
+  "weakestArea": "Latin American datelines are at 0% against 5%, down from 6% yesterday. The one story about the region, the ITLOS ruling on Argentina's Falklands case, carries the tribunal's Hamburg dateline. If the share stays under 5% for three days, widen GAP_COUNTRIES or CURATED_SOURCES in fetch-news-api.js toward Latin American outlets, without raising NewsAPI token use.",
   "watching": [
-    "Hormuz: Iran says the strait is closed and that it recovered tankers from the US Navy, the US says it disabled a ship running the blockade, and Brent is at $96 on reports of mines.",
-    "Rates: gold is at a one-year low on margin calls as rate hikes are priced in, and Tokyo core inflation at a 16-month high strengthens the case for a Bank of Japan hike.",
-    "South Africa: coalitions are re-forming in the Gauteng metros and eThekwini, the Constitutional Court ruled on the national health insurance scheme (NHI), and parliament voted on the high-seas treaty.",
-    "Myanmar: the ICJ ruled on genocide against the Rohingya in The Gambia's case.",
-    "Cyber: breaches at Air Force Cloud One, SAP and the UK DWP came in the same day as Binance reopening withdrawals after a $6.3 billion hack."
+    "Hormuz: CENTCOM denies Iran seized a tanker or charges a toll, Iran says it downed a drone, and war insurance for $40 billion of shipping has no takers.",
+    "India: the delimitation bill nears a majority as the DMK backs it and the INDIA bloc opposes the special sitting.",
+    "Israel: Netanyahu offers Eisenkot the first turn in a rotation deal.",
+    "Banking: United Fidelity Bank is the FDIC's largest failure, and S&P moved France's outlook to negative on a technical recession.",
+    "Australia: Victoria's election wiped out Labor in favour of Wilson's Coalition."
   ],
   "coverageGaps": [
-    "Oceania had no datelines today.",
-    "The Middle East fell to 5 stories from 14 yesterday, with Hormuz carrying almost all of that coverage.",
-    "Two stories rest only on state media: the Gazprom–BOTAŞ contract (TASS) and Iran's Hormuz claim (Mehr)."
+    "No Latin American datelines today.",
+    "Science is 8 stories but three come from Phys.org and none from a non-English science outlet.",
+    "Three stories rest only on state or advocacy media (German gas storage, Iran's land-border trade, the Gulf of Aden piracy)."
   ],
-  "context": "This was a healthy day otherwise. Science recovered to 8 from 3, with seven distinct science sources (Nature, Nature Communications, New Scientist, STAT, Carbon Brief, Phys.org, UN News), US datelines were 20% and Latin America 6%, and there were no duplicates or missing datelines. All five cycles completed, averaging 1,076 seconds."
+  "context": "Multi-source recovered to 33% from 26% yesterday, as the mix moved back from single-outlet tech scoops to politics (20 stories against 15). US datelines are at 14%, well under the 25% cap, and the day's sources are the widest this week at 55 outlets."
 }
