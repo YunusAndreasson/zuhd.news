@@ -2,13 +2,118 @@
   "version": 1,
   "stories": [
     {
+      "id": "india-lok-sabha-850-seats-delimitation-special-session",
+      "label": "What's the effect of Indian Parliament increasing lower house seats by 50%?",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-india-lok-sabha-850-seats-delimitation-special-session"
+      ],
+      "eventUri": "eng-12228435",
+      "summary": "Parliament meets in special session on November 30 to take up the delimitation bill, which grows the Lok Sabha from 543 seats to about 850 and redraws them by population. Lead with the size of the expansion and who it favours: the populous Hindi-belt north gains seats faster than the southern states that slowed their population growth, which is why Tamil Nadu is the battleground. Now that the DMK backs the bill and the INDIA bloc opposes the sitting, the government is counting on about 370 votes for a two-thirds majority. Explain that women's reservation is tied to the bill, and what a vote of that size means for India's 200 million Muslims."
+    },
+    {
+      "id": "israel-approves-isf-pilot-deployment-gaza",
+      "label": "Israel approves 'pilot' deployment of international stabilisation force in Gaza",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-israel-approves-isf-pilot-deployment-gaza"
+      ],
+      "eventUri": "spa-4436280",
+      "summary": "After weeks of stalling, Israel has let a 'pilot' contingent of the International Stabilization Force into Gaza, and the US-backed Board of Peace, which had been criticising that stalling, now calls it 'a turning point'. Lead with what a pilot allows: how many troops, from which countries, where, and who holds security control. Then say what has not moved: reconstruction, the crossings and aid. Count Gaza's dead and displaced, and give Palestinian voices as much weight as the Israeli and American officials."
+    },
+    {
+      "id": "iran-araghchi-hormuz-reopening-plan-us-talks",
+      "label": "Iran's plan for reopening Strait of Hormuz still on table -- top diplomat",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-iran-araghchi-hormuz-reopening-plan-us-talks"
+      ],
+      "eventUri": "eng-12225105",
+      "summary": "Foreign Minister Abbas Araghchi says Iran's plan is still on the table: reopen the Strait of Hormuz quickly, then negotiate a final agreement with the US. The only source is Russian state news agency TASS, so attribute everything to it. Lead with the order the plan proposes (the strait first, then talks) and what Iran asks in return. Name ship traffic through the Strait of Hormuz as the series. For context, traders on Polymarket now put a US-Iran ceasefire by December 31 at 93%, up from 77% a week ago."
+    },
+    {
+      "id": "gagauzia-runoff-stoianoglo-leads-moldova",
+      "label": "Independent candidate Stoianoglo leading election of Gagauzia head",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-gagauzia-runoff-stoianoglo-leads-moldova"
+      ],
+      "eventUri": null,
+      "summary": "With 15 of 67 polling stations counted, Alexandr Stoianoglo, the prosecutor general President Sandu dismissed and later her presidential rival, leads the runoff for head of Gagauzia, Moldova's Russian-leaning autonomous region, with 54%. The only source is Russian state news agency TASS, citing Moldova's Central Electoral Commission, so attribute the figures. Lead with the partial count. The structural point: Gagauzia is where Chisinau's EU path and Moscow's influence meet, so its next leader will help decide whether that standoff tightens or eases."
+    },
+    {
+      "id": "nigeria-inec-apc-disown-fake-election-results-platform",
+      "label": "INEC, APC disown platform publishing purported mock election results",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-nigeria-inec-apc-disown-fake-election-results-platform"
+      ],
+      "eventUri": "eng-12231764",
+      "summary": "A website calling itself the 'Nigeria Election Intelligence System' published results it attributed to INEC's mock exercise. Both INEC and the ruling APC disown it and call the figures false. Lead with the fake platform. This advances the arc of the 453 disputed polling units and the low-turnout mock accreditation: before the 2027 vote, voters face doubt over the register and fake results portals at once, which wears down trust in the real count before a ballot is cast."
+    },
+    {
+      "id": "cryptographers-review-group-ai-encryption-breakthrough-rumors",
+      "label": "Top cryptographers prepare for AI advances as rumors of encryption breakthroughs spread",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-cryptographers-review-group-ai-encryption-breakthrough-rumors"
+      ],
+      "eventUri": "eng-12223670",
+      "summary": "21 prominent cryptographers have formed a group to review claimed code-breaking advances and advise on disclosure, as rumours spread that AI has found ways to factor large numbers faster. Lead with the group and what triggered it. The mechanism: a real advance in factoring would break RSA, which protects banking and the web, but not Bitcoin's elliptic-curve signatures. Say who is in the group and what a responsible-disclosure process for a broken cipher looks like."
+    },
+    {
+      "id": "qubit-lifetime-without-error-syndrome-measurement",
+      "label": "Two experiments extend qubit lifetime without repeated error syndrome measurements",
+      "firstSeen": "2026-11-29T22:04:24.569Z",
+      "lastCovered": "2026-11-29T22:04:24.569Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-qubit-lifetime-without-error-syndrome-measurement"
+      ],
+      "eventUri": null,
+      "summary": "Two separate experiments kept qubits alive longer without the repeated error-syndrome measurements that standard quantum error correction relies on. Lead with how much longer the qubits lasted, and name the journals and labs. The mechanism to explain: every measurement cycle costs time, hardware and new errors, so protecting a qubit without measuring it could lower the number of physical qubits a useful machine needs."
+    },
+    {
       "id": "israel-first-death-penalty-palestinian-military-court",
       "label": "Israel seeks first execution of Palestinian under 'racist' law",
       "firstSeen": "2026-11-29T18:06:30.198Z",
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-israel-first-death-penalty-palestinian-military-court"
@@ -23,7 +128,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-myanmar-air-strikes-wedding-moe-bye-70-killed"
@@ -38,7 +143,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-balochistan-kohlu-coal-miners-killed"
@@ -53,7 +158,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-nigeria-vigilantes-killed-wounded-no-compensation"
@@ -68,7 +173,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-nigeria-inec-453-polling-units-discrepancies-adc"
@@ -83,7 +188,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-mojtaba-khamenei-marja-endorsement-grand-ayatollahs"
@@ -98,7 +203,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-world-liberty-wlfi-crash-usd1-stablecoin-depeg"
@@ -113,7 +218,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-fed-quiet-period-december-rate-hike-inflation"
@@ -128,7 +233,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-south-africa-reserve-bank-household-savings-drawdown"
@@ -143,7 +248,7 @@
       "lastCovered": "2026-11-29T18:06:30.198Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-29-bumblebee-workers-alone-live-three-times-longer"
@@ -158,7 +263,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-houthis-threaten-jeddah-ras-isa-strike-pakistan-troops"
@@ -173,7 +278,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-eisenkot-government-wednesday-raam-netanyahu"
@@ -188,7 +293,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-duterte-icc-trial-opens-us-sanctions"
@@ -203,7 +308,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-zelenskyy-ready-ceasefire-current-front-line"
@@ -218,7 +323,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-crete-1700-migrants-rescued-libya-route"
@@ -233,7 +338,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-swiss-vote-ease-arms-exports-neutrality"
@@ -248,7 +353,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-pakistan-new-provinces-referendum-debate"
@@ -263,7 +368,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-iran-eslami-iaea-access-condemn-attacks"
@@ -278,7 +383,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-us-pushes-venezuela-quit-opec-brent"
@@ -293,7 +398,7 @@
       "lastCovered": "2026-11-29T14:06:48.674Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-29-ultracold-atoms-quantum-arrival-time-experiment"
@@ -308,7 +413,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-spain-snap-election-sanchez-housing-far-right"
@@ -323,7 +428,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-houthi-cruise-missile-riyadh-saudi-air-operation-sanaa"
@@ -338,7 +443,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-russia-1000-ukrainian-drones-second-night-moscow"
@@ -353,7 +458,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-opec-plus-holds-output-q1-2027-iran-war-capacity"
@@ -368,7 +473,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-hormuz-war-environmental-crisis-oil-spills"
@@ -383,7 +488,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-iraq-court-life-terms-french-islamic-state"
@@ -398,7 +503,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-senegal-justice-budget-blocked-faye-sonko-reform"
@@ -413,7 +518,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-bytedance-doubao-consumer-enterprise-split"
@@ -428,7 +533,7 @@
       "lastCovered": "2026-11-29T10:05:36.148Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-29-eu-kids-act-age-verification-function-creep"
@@ -443,7 +548,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-ukraine-bans-reporting-strike-damage-infrastructure"
@@ -458,7 +563,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-eight-nations-palestinian-authority-elections-march-2027"
@@ -473,7 +578,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-el-nino-floods-peru-ecuador-piura-evacuations"
@@ -488,7 +593,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-tanker-strikes-mine-hormuz-iran-exclusion-zone"
@@ -503,7 +608,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-pakistan-wheat-shortage-private-imports-tcp"
@@ -518,7 +623,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-nigerians-top-grenada-golden-passport-applicants"
@@ -533,7 +638,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-iran-starlink-attacks-us-forces-spacex"
@@ -548,7 +653,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-audible-removes-audiobook-downloads-ownership"
@@ -563,7 +668,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-binance-bhutan-gelephu-asia-hub-after-hack"
@@ -578,7 +683,7 @@
       "lastCovered": "2026-11-29T05:06:38.238Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-29-bangladesh-e-rickshaw-lead-battery-smelters-poisoning"
@@ -593,7 +698,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-netanyahu-offers-eisenkot-first-turn-rotation"
@@ -608,7 +713,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-iran-says-it-downed-drone-over-hormuz"
@@ -623,7 +728,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-russia-hunts-ukrainian-drone-mothership-libya"
@@ -638,7 +743,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-victoria-election-wilson-coalition-labor-wipeout"
@@ -653,7 +758,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-akwa-ibom-auditor-general-unfunded-unaudited-agencies"
@@ -668,7 +773,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-germany-gas-storage-54-percent-winter"
@@ -683,7 +788,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-latvia-central-bank-no-bitcoin-reserve"
@@ -698,7 +803,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-nigerian-investors-exmar-vessel-fraud-adnoc"
@@ -713,7 +818,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-maternal-lineage-human-dispersal-south-asia"
@@ -728,7 +833,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-lab-magnetic-reconnection-electron-energy"
@@ -743,118 +848,13 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-wheat-fusarium-resistance-three-decades-genomes"
       ],
       "eventUri": null,
       "summary": "Fusarium head blight is the costliest disease of wheat and barley on the Northern Great Plains. Genotyping three decades of cultivars (1992-2024) shows how far breeders actually moved resistance genes through the crop. Lead with what share of resistance alleles rose and what is left untapped, and why it matters for global wheat supply and prices."
-    },
-    {
-      "id": "albania-tirana-protests-rama-resignation-clashes",
-      "label": "Anti-Government Protests Turn Violent in Albanian Capital",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-albania-tirana-protests-rama-resignation-clashes"
-      ],
-      "eventUri": "eng-12229272",
-      "summary": "Thousands in Tirana demanding Prime Minister Edi Rama's resignation clashed with police, who used tear gas and water cannon against stones and Molotov cocktails. Lead with what the protesters accuse Rama's government of and how long the protest wave has run; the structural point is a long-ruling EU-candidate government facing street opposition while Brussels praises its accession progress. Dateline Tirana."
-    },
-    {
-      "id": "spain-capsized-diesel-tanker-towed-cartagena-murcia",
-      "label": "Wrecked diesel tanker towed to Murcia to deal with",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-spain-capsized-diesel-tanker-towed-cartagena-murcia"
-      ],
-      "eventUri": "spa-4435773",
-      "summary": "Spain's central government ordered a capsized chemical tanker holding about 7,000 tonnes of diesel towed on its side across the Mediterranean to Cartagena, over the objections of Murcia's regional government, which warns of an environmental disaster. Lead with the 7,000 tonnes and the fight over who takes the risk; the mechanism is that no port wants a leaking wreck, so Madrid chose for them. Filed as politics: this is an accident and a jurisdictional dispute, not science. Dateline Cartagena."
-    },
-    {
-      "id": "nigeria-inec-mock-accreditation-2027-election-turnout",
-      "label": "2027: Low turnout mars INEC mock accreditation in Lagos",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-nigeria-inec-mock-accreditation-2027-election-turnout"
-      ],
-      "eventUri": "eng-12227449",
-      "summary": "Nigeria's electoral commission ran a mock accreditation of its voter-verification system in several states ahead of the 2027 general election: peaceful in Kano and Benue, with low turnout and polling-unit location problems in Lagos and Delta. Lead with what the dry run tested (the BVAS biometric accreditation that failed to upload results in 2023) and what broke; the stakes are the credibility of Africa's largest election. Dateline Lagos."
-    },
-    {
-      "id": "kinahan-cartel-pilot-cocaine-australia-kit-plane",
-      "label": "Kinahan Cartel-Linked Pilot Flew Cocaine From South America to Australia in Hobby Plane, Police Say",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-kinahan-cartel-pilot-cocaine-australia-kit-plane"
-      ],
-      "eventUri": null,
-      "summary": "A Bellingcat and Sunday Times investigation: a pilot linked to the Kinahan cartel, who died crashing a failed drug run in South America last year, had earlier flown a multimillion-dollar cocaine shipment to Australia in the same kit aircraft, police now say. Lead with the hobby plane crossing the Pacific; the mechanism is that small homebuilt aircraft slip under the surveillance built for commercial cargo and shipping. Dateline where the police statement was made (Australia) unless the piece points elsewhere."
-    },
-    {
-      "id": "united-fidelity-bank-seized-fdic-largest-failure",
-      "label": "United Fidelity Bank Seized in Biggest US Bank Failure Since 2024",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-united-fidelity-bank-seized-fdic-largest-failure"
-      ],
-      "eventUri": "eng-12228415",
-      "summary": "Federal regulators seized United Fidelity Bank, with branches in four states and the US Virgin Islands, in the largest US bank failure in over two years. Lead with its size in assets and deposits, what the FDIC says depositors get and who bought it; the mechanism to explain is why it could no longer meet obligations (deposit flight, bond losses as rate hikes are priced in) and what that says about regional-bank exposure. Tie to the US 10-year Treasury yield only if the source links the losses to rates."
-    },
-    {
-      "id": "iran-land-border-lorry-traffic-blockade-trade",
-      "label": "Iran reports increase in lorries traffic at shared borders",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-iran-land-border-lorry-traffic-blockade-trade"
-      ],
-      "eventUri": null,
-      "summary": "With the sea lanes blockaded, Iran says lorry traffic across its land borders with neighbours keeps rising, according to the head of its International Transport Companies Association, as reported by Iranian state news agency Mehr. Lead with the figures if given and attribute every claim to Mehr; the mechanism is trade rerouting from ship traffic through the Strait of Hormuz to overland corridors (Turkey, Iraq, Pakistan, Central Asia). Do not state the claims as fact. Dateline Tehran."
-    },
-    {
-      "id": "plant-inspired-adhesive-blood-vessels-microsurgery",
-      "label": "Plant-inspired adhesive joins tiny blood vessels without stitches",
-      "firstSeen": "2026-11-28T18:07:51.970Z",
-      "lastCovered": "2026-11-28T18:07:51.970Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-28-plant-inspired-adhesive-blood-vessels-microsurgery"
-      ],
-      "eventUri": null,
-      "summary": "A root-inspired adhesive joined millimetre-wide blood vessels in rats in under nine minutes, against about 39 for hand stitching, while keeping the inner lining smoother. Lead with the 39-to-9 minutes; explain the plant-root mechanism and why microsurgery (reattachment, reconstructive flaps) is bottlenecked on suturing time. Name the journal and team from the underlying paper, and note it is an animal result."
     }
   ]
 }
