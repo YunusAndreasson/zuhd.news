@@ -2,13 +2,163 @@
   "version": 1,
   "stories": [
     {
+      "id": "ukraine-bans-reporting-strike-damage-infrastructure",
+      "label": "Ukraine restricts reporting on impact of Russian strikes",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-ukraine-bans-reporting-strike-damage-infrastructure"
+      ],
+      "eventUri": "rus-2171184",
+      "summary": "A presidential decree of 28 November bans Ukrainian media from publishing damage to critical infrastructure and how long repairs will take, as Russian strikes on the grid intensify ahead of winter. The tension to highlight: denying Russia battle-damage assessment versus denying citizens the information they need to plan for blackouts. Say who enforces it and what penalties apply. Dateline Kyiv."
+    },
+    {
+      "id": "eight-nations-palestinian-authority-elections-march-2027",
+      "label": "Eight nations press Abbas: Hold Palestinian elections by March",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-eight-nations-palestinian-authority-elections-march-2027"
+      ],
+      "eventUri": "eng-12229914",
+      "summary": "Britain, France, Canada, Belgium and four others told the Palestinian Authority to hold legislative elections by March 2027 and tied continued support to it. The PA last held a legislative vote in 2006. The accountability question: the same governments set conditions on the occupied side while placing none on the occupier that controls the voters' movement, East Jerusalem ballots and Gaza. Name the conditions and what support is at stake. Dateline Ramallah."
+    },
+    {
+      "id": "el-nino-floods-peru-ecuador-piura-evacuations",
+      "label": "El Nino floods hit Peru and Ecuador, forcing rescues and evacuations",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-el-nino-floods-peru-ecuador-piura-evacuations"
+      ],
+      "eventUri": "eng-12228704",
+      "summary": "Rivers are overflowing across northern Peru and coastal Ecuador as a powerful El Niño sets in. At least 34 people have died in Ecuador since August, and forecasters say the rain will continue. Lead with who is exposed: the informal settlements on Piura's floodplains, and the farmers and roads of the coast. Say what each government has declared and what it has spent. A disaster, filed as politics. Dateline Piura."
+    },
+    {
+      "id": "tanker-strikes-mine-hormuz-iran-exclusion-zone",
+      "label": "Yet another oil tanker strikes mine in Strait of Hormuz",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-tanker-strikes-mine-hormuz-iran-exclusion-zone"
+      ],
+      "eventUri": "eng-12230523",
+      "summary": "Iran's navy says a 'violating' tanker hit a naval mine and caught fire in a prohibited zone east of the Strait of Hormuz, and two accompanying tankers turned back into the Gulf. This is a new event after CENTCOM denied any seizure or toll (covered 28 Nov) and war-risk insurers declined $40 billion of cover. The claim comes only from Iranian state media and must be attributed ('Iran's state-run Mehr News Agency reported'). Lead with what a mined exclusion zone does to ship traffic through the Strait of Hormuz and to Brent crude. Dateline Strait of Hormuz."
+    },
+    {
+      "id": "pakistan-wheat-shortage-private-imports-tcp",
+      "label": "Govt asked to allow private wheat imports",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-pakistan-wheat-shortage-private-imports-tcp"
+      ],
+      "eventUri": "eng-12228991",
+      "summary": "Pakistan's wheat shortage is so severe that the FPCCI says the state Trading Corporation of Pakistan cannot import enough alone, and it wants private importers let in. Lead with who pays: flour prices for households in Sindh, and mills running short. The mechanism is a state import monopoly meeting a shortfall it was not sized for. Tie it to the global wheat price. Dateline Hyderabad."
+    },
+    {
+      "id": "nigerians-top-grenada-golden-passport-applicants",
+      "label": "Nigerians are highest applicants for Grenada's ₦328m citizenship",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-nigerians-top-grenada-golden-passport-applicants"
+      ],
+      "eventUri": null,
+      "summary": "Nigerians are the largest group applying for Grenada's citizenship-by-investment passports, at a minimum of ₦328 million each, according to the programme's own data. Lead with the contrast: the rich buy an exit while most of the 'japa' wave queues for visas, and the naira's slide makes each passport dearer at home. The capital leaving is part of the story. Dateline Lagos."
+    },
+    {
+      "id": "iran-starlink-attacks-us-forces-spacex",
+      "label": "Iran used Starlink in attacks on US forces",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-iran-starlink-attacks-us-forces-spacex"
+      ],
+      "eventUri": "eng-12230140",
+      "summary": "The Washington Post reports that Iran used SpaceX's Starlink in attacks on US forces during the war, and that the Pentagon flew drones over Starshield while paying for a cheaper ground plan. Lead with the dependency: one private company's satellite network served both sides of a war, and its owner decides who gets cut off. Say how Iranian terminals reached the network and what SpaceX did once it found them. Dateline Tehran."
+    },
+    {
+      "id": "audible-removes-audiobook-downloads-ownership",
+      "label": "Audible removes download option for purchased audiobooks",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-audible-removes-audiobook-downloads-ownership"
+      ],
+      "eventUri": null,
+      "summary": "Amazon's Audible has removed the option to download audiobooks customers already bought, leaving them streamable only inside its app. Lead with what 'purchase' now means: a revocable licence, not ownership, and the change applies to past purchases. Explain the DRM mechanism and what buyers lose: offline backups, other players, and access if Audible pulls a title. The thread drew 1,241 points on Hacker News. Dateline Newark, New Jersey, Audible's headquarters."
+    },
+    {
+      "id": "binance-bhutan-gelephu-asia-hub-after-hack",
+      "label": "Binance secures in-principle nod to set up Asia hub in Bhutan",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-binance-bhutan-gelephu-asia-hub-after-hack"
+      ],
+      "eventUri": "eng-12228691",
+      "summary": "Bhutan's Gelephu Mindfulness City central bank gave Binance in-principle approval for regulated digital-asset operations, the first of five Asian markets it plans for next year. Lead with the timing: weeks after a security breach linked to Binance's $6.3 billion hack. A small state that already holds bitcoin and mines it with hydropower is betting its new special zone on the largest exchange. Say what the licence requires and what it leaves out. Dateline Gelephu."
+    },
+    {
+      "id": "bangladesh-e-rickshaw-lead-battery-smelters-poisoning",
+      "label": "An electric rickshaw boom is toxifying Bangladesh",
+      "firstSeen": "2026-11-29T05:06:38.238Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-11-29-bangladesh-e-rickshaw-lead-battery-smelters-poisoning"
+      ],
+      "eventUri": null,
+      "summary": "Millions of e-rickshaws in Bangladesh run on cheap lead-acid batteries recycled in makeshift smelters that drain acid into the ground and poison soil, livestock and children. Lead with the measured harm, such as blood-lead levels in children near the Gazipur smelters. The irony to explain: a clean-transport boom carrying a heavy-metal toxicology problem, because nobody regulates the battery's end of life. Dateline Gazipur."
+    },
+    {
       "id": "netanyahu-offers-eisenkot-first-turn-rotation",
       "label": "Netanyahu, Under Pressure, Offers Rival Lead in Unity Government",
       "firstSeen": "2026-11-28T22:04:05.433Z",
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-netanyahu-offers-eisenkot-first-turn-rotation"
@@ -23,7 +173,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-iran-says-it-downed-drone-over-hormuz"
@@ -38,7 +188,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-russia-hunts-ukrainian-drone-mothership-libya"
@@ -53,7 +203,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-victoria-election-wilson-coalition-labor-wipeout"
@@ -68,7 +218,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-akwa-ibom-auditor-general-unfunded-unaudited-agencies"
@@ -83,7 +233,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-germany-gas-storage-54-percent-winter"
@@ -98,7 +248,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-latvia-central-bank-no-bitcoin-reserve"
@@ -113,7 +263,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-nigerian-investors-exmar-vessel-fraud-adnoc"
@@ -128,7 +278,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-maternal-lineage-human-dispersal-south-asia"
@@ -143,7 +293,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-lab-magnetic-reconnection-electron-energy"
@@ -158,7 +308,7 @@
       "lastCovered": "2026-11-28T22:04:05.433Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-11-28-wheat-fusarium-resistance-three-decades-genomes"
@@ -173,7 +323,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-albania-tirana-protests-rama-resignation-clashes"
@@ -188,7 +338,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-spain-capsized-diesel-tanker-towed-cartagena-murcia"
@@ -203,7 +353,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-nigeria-inec-mock-accreditation-2027-election-turnout"
@@ -218,7 +368,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-kinahan-cartel-pilot-cocaine-australia-kit-plane"
@@ -233,7 +383,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-united-fidelity-bank-seized-fdic-largest-failure"
@@ -248,7 +398,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-iran-land-border-lorry-traffic-blockade-trade"
@@ -263,7 +413,7 @@
       "lastCovered": "2026-11-28T18:07:51.970Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-28-plant-inspired-adhesive-blood-vessels-microsurgery"
@@ -278,7 +428,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-msf-clinic-gaza-city-israeli-strike-two-staff-killed"
@@ -293,7 +443,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-iraq-anti-smuggling-campaign-oilfields-border-crossings-us-backing"
@@ -308,7 +458,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-pirates-seize-cargo-ship-gulf-of-aden-bosaso"
@@ -323,7 +473,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-itlos-rejects-argentina-falklands-sea-lion-oil"
@@ -338,7 +488,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-sp-france-outlook-negative-technical-recession"
@@ -353,7 +503,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-us-hormuz-war-insurance-40-billion-no-policies"
@@ -368,7 +518,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-bybit-withholds-hack-postmortem-1-4-billion"
@@ -383,7 +533,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-meituan-q3-profit-delivery-war-ai-spending"
@@ -398,7 +548,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-hyimpulse-sl1-thrust-vector-hot-fire"
@@ -413,7 +563,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-southern-china-teeth-unresolved-human-lineage"
@@ -428,7 +578,7 @@
       "lastCovered": "2026-11-28T14:05:52.996Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-28-tomb-hair-seeds-cannabis-use-2800-years"
@@ -443,7 +593,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 2,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "developing",
       "articles": [
         "2026-11-28-event-horizon-telescope-black-hole-jet-dynamics"
@@ -458,7 +608,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-kunar-school-blast-students-killed-afghanistan"
@@ -473,7 +623,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-meloni-zelensky-benghazi-strike-aid-italy"
@@ -488,7 +638,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-raf-lakenheath-drones-repelled-iran-suspected"
@@ -503,7 +653,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-centcom-denies-iran-tanker-seizure-hormuz-toll"
@@ -518,7 +668,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-palantir-poland-300-million-military-ai-deal"
@@ -533,7 +683,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-nvidia-halts-ai-servers-malaysia-indonesia-export-rules"
@@ -548,7 +698,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-pakistan-smw5-submarine-cable-repaired-internet"
@@ -563,7 +713,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-robam-robot-chef-knife-skills-cucumber-dagger"
@@ -578,7 +728,7 @@
       "lastCovered": "2026-11-28T10:04:29.008Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-28-crispr-epigenome-editing-trials-hepatitis-b"
@@ -587,13 +737,29 @@
       "summary": "Epigenome editing, which uses a disabled CRISPR to switch genes on or off without cutting DNA, is now in human trials, including against hepatitis B. Lead with the difference: no break in the genome, so fewer of the errors cutting causes, and potentially reversible. Name the trials and what they target."
     },
     {
+      "id": "icj-rules-myanmar-genocide-rohingya-gambia",
+      "label": "International Court of Justice rules Myanmar committed genocide against the Rohingya people",
+      "firstSeen": "2026-11-27T22:04:55.490Z",
+      "lastCovered": "2026-11-29T05:06:38.238Z",
+      "coverageCount": 2,
+      "category": "politics",
+      "importance": 1,
+      "arc": "developing",
+      "articles": [
+        "2026-11-27-icj-rules-myanmar-genocide-rohingya-gambia",
+        "2026-11-29-myanmar-airstrikes-60-killed-week-after-icj-genocide-ruling"
+      ],
+      "eventUri": null,
+      "summary": "The world court has ruled that Myanmar committed genocide against the Rohingya, in the case The Gambia brought in 2019 on behalf of the OIC. Lead with the verdict itself, the first time the ICJ has found a state responsible for genocide since the 1948 convention's early cases. Explain the mechanism: a small Muslim-majority state used the treaty's state-to-state clause to hold a junta to account. Name what the ruling obliges (reparations, prevention, cooperation) and who bears the cost of non-compliance: about a million Rohingya still in camps in Cox's Bazar, Bangladesh. Dateline The Hague."
+    },
+    {
       "id": "taliban-balkh-bans-women-names-medical-records",
       "label": "'Goat', 'cow' or 'bibi': Taliban's latest crackdown strips Afghan women of their names",
       "firstSeen": "2026-11-28T05:06:49.154Z",
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-taliban-balkh-bans-women-names-medical-records"
@@ -608,7 +774,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-taiwan-local-elections-taipei-mayor-china"
@@ -623,7 +789,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-ukraine-black-sea-ceasefire-offer-grain-exports"
@@ -638,7 +804,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-germany-2027-budget-210-billion-borrowing"
@@ -653,7 +819,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-bitcoin-liquidity-etf-outflows-november-slide"
@@ -668,7 +834,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-openai-countersues-apple-trade-secrets-suppliers"
@@ -683,7 +849,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-ai-server-makers-margin-squeeze-shares-halve"
@@ -698,7 +864,7 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-india-gavai-ai-fabricated-judgment-courts"
@@ -713,193 +879,13 @@
       "lastCovered": "2026-11-28T05:06:49.154Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-28-philippines-humpback-whale-breeding-ground-protection"
       ],
       "eventUri": null,
       "summary": "The Philippines' only known humpback whale breeding ground is covered by marine protected areas that the research shows offer limited protection to an endangered population facing climate change, plastic and vessel traffic. Lead with the population count and the gap between where the whales breed and where the protection is drawn. A Global South conservation story with a measurable finding."
-    },
-    {
-      "id": "icj-rules-myanmar-genocide-rohingya-gambia",
-      "label": "International Court of Justice rules Myanmar committed genocide against the Rohingya people",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-icj-rules-myanmar-genocide-rohingya-gambia"
-      ],
-      "eventUri": null,
-      "summary": "The world court has ruled that Myanmar committed genocide against the Rohingya, in the case The Gambia brought in 2019 on behalf of the OIC. Lead with the verdict itself, the first time the ICJ has found a state responsible for genocide since the 1948 convention's early cases. Explain the mechanism: a small Muslim-majority state used the treaty's state-to-state clause to hold a junta to account. Name what the ruling obliges (reparations, prevention, cooperation) and who bears the cost of non-compliance: about a million Rohingya still in camps in Cox's Bazar, Bangladesh. Dateline The Hague."
-    },
-    {
-      "id": "canada-supreme-court-upholds-quebec-bill-21-hijab-ban",
-      "label": "Canada's top court largely upholds Quebec's religious symbols ban",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-canada-supreme-court-upholds-quebec-bill-21-hijab-ban"
-      ],
-      "eventUri": "eng-12224996",
-      "summary": "The Supreme Court of Canada has largely upheld Bill 21, which bars public servants such as teachers, police and judges from wearing religious symbols at work. Lead with who loses their job prospects: hijab-wearing Muslim women, the group most affected in practice. The mechanism is Section 33, the Charter's notwithstanding clause, which Quebec invoked pre-emptively to shield the law from rights challenges. Say what the ruling means for that clause beyond Quebec, and which parts of the law, if any, the court did not uphold. Dateline Ottawa."
-    },
-    {
-      "id": "anc-actionsa-gauteng-metros-da-shut-out",
-      "label": "Mashaba's manoeuvres win the day as ANC-ActionSA claim Gauteng, leaving DA in the cold",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-anc-actionsa-gauteng-metros-da-shut-out"
-      ],
-      "eventUri": "eng-12224210",
-      "summary": "The ANC and ActionSA now run Johannesburg, Ekurhuleni and Tshwane, shutting out the DA in all three Gauteng metros even though it won the most seats in each. Lead with that paradox. The mechanism is coalition arithmetic under South Africa's proportional local system, with Herman Mashaba as kingmaker. Follows the ANC-MK deal for the eThekwini mayoralty: name what these metro deals mean for the ANC-DA national unity government. Dateline Johannesburg."
-    },
-    {
-      "id": "putin-nuclear-submarine-hypersonic-five-more-2030",
-      "label": "Russia's Putin unveils new nuclear-powered submarine",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-putin-nuclear-submarine-hypersonic-five-more-2030"
-      ],
-      "eventUri": "rus-2170598",
-      "summary": "Putin unveiled a nuclear-powered submarine armed with hypersonic weapons and said five more will join the fleet by 2030, able to operate in any of the world's oceans. Lead with the five-by-2030 commitment and the hypersonic payload. The structural why: Moscow is still funding strategic naval building through the Ukraine war and sanctions, while arms-control treaties lapse. Keep it to what was shown and stated; the capability claims are Russia's own. Dateline Severodvinsk."
-    },
-    {
-      "id": "us-disables-ship-iran-blockade-hormuz-shut",
-      "label": "US Disables Ship Attempting To Breach Naval Blockade On Iranian Ports",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-us-disables-ship-iran-blockade-hormuz-shut"
-      ],
-      "eventUri": "eng-12227587",
-      "summary": "New development after Iran's claim that it recovered tankers: US Central Command says it disabled a commercial ship trying to run the blockade of Iranian ports, and an adviser to Iran's supreme leader vowed to keep the Strait of Hormuz shut and break the embargo. Lead with the first forcible stop of a merchant ship. The mechanism: a blockade on one side and a closure on the other leave ship traffic through the Strait of Hormuz squeezed from both ends. Name Brent crude and who pays: Asian importers and the crews on these ships. Dateline Bandar Abbas."
-    },
-    {
-      "id": "five-nato-allies-cv90-400-vehicles-6-billion",
-      "label": "Europe Bets Big On CV90 Armored Fighting Vehicle",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-five-nato-allies-cv90-400-vehicles-6-billion"
-      ],
-      "eventUri": null,
-      "summary": "Five European NATO allies are jointly ordering more than 400 CV90 infantry fighting vehicles from BAE Systems Hägglunds in a $6 billion deal. Lead with the joint order: pooled procurement is how Europe is trying to rearm at scale without paying five separate premiums. Name the buyers, the delivery timeline and where the money goes (Swedish production lines). Dateline Stockholm."
-    },
-    {
-      "id": "african-megacities-subsidence-seven-million-flooding-2050",
-      "label": "‘Sinking’ African megacities will expose seven million people to flooding by 2050",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-african-megacities-subsidence-seven-million-flooding-2050"
-      ],
-      "eventUri": null,
-      "summary": "A new study finds that land subsidence plus sea-level rise could expose more than seven million people in Africa's coastal megacities to flooding by 2050. Lead with the seven million and the surprise: in cities like Lagos the ground is sinking faster than the sea is rising, often from groundwater pumping, a local and fixable cause. Name the cities and the share of risk from subsidence. Dateline Lagos."
-    },
-    {
-      "id": "measles-deaths-record-low-us-mexico-bolivia-lose-elimination",
-      "label": "Measles deaths hit historic low, but US, Mexico and Bolivia lose elimination status",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-measles-deaths-record-low-us-mexico-bolivia-lose-elimination"
-      ],
-      "eventUri": "spa-4435665",
-      "summary": "WHO's annual measles data: deaths are at a historic low, yet the United States, Mexico and Bolivia all lost elimination status this month. Lead with that split. Mechanism: vaccination gaps let sustained transmission return for over 12 months, which is what costs a country the status, and the Americas lose their regional elimination with it. Give the death and case figures and the coverage rate needed for herd immunity (95%). Dateline Geneva."
-    },
-    {
-      "id": "hku-barrier-nucleic-acid-drugs-trapped-cells",
-      "label": "Newly discovered barrier could explain why nucleic acid medicines remain trapped inside cells",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-hku-barrier-nucleic-acid-drugs-trapped-cells"
-      ],
-      "eventUri": null,
-      "summary": "Chemists at the University of Hong Kong report in Nature Cell Biology a previously unknown barrier that keeps nucleic acid drugs (siRNA, antisense, mRNA-type medicines) from reaching their targets inside subcellular compartments. Lead with why it matters: most such drugs that enter a cell never escape the compartment they arrive in, which is the main reason doses are high and many candidates fail. Explain what the barrier is and how it could change delivery design. Dateline Hong Kong."
-    },
-    {
-      "id": "bytedance-doubao-agent-jianying-video-editing-test",
-      "label": "颤抖吧剪辑师！你豆姐能直接操控剪映了！",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-bytedance-doubao-agent-jianying-video-editing-test"
-      ],
-      "eventUri": null,
-      "summary": "ByteDance's Doubao agent now drives Jianying, the Chinese version of CapCut, through an official plugin: users describe an edit in one sentence and the agent cuts, captions and scores the video across multiple tracks. Lead with Zhidx's hands-on test: talking-head clips came out usable, while a 52-minute video and anime generation failed on server errors and entitlement checks, and one run cost 1,100 Jianying credits. The structural point: ByteDance is wiring its chatbot into its own apps, an agent strategy Western labs cannot copy because they don't own the tools. Dateline Beijing."
-    },
-    {
-      "id": "france-counter-drone-defence-industry-pact-rufo",
-      "label": "France kicks off defense-industry pact to build up counter-drone efforts",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-france-counter-drone-defence-industry-pact-rufo"
-      ],
-      "eventUri": null,
-      "summary": "France has launched a pact with its defence industry to build counter-drone capability at speed, after junior armed forces minister Alice Rufo called the wars in Ukraine and the Middle East a 'quite brutal reality check'. Lead with the gap she admits. Mechanism: cheap drones invert the cost curve, so a missile worth far more than its target is the wrong answer, and the pact is about cheaper interceptors, jamming and directed energy. Tie it to this week's drone deaths in Kuwait. Dateline Paris."
-    },
-    {
-      "id": "germany-state-advertising-transparency-media-freedom-act",
-      "label": "Staatliche Werbung: Transparenz am unteren Limit",
-      "firstSeen": "2026-11-27T22:04:55.490Z",
-      "lastCovered": "2026-11-27T22:04:55.490Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-27-germany-state-advertising-transparency-media-freedom-act"
-      ],
-      "eventUri": null,
-      "summary": "The EU's European Media Freedom Act requires public bodies to publish what they spend on advertising in the media, but Germany is splitting the job across federal and state media regulators instead of copying Austria's single central register. Lead with the example of federal ads in Bild. The accountability gap: state money can buy favour with outlets, and fragmented disclosure, with AfD influence over some state regulators, makes it hard to trace. Dateline Berlin."
     }
   ]
 }
