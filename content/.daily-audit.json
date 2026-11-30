@@ -1,38 +1,38 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "metrics": {
-    "articles": { "value": 46, "detail": "5 cycles, all completed, avg 10 published/cycle (50 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.9, "target": 1.0, "met": true },
-    "categories": { "politics": 28, "economy": 9, "science": 3, "tech": 6 },
-    "multiSource": { "pct": 41, "target": 30, "met": true },
-    "usDatelines": { "pct": 11, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 4, "target": 5, "met": false },
-    "sameEventDuplicates": { "value": 1, "target": 0, "met": false },
+    "articles": { "value": 60, "detail": "5 cycles, all completed, avg 12 published/cycle (46 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.8, "target": 1.0, "met": true },
+    "categories": { "politics": 20, "economy": 15, "science": 7, "tech": 18 },
+    "multiSource": { "pct": 33, "target": 30, "met": true },
+    "usDatelines": { "pct": 17, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 8, "target": 5, "met": true },
+    "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 5,
-    "imageUrlPct": 100,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "ME": 15, "EU": 10, "AS": 8, "AM": 7, "AF": 6, "OC": 0 } },
-    "sciTech": { "ratio": 20, "target": 25, "met": false },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 22, "target": 20, "met": false },
-    "uniqueSources": 50,
+    "stateOrAdvocacyOnly": 1,
+    "imageUrlPct": 97,
+    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AM": 15, "AS": 14, "EU": 13, "ME": 12, "AF": 6, "OC": 0 } },
+    "sciTech": { "ratio": 42, "target": 25, "met": true },
+    "topSourceShare": { "source": "Reuters", "pct": 8, "target": 20, "met": true },
+    "uniqueSources": 72,
     "duplicates": 0,
-    "avgCycleDuration": 986
+    "avgCycleDuration": 1142
   },
-  "experiment": "Skipped. No experiment is active and there is no pause gate. Today's misses (science 3, sci-tech 20%, Al Jazeera 22%, Latin America 4%) all come from one politics-heavy Sunday (28 of 46 stories, 15 from the Middle East). Each of these metrics met its target on most of the last 12 days, so none is a trend that justifies a parameter change.",
-  "weakestArea": "Sci-tech is at 20% against 25%, with science at 3 and tech at 6, the lowest combined count in two weeks, because Hormuz, Iran and Israel took the politics slots. Al Jazeera is at 22%, just over the 20% cap, and one of its 10 stories is half of a duplicate pair. Without the duplicate it would be at 20%. Al Jazeera went over the cap on 11-25 (21%) as well. If it goes over on a third day in the next week, test the RSS MAX_PER_SOURCE (3→2) in fetch-news.js.",
+  "experiment": "Skipped. Every metric met its target, no experiment is active, no experiment is queued and there is no pause gate. Yesterday's misses (science 3, sci-tech 20%, Al Jazeera 22%, Latin America 4%) have all recovered, which confirms they came from a single politics-heavy Sunday. The Al Jazeera watch from 11-29 stands: it had 4 of 60 stories today (7%), so the MAX_PER_SOURCE 3→2 test is not triggered.",
+  "weakestArea": "Multi-source is the metric closest to its target: 33% against 30%, down from 41% yesterday, because tech rose to 18 stories and much of it is single-outlet Chinese tech press (TMTPost ×4, Zhidx ×2, TechNode). Oceania has no datelines for the second day in a row, but the region target only asks for 4 regions and 5 were covered.",
   "watching": [
-    "Hormuz: a tanker struck a mine inside Iran's exclusion zone, Iran offered a reopening plan tied to US talks, and the Houthis threaten Saudi ports.",
-    "Iran: grand ayatollahs endorse Mojtaba Khamenei as marja, and Tehran ties IAEA access to condemnation of the strikes.",
-    "Ukraine: Zelenskyy offers a frontline freeze while Kyiv bans reporting on strike locations and Moscow reports a mass drone raid.",
-    "Myanmar: air strikes on a wedding, a school and a market killed 70 or more people a week after the ICJ genocide ruling.",
-    "Nigeria: the ADC is challenging INEC's voter register and the government disowns fake results ahead of the vote.",
-    "The Fed: traders now price a rate hike."
+    "Hormuz and Iran: the US destroyed an Iranian mine-laying sea drone, an Iranian commander threatens US data centres in the Gulf, and Netanyahu is seeking US support for a strike on Iran.",
+    "Spain: Sánchez conceded the election, and a PP–Vox majority is shaping energy and nuclear policy.",
+    "The Fed: rate-hike pricing now runs through stories on Black Friday spending, the RBI decision and the rupee.",
+    "The Baltic: Estonia shut the Narva crossing after sabotage, and Merz warned about Ukrainian strikes on Russian ships.",
+    "Tesla and SpaceX: merger talks are advancing.",
+    "Nigeria: Tinubu cut 3 trillion naira from the 2026 budget ahead of the vote."
   ],
   "coverageGaps": [
-    "Same-event duplicate missed by the detector: 2026-11-29-myanmar-airstrikes-60-killed-week-after-icj-genocide-ruling (00:20, Moe Bye) and 2026-11-29-myanmar-air-strikes-wedding-moe-bye-70-killed (17:32, Mrauk-U) cover the same wave of strikes, and both cite Al Jazeera. The datelines differ and the toll was updated, which is probably why the 72h dedup layers let the pair through. sameEventDuplicates reported 0.",
-    "Science is 3 stories from two outlets (Phys.org ×2, Dialogue Earth), and none comes from Nature, New Scientist or a non-English science outlet.",
-    "Five stories rest only on state or advocacy media, up from 3, four of them on Iran (Mehr, TASS).",
-    "Latin America has 2 stories (Peru floods, Venezuela and OPEC), 4% of datelines."
+    "No Oceania datelines today or yesterday.",
+    "Two Spain stories on the same election (Sánchez concedes; the PP–Vox energy agenda). They take different angles and the detector reported no pair, but they are the same news day's event.",
+    "The science count of 7 includes stories tagged science from general outlets (CoinDesk, Deutsche Welle, The Star, Khaleej Times). Nature (3), Phys.org, STAT and Carbon Brief are the specialist sources.",
+    "One story rests only on state or advocacy media: the US sea-drone strike in Hormuz (2026-11-30-us-destroys-iranian-mine-laying-sea-drone-hormuz)."
   ],
-  "context": "Multi-source rose to 41%, the best this fortnight, as the wire-heavy conflict stories each drew several outlets. US datelines are at 11%. Freshness is steady at a 0.1-day median, and all 5 cycles completed at about 16 minutes each."
+  "context": "Output rose to 60 stories from 72 distinct outlets, the most varied day this fortnight, with no outlet above 8% and Latin America at 8% (Bolivia, Brasília, Argentina's LNG deal, regional stablecoins). The same-event duplicate that slipped through on 11-29 (the Myanmar air strikes pair) did not recur. Average cycle time was 1142s, with the selector at 165s, the writer at 158s and the editor at 86s."
 }
