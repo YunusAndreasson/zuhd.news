@@ -2440,8 +2440,85 @@
         "2026-11-19-fed-goolsbee-larger-hike-ai-inflation"
       ],
       "generatedAt": "2026-11-30T05:12:43.250Z"
+    },
+    "poly-b200-average-rental-price-in-december-2026-above": {
+      "standingFingerprint": "2d6dbecb341ee747",
+      "recentFingerprint": "b81315f771ea4013",
+      "standing": "A Polymarket contract on whether the Ornn index of hourly rental prices for Nvidia B200 GPUs settles above $9 in December 2026. It prices what traders will pay on the cost of renting top-end AI compute.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-11-30T10:14:07.633Z"
+    },
+    "poly-b200-average-rental-price-in-march-2027-above-8p": {
+      "standingFingerprint": "9a8b6497ba4a2e4c",
+      "recentFingerprint": "ca739361a5a2644e",
+      "standing": "A Polymarket contract on whether Ornn's index of the hourly rental price for an Nvidia B200, the chipmaker's Blackwell-generation AI accelerator, closes above $8 for March 2027. It is a bet on how scarce top-end AI compute stays.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-11-30T10:14:09.395Z"
+    },
+    "poly-b300-average-rental-price-in-march-2027-above-12": {
+      "standingFingerprint": "aa000667fa2ea1c2",
+      "recentFingerprint": "300033de992b21b1",
+      "standing": "A bet on whether renting Nvidia's B300, its newest data-centre AI chip, will cost more than $12 in March 2027 by Ornn's price index. It is a wager on whether AI demand for compute outruns the supply of new chips.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-11-30T10:14:10.715Z"
+    },
+    "wiki-united-states": {
+      "standingFingerprint": "d47d1ae7091b7de0",
+      "recentFingerprint": "f5041e6ea2775822",
+      "standing": "Daily reads of the English Wikipedia article on the United States, one of the encyclopedia's most visited country pages. Its readership rises with American elections, wars and presidential decisions felt abroad.",
+      "recent": "The late-month news centred on the United States ran to the standoff with Iran around Hormuz, where US Central Command said it destroyed an Iranian mine-laying drone, and to Congress questioning Jensen Huang over Nvidia's chips for China. None of it falls on the early-November peak.",
+      "citations": [
+        "2026-11-30-us-destroys-iranian-mine-laying-sea-drone-hormuz",
+        "2026-11-30-congress-questions-nvidia-huang-china-chips"
+      ],
+      "generatedAt": "2026-11-30T10:14:17.700Z"
+    },
+    "stocks:601390.SS": {
+      "standingFingerprint": "09cffc8444b246f1",
+      "recentFingerprint": "073643da9383d14b",
+      "standing": "China's state-owned railway builder, one of the world's largest construction contractors, listed in Shanghai and Hong Kong. Its shares follow Beijing's infrastructure spending and the contracts it wins abroad.",
+      "recent": "The one deal of its own in the fortnight came at the end of it: a plan with Duration Gold to put $600 million into gold mining in Zimbabwe, a move from building track into owning resources. It surfaced only after the shares had already slid, so it does not account for the decline.",
+      "citations": [
+        "2026-11-30-china-state-firms-african-gold-mines-strategic-reserves"
+      ],
+      "generatedAt": "2026-11-30T10:14:19.808Z"
+    },
+    "wiki-china": {
+      "standingFingerprint": "2011280f21246aba",
+      "recentFingerprint": "cab284344f380f01",
+      "standing": "How many people open the Wikipedia article on China each day. The country is rarely out of the news, so a jump marks a moment when people who do not follow it went looking for the basics.",
+      "recent": "The fortnight ran from the Shenzhen summit, where Xi met Trump and Putin, to Kim Jong Un's trip to Beijing, which positions China as the gatekeeper to any Trump-Kim meeting before Xi meets Trump at the G20 in Florida. In Taipei, local elections left the Kuomintang without a 2028 presidential candidate.",
+      "citations": [
+        "2026-11-30-kim-jong-un-second-china-visit-xi-before-g20",
+        "2026-11-29-taiwan-local-election-results-kmt-china-reunification"
+      ],
+      "generatedAt": "2026-11-30T10:14:23.956Z"
+    },
+    "stocks:XPEV": {
+      "standingFingerprint": "dbfbd095d0b53be4",
+      "recentFingerprint": "e9f20f8d08de10b2",
+      "standing": "A Guangzhou electric-car maker listed in New York and Hong Kong, built around its own driver-assistance software. Volkswagen owns a stake and buys its vehicle electronics, an unusual flow of technology from a Chinese carmaker to a Western one.",
+      "recent": "Xpeng posted a record quarter of 24.28 billion yuan in revenue and still lost money, with a bigger loss than before: sales were growing faster than profit. It then said its X-Energy megawatt chargers, which use battery storage so a weak grid connection can still deliver fast charges, would follow a first Hong Kong site into Germany and Australia.",
+      "citations": [
+        "2026-11-22-xpeng-q3-record-revenue-still-no-profit",
+        "2026-11-30-xpeng-megawatt-charging-germany-australia"
+      ],
+      "generatedAt": "2026-11-30T10:14:32.363Z"
+    },
+    "stocks:600028.SS": {
+      "standingFingerprint": "da7e0b99904bd45d",
+      "recentFingerprint": "616ea65e7d930b7c",
+      "standing": "Sinopec, the state-controlled company that is China's largest oil refiner and runs a national chain of fuel stations. Its margins sit between imported crude and state-regulated pump prices.",
+      "recent": "The only company news in the fortnight was Sinopec's hydrogen project in Ulanqab, likely to cost over 40 billion yuan, reported on the last day; nothing reported earlier accounts for the share price.",
+      "citations": [
+        "2026-11-30-sinopec-ulanqab-green-hydrogen-40-billion-yuan"
+      ],
+      "generatedAt": "2026-11-30T10:14:34.272Z"
     }
   },
-  "generatedAt": "2026-11-30T05:27:12.424Z",
+  "generatedAt": "2026-11-30T10:14:34.273Z",
   "windowDays": 14
 }
