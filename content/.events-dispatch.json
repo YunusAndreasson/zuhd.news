@@ -2,26 +2,26 @@
   "items": {
     "fomc-2026-12": {
       "standingFingerprint": "7461ec820c9cf170",
-      "recentFingerprint": "6519919cf5ce4a5c",
+      "recentFingerprint": "b732e9945b7d4838",
       "prompt": "cc42a1f1",
       "standing": "The Federal Reserve's rate-setting committee, which meets eight times a year to set the overnight rate US banks lend at. Its decisions price dollar borrowing worldwide, from American mortgages to emerging-market debt.",
-      "recent": "October inflation of 3.8% and an upgrade to US GDP figures keep a December rise on the table, and the minutes showed almost all officials expect more hikes. The open question is size: Goolsbee has left a larger-than-usual rise open, while CME FedWatch shows zero chance of a half-point move.",
+      "recent": "The Fed's preferred inflation gauge ran at 3.8% in October, and officials entered the quiet period saying inflation is broadening beyond energy. Goolsbee left a larger-than-usual rise open for December; CME FedWatch now gives a half-point move zero chance. This meeting settles whether a war-driven oil shock becomes a hiking cycle.",
       "citations": [
+        "2026-11-29-fed-quiet-period-december-rate-hike-inflation",
         "2026-11-25-us-pce-inflation-october-fed-december-hike",
         "2026-11-19-fed-goolsbee-larger-hike-ai-inflation",
-        "2026-11-19-fed-minutes-rate-hike-risk-daly",
         "2026-11-23-fed-hike-bets-ai-rout-bessent-warning"
       ],
-      "generatedAt": "2026-11-27T05:27:23.391Z"
+      "generatedAt": "2026-11-30T05:27:28.902Z"
     },
     "g20-2026-miami": {
       "standingFingerprint": "041eb1ecc79e970b",
-      "recentFingerprint": "6e2cdcd9d42c7516",
+      "recentFingerprint": "44b3539ae131aaa2",
       "prompt": "cc42a1f1",
       "standing": "The annual meeting of leaders of the world's largest economies, hosted by the member holding the rotating presidency. Its members produce about 85% of global output, and its communiqué sets shared lines on trade and debt.",
-      "recent": "Leaders meet under the US presidency, which sets this summit's agenda and its guest list. What the meeting settles is whether the G20 agrees a joint leaders' declaration, and what that declaration commits its members to.",
+      "recent": "The US presidency hosts the leaders weeks after Trump met Xi and Putin at the Shenzhen summit, where headlines had his trade power slipping, and days after an EU summit Czech PM described as full of 'loud' statements. The meeting settles whether those rivals can still sign one communiqué.",
       "citations": [],
-      "generatedAt": "2026-11-28T05:29:05.727Z"
+      "generatedAt": "2026-11-30T05:27:28.781Z"
     },
     "ecb-2026-12": {
       "standingFingerprint": "644eb225dab9953a",
@@ -82,8 +82,20 @@
       "recent": "This release carries the latest monthly payroll count and unemployment rate, and revises the two months before it. It settles whether US hiring held its pace through the month.",
       "citations": [],
       "generatedAt": "2026-11-27T05:27:21.922Z"
+    },
+    "fred-us-cpi-2026-12-10": {
+      "standingFingerprint": "64727509ea55676d",
+      "recentFingerprint": "7d8a14afc018c624",
+      "prompt": "cc42a1f1",
+      "standing": "The Bureau of Labor Statistics' monthly consumer price index, tracking what urban Americans pay for a fixed basket of goods and services. It sets Social Security's yearly raise and inflation-linked bond payouts, and steers the Fed.",
+      "recent": "The Fed's preferred gauge ran at 3.8% in October, and policymakers went silent before their final meeting of the year saying inflation is broadening beyond energy. With futures pricing a December rate rise, this release shows whether that broadening is visible in what households pay outside fuel.",
+      "citations": [
+        "2026-11-29-fed-quiet-period-december-rate-hike-inflation",
+        "2026-11-25-us-pce-inflation-october-fed-december-hike"
+      ],
+      "generatedAt": "2026-11-30T05:27:28.904Z"
     }
   },
-  "generatedAt": "2026-11-29T05:26:14.627Z",
+  "generatedAt": "2026-11-30T05:27:28.904Z",
   "windowDays": 14
 }
