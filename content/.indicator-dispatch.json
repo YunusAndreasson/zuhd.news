@@ -2517,8 +2517,64 @@
         "2026-11-30-sinopec-ulanqab-green-hydrogen-40-billion-yuan"
       ],
       "generatedAt": "2026-11-30T10:14:34.272Z"
+    },
+    "poly-will-ron-desantis-win-the-2028-us-presidential-e": {
+      "standingFingerprint": "3300e445e3ae3c4d",
+      "recentFingerprint": "5eea7b24ab2ea101",
+      "standing": "A Polymarket contract that pays out if Ron DeSantis, the Florida Republican, wins the 2028 US presidential election. Its price is what traders will pay for that outcome, a running gauge of his standing in the post-Trump Republican field.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-11-30T14:12:30.047Z"
+    },
+    "poly-b200-average-rental-price-in-february-2027-above": {
+      "standingFingerprint": "d8d5cc639979263c",
+      "recentFingerprint": "15e4c6fdf6411c79",
+      "standing": "A Polymarket contract on whether the rental price of Nvidia's B200 AI chip, as tracked by the compute-pricing firm Ornn, will sit above $8.50 in February 2027. It is a bet on how scarce AI computing power stays.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-11-30T14:12:30.099Z"
+    },
+    "poly-b200-average-rental-price-in-june-2027-above-11p": {
+      "standingFingerprint": "260e2d7f91f5853a",
+      "recentFingerprint": "cfc84b949345ceb9",
+      "standing": "A Polymarket contract on whether the rental price of an Nvidia B200 GPU, as tracked by Ornn's index, will be above $11 in June 2027. It is a bet on how scarce AI computing capacity stays as new chips arrive.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-11-30T14:12:31.328Z"
+    },
+    "stocks:TSLA": {
+      "standingFingerprint": "668f05833e35ab84",
+      "recentFingerprint": "1f7b10c20901a54c",
+      "standing": "Shares of Elon Musk's electric-car maker, traded on Nasdaq. It also sells grid batteries, and its price rides as much on bets about self-driving and robots as on the cars it sells.",
+      "recent": "Tesla and the newly listed SpaceX advanced merger talks toward a possible deal by year-end, per the Wall Street Journal. Advisers say a combination likely needs a 20% Tesla premium, with Musk sitting on both sides of the table. Earlier, Italy approved Tesla's driver assistance before any EU vote.",
+      "citations": [
+        "2026-11-30-tesla-spacex-merger-talks-advance",
+        "2026-11-21-italy-approves-tesla-assisted-driving"
+      ],
+      "generatedAt": "2026-11-30T14:12:41.350Z"
+    },
+    "stocks:META": {
+      "standingFingerprint": "fa090e6cc9b7b5a3",
+      "recentFingerprint": "7d148e20cfcd6658",
+      "standing": "The parent of Facebook, Instagram and WhatsApp, which earns almost all its revenue from selling ads against their billions of users, and spends tens of billions a year on AI data centres to keep them.",
+      "recent": "The fortnight brought legal and staffing news rather than business results: Germany's consumer federation sued over the Ray-Ban Meta camera glasses, Meta avoided an EU fine with a plan to simplify its user complaint process, and Jason Wei left its TBD Lab. None of it accounts for the share price.",
+      "citations": [
+        "2026-11-24-germany-consumer-group-sues-meta-ray-ban-glasses-gdpr",
+        "2026-11-18-jason-wei-leaves-meta-mercor-chief-scientist"
+      ],
+      "generatedAt": "2026-11-30T14:12:41.931Z"
+    },
+    "stocks:MRK": {
+      "standingFingerprint": "fc1937f2a6af0892",
+      "recentFingerprint": "1cd9e5ac9f2f037b",
+      "standing": "A New Jersey drugmaker whose cancer immunotherapy Keytruda is the world's best-selling medicine. How Merck replaces that revenue as Keytruda's main US patents lapse from 2028 decides much of its share price.",
+      "recent": "Summit Therapeutics reported that its drug ivonescimab cut the risk of lung cancer progression or death 30% against Keytruda, Merck's flagship, in a global head-to-head trial. The result arrived after the last close on the chart, so the swings shown here predate it.",
+      "citations": [
+        "2026-11-30-ivonescimab-beats-keytruda-global-lung-cancer-trial"
+      ],
+      "generatedAt": "2026-11-30T14:12:43.280Z"
     }
   },
-  "generatedAt": "2026-11-30T10:14:34.273Z",
+  "generatedAt": "2026-11-30T14:12:43.280Z",
   "windowDays": 14
 }
