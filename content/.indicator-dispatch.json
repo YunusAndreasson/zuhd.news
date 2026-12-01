@@ -2417,8 +2417,42 @@
       "recent": "The window's US political news was the Democrats winning their largest House majority in three decades, a result that says nothing about who leads the party into 2028, and none of it accounts for the price.",
       "citations": [],
       "generatedAt": "2026-12-01T10:11:34.630Z"
+    },
+    "poly-h100-average-rental-price-in-december-2026-above": {
+      "standingFingerprint": "f2fa70e12edbe447",
+      "recentFingerprint": "3589e04915b29754",
+      "standing": "A Polymarket contract on whether Ornn's index of the hourly price to rent one Nvidia H100 GPU tops $3.10 in December 2026. That rental rate is the going price of AI compute, and it shows whether demand still outruns chip supply.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-01T14:08:56.042Z"
+    },
+    "poly-b200-average-rental-price-in-march-2027-above-9p": {
+      "standingFingerprint": "b5b04569e06e0adf",
+      "recentFingerprint": "755c5da0330d882f",
+      "standing": "A Polymarket contract on whether the hourly rental price of an Nvidia B200 GPU, as published by Ornn, sits above $9.50 in March 2027. It prices the scarcity of the chips that AI labs rent to train and run models.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-01T14:08:56.401Z"
+    },
+    "poly-h100-average-rental-price-in-january-2027-above-": {
+      "standingFingerprint": "876fc210f2ef1c56",
+      "recentFingerprint": "6a435101102f6d20",
+      "standing": "A bet on whether the hourly price of renting one of Nvidia's H100 chips, the data-centre GPU most AI models are trained on, sits above $3.00 in January 2027 on Ornn's rental index. It tracks what AI compute costs.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-01T14:08:56.616Z"
+    },
+    "stocks:F": {
+      "standingFingerprint": "d9c7ffca18c57580",
+      "recentFingerprint": "9e2e62acf23d93b5",
+      "standing": "Shares of Ford Motor Company, the Dearborn, Michigan carmaker founded by Henry Ford. Its F-Series pickups and commercial vans earn most of its profit, so the stock tracks US truck demand, steel costs and tariffs.",
+      "recent": "Ford said it will stop building cars in Cologne, ending more than 100 years of production in Germany and 2,300 jobs there, but the announcement came after the last close shown. Nothing else in the fortnight's news concerned Ford's own business, and none of it accounts for the price.",
+      "citations": [
+        "2026-12-01-ford-ends-cologne-car-production-germany"
+      ],
+      "generatedAt": "2026-12-01T14:09:09.107Z"
     }
   },
-  "generatedAt": "2026-12-01T10:11:34.631Z",
+  "generatedAt": "2026-12-01T14:09:09.107Z",
   "windowDays": 14
 }
