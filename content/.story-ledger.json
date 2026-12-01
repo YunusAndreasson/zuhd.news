@@ -2,13 +2,178 @@
   "version": 1,
   "stories": [
     {
+      "id": "hormuz-tankers-strike-mines-irgc-unauthorised-route",
+      "label": "IRGC Navy has thorough control over entire Hormuz Strait",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-hormuz-tankers-strike-mines-irgc-unauthorised-route"
+      ],
+      "eventUri": "eng-12228620",
+      "summary": "New development since the 11-30 sea-drone strike: Iran's IRGC Navy says two tankers that tried to leave the Strait of Hormuz by a route Tehran had not authorised struck mines off the Musandam Peninsula and north of Khasab, Oman. This is an IRGC claim carried by TASS and Mehr, so attribute it and say what is independently confirmed (ships named? damage? casualties?). Lead with the mines and the route rule: Iran is now policing who may transit, and Araghchi's two-day reopening proposal (Al Jazeera) is the other half. Series: ship traffic through the Strait of Hormuz and Brent crude."
+    },
+    {
+      "id": "saudi-opec-not-breaking-up-capacity-review-delay",
+      "label": "Saudi energy minister says 'Opec is not breaking up'",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-saudi-opec-not-breaking-up-capacity-review-delay"
+      ],
+      "eventUri": "eng-12231455",
+      "summary": "Follow-up to Iraq weighing an OPEC suspension (11-30): Prince Abdulaziz bin Salman answers that OPEC is not breaking up, and says the capacity review that set Iraq off may slip past June if uncertainty persists. The new development is the delay: quotas are tied to capacity baselines, and with Gulf exports throttled by the Hormuz closure, nobody can measure capacity. Lead with what Riyadh conceded, not the reassurance. Series: Brent crude."
+    },
+    {
+      "id": "dangote-refinery-listing-ngx-suspends-price-limit",
+      "label": "NGX suspends first-day IPO price movement limit as Dangote Refinery lists shares",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-dangote-refinery-listing-ngx-suspends-price-limit"
+      ],
+      "eventUri": null,
+      "summary": "The Nigerian Exchange suspended its first-day price-movement limit for IPOs, effective immediately, as the Dangote Refinery lists. Lead with the rule bent for one company: Africa's largest refinery, owned by Africa's richest man, gets free price discovery that other listings never had. Explain who holds the float (retail Nigerians, pension funds), what the refinery means for Nigeria's fuel imports, and why the exchange changed its rules for this listing. Series: the naira."
+    },
+    {
+      "id": "ebola-drc-6000-deaths-bundibugyo-trials",
+      "label": "Ebola kills over 6,000 in DR Congo's worst-ever outbreak",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-ebola-drc-6000-deaths-bundibugyo-trials"
+      ],
+      "eventUri": "eng-12232142",
+      "summary": "Deaths in the DR Congo's Bundibugyo Ebola outbreak have passed 6,000, the worst Ebola outbreak in Congo's history, and two pivotal trials of treatments and preventive drugs have begun because no licensed vaccine or drug covers the Bundibugyo strain. Lead with the toll and the gap: the tools built after West Africa 2014 target Zaire ebolavirus, not this one. Name who bears it (North Kivu and Ituri, already a war zone) and the health workers' pay strikes that slowed the response."
+    },
+    {
+      "id": "brazil-alckmin-public-security-ministry-organized-crime",
+      "label": "Brazil's Lula taps VP Alckmin as public security minister",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-brazil-alckmin-public-security-ministry-organized-crime"
+      ],
+      "eventUri": "por-1374794",
+      "summary": "Lula named his vice president, Geraldo Alckmin, to run a new Public Security Ministry from next year, splitting policing from the Justice Ministry to deliver a campaign promise against organised crime. Lead with the structural change: in Brazil's constitution policing belongs to the states, so a federal ministry needs the security constitutional amendment to have teeth. Say what powers it gets over the PCC and Comando Vermelho, and why Lula spent his vice president on it."
+    },
+    {
+      "id": "pakistan-afghan-students-lahore-high-court-residence",
+      "label": "Afghan students have no unconditional right to stay in Pakistan, govt informs LHC",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-pakistan-afghan-students-lahore-high-court-residence"
+      ],
+      "eventUri": null,
+      "summary": "Pakistan's federal government told the Lahore High Court that Afghan students have no unconditional right to remain, defending its Oct 6 policy governing their admission, residence, medical training and practice. Lead with who is affected: Afghan medical students and doctors, many of them women who cannot study at home under the Taliban, now facing removal mid-degree. Place it in Pakistan's wider expulsion of Afghans and say what the court is being asked to decide."
+    },
+    {
+      "id": "syrian-refugees-lebanon-unhcr-hospital-coverage-cut",
+      "label": "A year after losing hospital coverage, Syrian refugees in Lebanon still struggle for care",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-syrian-refugees-lebanon-unhcr-hospital-coverage-cut"
+      ],
+      "eventUri": null,
+      "summary": "A year after UNHCR ended hospital coverage for Syrian refugees in Lebanon as donor funding collapsed, families pay for care with debt or go without. Lead with a concrete cost (a delivery, a dialysis session) against a refugee household's income, then the mechanism: aid cuts in donor capitals land as untreated illness in Bekaa and Akkar. Continuation of hardship is the development here."
+    },
+    {
+      "id": "canada-government-websites-offline-ai-cyberattacks",
+      "label": "Canada says some websites may go offline amid 'AI-enabled' cyberattacks",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-canada-government-websites-offline-ai-cyberattacks"
+      ],
+      "eventUri": "eng-12235735",
+      "summary": "Canada's Chief Information Officer says federal websites and public services may be taken offline as a precaution against a spate of 'AI-enabled' cyberattacks. Lead with a G7 government pre-emptively pulling its own services: what 'AI-enabled' means here (faster vulnerability discovery and exploitation), which services go dark, and who loses access. Tie to the same week's news that frontier models are finding flaws in cryptographic standards: defenders are patching on attackers' clock."
+    },
+    {
+      "id": "azerbaijan-political-prisoners-spouses-windows-spyware",
+      "label": "Azerbaijani civil society figures targeted with novel Windows malware made for spying",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-azerbaijan-political-prisoners-spouses-windows-spyware"
+      ],
+      "eventUri": null,
+      "summary": "A coalition of digital-rights groups found that the spouses of two Azerbaijani political prisoners, among other civil-society figures, were spear-phished with previously unknown Windows spyware. Lead with the targets: the families of people Baku has already jailed. Explain what the malware does (capabilities, how it was delivered), who analysed it, and what attribution the researchers make."
+    },
+    {
+      "id": "huawei-cloud-ascend-950-overseas-ai-compute",
+      "label": "Huawei Cloud brings Ascend 950 AI computing service to overseas markets",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-huawei-cloud-ascend-950-overseas-ai-compute"
+      ],
+      "eventUri": null,
+      "summary": "Huawei Cloud made its Ascend 950 AI computing clusters commercially available to overseas customers on November 30, two months after launching at home. Lead with what it means: a Chinese alternative to Nvidia compute, sold abroad, while Washington tightens chip export controls with location tracking. Say which markets it targets (Gulf, Southeast Asia, Africa?), how the Lingqu interconnect lets clusters scale without Nvidia's NVLink, and what a buyer gives up."
+    },
+    {
+      "id": "south-africa-student-teachers-maths-primted-study",
+      "label": "Only 7% of 4th-year student teachers reach top level in maths test -- study",
+      "firstSeen": "2026-12-01T10:03:57.755Z",
+      "lastCovered": "2026-12-01T10:03:57.755Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-south-africa-student-teachers-maths-primted-study"
+      ],
+      "eventUri": null,
+      "summary": "The 2025 Primary Teacher Education (PrimTEd) assessment found only 7% of South Africa's final-year student teachers reach the top level in a mathematics test pitched at what they will teach. Lead with the number and the mechanism: weak maths among teachers reproduces itself in the classrooms where most South African children cannot read or calculate for meaning. Give the first-year versus fourth-year gap (how much four years of training adds) and how the study was designed."
+    },
+    {
       "id": "nvidia-chip-location-tracking-export-controls-huang",
       "label": "How Jensen Huang became essential to Donald Trump",
       "firstSeen": "2026-12-01T05:04:43.602Z",
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nvidia-chip-location-tracking-export-controls-huang"
@@ -23,7 +188,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-us-advisory-china-investment-climate-deterioration"
@@ -38,7 +203,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-gold-reserve-citgo-bid-elliott-venezuela"
@@ -53,7 +218,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nine-nations-sign-global-defence-bank-charter"
@@ -68,7 +233,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-imamoglu-belgian-degree-presidential-candidacy"
@@ -83,7 +248,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-bennett-uae-visit-israel-unity-government"
@@ -98,7 +263,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-judge-halts-nidal-hasan-military-execution"
@@ -113,7 +278,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nigeria-inec-result-verification-form-2027-election"
@@ -128,7 +293,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-swat-mingora-ancient-uddiyana-city-stadium-excavation"
@@ -143,7 +308,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-sany-autonomous-excavators-mining-trucks-ai"
@@ -158,7 +323,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-chinese-plug-in-hybrids-japan-carmakers-global-markets"
@@ -173,7 +338,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-morocco-kosovo-albania-join-gaza-stabilization-force"
@@ -188,7 +353,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-merz-warns-ukraine-strikes-russian-ships-baltic-libya"
@@ -203,7 +368,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-south-africa-halaal-tiktok-anti-muslim-campaign"
@@ -218,7 +383,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-brasilia-indigenous-homes-demolished-terracap-land"
@@ -233,7 +398,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-fcc-carr-defies-abc-ruling-broadcasters"
@@ -248,7 +413,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-spain-pp-vox-government-energy-nuclear-renewables"
@@ -263,7 +428,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-black-friday-record-online-spending-fed-hike"
@@ -278,7 +443,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-google-search-history-ai-training-opt-out-reversal"
@@ -293,7 +458,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-telecom-modem-lidar-reads-materials-polarisation"
@@ -308,7 +473,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-chinese-trimaran-warship-satellite-imagery-shanghai"
@@ -323,7 +488,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-ai-riemann-hypothesis-lattice-cryptography-anthropic"
@@ -338,7 +503,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-11-30-tuna-fishing-archaeology-pnas-baseline"
@@ -353,7 +518,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-netanyahu-iran-strike-us-support-eisenkot-refuses"
@@ -368,7 +533,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-iran-starlink-lawful-spoils-drone-strikes-us-bases"
@@ -383,7 +548,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-rima-hassan-mep-suspended-sentence-apology-terrorism"
@@ -398,7 +563,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-trier-christmas-market-shut-jordanian-student-arrested"
@@ -413,7 +578,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-bolivia-dea-return-record-coca-cultivation"
@@ -428,7 +593,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-amazon-lobbied-brazil-big-tech-bill-rapporteur"
@@ -443,7 +608,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-iraq-weighs-opec-suspension-capacity-review-brent"
@@ -458,7 +623,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-ypf-eni-adnoc-argentina-lng-final-investment"
@@ -473,7 +638,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-stablecoins-latin-america-remittances-dollarisation"
@@ -488,7 +653,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-anthropic-delays-training-14-day-self-improvement-limit"
@@ -503,7 +668,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-ultramob-government-spyware-apple-app-store"
@@ -518,7 +683,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-meituan-bytedance-doubao-ai-agent-commerce-fight"
@@ -533,7 +698,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-kepler-430m-sovereign-space-network-demand"
@@ -548,7 +713,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-ship-fuel-emissions-toxicity-port-cities-study"
@@ -563,7 +728,7 @@
       "lastCovered": "2026-11-30T18:06:12.799Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-11-30-black-hole-singularity-unreachable-quantum-probes"
@@ -578,7 +743,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-sarkozy-guilty-appeal-libya-gaddafi-funding"
@@ -593,7 +758,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-romania-expels-muslims-secret-intelligence-files"
@@ -608,7 +773,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-kazakhstan-journalists-facebook-accounts-false-death-reports"
@@ -623,7 +788,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-pakistan-strategic-support-saudi-arabia-mecca-alliance"
@@ -638,7 +803,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-binance-safu-fund-exits-bitcoin-worst-month-since-2022"
@@ -653,7 +818,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-tesla-spacex-merger-talks-advance"
@@ -668,7 +833,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-hkex-swap-connect-repo-rate-yuan-hedging"
@@ -683,7 +848,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-india-gdp-7-9-percent-july-september-energy-prices"
@@ -698,7 +863,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-amazon-aws-quick-docs-sheets-slides-microsoft-google"
@@ -713,7 +878,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-japan-jera-power-company-hacked"
@@ -728,7 +893,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-xiaomi-open-sources-lens-0-vision-model"
@@ -743,7 +908,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-isar-aerospace-reusable-super-heavy-rocket-50-tonnes"
@@ -758,7 +923,7 @@
       "lastCovered": "2026-11-30T14:06:28.049Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-11-30-ivonescimab-beats-keytruda-global-lung-cancer-trial"
@@ -773,7 +938,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-us-destroys-iranian-mine-laying-sea-drone-hormuz"
@@ -788,7 +953,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-kim-jong-un-second-china-visit-xi-before-g20"
@@ -803,7 +968,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-estonia-closes-russia-border-narva-sabotage"
@@ -818,7 +983,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-china-state-firms-african-gold-mines-strategic-reserves"
@@ -833,7 +998,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-tinubu-cuts-nigeria-2026-budget-3-trillion-naira"
@@ -848,7 +1013,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-sinopec-ulanqab-green-hydrogen-40-billion-yuan"
@@ -863,7 +1028,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-moon-official-time-standard-scientists-disagree"
@@ -878,7 +1043,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-academic-car-t-myeloma-cell-fitness-long-term-remission"
@@ -893,7 +1058,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-iran-rezaei-threatens-us-data-centers-gulf"
@@ -908,7 +1073,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-congress-questions-nvidia-huang-china-chips"
@@ -923,7 +1088,7 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-germany-refugee-payment-card-50-euro-cash-limit"
@@ -938,178 +1103,13 @@
       "lastCovered": "2026-11-30T10:07:30.819Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-xpeng-megawatt-charging-germany-australia"
       ],
       "eventUri": null,
       "summary": "Xpeng will deploy its X-Energy megawatt chargers, which pair battery storage with high-power charging, in Germany and Australia within three months after a first site in Hong Kong. Lead with the megawatt figure and the storage trick: buffering lets a weak grid connection deliver fast charges. The structural point is a Chinese carmaker exporting charging infrastructure, not only cars, into markets that put tariffs on its EVs."
-    },
-    {
-      "id": "spain-election-sanchez-concedes-pp-vox-majority",
-      "label": "Trump: Left-wing Sanchez's defeat in Spanish election is 'great news'",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-spain-election-sanchez-concedes-pp-vox-majority"
-      ],
-      "eventUri": "spa-4435011",
-      "summary": "The result, not the campaign: Pedro Sánchez has conceded after the People's Party and Vox together won the Congress of Deputies in Sunday's snap election. Lead with the seat count and whether the PP can govern without Vox, then what a PP-Vox government means for Spain's stance on Gaza and Palestine recognition, migration and housing. Trump's cheer from Washington is a line, not the story. Dateline Madrid."
-    },
-    {
-      "id": "saudi-coalition-houthis-un-plan-air-support-yemen",
-      "label": "'War can end tomorrow': Saudi-led coalition urges Houthis to join UN plan",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-saudi-coalition-houthis-un-plan-air-support-yemen"
-      ],
-      "eventUri": "eng-12230948",
-      "summary": "New since the Houthi threats to Jeddah and Ras Isa: the Saudi-led coalition now pairs an offer (join the UN plan and the war ends) with escalation, pledging close air support to Yemeni government units on the ground. The Houthis say they downed a ninth Saudi ScanEagle drone over al-Jawf (Iran's Mehr, citing spokesman Saree; label it). Lead with the carrot-and-stick and who pays: Yemen's civilians, already in the world's longest-running hunger crisis. Dateline Aden."
-    },
-    {
-      "id": "bosnia-expels-iranian-diplomats-espionage",
-      "label": "Bosnia and Herzegovina expels four Iran nationals over suspected espionage",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-bosnia-expels-iranian-diplomats-espionage"
-      ],
-      "eventUri": "hrv-956422",
-      "summary": "Sarajevo expelled four Iranians, three of them accredited diplomats, over suspected espionage. Bosnia, a Muslim-plurality state where Iran built influence during the 1990s war, is now cutting it back. Say what the spying allegedly targeted, who in Bosnia's split presidency pushed the expulsion, and how this fits Europe's wider expulsions of Iranian diplomats during the war."
-    },
-    {
-      "id": "tata-sons-board-ipo-rbi-listing-rule",
-      "label": "Tata Sons IPO hangs in balance as board holds crunch meeting",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-tata-sons-board-ipo-rbi-listing-rule"
-      ],
-      "eventUri": "eng-12226179",
-      "summary": "The board of India's largest conglomerate meets today on whether Tata Sons lists. The mechanism: RBI rules for upper-layer non-bank lenders (NBFC-UL) force a listing unless Tata restructures, and the RBI's 3-month deadline for a roadmap is running. Noel Tata's Tata Trusts, which control the group, oppose listing and Chandrasekaran's reappointment, and the Bombay High Court is involved. Lead with what is at stake: control of a group worth hundreds of billions passing from trusts to public shareholders."
-    },
-    {
-      "id": "pakistan-gold-demand-falls-gold-price-third-monthly-decline",
-      "label": "Dwindling demand shrinking gold market",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-pakistan-gold-demand-falls-gold-price-third-monthly-decline"
-      ],
-      "eventUri": "eng-12223209",
-      "summary": "Gold is heading for a third straight monthly fall, pushed down by a strong dollar and a Fed that markets expect to raise rates. In Pakistan, where gold is household savings and dowry, the fall has not brought buyers: traders report demand contracting since 24-karat broke Rs500,000 a tola in January. Lead with that paradox and who it lands on: families whose savings are in gold, and jewellers. The series is gold."
-    },
-    {
-      "id": "rbi-rate-decision-rupee-brent-crude-fed-hike",
-      "label": "Indian rupee awaits RBI rate call as oil prices, foreign flows stay in focus",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-rbi-rate-decision-rupee-brent-crude-fed-hike"
-      ],
-      "eventUri": "eng-12231570",
-      "summary": "The Reserve Bank of India's rate decision this week has to balance two pressures from abroad: Brent crude kept high by the Iran war and the Hormuz closure, which India imports for most of its oil, and a Fed now expected to hike, which pulls foreign money out of Indian bonds. Lead with the squeeze on the rupee and on the RBI, not the weekly 0.3% move. The series are Brent crude and the Indian rupee."
-    },
-    {
-      "id": "pakistani-astronaut-zeeshan-ali-returns-tiangong-experiments",
-      "label": "Pakistani astronaut returns from China's space station",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-pakistani-astronaut-zeeshan-ali-returns-tiangong-experiments"
-      ],
-      "eventUri": "eng-12232286",
-      "summary": "This follows our 11-24 and 11-25 coverage of the launch and docking. New today: Muhammad Zeeshan Ali, the first foreign astronaut to visit Tiangong, has landed in Inner Mongolia. Lead with what he did up there, the experiments the Express Tribune reports he completed, and what the mission makes Pakistan: China's first partner in human spaceflight, while the ISS's partners are winding it down."
-    },
-    {
-      "id": "spore-biosignatures-ice-grains-enceladus-europa-flyby",
-      "label": "Biosignatures of resilient spores could be detected in ice grains ejected from icy ocean worlds - npj Space Exploration",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-spore-biosignatures-ice-grains-enceladus-europa-flyby"
-      ],
-      "eventUri": null,
-      "summary": "Enceladus and Europa vent ice grains into space from their subsurface oceans. This study finds that the chemical signatures of hardy bacterial spores, such as peptidoglycan, would survive being fired into a spacecraft's detector at high speed and could be read there. Lead with what that means: a flyby like Europa Clipper's could detect life without landing. Say what was tested in the lab and what was not."
-    },
-    {
-      "id": "wuxi-edge-ai-chip-startup-yingwei-billion-yuan-state-funding",
-      "label": "超10亿元！无锡端侧AI芯片公司获新融资",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-wuxi-edge-ai-chip-startup-yingwei-billion-yuan-state-funding"
-      ],
-      "eventUri": null,
-      "summary": "Inside view of China's chip push: Wuxi-based Yingwei Innovation, founded in October 2024 by a former DJI, SenseTime and Nvidia chip lead, raised over 1 billion yuan in a C round led by state investor China Chengtong, its third round this year and over 3 billion yuan in total. It says it has shipped tens of millions of on-device AI chips in 2026, into phones, smart glasses and robots. Lead with the speed and the state capital behind it, while US export rules squeeze China's access to Nvidia."
-    },
-    {
-      "id": "china-ai-six-tigers-three-years-leaders-laggards",
-      "label": "“AI六小虎”三年考，谁在领跑？谁在掉队的路上？",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-china-ai-six-tigers-three-years-leaders-laggards"
-      ],
-      "eventUri": null,
-      "summary": "Three years in, the Chinese tech press scores the 'six little tigers' of Chinese AI (Zhipu, Moonshot, MiniMax, Baichuan, StepFun, 01.AI): which have listed or found revenue and which are falling behind the big platforms. Lead with the split and its cause, funding and compute against the reach of ByteDance, Alibaba and Tencent, giving the reader the mainland view of who is left standing."
-    },
-    {
-      "id": "china-ai-shopping-agents-order-errors",
-      "label": "大厂争抢AI购物入口，先被订单泼了一盆冷水",
-      "firstSeen": "2026-11-30T05:04:42.415Z",
-      "lastCovered": "2026-11-30T05:04:42.415Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-china-ai-shopping-agents-order-errors"
-      ],
-      "eventUri": null,
-      "summary": "China's tech giants are racing to put AI agents in charge of shopping, but the orders show the agents getting purchases wrong: wrong items, wrong amounts, money spent unclearly. Lead with the concrete failures and who bears the loss when an agent buys the wrong thing, the shopper or the platform, a question every agentic-commerce launch, Chinese or Western, has to answer."
     }
   ]
 }
