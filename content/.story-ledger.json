@@ -2,13 +2,193 @@
   "version": 1,
   "stories": [
     {
+      "id": "israel-first-palestinian-prisoner-death-row-facility",
+      "label": "Chuck Schumer will be next Senate majority leader; Israel transfers first Palestinian prisoner to new death row facility; U.S. kills six in Caribbean boat strike",
+      "firstSeen": "2026-12-01T18:08:25.098Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 2,
+      "category": "politics",
+      "importance": 6,
+      "arc": "developing",
+      "articles": [
+        "2026-12-01-israel-first-palestinian-prisoner-death-row-facility"
+      ],
+      "eventUri": null,
+      "summary": "Write only the Israel item from this daily roundup: Israel has transferred the first Palestinian prisoner to a new death-row facility. Lead with who the prisoner is and the facility; the mechanism is the death-penalty law for Palestinians convicted of killing Israelis moving from statute to execution infrastructure, a penalty that applies to Palestinians and not to Israeli settlers who kill Palestinians. Ignore the Schumer and Caribbean items (the boat strike runs as its own story)."
+    },
+    {
+      "id": "lebanon-hezbollah-judicial-council-airport-road-soldier-killed",
+      "label": "Lebanese soldier dies after vehicle runs him over on airport road",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-lebanon-hezbollah-judicial-council-airport-road-soldier-killed"
+      ],
+      "eventUri": "spa-4440002",
+      "summary": "The Lebanese cabinet sent a case against Hezbollah to the Judicial Council, the court for crimes against state security. Hezbollah's ministers walked out, supporters blocked Beirut's airport road, and a soldier was run over and killed while the army cleared it. Lead with the referral and the death: the state is testing whether it can put Hezbollah before its own courts while Israel still strikes the south, and the army is caught in the middle. Name what the case alleges, as the sources give it."
+    },
+    {
+      "id": "trump-lifts-azerbaijan-aid-restrictions-no-iran-agreement",
+      "label": "Trump on Iran war: 'We don't think we need an agreement any longer'",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-trump-lifts-azerbaijan-aid-restrictions-no-iran-agreement"
+      ],
+      "eventUri": "eng-12235246",
+      "summary": "Meeting Ilham Aliyev, Trump said the US is 'not looking for an agreement in any way, shape or form' with Iran, and signed away the 35-year-old restrictions on US aid to Azerbaijan (the Section 907 limits Congress imposed over the Karabakh blockade). Dateline Baku: the story is that Iran's northern neighbour, which borders it and hosts Israeli-linked arms ties, is being drawn into the US camp as Washington drops diplomacy with Tehran. Name what the lifted restrictions covered and what Azerbaijan gets."
+    },
+    {
+      "id": "los-angeles-el-nino-storm-flooding-evacuations-burn-scars",
+      "label": "'Rare' El Nino-charged storm hammers Southern California, including Los Angeles",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-los-angeles-el-nino-storm-flooding-evacuations-burn-scars"
+      ],
+      "eventUri": "spa-4438964",
+      "summary": "Forecasters called the flood threat to Los Angeles 'catastrophic' and 'rare': schools shut, evacuation orders went out for hillsides burned in the 2025 fires, where debris flows are the danger. Lead with who is ordered out and why burn scars turn rain into mudflows; tie it to the super El Niño now forming, which drove floods in Peru and Ecuador last week. A disaster, filed as politics, not science."
+    },
+    {
+      "id": "anthropic-lattice-encryption-paper-published-impractical-bitcoin",
+      "label": "Bitcoin reclaims $60,000 and ZEC jumps 10% after Anthropic's encryption findings",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-anthropic-lattice-encryption-paper-published-impractical-bitcoin"
+      ],
+      "eventUri": "eng-12231682",
+      "summary": "New since our 11-29 and 11-30 stories: the AI-assisted paper attacking lattice-based post-quantum encryption is now published, and cryptographers who read it call the algorithm wildly impractical. Lead with what the paper actually shows and the gap between it and the weekend's panic; the mechanism is that lattices underpin the post-quantum standards governments are migrating to, while hash-based schemes (Bitcoin's bet) are untouched. Bitcoin climbing back above $60,000 and Zcash up 10% are the market's verdict."
+    },
+    {
+      "id": "phala-phala-burglary-ramaphosa-thief-jailed-10-years",
+      "label": "'Disrespect to the first citizen': Phala Phala burglary mastermind jailed for 10 years",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-phala-phala-burglary-ramaphosa-thief-jailed-10-years"
+      ],
+      "eventUri": "eng-12237297",
+      "summary": "Imanuwela David got 10 years for stealing $580,000 in cash hidden in a sofa on President Cyril Ramaphosa's Phala Phala farm. The accountability gap is the lead: the thief is jailed, while why a sitting president kept that much undeclared foreign currency on a game farm was never answered in court. Recall the 2022 parliamentary panel that found a prima facie case and the ANC vote that buried it."
+    },
+    {
+      "id": "schumer-beats-van-hollen-senate-leader-iran-war-funding",
+      "label": "Pro-Israel Schumer bests Van Hollen in Majority Leader race",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-schumer-beats-van-hollen-senate-leader-iran-war-funding"
+      ],
+      "eventUri": null,
+      "summary": "After a wave election, Senate Democrats re-elected Chuck Schumer 38-12 over Chris Van Hollen, whose challenge was a referendum on Israel and on defunding the Iran war. Lead with the vote and what it decides next: the 11 December funding deadline, where Democrats can cut off war money or pass a stopgap to March, and an NDAA that deepens US-Israel military and intelligence integration. Note that most Democratic voters now view Israel unfavourably (Mondoweiss). The vote itself is public record; attribute characterisations to the outlets."
+    },
+    {
+      "id": "macron-warns-trump-french-election-le-pen",
+      "label": "Macron tells Trump: Don't interfere in French election",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-macron-warns-trump-french-election-le-pen"
+      ],
+      "eventUri": "eng-12235023",
+      "summary": "Macron told Trump, in a Politico interview, that France is owed respect and warned him off next year's presidential election, after Trump praised Marine Le Pen. Lead with the open clash between allies; the mechanism is a US administration now openly backing Europe's far right, weeks after PP and Vox won Spain. Who is running for the National Rally, given Le Pen's ban from office, is worth one line."
+    },
+    {
+      "id": "petrobras-sao-paulo-pipeline-residents-city-challenge",
+      "label": "“Xô oleoduto”: moradores e Prefeitura questionam projeto da Petrobras em São Paulo",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-petrobras-sao-paulo-pipeline-residents-city-challenge"
+      ],
+      "eventUri": null,
+      "summary": "A Petrobras pipeline would cut through 13 municipalities in São Paulo state, and residents and São Paulo city's own environment department are challenging its route through protected areas. Lead with who stands in the way and what is at stake (springs, Atlantic Forest reserves); the mechanism is a state oil company's licensing process outrunning local governments. Give the pipeline's length, capacity and purpose from the source."
+    },
+    {
+      "id": "microwave-cement-clinker-seconds-kiln-emissions",
+      "label": "Making cement in seconds just needs a really big microwave",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-microwave-cement-clinker-seconds-kiln-emissions"
+      ],
+      "eventUri": null,
+      "summary": "Researchers made cement clinker in seconds with microwave heating instead of a rotary kiln burning fossil fuel at 1,450°C for hours. Lead with the seconds-versus-hours contrast; the stakes are that cement makes roughly 8% of global CO2, and the kiln's fuel is the part that electricity could replace (the limestone's own CO2 remains). Name the team, the journal and how far this is from industrial scale."
+    },
+    {
+      "id": "xerox-printer-qr-codes-hijacked-uk",
+      "label": "Xerox printers' QR codes send UK users to Chinese porn",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-xerox-printer-qr-codes-hijacked-uk"
+      ],
+      "eventUri": "eng-12238433",
+      "summary": "QR stickers on Xerox printers across the UK, meant to open a support page, began sending users to Chinese-language pornography; Xerox is printing new stickers. Lead with the mechanism: a physical code is permanent but the domain it points to is not, so once a link lapses whoever takes it over owns every sticker. That is the same hole phishing uses on parking meters."
+    },
+    {
+      "id": "faa-ground-stop-router-installation-16000-cancellations",
+      "label": "FAA chief tells US lawmakers ground stop caused by bad installation",
+      "firstSeen": "2026-12-01T22:06:43.052Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-01-faa-ground-stop-router-installation-16000-cancellations"
+      ],
+      "eventUri": "eng-12235620",
+      "summary": "The FAA told Congress that November's nationwide ground stop, which cancelled more than 16,000 flights, came from a flawed telecom fibre line and a 'bad' router installation that flooded its own network, a self-inflicted denial of service. Lead with how small the fault was against how much it stopped; the mechanism is an air-traffic network with no isolation between a contractor's (L3Harris) upgrade and live operations. Who pays and what changes next."
+    },
+    {
       "id": "settlers-burn-west-bank-churches-taybeh-aboud",
       "label": "Israeli settler attacks on West Bank churches spark outcry",
       "firstSeen": "2026-12-01T18:08:25.098Z",
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-settlers-burn-west-bank-churches-taybeh-aboud"
@@ -23,7 +203,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-india-lok-sabha-passes-delimitation-bill-two-thirds"
@@ -38,7 +218,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-trump-turkey-give-up-s400-f35"
@@ -53,7 +233,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-us-caribbean-boat-strike-six-killed-246-total"
@@ -62,28 +242,13 @@
       "summary": "A US strike on a boat it accuses of smuggling drugs killed six people in the Caribbean on Monday, bringing the death toll of these strikes since September 2025 to at least 246. Lead with the running total: 246 people killed without arrest, charge or trial, on the US military's word alone that they were smugglers. Name who has been identified and what legal basis Washington cites. Datelined Caribbean Sea, not the US."
     },
     {
-      "id": "israel-first-palestinian-prisoner-death-row-facility",
-      "label": "Chuck Schumer will be next Senate majority leader; Israel transfers first Palestinian prisoner to new death row facility; U.S. kills six in Caribbean boat strike",
-      "firstSeen": "2026-12-01T18:08:25.098Z",
-      "lastCovered": "2026-12-01T18:08:25.098Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 6,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-01-israel-first-palestinian-prisoner-death-row-facility"
-      ],
-      "eventUri": null,
-      "summary": "Write only the Israel item from this daily roundup: Israel has transferred the first Palestinian prisoner to a new death-row facility. Lead with who the prisoner is and the facility; the mechanism is the death-penalty law for Palestinians convicted of killing Israelis moving from statute to execution infrastructure, a penalty that applies to Palestinians and not to Israeli settlers who kill Palestinians. Ignore the Schumer and Caribbean items (the boat strike runs as its own story)."
-    },
-    {
       "id": "kyrgyzstan-activist-kurenov-held-past-legal-detention-limit",
       "label": "Более 50 дней назад Тилекмата Куренова должны были освободить из СИЗО. Но он все еще там — адвокат",
       "firstSeen": "2026-12-01T18:08:25.098Z",
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-kyrgyzstan-activist-kurenov-held-past-legal-detention-limit"
@@ -98,7 +263,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-ecb-buch-euro-zone-banks-iran-war-oil-shock-lag"
@@ -113,7 +278,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-china-asean-free-trade-area-3-0-enters-force"
@@ -128,7 +293,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-syria-daraa-groundwater-unlicensed-wells-farmers"
@@ -143,7 +308,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-cisa-agentic-offensive-frameworks-artex-cairn-attacks"
@@ -158,7 +323,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-eu-kids-act-age-verification-veale-paper-risks"
@@ -173,7 +338,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-baidu-open-source-unlimited-svg-vector-model"
@@ -188,7 +353,7 @@
       "lastCovered": "2026-12-01T18:08:25.098Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-01-dodo-de-extinction-ai-genome-research"
@@ -203,7 +368,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-un-inquiry-israel-war-crimes-lebanon"
@@ -218,7 +383,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-yemen-aden-african-migrants-stranded"
@@ -233,7 +398,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-hiv-infections-rise-donor-funding-cuts"
@@ -248,7 +413,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-ford-ends-cologne-car-production-germany"
@@ -263,7 +428,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nevis-bitcoin-enclave-bars-banks"
@@ -278,7 +443,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-climate-change-super-el-nino-attribution"
@@ -293,7 +458,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-jwst-little-red-dot-fast-wind"
@@ -308,7 +473,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-autistici-inventati-us-sanctions-europe"
@@ -323,7 +488,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-car-software-updates-planned-obsolescence"
@@ -338,7 +503,7 @@
       "lastCovered": "2026-12-01T14:02:53.714Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-01-agibot-funding-state-ai-fund-humanoid"
@@ -353,7 +518,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-hormuz-tankers-strike-mines-irgc-unauthorised-route"
@@ -368,7 +533,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-saudi-opec-not-breaking-up-capacity-review-delay"
@@ -383,7 +548,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-dangote-refinery-listing-ngx-suspends-price-limit"
@@ -398,7 +563,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-ebola-drc-6000-deaths-bundibugyo-trials"
@@ -413,7 +578,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-brazil-alckmin-public-security-ministry-organized-crime"
@@ -428,7 +593,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-pakistan-afghan-students-lahore-high-court-residence"
@@ -443,7 +608,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-syrian-refugees-lebanon-unhcr-hospital-coverage-cut"
@@ -458,7 +623,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-canada-government-websites-offline-ai-cyberattacks"
@@ -473,7 +638,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-azerbaijan-political-prisoners-spouses-windows-spyware"
@@ -488,7 +653,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-huawei-cloud-ascend-950-overseas-ai-compute"
@@ -503,7 +668,7 @@
       "lastCovered": "2026-12-01T10:03:57.755Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-01-south-africa-student-teachers-maths-primted-study"
@@ -518,7 +683,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nvidia-chip-location-tracking-export-controls-huang"
@@ -533,7 +698,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-us-advisory-china-investment-climate-deterioration"
@@ -548,7 +713,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-gold-reserve-citgo-bid-elliott-venezuela"
@@ -563,7 +728,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nine-nations-sign-global-defence-bank-charter"
@@ -578,7 +743,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-imamoglu-belgian-degree-presidential-candidacy"
@@ -593,7 +758,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-bennett-uae-visit-israel-unity-government"
@@ -608,7 +773,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-judge-halts-nidal-hasan-military-execution"
@@ -623,7 +788,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-nigeria-inec-result-verification-form-2027-election"
@@ -638,7 +803,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-swat-mingora-ancient-uddiyana-city-stadium-excavation"
@@ -653,7 +818,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-sany-autonomous-excavators-mining-trucks-ai"
@@ -668,7 +833,7 @@
       "lastCovered": "2026-12-01T05:04:43.602Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-01-chinese-plug-in-hybrids-japan-carmakers-global-markets"
@@ -677,13 +842,29 @@
       "summary": "Chinese plug-in hybrids are taking share in the markets Japanese carmakers have long owned, from Southeast Asia to the Middle East and Latin America, as Toyota's conventional hybrids lose their growth. Lead with the export and market-share figures the piece gives for specific countries. The mechanism is the technology: a plug-in hybrid with a large battery and a cheap range-extender engine suits places with weak charging networks, where pure EVs stall. A mainland view of the industrial shift. Dateline Beijing."
     },
     {
+      "id": "ultramob-government-spyware-apple-app-store",
+      "label": "Government Malware Was Just Sitting on the Apple App Store for Months",
+      "firstSeen": "2026-11-30T18:06:12.799Z",
+      "lastCovered": "2026-12-01T22:06:43.052Z",
+      "coverageCount": 2,
+      "category": "tech",
+      "importance": 1,
+      "arc": "developing",
+      "articles": [
+        "2026-11-30-ultramob-government-spyware-apple-app-store",
+        "2026-12-01-vk-app-store-disguised-dog-owners-app-sanctions"
+      ],
+      "eventUri": null,
+      "summary": "Researchers found 'UltraMob', government spyware that could switch on a phone's microphone, track location and read some WhatsApp chats, sitting in Apple's App Store for months. Lead with Apple's review failing: the walled garden that is the selling point let a state surveillance tool through. Name the government and the targets if the reporting does; explain how it passed review. Dateline where the operator is identified, not Cupertino by default."
+    },
+    {
       "id": "morocco-kosovo-albania-join-gaza-stabilization-force",
       "label": "A Gaza force, but what mission?",
       "firstSeen": "2026-11-30T22:05:06.473Z",
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-morocco-kosovo-albania-join-gaza-stabilization-force"
@@ -698,7 +879,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-merz-warns-ukraine-strikes-russian-ships-baltic-libya"
@@ -713,7 +894,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-south-africa-halaal-tiktok-anti-muslim-campaign"
@@ -728,7 +909,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-brasilia-indigenous-homes-demolished-terracap-land"
@@ -743,7 +924,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-fcc-carr-defies-abc-ruling-broadcasters"
@@ -758,7 +939,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-spain-pp-vox-government-energy-nuclear-renewables"
@@ -773,7 +954,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-black-friday-record-online-spending-fed-hike"
@@ -788,7 +969,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-google-search-history-ai-training-opt-out-reversal"
@@ -803,7 +984,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-telecom-modem-lidar-reads-materials-polarisation"
@@ -818,7 +999,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-chinese-trimaran-warship-satellite-imagery-shanghai"
@@ -833,7 +1014,7 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-ai-riemann-hypothesis-lattice-cryptography-anthropic"
@@ -848,254 +1029,13 @@
       "lastCovered": "2026-11-30T22:05:06.473Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-11-30-tuna-fishing-archaeology-pnas-baseline"
       ],
       "eventUri": null,
       "summary": "A PNAS study assembles the first global record of tuna and billfish fishing across thousands of years from bones, art and historical records. Lead with what the deep baseline shows that modern stock data cannot: how large and widespread these predators once were, and so how far today's 'healthy' stocks have shifted. Name the fisheries in the Mediterranean, Indian Ocean and Pacific that the record covers."
-    },
-    {
-      "id": "sarkozy-guilty-appeal-libya-gaddafi-funding",
-      "label": "Sarkozy Found Guilty on Appeal in Libya Funding Scandal",
-      "firstSeen": "2026-11-30T14:06:28.049Z",
-      "lastCovered": "2026-12-01T14:02:53.714Z",
-      "coverageCount": 2,
-      "category": "politics",
-      "importance": 1,
-      "arc": "developing",
-      "articles": [
-        "2026-11-30-sarkozy-guilty-appeal-libya-gaddafi-funding",
-        "2026-12-01-sarkozy-appeal-five-years-libya-financing"
-      ],
-      "eventUri": "fra-1369543",
-      "summary": "The Paris Court of Appeal upheld the criminal-conspiracy conviction of a former French president for seeking campaign money from Gaddafi's Libya for his 2007 run — the same Sarkozy who led the 2011 NATO war that ended Gaddafi's rule. Lead with the confirmed verdict and what sentence now hangs on it; the mechanism is a foreign dictator's cash buying access to the Élysée, and the accountability is that it took nearly two decades. Note that Libyans, who bore the war, are absent from the French legal story."
-    },
-    {
-      "id": "netanyahu-iran-strike-us-support-eisenkot-refuses",
-      "label": "Netanyahu Tried To Rope In Rival For Iran Attack, Eisenkot Said No",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-netanyahu-iran-strike-us-support-eisenkot-refuses"
-      ],
-      "eventUri": "eng-12233228",
-      "summary": "New development on the unity-government arc (covered 11-29): US officials say Netanyahu backed off striking Iran this week after failing to get US support, and tried to bring Eisenkot into a unity government to share the decision; Eisenkot refused. Lead with the aborted strike: a caretaker prime minister weighing a new war on Iran while his coalition collapses, and Washington as the brake. Then the rotation plan's legal hurdles. Dateline Jerusalem."
-    },
-    {
-      "id": "iran-starlink-lawful-spoils-drone-strikes-us-bases",
-      "label": "Iran says seized Starlink equipment is 'lawful spoils,' doesn't address reported use in strikes on US bases",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-iran-starlink-lawful-spoils-drone-strikes-us-bases"
-      ],
-      "eventUri": "fra-1369458",
-      "summary": "Starlink terminals the US smuggled into Iran to help protesters get online are, per a Washington Post report, now helping Iran guide drones at US bases; Tehran's foreign ministry calls them 'lawful spoils'. Lead with the boomerang: dual-use tech handed out as a tool of regime pressure became a battlefield asset for the regime. Mechanism: why satellite internet cannot tell a dissident from a drone operator, and what SpaceX can and cannot geofence. Dateline Tehran."
-    },
-    {
-      "id": "rima-hassan-mep-suspended-sentence-apology-terrorism",
-      "label": "France: Rima Hassan sentenced to six-month suspended prison term over 'apology for terrorism'",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-rima-hassan-mep-suspended-sentence-apology-terrorism"
-      ],
-      "eventUri": "fra-1369692",
-      "summary": "A French court gave Rima Hassan, a sitting French-Palestinian MEP, a six-month suspended sentence for 'apology for terrorism' over an X post sharing an article about Kozo Okamoto. Lead with the precedent: an elected member of the European Parliament convicted for a social-media share about Palestine. Explain the 2014 offence, how widely France has used it against pro-Palestinian speech since October 2023, and whether she appeals. Dateline Paris."
-    },
-    {
-      "id": "trier-christmas-market-shut-jordanian-student-arrested",
-      "label": "Germany: Trier shuts Christmas market over security threat",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-trier-christmas-market-shut-jordanian-student-arrested"
-      ],
-      "eventUri": "deu-2204786",
-      "summary": "Trier shut its Christmas market, offices and monuments while police hunted a suspect; a Jordanian student has since been arrested over the alleged threat. Report only what police have confirmed — the evidence, the charge, whether an attack plan existed — and avoid amplifying unverified 'Islamist' labels. Give the context: a year after Germany's market attacks, how the state reacts to a threat, and what it means for Muslim students and residents in Germany. Dateline Trier."
-    },
-    {
-      "id": "bolivia-dea-return-record-coca-cultivation",
-      "label": "Bolivia’s Renewed DEA Ties Unlikely to Curb Drug Trafficking",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-bolivia-dea-return-record-coca-cultivation"
-      ],
-      "eventUri": null,
-      "summary": "Bolivia has let the US DEA back in, 18 years after Evo Morales expelled it, and made major arrests — yet coca cultivation is at a record and criminal networks keep expanding. Lead with that contradiction: a sovereignty reversal that buys Washington's favour without touching the trade. Mechanism: why arrests of traffickers do not shrink coca acreage, and who in the Chapare bears the enforcement. Dateline La Paz."
-    },
-    {
-      "id": "amazon-lobbied-brazil-big-tech-bill-rapporteur",
-      "label": "PL das big techs: Amazon pressionou relator de projeto que regula mercados digitais",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-amazon-lobbied-brazil-big-tech-bill-rapporteur"
-      ],
-      "eventUri": null,
-      "summary": "Agência Pública reports Amazon lobbied the rapporteur of Brazil's big-tech bill, which would create a Digital Markets Superintendency inside the competition regulator CADE. Lead with who was pressed and what Amazon wanted changed. Mechanism: Brazil is copying the EU's gatekeeper model for the largest market in Latin America, and the platforms are fighting it at the drafting stage, where the public does not see. Dateline Brasília."
-    },
-    {
-      "id": "iraq-weighs-opec-suspension-capacity-review-brent",
-      "label": "Iraq has no plans to leave OPEC -- ministry",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-iraq-weighs-opec-suspension-capacity-review-brent"
-      ],
-      "eventUri": "eng-12230401",
-      "summary": "Iraq, a founding member and OPEC's second-largest producer, is considering suspending its membership after a clash over the capacity review that sets future quotas — a senior official says Baghdad will no longer hold its expansion 'hostage to Saudi opposition' — while the oil ministry publicly denies plans to leave. Lead with the capacity fight: quotas are set from capacity estimates, so the review decides who may grow. Distinct from the Venezuela/US pressure story (11-29). Chart Brent crude. Dateline Baghdad."
-    },
-    {
-      "id": "ypf-eni-adnoc-argentina-lng-final-investment",
-      "label": "Argentina's YPF Moves Ahead With $24 Billion LNG Plant",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-ypf-eni-adnoc-argentina-lng-final-investment"
-      ],
-      "eventUri": "spa-4437574",
-      "summary": "YPF, Eni and ADNOC's XRG took the final investment decision on a $24 billion LNG export project fed by Vaca Muerta shale — one of the largest energy investments in Latin American history. Lead with who is paying: an Emirati state oil company backing Milei's Argentina. Mechanism: floating liquefaction turns stranded Patagonian gas into exports and dollars, and what it means for the peso and for global natural gas supply as Gulf LNG is disrupted. Chart natural gas. Dateline Buenos Aires."
-    },
-    {
-      "id": "stablecoins-latin-america-remittances-dollarisation",
-      "label": "Stablecoins quietly power everyday payments and remittances across Latin America",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-stablecoins-latin-america-remittances-dollarisation"
-      ],
-      "eventUri": null,
-      "summary": "Millions of Latin Americans now save in and receive remittances through dollar stablecoins, often without knowing crypto is underneath, and exchanges like OKX are building savings and card products rather than trading. Lead with the dollarisation by the back door: in Venezuela and Argentina, a private token is doing what central banks cannot. Mechanism: who issues the dollars, who holds the reserves, and what the users risk if an issuer fails. Dateline Caracas or Buenos Aires, wherever the reporting is grounded."
-    },
-    {
-      "id": "anthropic-delays-training-14-day-self-improvement-limit",
-      "label": "Anthropic delays AI model training to address safety, \"self improvement\" concerns",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-anthropic-delays-training-14-day-self-improvement-limit"
-      ],
-      "eventUri": "eng-12233746",
-      "summary": "Anthropic says it is delaying training of its next frontier model and imposing a 14-day waiting period as a 'speed limit' on AI self-improvement. Lead with the 14 days: what exactly must wait, and who checks. The structural question: a voluntary brake by one lab in a race with OpenAI, Google and Chinese labs, with no regulator able to require it — does unilateral restraint hold? Dateline San Francisco."
-    },
-    {
-      "id": "ultramob-government-spyware-apple-app-store",
-      "label": "Government Malware Was Just Sitting on the Apple App Store for Months",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-ultramob-government-spyware-apple-app-store"
-      ],
-      "eventUri": null,
-      "summary": "Researchers found 'UltraMob', government spyware that could switch on a phone's microphone, track location and read some WhatsApp chats, sitting in Apple's App Store for months. Lead with Apple's review failing: the walled garden that is the selling point let a state surveillance tool through. Name the government and the targets if the reporting does; explain how it passed review. Dateline where the operator is identified, not Cupertino by default."
-    },
-    {
-      "id": "meituan-bytedance-doubao-ai-agent-commerce-fight",
-      "label": "美团与字节豆包必有一战",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-meituan-bytedance-doubao-ai-agent-commerce-fight"
-      ],
-      "eventUri": null,
-      "summary": "A Chinese view of the next platform war: after the food-delivery price war, Meituan and ByteDance's Doubao assistant are heading for a fight inside the AI chat box, where an agent that books and orders decides which merchant gets the sale. Lead with what is at stake — who owns the customer when an assistant does the shopping — and report the concrete moves each side has made, not the predictions. Dateline Beijing."
-    },
-    {
-      "id": "kepler-430m-sovereign-space-network-demand",
-      "label": "Kepler Raises $430M Series D as Sovereign Demand Grows",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-kepler-430m-sovereign-space-network-demand"
-      ],
-      "eventUri": null,
-      "summary": "Toronto's Kepler raised $430 million, taking it past $650 million, on demand from governments that want their own space data relay rather than renting Starlink's. Lead with the sovereign buyers: after Starlink's wartime use and switch-offs, states are paying for orbital infrastructure they control. Name the customers if reported. Dateline Toronto."
-    },
-    {
-      "id": "ship-fuel-emissions-toxicity-port-cities-study",
-      "label": "Omics-integrated analysis reveals chemical composition-dependent cellular toxicity of maritime fuel emissions in Global Port Cities - Communications Medicine",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-ship-fuel-emissions-toxicity-port-cities-study"
-      ],
-      "eventUri": null,
-      "summary": "A Communications Medicine study finds the toxicity of ship-fuel exhaust to human cells depends on the fuel's chemistry, not just the quantity of particles — so the low-sulphur fuel switch may not make port air safe. Lead with the finding for the millions living beside ports from Karachi to Jeddah to Lagos; explain what the cell and omics measurements show and what they cannot prove about people. Dateline at the study's lead institution."
-    },
-    {
-      "id": "black-hole-singularity-unreachable-quantum-probes",
-      "label": "A black hole's singularity may lie forever out of reach for certain quantum probes",
-      "firstSeen": "2026-11-30T18:06:12.799Z",
-      "lastCovered": "2026-11-30T18:06:12.799Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-11-30-black-hole-singularity-unreachable-quantum-probes"
-      ],
-      "eventUri": null,
-      "summary": "Physicists report that certain quantum probes can never reach a black hole's singularity — a result that bears on whether the singularity is a real object or a sign general relativity breaks down. Lead with the claim in plain words and what kind of probe is ruled out; say which journal and team, and that it is a theoretical result, not an observation."
     }
   ]
 }
