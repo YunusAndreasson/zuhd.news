@@ -1,91 +1,5 @@
 [
   {
-    "timestamp": "2026-11-10T10:15:12.380Z",
-    "candidateCount": 9,
-    "candidates": [
-      {
-        "slug": "2026-11-10-france-summons-iran-envoy-eu-sanctions-freezer-cyberattack",
-        "title": "France Summons Iran Envoy",
-        "category": "politics",
-        "eventCoverage": 566,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-knesset-sworn-in-netanyahu-caretaker-powers-eisenkot",
-        "title": "Caretaker Netanyahu Keeps Command",
-        "category": "politics",
-        "eventCoverage": 380,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-us-aircraft-leave-raf-mildenhall-iran-threat",
-        "title": "US Leaves Second UK Base",
-        "category": "politics",
-        "eventCoverage": 86,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-macau-first-national-security-conviction-au-kam-san",
-        "title": "Macau Jails Au Kam San",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-singapore-gold-vault-central-banks-bullion-hub",
-        "title": "Singapore Opens Gold Vault",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-adnoc-gas-new-export-routes-hormuz-lng",
-        "title": "ADNOC Gas Eyes New Routes",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-china-yuan-africa-infrastructure-payments-cips",
-        "title": "Yuan Reaches African Projects",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-adaspace-orbital-ai-computing-hong-kong-ipo",
-        "title": "Adaspace Rents Orbital Computing",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-openeuler-agent-os-kv-cache-latency-china",
-        "title": "openEuler Rebuilds Operating System for Agents",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-10-france-summons-iran-envoy-eu-sanctions-freezer-cyberattack",
-      "title": "France Summons Iran Envoy",
-      "category": "politics",
-      "body": "[Iran](country:IR)'s Revolutionary Guards heated freezers in 700 French",
-      "eventCoverage": 566,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "France accuses Iran of hacking freezers in 700 supermarkets, prosecutors say",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-10T14:15:47.657Z",
     "candidateCount": 9,
     "candidates": [
@@ -10140,6 +10054,113 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "International HIV funding falls 18% in 2025 as infections rise, UNAIDS says",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-01T18:21:40.055Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-01-settlers-burn-west-bank-churches-taybeh-aboud",
+        "title": "Settlers Burn West Bank Churches",
+        "category": "politics",
+        "eventCoverage": 416,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-india-lok-sabha-passes-delimitation-bill-two-thirds",
+        "title": "Lok Sabha Passes Delimitation",
+        "category": "politics",
+        "eventCoverage": 264,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-trump-turkey-give-up-s400-f35",
+        "title": "Turkey to Drop S-400s",
+        "category": "politics",
+        "eventCoverage": 163,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-us-caribbean-boat-strike-six-killed-246-total",
+        "title": "US Strike Kills Six",
+        "category": "politics",
+        "eventCoverage": 146,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-kyrgyzstan-activist-kurenov-held-past-legal-detention-limit",
+        "title": "Kurenov Held Past Limit",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-ecb-buch-euro-zone-banks-iran-war-oil-shock-lag",
+        "title": "Oil Shock Hits Banks Late",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-china-asean-free-trade-area-3-0-enters-force",
+        "title": "CAFTA 3.0 Takes Effect",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-syria-daraa-groundwater-unlicensed-wells-farmers",
+        "title": "Daraa Runs Out of Water",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-cisa-agentic-offensive-frameworks-artex-cairn-attacks",
+        "title": "AI Hacking Tools Hit Agencies",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-eu-kids-act-age-verification-veale-paper-risks",
+        "title": "Researcher Faults EU Kids Act",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-baidu-open-source-unlimited-svg-vector-model",
+        "title": "Baidu Open-Sources SVG Model",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-01-dodo-de-extinction-ai-genome-research",
+        "title": "AI Targets Dodo Genome",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-01-trump-turkey-give-up-s400-f35",
+      "title": "Turkey to Drop S-400s",
+      "category": "politics",
+      "body": "Ankara confirmed Monday it will relinquish its Russian",
+      "eventCoverage": 163,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Turkey agrees to give up Russian S-400 missile systems, Trump says",
     "response": {
       "pushed": 1,
       "skipped": 0,
