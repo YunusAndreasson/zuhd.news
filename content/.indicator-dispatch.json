@@ -2296,8 +2296,44 @@
         "2026-12-02-gold-fields-raises-bid-northern-star-australia"
       ],
       "generatedAt": "2026-12-02T10:11:31.190Z"
+    },
+    "poly-b200-average-rental-price-in-january-2027-above-": {
+      "standingFingerprint": "cfa5d7425c4ae15a",
+      "recentFingerprint": "ba5d52ce594a4e2d",
+      "standing": "A Polymarket contract on whether the rental price of an Nvidia B200, a data-centre AI chip, as tracked by Ornn, ends above $9.00 in January 2027. It is a bet on how scarce AI computing power stays.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-02T14:10:25.883Z"
+    },
+    "poly-gpu-compute-futures-traded-in-the-us-by-june-30-": {
+      "standingFingerprint": "948e5ee997f078a9",
+      "recentFingerprint": "2d4be34d93f5645a",
+      "standing": "A Polymarket contract that pays out if a US exchange lists futures on GPU compute, the hourly rental price of AI chips, by June 2027. Such futures would let labs and cloud providers hedge their largest cost the way airlines hedge fuel.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-02T14:10:25.929Z"
+    },
+    "stocks:V": {
+      "standingFingerprint": "a9c6c92bbcfc280b",
+      "recentFingerprint": "4630061c572896b9",
+      "standing": "Visa runs the largest card network in the world, routing payments between the banks that issue cards and the merchants that accept them. It lends nothing itself; its fees rise and fall with how much people spend, cross-border most of all.",
+      "recent": "Hackers reached customer data at Visa, Mastercard and JPMorgan through an outside vendor, the one event of the month that touched Visa's own business. The trough in its shares came the day after the cyberattack was reported, and nothing about the company since accounts for the rest of the path.",
+      "citations": [
+        "2026-11-19-jpmorgan-visa-mastercard-vendor-breach"
+      ],
+      "generatedAt": "2026-12-02T14:10:32.947Z"
+    },
+    "stocks:MA": {
+      "standingFingerprint": "ec05260d349e0233",
+      "recentFingerprint": "f844345e2fc6b504",
+      "standing": "Mastercard runs one of the two global card networks, routing payments between a cardholder's bank and a merchant's and taking a fee on each. It lends nothing, so its revenue follows how much people spend, especially across borders.",
+      "recent": "Hackers took customer data from Mastercard, Visa and JPMorgan through a vendor the three shared, an attack made public on Nov 19, and the shares bottomed the day after. Nothing else in the input concerns Mastercard's own business.",
+      "citations": [
+        "2026-11-19-jpmorgan-visa-mastercard-vendor-breach"
+      ],
+      "generatedAt": "2026-12-02T14:10:39.596Z"
     }
   },
-  "generatedAt": "2026-12-02T10:11:31.190Z",
+  "generatedAt": "2026-12-02T14:10:39.596Z",
   "windowDays": 14
 }
