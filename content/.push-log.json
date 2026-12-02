@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-10T22:14:32.877Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-10-jordan-house-minority-leader-schumer-challenge",
-        "title": "Republicans Pick Jordan Leader",
-        "category": "politics",
-        "eventCoverage": 527,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-merz-eu-budget-veto-ukraine-aid-fico-blackmail",
-        "title": "Merz Threatens EU Budget Veto",
-        "category": "politics",
-        "eventCoverage": 363,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-bulgaria-trakia-motorway-fog-pile-ups-11-dead",
-        "title": "Bulgaria Fog Crashes Kill 11",
-        "category": "politics",
-        "eventCoverage": 330,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-us-soldier-arrested-uk-spying-russia",
-        "title": "UK Arrests US Soldier",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-matlala-madlanga-commission-strike-evidence",
-        "title": "Matlala Fights Investigator's Evidence",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-frankfurt-police-racial-profiling-phone-searches",
-        "title": "Frankfurt Police Search Phones",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-microsoft-overtakes-nvidia-market-cap-huang-probe",
-        "title": "Microsoft Briefly Passes Nvidia",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-nigeria-nnpc-gas-flaring-pledge-third-year-rise",
-        "title": "Nigeria Flaring Rises Despite Pledge",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-pakistan-chashma-5-nuclear-plant-dome-china",
-        "title": "Pakistan Domes Chashma-5 Reactor",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-10-grok-build-leak-35000-apps-exposed",
-        "title": "Grok Build Exposes 35,000 Apps",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-10-bulgaria-trakia-motorway-fog-pile-ups-11-dead",
-      "title": "Bulgaria Fog Crashes Kill 11",
-      "category": "politics",
-      "body": "11 dead across two fog pile-ups, dozens",
-      "eventCoverage": 330,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Bulgaria motorway fog pile-ups kill 11, dozens injured",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-11T05:14:17.515Z",
     "candidateCount": 10,
     "candidates": [
@@ -10175,6 +10082,106 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Warren Buffett dies at 96, leaves $157.5 billion estate to charity",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-02T10:14:48.192Z",
+    "candidateCount": 11,
+    "candidates": [
+      {
+        "slug": "2026-12-02-kim-jong-un-state-visit-china-xi-strategic-ties",
+        "title": "Kim Pledges China Ties",
+        "category": "politics",
+        "eventCoverage": 1200,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-house-passes-second-epstein-files-bill-justice-department",
+        "title": "House Forces Epstein Files",
+        "category": "politics",
+        "eventCoverage": 247,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-bab-el-mandeb-island-airfield-hangars-destroyed",
+        "title": "Perim Airfield Hangars Destroyed",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-gold-fields-raises-bid-northern-star-australia",
+        "title": "Gold Fields Raises Northern Star Bid",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-medicaid-work-rules-piggyback-contracts-no-bidding",
+        "title": "States Skip Medicaid Bidding",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-gaia-data-release-milky-way-map-black-holes",
+        "title": "Gaia Finds 23 Black Holes",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-mitochondrial-dna-turnover-evolution-inside-cells",
+        "title": "Mitochondrial DNA Turns Over Fast",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-binance-court-order-blockchain-north-korean-hackers",
+        "title": "Binance Serves Hackers On-Chain",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-china-space-based-weapon-test-pentagon",
+        "title": "China Tests Orbital Weapon",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-bytedance-seed-tts-3-1000-voices-dialects",
+        "title": "ByteDance Launches Voice Model",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-02-data-workers-united-ai-labellers-organise",
+        "title": "AI Data Workers Organise",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-02-house-passes-second-epstein-files-bill-justice-department",
+      "title": "House Forces Epstein Files",
+      "category": "politics",
+      "body": "The House voted 419-4 to compel more Epstein file",
+      "eventCoverage": 247,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "House votes 419-4 to force release of more Epstein files",
     "response": {
       "pushed": 1,
       "skipped": 0,
