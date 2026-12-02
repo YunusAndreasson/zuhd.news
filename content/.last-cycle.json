@@ -1,86 +1,89 @@
 {
-  "timestamp": "2026-12-02T05:12:24.843Z",
+  "timestamp": "2026-12-02T10:12:56.913Z",
   "articles": [
     {
-      "slug": "2026-12-02-mauritania-migrant-boat-capsizes-100-dead",
-      "title": "100 migrants die as boat sinks off Mauritania",
+      "slug": "2026-12-02-kim-jong-un-state-visit-china-xi-strategic-ties",
+      "title": "Kim Jong Un's state visit to China boosts Beijing-Pyongyang ties",
+      "category": "politics",
+      "source": "ITV Hub"
+    },
+    {
+      "slug": "2026-12-02-house-passes-second-epstein-files-bill-justice-department",
+      "title": "BBC Audio | The Documentary Podcast | Epstein's enablers in Paris",
       "category": "politics",
       "source": "The New York Times"
     },
     {
-      "slug": "2026-12-02-houthi-missile-strike-kills-60-yemeni-soldiers-saudi-border",
-      "title": "Houthi strike kills 60 Yemeni soldiers across Saudi border",
+      "slug": "2026-12-02-bab-el-mandeb-island-airfield-hangars-destroyed",
+      "title": "Hangars On Highly Strategic Red Sea Island Airfield Obliterated",
       "category": "politics",
-      "source": "Dawn"
+      "source": "The War Zone"
     },
     {
-      "slug": "2026-12-02-russia-daytime-missile-strikes-kyiv-five-killed",
-      "title": "Russian day-time missile strikes on Kyiv kill five",
-      "category": "politics",
-      "source": "Dawn"
-    },
-    {
-      "slug": "2026-12-02-paraguay-former-first-lady-arrested-ueno-bank-collapse",
-      "title": "Paraguay's ex-first lady arrested over bank collapse",
-      "category": "politics",
-      "source": "The Telegraph"
-    },
-    {
-      "slug": "2026-12-02-honduras-prospera-us-court-disputed-government-agreement",
-      "title": "Honduras Próspera Inc. usó ante una corte federal de Estados Unidos un acuerdo con el gobierno de Honduras que ahora la ZEDE y el gobierno alegan inválido",
-      "category": "politics",
-      "source": "Contracorriente"
-    },
-    {
-      "slug": "2026-12-02-yen-intervention-risk-dollar-21-month-high-fed-hike-bets",
-      "title": "Dollar holds near 21-month high, yen faces rising intervention risk",
+      "slug": "2026-12-02-gold-fields-raises-bid-northern-star-australia",
+      "title": "South Africa's Gold Fields sweetens bid for Northern Star",
       "category": "economy",
-      "source": "Reuters"
+      "source": "Bloomberg Business"
     },
     {
-      "slug": "2026-12-02-warren-buffett-dies-157-billion-fortune-plan",
-      "title": "Story Behind Warren Buffett's Famous 'Oracle of Omaha' Nickname",
+      "slug": "2026-12-02-medicaid-work-rules-piggyback-contracts-no-bidding",
+      "title": "How Shaq's company piggybacked onto a $16 million Medicaid contract",
       "category": "economy",
-      "source": "Newsweek"
+      "source": "STAT"
     },
     {
-      "slug": "2026-12-02-pakistan-wheat-import-ceiling-2-5-million-tonnes",
-      "title": "PTI assails wheat import U-turn as govt defends policy",
-      "category": "economy",
-      "source": "Dawn"
+      "slug": "2026-12-02-gaia-data-release-milky-way-map-black-holes",
+      "title": "The Gaia space telescope has made an extraordinary map of our galaxy | New Scientist",
+      "category": "science",
+      "source": "New Scientist"
     },
     {
-      "slug": "2026-12-02-openai-cash-burn-45-billion-funding-round-stalls",
-      "title": "曝OpenAI开支超预期80%！投资人已“感到厌倦”",
+      "slug": "2026-12-02-mitochondrial-dna-turnover-evolution-inside-cells",
+      "title": "Frequent turnover of mitochondrial DNA drives a hidden evolutionary process inside cells",
+      "category": "science",
+      "source": "Phys.org"
+    },
+    {
+      "slug": "2026-12-02-binance-court-order-blockchain-north-korean-hackers",
+      "title": "Binance serves North Korean hackers a court order via 23,444 tiny bitcoin payments",
       "category": "tech",
-      "source": "Zhidx"
+      "source": "CoinDesk"
     },
     {
-      "slug": "2026-12-02-aws-project-c2-800-bugs-open-source-databases",
-      "title": "AWS连甩AI开发新品！几分钟把代码变应用，团队共享智能体记忆，神经符号AI揪出近800个Bug",
+      "slug": "2026-12-02-china-space-based-weapon-test-pentagon",
+      "title": "Pentagon “Aware” Of Chinese Space-Based Weapon Test",
       "category": "tech",
-      "source": "Zhidx"
+      "source": "The War Zone"
     },
     {
-      "slug": "2026-12-02-ant-oceanbase-600-million-china-database-record",
-      "title": "Ant’s OceanBase nears $600 million funding round, set to break China’s database funding record",
+      "slug": "2026-12-02-bytedance-seed-tts-3-1000-voices-dialects",
+      "title": "ByteDance launches Seed TTS 3.0 with more than 1,000 voices",
       "category": "tech",
       "source": "TechNode"
+    },
+    {
+      "slug": "2026-12-02-data-workers-united-ai-labellers-organise",
+      "title": "Data Workers United: Datenarbeiter:innen hinter KI vereinen ihre Kräfte",
+      "category": "tech",
+      "source": "netzpolitik.org"
     }
   ],
   "categories": [
     "politics",
     "economy",
+    "science",
     "tech"
   ],
   "sources": [
+    "ITV Hub",
     "The New York Times",
-    "Dawn",
-    "The Telegraph",
-    "Contracorriente",
-    "Reuters",
-    "Newsweek",
-    "Zhidx",
-    "TechNode"
+    "The War Zone",
+    "Bloomberg Business",
+    "STAT",
+    "New Scientist",
+    "Phys.org",
+    "CoinDesk",
+    "TechNode",
+    "netzpolitik.org"
   ]
 }
