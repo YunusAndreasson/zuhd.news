@@ -1,39 +1,38 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "metrics": {
-    "articles": { "value": 64, "detail": "5 cycles, all completed, avg 13 published/cycle (57 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.5, "target": 1.0, "met": true },
-    "categories": { "politics": 23, "economy": 18, "science": 6, "tech": 17 },
-    "multiSource": { "pct": 34, "target": 30, "met": true },
-    "usDatelines": { "pct": 20, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 8, "target": 5, "met": true },
+    "articles": { "value": 61, "detail": "5 cycles, all completed, avg 12 published/cycle (64 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.6, "target": 1.0, "met": true },
+    "categories": { "politics": 21, "economy": 17, "science": 7, "tech": 16 },
+    "multiSource": { "pct": 33, "target": 30, "met": true },
+    "usDatelines": { "pct": 23, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 7, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 1,
-    "imageUrlPct": 97,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AM": 18, "EU": 15, "ME": 14, "AF": 9, "AS": 8, "OC": 0 } },
-    "sciTech": { "ratio": 36, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 16, "target": 20, "met": true },
+    "stateOrAdvocacyOnly": 3,
+    "imageUrlPct": 98,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 18, "EU": 17, "AS": 10, "ME": 10, "AF": 4, "OC": 2 } },
+    "sciTech": { "ratio": 38, "target": 25, "met": true },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 15, "target": 20, "met": true },
     "uniqueSources": 55,
     "duplicates": 0,
-    "avgCycleDuration": 1088
+    "avgCycleDuration": 1099
   },
-  "experiment": "Skipped. Every metric is within target, no experiment is active and there is no pause gate. Al Jazeera fell back under the 20% cap (10 of 64, 16%) without any change, so the READER_ALIGNED lever noted yesterday is not needed.",
-  "weakestArea": "No metric is off target; the nearest miss is science at 6 against a floor of 5. The duplicate check reads 0, but two pairs from the same day and dateline look like the same event: two Tokyo stories on the yen near 160 (02:34 and 07:08 UTC), and two Abuja stories on Nigeria's raised 2026 budget, one for each chamber (17:17 and 20:16 UTC). The second pair is defensible as separate votes; the yen pair is a repeat that sameEventDuplicates did not catch, and no tunable parameter covers it.",
+  "experiment": "Skipped. Every metric is within target, no experiment is active or queued, and there is no pause gate.",
+  "weakestArea": "No metric is off target; US datelines at 23% are the closest to their 25% cap. The duplicate check reads 0 for the second day running while missing a same-event repeat: the Houthi strike that killed Syria's navy commander at a Saudi base ran at 17:09 UTC (Saudi Arabia) and again at 21:48 UTC as the Houthi claim (Damascus). The two Bitcoin stories (below $58,000 at 05:45, a two-year low under $54,000 at 13:31) are a continuing slide and defensible. No tunable parameter covers the matcher; it needs a look at sameEventDuplicates' dateline-and-title rule.",
   "watching": [
-    "Hormuz: two tankers ablaze after hitting mines off Khasab, with Brent at $96.",
-    "Red Sea and Yemen: a Houthi missile killed 60 Yemeni soldiers near the Saudi border, and hangars on a Bab el-Mandeb island airfield were destroyed.",
-    "Ukraine: Russian daytime missile strikes on Kyiv killed five, and Rubio has raised Poland intercepting Russian missiles.",
-    "Nigeria: 700 killed and 50 villages destroyed in Taraba; the revised 2026 budget is moving through both chambers.",
-    "Nvidia: Huang admitted chips were smuggled to China, and Lutnick has been called to testify.",
-    "Japan: the yen past 160 puts intervention in play ahead of the Fed decision.",
-    "Spain: Vox gains after the left's defeat."
+    "Houthi-Saudi war: a strike on a Saudi naval base killed Syrian officers, including the navy commander, and Washington cleared military assistance for Syria.",
+    "Hormuz: the Indian Navy is escorting 33 ships with 20 warships deployed.",
+    "Nvidia: its general counsel contradicted Huang on smuggled chips before the Senate.",
+    "Markets: Bitcoin at a two-year low as traders price a 50-basis-point Fed hike.",
+    "Sudan: the UAE quit the Quad mediation on the RSF war.",
+    "Gaza: a second winter storm flooded hospitals and killed a child."
   ],
   "coverageGaps": [
-    "No Oceania datelines for the fourth day running; the Gold Fields bid for Northern Star is the only Australian story.",
-    "Same-event repeats the metric missed: the two yen-at-160 stories from Tokyo, and the two Nigeria budget stories from Abuja.",
-    "One story rests only on state or advocacy media: Kenya's first crude exports (2026-12-02-kenya-first-crude-exports-turkana-ruto).",
-    "Science came from specialists (Quanta, New Scientist, Phys.org, Ars Technica), but at 6 it is one above the floor."
+    "Same-event repeat the metric missed: the Houthi strike on Syrian officers at a Saudi base, published twice from different datelines.",
+    "Three stories rest only on state or advocacy media: central-bank gold buying, the UBS billionaires report and the Wrexham Elbit factory.",
+    "Africa fell to 4 datelines from 9 yesterday.",
+    "Oceania is back with 2 datelines after four days without."
   ],
-  "context": "Output rose to 64 stories from 55 outlets, the most this week, with multi-source at 34% (39% yesterday) and freshness at a 0.1-day median. Average cycle time fell to 1088s, with the selector at 147s, the writer at 156s and the editor at 83s. Dawn was the second most credited outlet (7, 11%) and netzpolitik.org had 5, worth watching if either keeps climbing."
+  "context": "Output was 61 stories from 55 outlets, with multi-source at 33% (34% yesterday) and a 0.1-day freshness median. Science rose to 7 with Nature and Phys.org among the sources. Average cycle time was 1099s, with the selector at 165s, the writer at 147s and the editor at 70s. Dawn dropped to 5 (8%) and netzpolitik.org to 2 after yesterday's climb."
 }
