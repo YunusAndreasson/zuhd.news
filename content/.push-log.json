@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-12T10:16:23.291Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-12-msci-removes-strategy-bitcoin-treasury-model",
-        "title": "MSCI Drops Strategy",
-        "category": "economy",
-        "eventCoverage": 68,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-trump-netanyahu-call-iran-strikes-shouting-match",
-        "title": "Netanyahu Presses Trump on Iran",
-        "category": "politics",
-        "eventCoverage": 63,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-xi-taiwan-reunification-history-no-force-mention",
-        "title": "Xi Pledges Taiwan Reunification",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-brazil-post-election-violence-18-killed-27-days",
-        "title": "Brazil Election Violence Continues",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-gombe-pantami-convoy-attack-nigeria-2027-election",
-        "title": "Gombe Convoy Attack Condemned",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-yen-160-fed-hike-intervention-risk",
-        "title": "Yen Nears 160 Line",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-baidu-kunlun-chips-tianchi-supernode-ernie-5-5",
-        "title": "Baidu Unveils Tianchi Supernode",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-china-humanoid-robot-startups-secondary-share-discount",
-        "title": "Robot Startups' Shares Discounted",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-bytedance-muse-style-ai-assistant-super-app-race",
-        "title": "ByteDance Plans Voice Assistant",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-12-alphagenome-2-single-cell-dna-variants-deepmind",
-        "title": "AlphaGenome 2 Reads Single Cells",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-12-trump-netanyahu-call-iran-strikes-shouting-match",
-      "title": "Netanyahu Presses Trump on Iran",
-      "category": "politics",
-      "body": "Netanyahu pushes Trump almost daily to resume striking",
-      "eventCoverage": 63,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Netanyahu presses Trump almost daily to resume strikes on Iran, Ynet says",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-12T14:15:25.810Z",
     "candidateCount": 12,
     "candidates": [
@@ -10245,6 +10152,127 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Bitcoin falls below $54,000, lowest since 2024",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-03T18:17:53.423Z",
+    "candidateCount": 14,
+    "candidates": [
+      {
+        "slug": "2026-12-03-warren-buffett-fortune-berkshire-hathaway-children",
+        "title": "Buffett Fortune Goes to Charity",
+        "category": "economy",
+        "eventCoverage": 2709,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-russia-summons-uk-french-ambassadors-fake-macron-burnham-call",
+        "title": "Russia Summons Envoys Over Transcript",
+        "category": "politics",
+        "eventCoverage": 486,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-ubs-billionaires-record-19-7-trillion-ai-wealth",
+        "title": "Billionaire Wealth Hits Record",
+        "category": "economy",
+        "eventCoverage": 130,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-houthi-strike-saudi-naval-base-kills-syria-navy-commander",
+        "title": "Syrian Officers Killed in Saudi",
+        "category": "politics",
+        "eventCoverage": 129,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-le-pen-revoke-france-recognition-palestinian-state",
+        "title": "Le Pen Targets Palestine Recognition",
+        "category": "politics",
+        "eventCoverage": 114,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-kyrgyzstan-tilekmat-kurenov-detention-beyond-legal-limit",
+        "title": "Kyrgyz Activist Held Past Limit",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-brazil-bacaja-river-cyanobacteria-xingu-amazon",
+        "title": "Bacajá River Suffocates",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-trump-signs-permitting-bill-wind-solar-gas-pipelines",
+        "title": "Permitting Bill Constrains Trump",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-pakistan-diesel-price-rise-petrol-cut-ogra",
+        "title": "Pakistan Raises Diesel Price",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-china-margin-borrowing-2-2-trillion-yuan-rule-change",
+        "title": "China Margin Borrowing Surges",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-zoning-laws-cost-americans-study",
+        "title": "Zoning Misallocates US Land",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-smartphone-shipments-record-fall-ai-memory-costs",
+        "title": "Phone Shipments Face Record Drop",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-germany-dobrindt-plan-centralise-data-protection-oversight",
+        "title": "Germany Centralises Data Oversight",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-03-anthropic-applied-frontier-ai-lab-india",
+        "title": "Anthropic Plans India Lab",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-03-warren-buffett-fortune-berkshire-hathaway-children",
+      "title": "Buffett Fortune Goes to Charity",
+      "category": "economy",
+      "body": "Buffett's children must distribute his Berkshire shares by",
+      "eventCoverage": 2709,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Warren Buffett dies at 96, fortune to go to charity by 2034",
     "response": {
       "pushed": 1,
       "skipped": 0,
