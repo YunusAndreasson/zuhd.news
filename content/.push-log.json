@@ -1,112 +1,5 @@
 [
   {
-    "timestamp": "2026-11-13T18:14:57.319Z",
-    "candidateCount": 12,
-    "candidates": [
-      {
-        "slug": "2026-11-13-turkey-qatar-defence-agreement-erdogan-tamim-istanbul",
-        "title": "Turkey Signs Qatar Defence Pact",
-        "category": "politics",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-israeli-strike-nasser-hospital-khan-younis-kills-six",
-        "title": "Israel Strikes Nasser Hospital",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-lebanese-army-raids-weapons-depot-beirut-southern-suburbs",
-        "title": "Lebanon Raids Beirut Depot",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-uae-illicit-gold-591-tonnes-sudan-rsf-swissaid",
-        "title": "Dubai Remains Conflict Gold Hub",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-german-coalition-stalls-ecb-executive-board-deal",
-        "title": "Germany Stalls Central Bank Appointments",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-chagai-balochistan-copper-gold-eight-sites-nrl",
-        "title": "Chagai Drilling Finds Copper, Gold",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-bitcoin-sixth-weekly-loss-anthropic-ipo-capital-rotation",
-        "title": "Bitcoin Slides Before Anthropic Listing",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-wind-farms-local-warming-land-use-global-study",
-        "title": "Wind Farms Warm Nights",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-polar-vortex-early-breakdown-el-nino-europe-winter",
-        "title": "Polar Vortex Collapses Early",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-deepseek-opens-app-tools-api-search-ocr-speech",
-        "title": "DeepSeek Opens App Stack",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-china-tech-giants-spin-off-ai-chip-units-valuation",
-        "title": "Chinese Giants List AI Units",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-13-windows-zero-day-signdrop-system-rights-nightmare-eclipse",
-        "title": "Researcher Leaks Windows Exploit",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-13-turkey-qatar-defence-agreement-erdogan-tamim-istanbul",
-      "title": "Turkey Signs Qatar Defence Pact",
-      "category": "politics",
-      "body": "[Turkey](country:TR) has signed 2 mutual defence pacts since",
-      "eventCoverage": 1,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Turkey signs mutual defence pact with Qatar, second since August",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-13T22:12:10.996Z",
     "candidateCount": 14,
     "candidates": [
@@ -10259,6 +10152,99 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Ex-Trump adviser Bolton sentenced to 6 months in prison over classified diaries",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-05T05:14:05.647Z",
+    "candidateCount": 10,
+    "candidates": [
+      {
+        "slug": "2026-12-05-us-f-16-crash-strait-of-hormuz-pilot-rescued",
+        "title": "F-16 Crashes Near Hormuz",
+        "category": "politics",
+        "eventCoverage": 331,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-ice-agent-shoots-man-san-antonio-deportation-shootings",
+        "title": "ICE Agent Shoots Texas Man",
+        "category": "politics",
+        "eventCoverage": 129,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-king-charles-ai-principles-nvidia-openai-deepmind",
+        "title": "Tech Giants Back AI Principles",
+        "category": "tech",
+        "eventCoverage": 97,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-04-tsmc-arizona-100-billion-chip-campus-groundbreaking",
+        "title": "TSMC Expands Arizona Campus",
+        "category": "economy",
+        "eventCoverage": 87,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-bangladesh-border-guards-killed-kuki-chin-bandarban",
+        "title": "Border Guards Killed Bandarban",
+        "category": "politics",
+        "eventCoverage": 67,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-reko-diq-mining-camp-attack-hostages-balochistan",
+        "title": "Militants Seize Reko Diq Hostages",
+        "category": "politics",
+        "eventCoverage": 65,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-dangote-egypt-third-mega-refinery-talks",
+        "title": "Dangote Eyes Egypt Refinery",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-gujarat-police-shoot-13-drug-suspects-week-encounters",
+        "title": "Gujarat Police Shoot Suspects",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-04-china-satellite-space-based-missile-interceptor-test",
+        "title": "China Tests Orbital Interceptor",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-05-tencent-qq-users-grow-niche-forum-wechat",
+        "title": "QQ Grows Into Forum",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-05-us-f-16-crash-strait-of-hormuz-pilot-rescued",
+      "title": "F-16 Crashes Near Hormuz",
+      "category": "politics",
+      "body": "A drone boat pulled the F-16 pilot from the",
+      "eventCoverage": 331,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "US F-16 crashes near Strait of Hormuz, pilot rescued by drone boat",
     "response": {
       "pushed": 1,
       "skipped": 0,
