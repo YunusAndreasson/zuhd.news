@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-16T10:15:52.616Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-16-trump-xi-putin-shenzhen-nuclear-summit",
-        "title": "Trump, Xi, Putin Meet",
-        "category": "politics",
-        "eventCoverage": 194,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-ukraine-drones-hit-kerch-crimean-bridge-record-barrage",
-        "title": "Drones Hit Crimean Bridge",
-        "category": "politics",
-        "eventCoverage": 142,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-netanyahu-office-raam-election-day-arrests-coup",
-        "title": "Opposition Calls Arrests Coup",
-        "category": "politics",
-        "eventCoverage": 110,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-san-francisco-declaration-ai-supply-chain-pact",
-        "title": "Ten Countries Sign AI Pact",
-        "category": "tech",
-        "eventCoverage": 79,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-fed-hikes-return-hot-us-inflation-schmid",
-        "title": "Deutsche Bank Expects Fed Hikes",
-        "category": "economy",
-        "eventCoverage": 60,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-mozambique-decree-telecom-shutdown-powers",
-        "title": "Mozambique Decree Threatens Internet",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-imran-khan-letter-chief-justices-medical-treatment",
-        "title": "Khan Writes Chief Justices",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-hormuz-tanker-hit-unknown-projectile-ukmto",
-        "title": "Projectile Hits Hormuz Tanker",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-luxor-bitcoin-miners-hijacked-rewards-redirected",
-        "title": "Luxor Software Hijacks Miners",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-16-tencent-hy4-flash-ai-price-cut-95-percent",
-        "title": "Tencent Launches Cheaper Model",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-16-trump-xi-putin-shenzhen-nuclear-summit",
-      "title": "Trump, Xi, Putin Meet",
-      "category": "politics",
-      "body": "Ukraine, Europe and Japan have no seat",
-      "eventCoverage": 194,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Trump, Xi, Putin to meet in Shenzhen on Nov 19 without Ukraine, Europe",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-16T14:12:38.682Z",
     "candidateCount": 13,
     "candidates": [
@@ -10175,6 +10082,92 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Iran says 5 tankers exploded east of Hormuz Strait, Revolutionary Guard navy says",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-06T05:16:53.007Z",
+    "candidateCount": 9,
+    "candidates": [
+      {
+        "slug": "2026-12-06-saudi-strikes-yemen-telecoms-sanaa-customs",
+        "title": "Saudi Strikes Hit Yemen",
+        "category": "politics",
+        "eventCoverage": 154,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-france-halves-russian-tourist-visas-schengen-diplomats",
+        "title": "France Halves Russian Visas",
+        "category": "politics",
+        "eventCoverage": 146,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-russia-launches-nuclear-icebreaker-leningrad-arctic",
+        "title": "Russia Launches Nuclear Icebreaker",
+        "category": "tech",
+        "eventCoverage": 140,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-doha-forum-no-exit-us-iran-war-qatar-araghchi",
+        "title": "Doha Forum Sees No Exit",
+        "category": "politics",
+        "eventCoverage": 93,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-knf-hostages-bgb-chittagong-hill-tracts-conditions",
+        "title": "Armed Group Sets Hostage Terms",
+        "category": "politics",
+        "eventCoverage": 52,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-modi-thiruparankundram-visit-dargah-hill-december-6",
+        "title": "Modi Visits Contested Temple",
+        "category": "politics",
+        "eventCoverage": 41,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-sindh-chakki-mills-sealed-flour-price-wheat-shortage",
+        "title": "Sindh Punishes Small Millers",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-tardigrades-anhydrobiosis-survive-1000-years",
+        "title": "Tardigrades Survive Total Drying",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-06-glass-transition-simulation-strong-fragile-liquids",
+        "title": "Glass Transition Simulation Splits Liquids",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-06-russia-launches-nuclear-icebreaker-leningrad-arctic",
+      "title": "Russia Launches Nuclear Icebreaker",
+      "category": "tech",
+      "body": "Russia launched the Leningrad, sixth Project 22220 nuclear",
+      "eventCoverage": 140,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Russia launches sixth nuclear icebreaker Leningrad in St. Petersburg",
     "response": {
       "pushed": 1,
       "skipped": 0,
