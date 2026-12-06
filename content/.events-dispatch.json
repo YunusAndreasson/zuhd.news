@@ -2,25 +2,26 @@
   "items": {
     "fomc-2026-12": {
       "standingFingerprint": "7461ec820c9cf170",
-      "recentFingerprint": "46eabe4c6d48168c",
+      "recentFingerprint": "77cbdac3a658902c",
       "prompt": "cc42a1f1",
       "standing": "The Federal Reserve's rate-setting committee, which meets eight times a year to set the overnight rate US banks lend at. Its decisions price dollar borrowing worldwide, from American mortgages to emerging-market debt.",
-      "recent": "The Fed's preferred inflation gauge ran at 3.8% in October, and an upgrade to US GDP figures kept a December rate rise in play. Then November payrolls shrank by 6,000 when economists expected 80,000 new jobs. The committee now settles which of those two readings it treats as the signal.",
+      "recent": "The Fed's preferred inflation gauge ran at 3.8% in October, yet the latest jobs report showed the economy losing 6,000 jobs, pulling its two mandates apart after a GDP upgrade kept a December rate rise in play. The committee also meets under its own probe of Bowman, who addressed bankers the day after a rate vote.",
       "citations": [
         "2026-11-25-us-pce-inflation-october-fed-december-hike",
         "2026-12-04-us-lost-6000-jobs-november-unemployment-4-percent",
+        "2026-11-24-fed-bowman-blackout-probe-bank-of-america-dinner",
         "2026-11-29-fed-quiet-period-december-rate-hike-inflation"
       ],
-      "generatedAt": "2026-12-05T05:25:56.634Z"
+      "generatedAt": "2026-12-06T05:27:30.297Z"
     },
     "g20-2026-miami": {
       "standingFingerprint": "041eb1ecc79e970b",
-      "recentFingerprint": "e7d4eca341a7cd87",
+      "recentFingerprint": "651f4f31e8e03110",
       "prompt": "cc42a1f1",
       "standing": "The annual meeting of leaders of the world's largest economies, hosted by the member holding the rotating presidency. Its members produce about 85% of global output, and its communiqué sets shared lines on trade and debt.",
-      "recent": "Donald Trump has invited Nigeria's Tinubu to the US for this G20 summit and excluded South Africa, a full member of the group. This time the guest list is the story: the meeting tests whether a host presidency can decide which members sit at a table built on consensus, and which African voice speaks for the continent there.",
+      "recent": "Donald Trump has invited Nigeria's Tinubu to the summit and left South Africa, a G20 member, off the list, so under the US presidency the guest list itself has become the dispute. Which leaders attend, and which stay away over the exclusion, will show how far a host can redraw who sits at the table.",
       "citations": [],
-      "generatedAt": "2026-12-05T05:25:56.907Z"
+      "generatedAt": "2026-12-06T05:27:26.107Z"
     },
     "ecb-2026-12": {
       "standingFingerprint": "644eb225dab9953a",
@@ -60,15 +61,15 @@
     },
     "fred-us-cpi-2026-12-10": {
       "standingFingerprint": "64727509ea55676d",
-      "recentFingerprint": "5cdb86c692fc61b9",
+      "recentFingerprint": "91ede0594013cc40",
       "prompt": "cc42a1f1",
       "standing": "The Bureau of Labor Statistics' monthly consumer price index, tracking what urban Americans pay for a fixed basket of goods and services. It sets Social Security's yearly raise and inflation-linked bond payouts, and steers the Fed.",
-      "recent": "Prices and jobs now point opposite ways: the Fed's preferred gauge ran at 3.8% in October and an upgrade to US GDP kept a December rate rise in play, then the economy lost 6,000 jobs in November. This print tests whether the inflation case for a December rate rise holds up against a shrinking job market.",
+      "recent": "The Fed's preferred gauge ran at 3.8% in October, and an upgraded GDP reading kept a December rate rise in play, yet the economy lost 6,000 jobs in the latest count. This release lands days before the Fed meets and settles which signal the committee walks in with: prices still running hot, or a labour market already turning.",
       "citations": [
         "2026-11-25-us-pce-inflation-october-fed-december-hike",
         "2026-11-29-fed-quiet-period-december-rate-hike-inflation"
       ],
-      "generatedAt": "2026-12-05T05:25:58.610Z"
+      "generatedAt": "2026-12-06T05:27:26.638Z"
     },
     "fred-us-ppi-2026-12-15": {
       "standingFingerprint": "2edeeef889391405",
@@ -78,8 +79,17 @@
       "recent": "",
       "citations": [],
       "generatedAt": "2026-12-05T05:26:01.635Z"
+    },
+    "fred-us-retail-sales-2026-12-16": {
+      "standingFingerprint": "88dc24dc4edbc81f",
+      "recentFingerprint": "f7a382d442b2336a",
+      "prompt": "cc42a1f1",
+      "standing": "The Census Bureau's monthly advance estimate of what Americans spent at stores, online sellers and restaurants. Consumer spending drives most of the US economy, so bond yields and rate expectations move on it.",
+      "recent": "This release puts a figure on how much shoppers spent as the holiday season opened, the stretch retailers lean on most for the year. It settles whether household spending kept its pace into the year's end.",
+      "citations": [],
+      "generatedAt": "2026-12-06T05:27:34.421Z"
     }
   },
-  "generatedAt": "2026-12-05T05:26:13.798Z",
+  "generatedAt": "2026-12-06T05:27:34.422Z",
   "windowDays": 14
 }
