@@ -1,39 +1,40 @@
 {
-  "date": "2026-11-26",
+  "date": "2026-12-06",
   "metrics": {
-    "articles": { "value": 53, "detail": "5 cycles, all completed, avg 11 published/cycle (65 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.2, "max": 0.9, "target": 1.0, "met": true },
-    "categories": { "politics": 21, "economy": 17, "science": 3, "tech": 12 },
-    "multiSource": { "pct": 32, "target": 30, "met": true },
-    "usDatelines": { "pct": 15, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 6, "target": 5, "met": true },
+    "articles": { "value": 40, "detail": "5 cycles, all completed, avg 9 published/cycle (54 yesterday); 1 quarantined" },
+    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.6, "target": 1.0, "met": true },
+    "categories": { "politics": 22, "economy": 8, "science": 3, "tech": 7 },
+    "multiSource": { "pct": 48, "target": 30, "met": true },
+    "usDatelines": { "pct": 8, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 10, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 0,
-    "imageUrlPct": 98,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "EU": 14, "ME": 13, "AM": 11, "AS": 9, "AF": 6, "OC": 0 } },
-    "sciTech": { "ratio": 28, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 17, "target": 20, "met": true },
-    "uniqueSources": 49,
+    "stateOrAdvocacyOnly": 2,
+    "imageUrlPct": 100,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "ME": 12, "AS": 10, "AM": 7, "EU": 6, "AF": 4, "OC": 1 } },
+    "sciTech": { "ratio": 25, "target": 25, "met": true },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 20, "target": 20, "met": true },
+    "uniqueSources": 55,
     "duplicates": 0,
-    "avgCycleDuration": 1168
+    "avgCycleDuration": 948
   },
-  "experiment": "Skipped. No experiment is active, none is queued and there is no pause gate. Science is the only miss, at 3 against 5. Over the last nine days it averaged 5.6 a day (5, 6, 4, 4, 7, 8, 6, 7, then 3), so this is one low day and not a trend. The 2026-09-26 decision allows the science floor to go unmet.",
-  "weakestArea": "Science is at 3 stories, against 5. All three came from Phys.org: the miniature Cas12m CRISPR proteins, the most distant quasar, and 5G interference with satellite weather forecasts. On a US holiday the volume was thinner (53 stories against 65), and politics and economy took the space. Quanta, Carbon Brief, SciDev.Net and Dialogue Earth each fed 3 items to the selector but led nothing. If science stays under 5 for three days, widen the science entries in CURATED_SOURCES in fetch-news-api.js. Do not raise the floor, and do not raise NewsAPI token use.",
+  "experiment": "Skipped. No experiment is active and there is no pause gate; every target except the science count is met, and science at 3 is a Sunday feed pattern (2 on Saturday, recovered on weekdays last week), which the science floor is allowed to miss by design.",
+  "weakestArea": "Science: 3 of 40 (two from Phys.org, one from 404 Media) against a goal of 5/day, the second weekend day running under target; sci-tech reached exactly 25% only because tech held at 7. The remedy for a persistent gap is wider science sources, not a higher floor, so the trigger is a weekday miss: re-check on Monday 2026-12-07 and Tuesday 2026-12-08.",
   "watching": [
-    "Gulf war: an Iranian drone killed two Italian Rheinmetall staff in Kuwait, the Makkah pact meeting in Islamabad addressed the Saudi–Houthi war, and Kushner is running an Iran channel on Hormuz.",
-    "Monetary tightening: gold is at a 14-month low as a December Fed hike is priced in, OPEC+ rolled quotas into January, and Hernández de Cos leads the race to succeed Lagarde at the ECB.",
-    "Israel: Eisenkot's Democrats coalition deal puts the bloc at 48 seats ahead of the election.",
-    "Nigeria: gunmen fired on a Peter Obi rally in Benin City, and the Emefiele, Agunloye and Omokore corruption trials all moved.",
-    "Russia–Ukraine: Ukraine struck Savasleyka airbase, hitting five aircraft. The EU summit is weighing a €45 billion Ukraine loan against the budget.",
-    "Korea: Kim Jong Un ordered tactical nuclear weapons deployed.",
-    "Chip export controls: Nvidia halted AI chip shipments to Southeast Asia under the new licence rule."
+    "Hormuz: mines and attacks struck more tankers and the CIA now forecasts an Iranian oil cutoff, after yesterday's F-16 loss.",
+    "Yemen and Saudi Arabia: a Houthi drone hit a tower in Riyadh and Saudi strikes hit Yemen in return.",
+    "Israel: Eisenkot readies a minority government while Israel killed a Qassam commander and Hezbollah protests in Lebanon reached a fifth day.",
+    "Nigeria: the opposition alleges INEC collusion ahead of the election, and few women stand as candidates.",
+    "Pakistan: an armed group set hostage terms after the Reko Diq siege, and the Poonch sit-ins ended.",
+    "Ukraine and Russia: Russia pounded Zaporizhzhia region and France halved visas for Russians.",
+    "Caribbean: the US struck another boat (two killed) and the pilot behind leaflets dropped over Havana was identified.",
+    "Europe's gas storage posted a record December withdrawal."
   ],
   "coverageGaps": [
-    "Oceania had no datelines today, after one yesterday.",
-    "Every science story came from Phys.org, while Quanta, Carbon Brief, SciDev.Net and New Scientist led none.",
-    "Climate and environment coverage was thin. The Ibiza diesel spill and California's king tides were the only entries, and the collapse of COP31 got no follow-up.",
-    "Latin America had 6% of datelines, mostly Brazil and Honduras. The Argentina recession story from yesterday got no follow-up."
+    "Science had 3 stories, all basic research (tardigrades, whip-spider fossils, glass transition); nothing from health, climate or space science, and no outlet beyond Phys.org and 404 Media.",
+    "Politics took 22 of 40 slots (55%) while economy fell to 8, below yesterday's 13.",
+    "Al Jazeera Online sat exactly at the 20% cap (8 of 40) for the second weekend day; it was 21% on Saturday.",
+    "Oceania had 1 story and Latin America leaned on one Brazil court ruling and Caribbean security stories."
   ],
-  "context": "This was Thanksgiving in the US, which explains the lighter volume and the low US dateline share (15%). Every cycle completed: the selector averaged 163s, the writer 130s and the editor 69s. Al Jazeera's share fell back to 17% from yesterday's 21%, so no source cap is needed."
+  "context": "Output fell to 40 (avg 9 per cycle) on a Sunday feed, but quality held: multi-source rose to 48% (43% yesterday), US datelines dropped to 8% and Latin America rose to 10%, both well inside target. Freshness median 0.1 days; average cycle 948s with all five completed; one article quarantined; two stories rest on state or advocacy sources only (Europe gas storage, US Caribbean boat strike)."
 }
