@@ -46,8 +46,6 @@ if [ "$LATEST" -eq 1 ]; then
   #
   # Held back on purpose — crossing these majors breaks the build, so they are
   # rejected here and revisited by hand:
-  #   typescript     TS 7 has no stable programmatic API until 7.1, and
-  #                  scripts/check-deprecated-apis.mjs (api:check) uses it.
   #   react,         RN's renderer is compiled against the exact React
   #   react-dom      version the SDK pins; react-dom moves with it, or its
   #                  peer range (^ the newer react) fails `npm install` below.
@@ -63,7 +61,7 @@ const patched = readdirSync('patches')
   .filter((file) => file.endsWith('.patch'))
   .map((file) => file.split(/\+(?=\d+\.\d+\.\d+)/)[0].replace('+', '/'));
 console.log([...new Set([
-  ...Object.keys(sdk), ...patched, 'expo', 'typescript', 'react', 'react-dom',
+  ...Object.keys(sdk), ...patched, 'expo', 'react', 'react-dom',
   'jest', '@types/jest', 'babel-jest', 'jest-environment-jsdom',
 ])].join(','));
 NODE
@@ -77,8 +75,9 @@ fi
 
 echo
 echo "▸ [4/5] Re-pinning Expo-managed packages to SDK-compatible versions…"
-# Any package listed under `expo.install.exclude` in package.json (none today) is
-# deliberately ahead of the installed SDK's pin and is skipped here.
+# Any package listed under `expo.install.exclude` in package.json is deliberately
+# ahead of the installed SDK's pin and is skipped here: typescript, which SDK 58
+# lists as ~6.0.3 while tsc runs on 7 (api:check reads @typescript/typescript6).
 # `EXPO_DEBUG=1 npx expo install --check` prints exactly what was skipped.
 npx expo install --fix --npm
 
