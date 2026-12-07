@@ -1,4 +1,5 @@
 diff --git a/node_modules/expo-widgets/android/build.gradle b/node_modules/expo-widgets/android/build.gradle
+index 00c83a5..5431bac 100644
 --- a/node_modules/expo-widgets/android/build.gradle
 +++ b/node_modules/expo-widgets/android/build.gradle
 @@ -1,10 +1,19 @@
@@ -19,9 +20,9 @@ diff --git a/node_modules/expo-widgets/android/build.gradle b/node_modules/expo-
 +apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 +
  group = 'expo.modules.widgets'
- version = '58.0.29'
+ version = '58.0.31'
  
-@@ -64,6 +73,7 @@
+@@ -64,6 +73,7 @@ android {
  
    buildFeatures {
      prefab true
@@ -29,7 +30,7 @@ diff --git a/node_modules/expo-widgets/android/build.gradle b/node_modules/expo-
    }
  
    packagingOptions {
-@@ -144,6 +154,9 @@
+@@ -144,6 +154,9 @@ dependencies {
    implementation 'com.facebook.react:react-android'
    implementation 'com.facebook.react:hermes-android'
    implementation expoModule.getExpoDependency("expo-ui")
@@ -40,6 +41,7 @@ diff --git a/node_modules/expo-widgets/android/build.gradle b/node_modules/expo-
    implementation "androidx.glance:glance:1.2.0"
    // Glance requests work-runtime-ktx 2.7.1, which still bundles the Kotlin extensions WorkManager 2.8+
 diff --git a/node_modules/expo-widgets/android/src/main/AndroidManifest.xml b/node_modules/expo-widgets/android/src/main/AndroidManifest.xml
+index 2fa6c08..b831ec7 100644
 --- a/node_modules/expo-widgets/android/src/main/AndroidManifest.xml
 +++ b/node_modules/expo-widgets/android/src/main/AndroidManifest.xml
 @@ -3,5 +3,17 @@
@@ -61,9 +63,10 @@ diff --git a/node_modules/expo-widgets/android/src/main/AndroidManifest.xml b/no
    </application>
  </manifest>
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
+index 3df9e4a..19856b3 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
-@@ -4,6 +4,13 @@
+@@ -4,6 +4,13 @@ package expo.modules.widgets
  
  import android.annotation.SuppressLint
  import android.content.Context
@@ -77,7 +80,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  import android.graphics.Color as AndroidColor
  import androidx.compose.ui.unit.DpSize
  import androidx.compose.ui.unit.TextUnit
-@@ -59,6 +66,7 @@
+@@ -59,6 +66,7 @@ import expo.modules.ui.convertibles.HorizontalArrangementDefault
  import expo.modules.ui.convertibles.VerticalAlignment
  import expo.modules.ui.convertibles.VerticalArrangementDefault
  import androidx.compose.ui.graphics.Color
@@ -85,7 +88,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  import androidx.glance.Emittable
  import androidx.glance.EmittableButton
  import androidx.glance.EmittableImage
-@@ -77,6 +85,7 @@
+@@ -77,6 +85,7 @@ import androidx.glance.appwidget.ProgressIndicatorDefaults
  import androidx.glance.appwidget.RadioButtonDefaults
  import androidx.glance.appwidget.SwitchDefaults
  import androidx.glance.background
@@ -93,7 +96,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  import androidx.glance.layout.Alignment
  import androidx.glance.layout.ContentScale
  import androidx.glance.layout.EmittableBox
-@@ -213,8 +222,10 @@
+@@ -213,8 +222,10 @@ private fun ReadableMap.toPeekSpacer(converterContext: ConverterContext): Emitta
    }
  }
  
@@ -105,7 +108,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
    val typography = props.typography?.toGlanceTypography()
    return EmittableText().also {
      it.text = props.textContent()
-@@ -231,14 +242,36 @@
+@@ -231,14 +242,36 @@ private fun ReadableMap.toPeekText(converterContext: ConverterContext): Emittabl
    }
  }
  
@@ -144,7 +147,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
    }
  
    return EmittableImage().also {
-@@ -419,11 +452,47 @@
+@@ -419,11 +452,47 @@ private fun ModifierType.toPeekModifier(converterContext: ConverterContext): Gla
      "background" -> asRecord<BackgroundParams>(converterContext)?.color?.toGlanceColorProvider()
        ?.let { GlanceModifier.background(it) }
      "cornerRadius" -> asRecord<CornerRadiusParams>(converterContext)?.let { GlanceModifier.cornerRadius(it.radius.dp) }
@@ -193,9 +196,10 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
    return runCatching { recordFromMap<T>(this, converterContext) }.getOrNull()
  }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
+index 84c025f..40dc5c6 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
-@@ -6,7 +6,7 @@
+@@ -6,7 +6,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
  import io.github.expo.peek.emittables.PeekEmittableAppWidget
  
  open class ExpoWidgetsAppWidgetProvider(
@@ -204,7 +208,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  ) : GlanceAppWidgetReceiver() {
    override val glanceAppWidget: PeekEmittableAppWidget = ExpoWidgetsPeekWidget(widgetName)
  
-@@ -19,5 +19,19 @@
+@@ -19,5 +19,19 @@ open class ExpoWidgetsAppWidgetProvider(
      }
  
      super.onReceive(context, intent)
@@ -225,9 +229,10 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
    }
  }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
+index edabde8..0ed3764 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
-@@ -5,6 +5,10 @@
+@@ -5,6 +5,10 @@ import android.annotation.SuppressLint
  import android.content.Context
  import android.os.Bundle
  import androidx.compose.ui.unit.DpSize
@@ -238,7 +243,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  import androidx.glance.Emittable
  import androidx.glance.appwidget.AppWidgetId
  import androidx.glance.appwidget.SizeMode
-@@ -20,14 +24,50 @@
+@@ -20,14 +24,50 @@ internal class ExpoWidgetsPeekWidget(
      id: AppWidgetId,
      options: Bundle,
      size: DpSize
@@ -294,6 +299,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsRemoteText.java b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsRemoteText.java
 new file mode 100644
+index 0000000..51968c0
 --- /dev/null
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsRemoteText.java
 @@ -0,0 +1,18 @@
@@ -317,6 +323,7 @@ new file mode 100644
 +}
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsWidgetConfigurationActivity.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsWidgetConfigurationActivity.kt
 new file mode 100644
+index 0000000..b2a8df8
 --- /dev/null
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsWidgetConfigurationActivity.kt
 @@ -0,0 +1,351 @@
@@ -810,7 +817,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
 index 881ad3b..55fd437 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt
-@@ -24,6 +24,8 @@
+@@ -24,6 +24,8 @@ internal class WidgetObject(
  
    fun updateSnapshot(props: Map<String, Any?>) {
      WidgetsStorage.set(context, "__expo_widgets_${name}_props", props)
@@ -820,9 +827,10 @@ index 881ad3b..55fd437 100644
    }
  }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetProviderNames.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetProviderNames.kt
+index e36dfdf..77b4013 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetProviderNames.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetProviderNames.kt
-@@ -3,6 +3,33 @@
+@@ -3,6 +3,33 @@ package expo.modules.widgets
  import android.content.ComponentName
  import android.content.Context
  
@@ -857,9 +865,10 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  
  internal fun widgetProviderComponentName(context: Context, widgetName: String): ComponentName {
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt
+index 05d6a9c..b1a938e 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt
-@@ -19,6 +19,22 @@
+@@ -19,6 +19,22 @@ class WidgetsModule : Module() {
    override fun definition() = ModuleDefinition {
      Name("ExpoWidgets")
  
@@ -883,9 +892,10 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
  
      OnStartObserving(ON_USER_INTERACTION) {
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt
+index e1caef7..8d8ad03 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt
-@@ -27,14 +27,18 @@
+@@ -27,14 +27,18 @@ internal object WidgetsUpdater {
      }
    }
  
@@ -909,6 +919,7 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
      }
    }
 diff --git a/node_modules/expo-widgets/ios/Widgets/EntryView.swift b/node_modules/expo-widgets/ios/Widgets/EntryView.swift
+index 638ee48..4a98eaa 100644
 --- a/node_modules/expo-widgets/ios/Widgets/EntryView.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/EntryView.swift
 @@ -1,3 +1,4 @@
@@ -916,7 +927,7 @@ diff --git a/node_modules/expo-widgets/ios/Widgets/EntryView.swift b/node_module
  import SwiftUI
  import ExpoModulesCore
  import WidgetKit
-@@ -8,10 +9,20 @@
+@@ -8,10 +9,20 @@ public struct WidgetsEntryView: View {
  
    public init(entry: WidgetsTimelineProvider.Entry) {
      self.entry = entry
@@ -938,9 +949,10 @@ diff --git a/node_modules/expo-widgets/ios/Widgets/EntryView.swift b/node_module
      return env
    }
 diff --git a/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift b/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift
+index f339d98..d726b58 100644
 --- a/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift
-@@ -8,6 +8,15 @@
+@@ -8,6 +8,15 @@ public struct WidgetsTimelineProvider: TimelineProvider {
    public func getSnapshot(
      in context: Context, completion: @escaping @Sendable (WidgetsTimelineEntry) -> Void
    ) {
@@ -957,9 +969,10 @@ diff --git a/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift b/node
        Bundle.main.object(forInfoDictionaryKey: "ExpoWidgetsAppGroupIdentifier") as? String
      guard let groupIdentifier else {
 diff --git a/node_modules/expo-widgets/ios/WidgetsModule.swift b/node_modules/expo-widgets/ios/WidgetsModule.swift
+index 285136b..2e77174 100644
 --- a/node_modules/expo-widgets/ios/WidgetsModule.swift
 +++ b/node_modules/expo-widgets/ios/WidgetsModule.swift
-@@ -15,6 +15,18 @@
+@@ -15,6 +15,18 @@ public final class WidgetsModule: Module {
    public func definition() -> ModuleDefinition {
      Name("ExpoWidgets")
  
@@ -979,9 +992,10 @@ diff --git a/node_modules/expo-widgets/ios/WidgetsModule.swift b/node_modules/ex
  
      OnStartObserving(onUserInteraction) {
 diff --git a/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js b/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
+index a43f48f..e88dbc6 100644
 --- a/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
 +++ b/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
-@@ -340,6 +340,7 @@
+@@ -340,6 +340,7 @@ struct ${widget.name}: Widget {
  }`;
      return `import WidgetKit
  import SwiftUI
@@ -989,7 +1003,7 @@ diff --git a/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
  import AppIntents
  internal import ExpoWidgets
  
-@@ -411,10 +412,24 @@
+@@ -411,10 +412,24 @@ struct ${widget.name}EntryView: View {
  
    init(entry: ${widget.name}TimelineProvider.Entry) {
      self.entry = entry
@@ -1015,9 +1029,10 @@ diff --git a/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
      env["configuration"] = [
    ${Object.entries(configuration?.parameters ?? {}).map(([name, param])=>{
 diff --git a/node_modules/expo-widgets/plugin/src/ios/withWidgetSourceFiles.ts b/node_modules/expo-widgets/plugin/src/ios/withWidgetSourceFiles.ts
+index 33a8283..5afb3fc 100644
 --- a/node_modules/expo-widgets/plugin/src/ios/withWidgetSourceFiles.ts
 +++ b/node_modules/expo-widgets/plugin/src/ios/withWidgetSourceFiles.ts
-@@ -368,6 +368,7 @@
+@@ -368,6 +368,7 @@ struct ${widget.name}: Widget {
  }`;
    return `import WidgetKit
  import SwiftUI
@@ -1025,7 +1040,7 @@ diff --git a/node_modules/expo-widgets/plugin/src/ios/withWidgetSourceFiles.ts b
  import AppIntents
  internal import ExpoWidgets
  
-@@ -445,10 +446,24 @@
+@@ -445,10 +446,24 @@ struct ${widget.name}EntryView: View {
  
    init(entry: ${widget.name}TimelineProvider.Entry) {
      self.entry = entry

@@ -5,7 +5,7 @@ changes native code: a native rebuild is required; a JavaScript-only update
 cannot supply it. When the package moves, rebuild the patch against the new
 version or drop it once upstream carries the fix.
 
-## `@expo+ui+58.0.29.patch`: Android Back inside a bottom sheet
+## `@expo+ui+58.1.0.patch`: Android Back inside a bottom sheet
 
 Adds an optional `onBackPress` to community bottom sheets. The Android adapter
 forwards it to the dialog's Android Back dispatcher and key listener, disabling
@@ -39,6 +39,6 @@ With auto-init off, the SDK's `activateApp` runs at process start, before
 the same way on every launch. `initializeSDK` repeats it. Android only: the iOS
 build does not link this package.
 
-## expo-widgets 58.0.29 and Daily briefing
+## expo-widgets 58.0.31 and Daily briefing
 
 The provider supplies per-instance Android bounds, a native launch action, pinning and verified configuration queries. WidgetKit supplies the gallery flag and accessibility size to the initial layout and registers the host’s embedded fonts. Recheck these adapters when upgrading expo-widgets.

@@ -2,7 +2,10 @@
 
 import path from 'node:path';
 import process from 'node:process';
-import ts from 'typescript';
+// TypeScript 7 (the project's tsc) ships no stable JS compiler API, only
+// `typescript/unstable/*`. Microsoft's side-by-side 6.x package carries the
+// program and checker this scan reads.
+import ts from '@typescript/typescript6';
 
 const projectRoot = process.cwd();
 const configPath = ts.findConfigFile(projectRoot, ts.sys.fileExists, 'tsconfig.json');
