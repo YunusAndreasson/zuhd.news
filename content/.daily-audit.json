@@ -1,40 +1,37 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "metrics": {
-    "articles": { "value": 40, "detail": "5 cycles, all completed, avg 9 published/cycle (54 yesterday); 1 quarantined" },
-    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.6, "target": 1.0, "met": true },
-    "categories": { "politics": 22, "economy": 8, "science": 3, "tech": 7 },
-    "multiSource": { "pct": 48, "target": 30, "met": true },
-    "usDatelines": { "pct": 8, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 10, "target": 5, "met": true },
+    "articles": { "value": 62, "detail": "5 of 5 cycles completed, avg 12/cycle (40 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.2, "max": 0.4, "target": 1.0, "met": true },
+    "categories": { "politics": 22, "economy": 16, "science": 7, "tech": 17 },
+    "multiSource": { "pct": 32, "target": 30, "met": true },
+    "usDatelines": { "pct": 16, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 3, "target": 5, "met": false },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 2,
-    "imageUrlPct": 100,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "ME": 12, "AS": 10, "AM": 7, "EU": 6, "AF": 4, "OC": 1 } },
-    "sciTech": { "ratio": 25, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 20, "target": 20, "met": true },
-    "uniqueSources": 55,
+    "stateOrAdvocacyOnly": 3,
+    "imageUrlPct": 97,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "EU": 15, "ME": 14, "AS": 12, "AM": 12, "AF": 8, "OC": 1 } },
+    "sciTech": { "ratio": 39, "target": 25, "met": true },
+    "topSourceShare": { "source": "Bloomberg Business", "pct": 10, "target": 20, "met": true },
+    "uniqueSources": 57,
     "duplicates": 0,
-    "avgCycleDuration": 948
+    "avgCycleDuration": 1052
   },
-  "experiment": "Skipped. No experiment is active and there is no pause gate; every target except the science count is met, and science at 3 is a Sunday feed pattern (2 on Saturday, recovered on weekdays last week), which the science floor is allowed to miss by design.",
-  "weakestArea": "Science: 3 of 40 (two from Phys.org, one from 404 Media) against a goal of 5/day, the second weekend day running under target; sci-tech reached exactly 25% only because tech held at 7. The remedy for a persistent gap is wider science sources, not a higher floor, so the trigger is a weekday miss: re-check on Monday 2026-12-07 and Tuesday 2026-12-08.",
+  "experiment": "Skipped. No experiment is active and there is no pause gate; every target but Latin American datelines is met, and that one (3%, two datelines: Brasília and Prainha) was 10% yesterday and has averaged about 7% over the last seven days, missing on two of them. The last lever tried for it, adding Mexico and Argentina to GAP_COUNTRIES (2026-09-18), was reverted.",
+  "weakestArea": "Latin American datelines at 3% against 5%. It is a one-day dip on a 62-article Monday whose extra volume went to Europe, the Middle East and tech rather than a trend: the week's daily values were 8, 7, 8, 7, 7, 4, 10 and today 3. Multi-source at 32% is the next closest to its line, down from 48% yesterday as volume rose.",
   "watching": [
-    "Hormuz: mines and attacks struck more tankers and the CIA now forecasts an Iranian oil cutoff, after yesterday's F-16 loss.",
-    "Yemen and Saudi Arabia: a Houthi drone hit a tower in Riyadh and Saudi strikes hit Yemen in return.",
-    "Israel: Eisenkot readies a minority government while Israel killed a Qassam commander and Hezbollah protests in Lebanon reached a fifth day.",
-    "Nigeria: the opposition alleges INEC collusion ahead of the election, and few women stand as candidates.",
-    "Pakistan: an armed group set hostage terms after the Reko Diq siege, and the Poonch sit-ins ended.",
-    "Ukraine and Russia: Russia pounded Zaporizhzhia region and France halved visas for Russians.",
-    "Caribbean: the US struck another boat (two killed) and the pilot behind leaflets dropped over Havana was identified.",
-    "Europe's gas storage posted a record December withdrawal."
+    "US strikes around the Strait of Hormuz and the Gulf of Oman: a disabled blockade tanker, an Iranian claim on a US drone boat, and an RAF drone shoot-down near a carrier.",
+    "Pakistan's two-front accusations, against India's RAW and against Afghanistan over a siege, alongside a petrol price rise.",
+    "Sudan's drone war reaching shelters in El Obeid, North Kordofan; sourced only to state or advocacy outlets today.",
+    "Trump pressing for a large rate cut while tying the shutdown to troop pay; Fed and Treasury replies due.",
+    "Bitcoin at $40,800 and Binance draining a wallet: whether the slide deepens into exchange stress.",
+    "Nigeria declared Ebola-free while India's Telangana raises a Nipah alert."
   ],
   "coverageGaps": [
-    "Science had 3 stories, all basic research (tardigrades, whip-spider fossils, glass transition); nothing from health, climate or space science, and no outlet beyond Phys.org and 404 Media.",
-    "Politics took 22 of 40 slots (55%) while economy fell to 8, below yesterday's 13.",
-    "Al Jazeera Online sat exactly at the 20% cap (8 of 40) for the second weekend day; it was 21% on Saturday.",
-    "Oceania had 1 story and Latin America leaned on one Brazil court ruling and Caribbean security stories."
+    "Latin America: two datelines out of 62; no Mexico, Argentina, Colombia or Andean story today.",
+    "Oceania: one story (Sydney), with the Pacific atolls piece the only other Pacific item.",
+    "Science rests on general outlets (Al Jazeera, NDTV, India Today, BBC) for most of its seven stories; Nature- or journal-led science is absent."
   ],
-  "context": "Output fell to 40 (avg 9 per cycle) on a Sunday feed, but quality held: multi-source rose to 48% (43% yesterday), US datelines dropped to 8% and Latin America rose to 10%, both well inside target. Freshness median 0.1 days; average cycle 948s with all five completed; one article quarantined; two stories rest on state or advocacy sources only (Europe gas storage, US Caribbean boat strike)."
+  "context": "A heavy day after a light Sunday (62 against 40), with all five cycles completing at an average 1052s and freshness at a 0.1-day median. Three stories rest on state or advocacy sources only (El Obeid, Northern Cyprus, UK torture-risk requests), labelled in the body; nothing was quarantined."
 }
