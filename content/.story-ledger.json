@@ -2,13 +2,193 @@
   "version": 1,
   "stories": [
     {
+      "id": "somalia-baidoa-clashes-80-soldiers-killed",
+      "label": "Nearly 80 soldiers killed in Somalia as clashes enter second day",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-somalia-baidoa-clashes-80-soldiers-killed"
+      ],
+      "eventUri": "eng-12253614",
+      "summary": "Somalia's federal army lost nearly 80 soldiers in two days of fighting in Baidoa, not against al-Shabaab but against forces loyal to a former South West State leader, with many troops still trapped. Lead with the toll, then the mechanism: Mogadishu's fight with its own federal member states over power and elections is splitting the forces meant to hold off al-Shabaab, and civilians in Baidoa (MSF, displacement) bear it. Dateline Baidoa."
+    },
+    {
+      "id": "raf-drone-hms-prince-of-wales-red-sea-yemen",
+      "label": "RAF shot down drone heading towards UK's biggest warship in Red Sea",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-raf-drone-hms-prince-of-wales-red-sea-yemen"
+      ],
+      "eventUri": "eng-12256130",
+      "summary": "RAF jets shot down a drone launched from the Yemeni coast toward the carrier HMS Prince of Wales in the Red Sea, disclosed only now. The angle: Britain is now a direct target in the widening Gulf war, alongside the Houthi strike on Riyadh and the Hormuz tanker attacks already covered; lead with the delay in disclosure and what it says about how much of this war the public is told. Name ship traffic through Bab el-Mandeb. Dateline Red Sea / Yemen coast, not London."
+    },
+    {
+      "id": "ice-detention-tuberculosis-measles-public-health",
+      "label": "ICE’s Public Health Failures",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-ice-detention-tuberculosis-measles-public-health"
+      ],
+      "eventUri": null,
+      "summary": "A New Lines investigation finds ICE detention centres failing basic infectious-disease standards for tuberculosis and measles. Lead with the most concrete finding (facility, case count, missed screening), then the mechanism: detainees are moved between facilities and deported, so an outbreak inside becomes transmission across state and national borders — the cost lands on detainees and on the countries they are sent back to."
+    },
+    {
+      "id": "bangladesh-lightning-deaths-decade-disaster-status",
+      "label": "A decade after ‘disaster’ status, lightning continues to kill hundreds in Bangladesh",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-bangladesh-lightning-deaths-decade-disaster-status"
+      ],
+      "eventUri": null,
+      "summary": "Ten years after Bangladesh declared lightning a national disaster, it still kills hundreds a year, mostly farmers and fishermen in open fields. Lead with the annual toll and who dies, then the accountability gap: the warnings, shelters and income protection promised a decade ago have not reached the people who cannot afford to stop working when a storm comes. Filed as politics (state response), not science."
+    },
+    {
+      "id": "ibama-fines-soy-farmer-para-fire-manhattan",
+      "label": "Ibama multa empresário da soja por incêndio no Pará em área do tamanho de Manhattan",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-ibama-fines-soy-farmer-para-fire-manhattan"
+      ],
+      "eventUri": null,
+      "summary": "Brazil's environment agency Ibama fined a soy businessman R$49.8 million for a fire in Pará that burned an area the size of Manhattan. The surprising detail: his companies are already in judicial recovery with debts five times larger, so the fine may never be paid. Lead with that — the mechanism by which bankruptcy shields Amazon clearance from penalty — and name who loses: forest, neighbouring communities. Dateline Pará."
+    },
+    {
+      "id": "opec-plus-holds-oil-quotas-into-2027",
+      "label": "Russia says OPEC+ to continue with current oil output quotas into 2027",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-opec-plus-holds-oil-quotas-into-2027"
+      ],
+      "eventUri": "eng-12256646",
+      "summary": "OPEC+ will hold current crude quotas into 2027, Russia's Alexander Novak says — a decision to keep supply tight while the Hormuz mines and tanker attacks already squeeze flows. Lead with who gains (Russia, Gulf producers outside the strait) and who pays (importers in South Asia and Africa), and name Brent crude and ship traffic through the Strait of Hormuz. Dateline Moscow."
+    },
+    {
+      "id": "yuan-bond-market-overtakes-euro-bis",
+      "label": "Yuan Borrowing Booms Even as Foreign Demand Wanes, BIS Says",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-yuan-bond-market-overtakes-euro-bis"
+      ],
+      "eventUri": "eng-12256111",
+      "summary": "The BIS says yuan-denominated debt ($30.9 trillion) has overtaken the euro bond market to become the world's second largest. The surprise: foreign demand is falling, so the milestone is built on domestic borrowing, not global adoption. Lead with that gap — what it means for Beijing's push to rival the dollar and for borrowers in the Global South issuing panda bonds. Name the yuan."
+    },
+    {
+      "id": "tesla-spacex-merger-talks-collapse",
+      "label": "Tesla, SpaceX abandon merger talks over valuation, key terms",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-tesla-spacex-merger-talks-collapse"
+      ],
+      "eventUri": "eng-12255765",
+      "summary": "Tesla's board special committee ended merger talks with SpaceX after the two Musk-run companies could not agree on what Tesla is worth. Lead with the governance question: one man on both sides of what would have been the largest merger in history, and a board committee as the only check for Tesla's outside shareholders. Explain why it failed (valuation, AI ambitions) and what it means for each company's capital. Dateline Austin."
+    },
+    {
+      "id": "gulf-arabic-ai-chatbot-benchmarks",
+      "label": "The Gulf is putting AI models to the test on local customs and language",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-gulf-arabic-ai-chatbot-benchmarks"
+      ],
+      "eventUri": null,
+      "summary": "The UAE, Qatar and Saudi Arabia now set their own exams for Arabic chatbots, grading them on dialect, custom and religion, and the scores are steering what the region builds and buys. Lead with who writes the test and what it rewards: a benchmark is a value judgement, and state-set ones decide whose Arabic and whose Islam the models learn. Dateline Abu Dhabi."
+    },
+    {
+      "id": "openai-chief-scientist-ai-stopping-point",
+      "label": "The Download: OpenAI's chief scientist has an AI slowdown plan",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-openai-chief-scientist-ai-stopping-point"
+      ],
+      "eventUri": null,
+      "summary": "OpenAI's chief scientist told MIT Technology Review the industry \"must establish a stopping point\" — a capability threshold at which development pauses. Lead with the proposal itself and who would enforce it: the call comes from inside the lab racing hardest, the same week AI is blamed for a cryptography scare and China-linked hackers reportedly used AI to breach US agencies. Ask what binding mechanism, if any, he proposes."
+    },
+    {
+      "id": "lebanon-digitisation-data-protection-smex",
+      "label": "Lebanon is going digital. Can we protect what we digitize?",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-lebanon-digitisation-data-protection-smex"
+      ],
+      "eventUri": null,
+      "summary": "Lebanon is moving government records and services online with no data-protection authority and dependence on foreign cloud platforms — the November Microsoft 365 outage froze banks, courts and ministries for over a day. Lead with that outage as proof of the dependency, then the stakes: a state at war, with Israeli strikes ongoing, digitising citizens' records without the law or infrastructure to protect them. Dateline Beirut."
+    },
+    {
+      "id": "otters-recovery-wales-survey",
+      "label": "Otterly remarkable comeback in Wales",
+      "firstSeen": "2026-12-07T14:04:55.981Z",
+      "lastCovered": "2026-12-07T14:04:55.981Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-07-otters-recovery-wales-survey"
+      ],
+      "eventUri": null,
+      "summary": "Otters, nearly wiped out in Wales by organochlorine pesticides in the 1950s-70s, are now recorded across almost every river catchment. Lead with the survey numbers, then the mechanism: banning the chemicals and cleaning the rivers worked, with a decades-long lag — a measurable case of a pollution ban reversing an extinction trend. Dateline Cardiff."
+    },
+    {
       "id": "israeli-airstrike-gaza-city-al-balawi-home-seven-killed",
       "label": "7 killed in Israeli airstrike on residential building in Gaza",
       "firstSeen": "2026-12-07T10:05:32.558Z",
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-israeli-airstrike-gaza-city-al-balawi-home-seven-killed"
@@ -23,7 +203,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-pakistan-blames-raw-reko-diq-mine-attack"
@@ -38,7 +218,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-el-obeid-sudan-rsf-drone-war-kordofan"
@@ -53,7 +233,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-uk-intelligence-sharing-torture-risk-requests-rise"
@@ -68,7 +248,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-yen-slide-takaichi-us-coordination-intervention"
@@ -83,7 +263,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-nigeria-revised-2026-budget-n66-trillion-passed"
@@ -98,7 +278,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-nipah-virus-telangana-palm-toddy-bats"
@@ -113,7 +293,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-water-insecurity-909-million-unu-global-estimate"
@@ -128,7 +308,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-binance-moves-248600-bitcoin-quantum-ai-cryptography"
@@ -143,7 +323,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-schufa-credit-score-monopoly-algorithmwatch-study"
@@ -158,7 +338,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-kairos-materials-ai-chip-materials-beijing-state-funds"
@@ -173,7 +353,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-centcom-disables-tanker-blockade-gulf-of-oman"
@@ -188,7 +368,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-trump-giant-rate-cut-fed-expected-hike"
@@ -203,7 +383,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-pakistan-coal-terminal-royalties-power-bills-port-qasim"
@@ -218,7 +398,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-sipri-arms-revenues-record-china-contractors-rebound"
@@ -233,7 +413,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-northern-cyprus-election-ctp-wins-reunification"
@@ -248,7 +428,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-lg-energy-solution-cyberattack-global-production-halt"
@@ -263,7 +443,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-standard-chartered-mobile-banking-outage-asia-gulf"
@@ -278,7 +458,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-australia-under-16-ban-meta-1-5-million-accounts"
@@ -293,7 +473,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-data-centres-delay-coal-plant-retirements-study"
@@ -308,7 +488,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-turkey-earthquake-container-settlements-hypertension-study"
@@ -323,7 +503,7 @@
       "lastCovered": "2026-12-06T22:05:13.066Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-06-eisenkot-coalition-agreement-ends-netanyahu-tenure"
@@ -338,7 +518,7 @@
       "lastCovered": "2026-12-06T22:05:13.066Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-06-houthi-drone-hits-faisaliah-tower-riyadh"
@@ -353,7 +533,7 @@
       "lastCovered": "2026-12-06T22:05:13.066Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-06-nsa-weighs-clearances-ai-cryptography-research"
@@ -368,7 +548,7 @@
       "lastCovered": "2026-12-06T22:05:13.066Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-06-hormuz-second-tanker-mine-iran-notam-civil-aircraft"
@@ -383,7 +563,7 @@
       "lastCovered": "2026-12-06T22:05:13.066Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-06-us-caribbean-boat-strike-two-killed-southcom"
@@ -398,7 +578,7 @@
       "lastCovered": "2026-12-06T22:05:13.066Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-06-nigeria-ndc-alleges-inec-officials-told-collaborate-apc"
@@ -413,7 +593,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-ebola-supply-workers-killed-drc-who-warns"
@@ -428,7 +608,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-brazil-court-backs-law-cut-bolsonaro-sentence"
@@ -443,7 +623,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-gulf-mediators-urge-democrats-iran-pressure"
@@ -458,7 +638,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-05-mangione-asks-25-year-sentence-not-a-hero"
@@ -473,7 +653,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-ajk-poonch-jaac-sit-in-ends-six-months"
@@ -488,7 +668,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-johannesburg-data-centre-water-power-opposition"
@@ -503,7 +683,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-bytedance-agi-strategy-independent-research"
@@ -518,7 +698,7 @@
       "lastCovered": "2026-12-06T18:07:16.938Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-06-cascadia-seafloor-earthquake-deformation-mapped"
@@ -533,7 +713,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-schumer-will-not-seek-reelection-2028-majority-leader"
@@ -548,7 +728,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-ladakh-hill-council-elections-congress-bjp-slips"
@@ -563,7 +743,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-musandam-smugglers-cover-hormuz-tanker-attacks"
@@ -578,7 +758,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-cuba-leaflet-pilot-steven-mylrea-identified"
@@ -593,7 +773,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-05-mercedes-ends-35-hour-week-plants-ig-metall"
@@ -608,7 +788,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-spicejet-grounded-auditor-going-concern-doubts"
@@ -623,7 +803,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-steam-next-fest-cancelled-indie-developers"
@@ -638,7 +818,7 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-minimax-ceo-yan-junjie-m4-compute-limits"
@@ -653,163 +833,13 @@
       "lastCovered": "2026-12-06T14:06:30.430Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-06-whip-spider-family-first-fossils-brazil"
       ],
       "eventUri": null,
       "summary": "Two whip spiders preserved in Brazilian limestone (likely the Crato Formation) are the first known fossils of their family, identified not by their spiny arms, which lack the living family's pincer, but by tiny plates between the legs. Lead with the detective work: a tiny overlooked feature settling a lineage, and Brazil's fossil beds as a source of it."
-    },
-    {
-      "id": "israel-kills-qassam-chief-nafez-sabih-gaza-strike",
-      "label": "Israel kills Hamas military chief Nafez Sabih in overnight strike",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-israel-kills-qassam-chief-nafez-sabih-gaza-strike"
-      ],
-      "eventUri": "eng-12253200",
-      "summary": "Israel says an overnight strike in Gaza killed Nafez Sabih, head of Hamas's Qassam Brigades; Hamas-side sources confirmed it to AFP. Lead with the killing and who else died in the strike, and set it against the ceasefire terms: Israel keeps striking Gaza while claiming a truce, and the decapitation of the armed wing changes who Hamas negotiates through."
-    },
-    {
-      "id": "cia-iran-oil-revenue-zero-blockade-ratcliffe",
-      "label": "Iran to lose oil revenue by year-end, Putin may delay Ukraine diplomacy: CIA chief",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-cia-iran-oil-revenue-zero-blockade-ratcliffe"
-      ],
-      "eventUri": "rus-2176294",
-      "summary": "CIA Director Ratcliffe told the Reagan forum that Iran's oil stored outside the US naval blockade will run out and Tehran will lose all oil export revenue by the end of December. Lead with the mechanism: a blockade that strangles a state's only major export, and who inside Iran pays for it (the rial, imports, wages). Name Brent crude as the series. Secondary: he says Putin will not consider a Ukraine deal before spring. This is a US intelligence claim, attribute it."
-    },
-    {
-      "id": "hezbollah-protests-fifth-day-80-security-injured-aoun",
-      "label": "Hezbollah protests in Lebanon continue for 5th day as country's PM decries 'warfare'",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-hezbollah-protests-fifth-day-80-security-injured-aoun"
-      ],
-      "eventUri": "eng-12252465",
-      "summary": "New since our last report: a fifth day of street protests, PM Nawaf Salam says more than 80 security personnel have been injured and calls it 'warfare', and President Aoun now urges de-escalation. Lead with the injury count and the state-versus-Hezbollah standoff over disarmament: who controls Lebanon's guns is being decided in Beirut's streets."
-    },
-    {
-      "id": "india-delimitation-law-2011-census-sc-st-seats-2051",
-      "label": "Rahul Gandhi Criticizes New Delimitation Law on Ambedkar Death Anniversary",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-india-delimitation-law-2011-census-sc-st-seats-2051"
-      ],
-      "eventUri": "eng-12252896",
-      "summary": "India's new delimitation law redraws seats on 2011 census data, which the opposition says freezes Scheduled Caste and Scheduled Tribe representation until 2051 while the 2027 census is months away. Lead with the mechanism: which census counts decides how many reserved seats Dalits and Adivasis get for a generation. Rahul Gandhi's criticism on Ambedkar's death anniversary is the hook, not the story."
-    },
-    {
-      "id": "nigeria-2027-women-under-10-percent-national-assembly",
-      "label": "Nigeria 2027: Women still account for fewer than 10% of National Assembly candidates",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-nigeria-2027-women-under-10-percent-national-assembly"
-      ],
-      "eventUri": null,
-      "summary": "Premium Times' count of candidate lists finds women are under one in ten of those running for Nigeria's National Assembly in 2027. Lead with the number and the party mechanism behind it (primaries, nomination fees, the stalled reserved-seats bill). A different angle from the NDI shrinking-space report already covered."
-    },
-    {
-      "id": "europe-record-gas-storage-withdrawal-december",
-      "label": "Europe reaches record rates of gas withdrawal from UGS facilities in December",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-europe-record-gas-storage-withdrawal-december"
-      ],
-      "eventUri": null,
-      "summary": "Europe has drawn over 16 billion cubic metres from underground gas storage since the heating season began, the fastest early-December rate on record, as reported by Russian state news agency TASS (attribute; figures are from GIE AGSI data the writer can cite). Lead with what an early drawdown means for late-winter supply and prices with Gulf LNG disrupted by the Iran war. Name the series: natural gas."
-    },
-    {
-      "id": "china-trade-in-subsidies-demand-pulled-forward",
-      "label": "A Spring Borrowed from the Future",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-china-trade-in-subsidies-demand-pulled-forward"
-      ],
-      "eventUri": null,
-      "summary": "A widely read Chinese commentary, translated by Pekingnology, argues Beijing's consumer trade-in subsidies pulled demand forward, concentrated gains in a few manufacturers, and left lower-income households behind as the programme loses momentum. The inside view: a Chinese economist's own reckoning with the stimulus, not a Western critique. Lead with the hangover in appliance and car sales."
-    },
-    {
-      "id": "eobi-pension-fund-appeals-acquittal-islamabad-high-court",
-      "label": "EOBI challenges acquittal of former officials in IHC",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-eobi-pension-fund-appeals-acquittal-islamabad-high-court"
-      ],
-      "eventUri": null,
-      "summary": "Pakistan's workers' pension fund, the EOBI, has appealed to the Islamabad High Court against the acquittal of eight former officials in a multi-billion-rupee corruption case over pensioners' money. Lead with who lost: private-sector retirees whose old-age fund was allegedly looted, and an acquittal that let officials walk. Accountability for a pension trust."
-    },
-    {
-      "id": "bangladesh-women-fishers-id-cards-benefits",
-      "label": "How Bangladesh’s women fishers are left unprotected by the state",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-bangladesh-women-fishers-id-cards-benefits"
-      ],
-      "eventUri": null,
-      "summary": "Only 2.5 percent of Bangladesh's 1.7 million registered fishers are women, so most women who fish lack the ID card that unlocks fishing-ban compensation, rice rations and other state support. Lead with the 2.5 percent and the ID card as the gate: an administrative rule that writes working women out of the safety net."
-    },
-    {
-      "id": "dlr-refex-reusable-rocket-demonstrator-slips-may-2027",
-      "label": "Launch of DLR’s Reusable Rocket Stage Demonstrator Slips to May 2027",
-      "firstSeen": "2026-12-06T10:03:29.359Z",
-      "lastCovered": "2026-12-06T10:03:29.359Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-dlr-refex-reusable-rocket-demonstrator-slips-may-2027"
-      ],
-      "eventUri": null,
-      "summary": "Germany's DLR has pushed the launch of ReFEx, its winged reusable-booster return demonstrator, from late 2026 to May 2027. Lead with what ReFEx tests (a guided, aerodynamically controlled return of a rocket stage) and why each slip widens Europe's gap with US and Chinese reusable launchers, on which Europe's access to space depends."
     }
   ]
 }
