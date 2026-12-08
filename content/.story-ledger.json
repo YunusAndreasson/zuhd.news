@@ -2,13 +2,179 @@
   "version": 1,
   "stories": [
     {
+      "id": "brazil-big-tech-bill-platform-regulation",
+      "label": "PL das big techs é uma tentativa de incluir empresas nas “regras do jogo”, diz pesquisador",
+      "firstSeen": "2026-12-07T22:03:13.768Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 2,
+      "category": "tech",
+      "importance": 6,
+      "arc": "developing",
+      "articles": [
+        "2026-12-07-brazil-big-tech-bill-platform-regulation",
+        "2026-12-08-brazil-big-tech-tax-fiscal-package-lula"
+      ],
+      "eventUri": null,
+      "summary": "Brazil's big-tech bill (PL das big techs) is moving, and the author of a report on platforms' threats to democracy says it tries to bring the companies inside the 'rules of the game' but is not enough. Lead with what the bill does and what it leaves out, and why Brazil, after the platform fights over its elections, is a test case for regulating US platforms outside the US and EU. Source is in Portuguese. Dateline Brasília."
+    },
+    {
+      "id": "afd-saxony-anhalt-premier-vote-siegmund",
+      "label": "A watershed moment in German politics",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-afd-saxony-anhalt-premier-vote-siegmund"
+      ],
+      "eventUri": "deu-2207811",
+      "summary": "Saxony-Anhalt's parliament votes on whether AfD's Ulrich Siegmund becomes the first far-right state premier in Germany since the Nazi era; AfD is three seats short of a majority and the other parties have united behind a single rival candidate to block him. Lead with the arithmetic of the vote and what an AfD premier would control (state police, schools, the Bundesrat seat), and what it means for minorities and Muslims in the east."
+    },
+    {
+      "id": "saudi-strikes-yemen-nine-killed-sanaa-market",
+      "label": "Nine killed in coalition strikes after Houthis hit Riyadh skyscraper",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-saudi-strikes-yemen-nine-killed-sanaa-market"
+      ],
+      "eventUri": "eng-12255069",
+      "summary": "New development on the arc covered 12-05/12-06: Monday's Saudi-led strikes killed at least nine people in Houthi-held Yemen, including two restaurant workers in a dawn raid on a Sanaa market, plus dead in Taiz, Dhaleh and Ibb. Lead with the civilians killed and name them where reported; the Riyadh tower strike is context, not the lead. Datelined Sanaa."
+    },
+    {
+      "id": "us-navy-carrier-groups-suicides-iran-war",
+      "label": "US reports 8 suicides on carrier groups deployed for Iran war",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-us-navy-carrier-groups-suicides-iran-war"
+      ],
+      "eventUri": "eng-12258313",
+      "summary": "Navy figures released through Senator Tammy Duckworth's office (first reported by Al Jazeera, carried here by Iran's state agency Mehr) count eight suicides and 59 attempts across the five carrier groups deployed for the Iran war since February. Lead with the numbers and the deployment length behind them — the hidden human cost of a war fought at sea for ten months. Attribute to Mehr and Duckworth's office; do not state beyond what they report."
+    },
+    {
+      "id": "venezuela-political-prisoners-amnesty-families",
+      "label": "Families of Venezuela political prisoners call for liberation before Christmas",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-venezuela-political-prisoners-amnesty-families"
+      ],
+      "eventUri": null,
+      "summary": "As many as 400 political prisoners remain jailed in Venezuela despite the post-Maduro government's amnesty announcements. Lead with the gap between the amnesty and the cells still full: who holds them, under what charges, and what the families are demanding. Datelined Caracas."
+    },
+    {
+      "id": "mexico-minimum-wage-rise-46-hour-week",
+      "label": "Mexico raises minimum wage by 10.5 percent for 2027",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-mexico-minimum-wage-rise-46-hour-week"
+      ],
+      "eventUri": "spa-4449312",
+      "summary": "Sheinbaum's government lifts the minimum wage 10.5% for 2027 and cuts the legal work week from 48 to 46 hours. Lead with what a minimum-wage worker earns after the rise and the hours change, then the business objection on labour costs and the inflation risk. Datelined Mexico City."
+    },
+    {
+      "id": "china-crude-imports-november-prewar-levels",
+      "label": "China's November crude oil imports surge back to prewar levels",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-china-crude-imports-november-prewar-levels"
+      ],
+      "eventUri": "eng-12258883",
+      "summary": "China, the world's biggest oil importer, bought 50.31 million tonnes of crude in November, its highest daily rate since the Iran war began in February. Lead with the recovery to prewar volume and what it says about Gulf supply routes and stockpiling, set against Brent crude and ship traffic through the Strait of Hormuz. Datelined Beijing."
+    },
+    {
+      "id": "uk-under-16-social-media-ban-may-2027",
+      "label": "UK to enforce under-16 social media ban from May 2027",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-uk-under-16-social-media-ban-may-2027"
+      ],
+      "eventUri": "eng-12255976",
+      "summary": "Britain sets 26 May 2027 for its under-16 social media ban, with fines up to 10% of qualifying global revenue for non-compliant platforms. Lead with the fine and the mechanism: how platforms must verify age, which features trigger the rules, and the privacy cost of age checks for every adult user. Datelined London."
+    },
+    {
+      "id": "war-thunder-forum-shutdown-classified-leaks",
+      "label": "‘War Thunder’ Forum, Famous for Leaking Government Secrets, Is Shutting Down",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-war-thunder-forum-shutdown-classified-leaks"
+      ],
+      "eventUri": null,
+      "summary": "The War Thunder game forum, where players repeatedly posted classified tank and jet manuals to win arguments about in-game accuracy, is closing after more than a decade. Lead with the leak record (which documents, which militaries) and why a gaming forum became a recurring intelligence breach; then what the closure says about who now hosts such communities."
+    },
+    {
+      "id": "amazon-removes-ai-toys-chinese-sellers-certification-gap",
+      "label": "亚马逊清退AI玩具：卖家手里的CPC证书，只是硬件安全",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-amazon-removes-ai-toys-chinese-sellers-certification-gap"
+      ],
+      "eventUri": null,
+      "summary": "Amazon is purging AI toys from its marketplace, and Chinese sellers are finding their CPC children's product certificates cover only hardware safety, not what the chatbot inside says to a child or what data it collects. Lead with the certification gap: no standard exists to prove an AI toy is safe, and Shenzhen exporters carry the loss. Chinese-language source; datelined Shenzhen."
+    },
+    {
+      "id": "bitcoin-quantum-resistant-upgrade-proposal",
+      "label": "Bitcoin developers propose new security upgrade as cryptography fears rock markets",
+      "firstSeen": "2026-12-08T05:05:52.325Z",
+      "lastCovered": "2026-12-08T05:05:52.325Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-08-bitcoin-quantum-resistant-upgrade-proposal"
+      ],
+      "eventUri": null,
+      "summary": "New development after the quantum-fear selloff already covered: a group of Bitcoin developers has proposed a concrete upgrade to move coins to quantum-resistant signatures, while declining to say whether exposed coins, such as Satoshi's, should be frozen or burned. Lead with the mechanism (which addresses are exposed and how migration would work) and that unresolved governance question; tie to bitcoin's price."
+    },
+    {
       "id": "knesset-vote-eisenkot-government-seven-days",
       "label": "Israel's parliament to vote within 7 days on a coalition government, and other Mideast news",
       "firstSeen": "2026-12-07T22:03:13.768Z",
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-knesset-vote-eisenkot-government-seven-days"
@@ -23,7 +189,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-trump-shutdown-threat-troops-ukraine-aid"
@@ -38,7 +204,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-cia-putin-no-peace-before-spring-2027-zelensky"
@@ -53,7 +219,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-germany-deport-journalist-palestine-protests"
@@ -68,7 +234,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-nigeria-declared-ebola-free-42-days"
@@ -83,7 +249,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-pakistan-petrol-price-rise-rs315"
@@ -98,7 +264,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-glencore-copper-growth-trading-outlook"
@@ -113,7 +279,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-johannesburg-private-power-projects-zero-electricity"
@@ -128,7 +294,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-audi-us-plant-tariffs-german-auto-jobs"
@@ -143,7 +309,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-roman-space-telescope-first-images"
@@ -158,7 +324,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-atolls-one-third-land-unsafe-sea-level-2100"
@@ -173,7 +339,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-iran-captures-us-drone-boat-hormuz"
@@ -188,7 +354,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-china-ai-kill-web-military-networks"
@@ -203,7 +369,7 @@
       "lastCovered": "2026-12-07T22:03:13.768Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-07-california-carriers-signal-strength-maps"
@@ -212,28 +378,13 @@
       "summary": "California's Public Utilities Commission ordered AT&T, Verizon and T-Mobile to publish detailed signal-strength maps, over their objection that internal coverage data is secret. Lead with the gap between advertised coverage and the real signal, and who is hurt by it: rural customers and the subsidies allocated on the carriers' own maps. A state-level precedent other regulators can copy. Dateline San Francisco."
     },
     {
-      "id": "brazil-big-tech-bill-platform-regulation",
-      "label": "PL das big techs é uma tentativa de incluir empresas nas “regras do jogo”, diz pesquisador",
-      "firstSeen": "2026-12-07T22:03:13.768Z",
-      "lastCovered": "2026-12-07T22:03:13.768Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 6,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-07-brazil-big-tech-bill-platform-regulation"
-      ],
-      "eventUri": null,
-      "summary": "Brazil's big-tech bill (PL das big techs) is moving, and the author of a report on platforms' threats to democracy says it tries to bring the companies inside the 'rules of the game' but is not enough. Lead with what the bill does and what it leaves out, and why Brazil, after the platform fights over its elections, is a test case for regulating US platforms outside the US and EU. Source is in Portuguese. Dateline Brasília."
-    },
-    {
       "id": "bollore-trial-togo-guinea-ports-corruption",
       "label": "Man Attacks Billionaire in Court and Slaps Him",
       "firstSeen": "2026-12-07T18:05:08.966Z",
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-bollore-trial-togo-guinea-ports-corruption"
@@ -248,7 +399,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-zelenskyy-london-burnham-missiles-hybrid-attacks-finance"
@@ -263,7 +414,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-white-house-settlement-funds-trump-dc-projects"
@@ -278,7 +429,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-nigeria-journalists-soyombo-ojukwu-cybercrime-detention"
@@ -293,7 +444,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-reko-diq-attack-afghanistan-senate-resolution"
@@ -308,7 +459,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-bitcoin-record-realized-losses-quantum-selloff"
@@ -323,7 +474,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-ecb-de-cos-measured-tightening-rate-hikes"
@@ -338,7 +489,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-wall-street-23-hour-trading-begins"
@@ -353,7 +504,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-south-africa-farm-exports-china-zero-tariffs"
@@ -368,7 +519,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-unhcr-data-breach-660000-refugees"
@@ -383,7 +534,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-jordan-iraq-telegram-ban-digital-rights"
@@ -398,7 +549,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-crusader-kings-paradox-undisclosed-ai-writing-steam"
@@ -413,7 +564,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-weifan-robotics-chip-angel-round-peking-university"
@@ -428,7 +579,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-vagus-nerve-stimulation-epilepsy-gut-microbiome"
@@ -443,7 +594,7 @@
       "lastCovered": "2026-12-07T18:05:08.966Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-07-ipcc-budget-shortfall-precipice"
@@ -458,7 +609,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-somalia-baidoa-clashes-80-soldiers-killed"
@@ -473,7 +624,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-raf-drone-hms-prince-of-wales-red-sea-yemen"
@@ -488,7 +639,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-ice-detention-tuberculosis-measles-public-health"
@@ -503,7 +654,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-bangladesh-lightning-deaths-decade-disaster-status"
@@ -518,7 +669,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-ibama-fines-soy-farmer-para-fire-manhattan"
@@ -533,7 +684,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-opec-plus-holds-oil-quotas-into-2027"
@@ -548,7 +699,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-yuan-bond-market-overtakes-euro-bis"
@@ -563,7 +714,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-tesla-spacex-merger-talks-collapse"
@@ -578,7 +729,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-gulf-arabic-ai-chatbot-benchmarks"
@@ -593,7 +744,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-openai-chief-scientist-ai-stopping-point"
@@ -608,7 +759,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-lebanon-digitisation-data-protection-smex"
@@ -623,7 +774,7 @@
       "lastCovered": "2026-12-07T14:04:55.981Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-07-otters-recovery-wales-survey"
@@ -638,7 +789,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-israeli-airstrike-gaza-city-al-balawi-home-seven-killed"
@@ -653,7 +804,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-pakistan-blames-raw-reko-diq-mine-attack"
@@ -668,7 +819,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-el-obeid-sudan-rsf-drone-war-kordofan"
@@ -683,7 +834,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-uk-intelligence-sharing-torture-risk-requests-rise"
@@ -698,7 +849,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-yen-slide-takaichi-us-coordination-intervention"
@@ -713,7 +864,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-nigeria-revised-2026-budget-n66-trillion-passed"
@@ -728,7 +879,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-nipah-virus-telangana-palm-toddy-bats"
@@ -743,7 +894,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-water-insecurity-909-million-unu-global-estimate"
@@ -758,7 +909,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-binance-moves-248600-bitcoin-quantum-ai-cryptography"
@@ -773,7 +924,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-schufa-credit-score-monopoly-algorithmwatch-study"
@@ -788,7 +939,7 @@
       "lastCovered": "2026-12-07T10:05:32.558Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-07-kairos-materials-ai-chip-materials-beijing-state-funds"
@@ -803,7 +954,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-centcom-disables-tanker-blockade-gulf-of-oman"
@@ -818,7 +969,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-trump-giant-rate-cut-fed-expected-hike"
@@ -833,7 +984,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-pakistan-coal-terminal-royalties-power-bills-port-qasim"
@@ -848,7 +999,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-sipri-arms-revenues-record-china-contractors-rebound"
@@ -863,7 +1014,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-northern-cyprus-election-ctp-wins-reunification"
@@ -878,7 +1029,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-lg-energy-solution-cyberattack-global-production-halt"
@@ -893,7 +1044,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-standard-chartered-mobile-banking-outage-asia-gulf"
@@ -908,7 +1059,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-australia-under-16-ban-meta-1-5-million-accounts"
@@ -923,7 +1074,7 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-data-centres-delay-coal-plant-retirements-study"
@@ -938,103 +1089,13 @@
       "lastCovered": "2026-12-07T05:04:19.549Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-07-turkey-earthquake-container-settlements-hypertension-study"
       ],
       "eventUri": null,
       "summary": "Nearly four years after the February 2023 earthquakes, survivors still live in container settlements in southern Türkiye, and this study measures what that does to their hearts: how many have high blood pressure, how many know it, and how many are treated and controlled. Lead with the gap in the care cascade and the displaced as the subject; dateline the province the study surveyed."
-    },
-    {
-      "id": "eisenkot-coalition-agreement-ends-netanyahu-tenure",
-      "label": "Eisenkot secures agreement to form government in Israel",
-      "firstSeen": "2026-12-06T22:05:13.066Z",
-      "lastCovered": "2026-12-06T22:05:13.066Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-eisenkot-coalition-agreement-ends-netanyahu-tenure"
-      ],
-      "eventUri": "eng-12251941",
-      "summary": "The material development in a month-long arc: Gadi Eisenkot reached a coalition agreement before the December 6 deadline, which ends Netanyahu's tenure as prime minister. Lead with the deal and the deadline met. Then name who is in the coalition and who gave outside support (the Arab parties, Bennett, the Haredi question), and what the new government has said about Gaza, the West Bank and the Iran war. A change of prime minister is not a change of policy unless the agreement says so."
-    },
-    {
-      "id": "houthi-drone-hits-faisaliah-tower-riyadh",
-      "label": "Houthi drone strikes iconic Riyadh tower",
-      "firstSeen": "2026-12-06T22:05:13.066Z",
-      "lastCovered": "2026-12-06T22:05:13.066Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-houthi-drone-hits-faisaliah-tower-riyadh"
-      ],
-      "eventUri": "eng-12254197",
-      "summary": "A Houthi drone hit Riyadh's Faisaliah Tower on Sunday, the latest in a tit-for-tat after coalition strikes on Sanaa's telecoms and customs (covered earlier today). Bloomberg calls it 'another tower', so this is a repeated pattern. Lead with the strike reaching a landmark in the capital despite Saudi air defences, then the escalation: Farasan port, the new coalition operation, Sanaa. Name who bears the cost on both sides, including Yemeni civilians cut off by the telecoms strikes."
-    },
-    {
-      "id": "nsa-weighs-clearances-ai-cryptography-research",
-      "label": "NSA Mulls Curbs on AI-Backed Cryptography Work, Reuters Says",
-      "firstSeen": "2026-12-06T22:05:13.066Z",
-      "lastCovered": "2026-12-06T22:05:13.066Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-nsa-weighs-clearances-ai-cryptography-research"
-      ],
-      "eventUri": "eng-12252346",
-      "summary": "New development in the AI-cryptography arc (OpenAI and Anthropic's joint statement was covered 12-05). The NSA is weighing broad restrictions on AI labs' cryptography research, including government security clearances for sensitive work. Lead with the state moving from 'migrate to post-quantum' to 'control who may do the research'. The mechanism: classifying a field of mathematics, and the labs' own argument, citing Shafi Goldwasser, that slowing legitimate research does not stop attackers. Labs outside the US are not bound by it."
-    },
-    {
-      "id": "hormuz-second-tanker-mine-iran-notam-civil-aircraft",
-      "label": "Another tanker strikes mine in Strait of Hormuz -- TV",
-      "firstSeen": "2026-12-06T22:05:13.066Z",
-      "lastCovered": "2026-12-06T22:05:13.066Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-hormuz-second-tanker-mine-iran-notam-civil-aircraft"
-      ],
-      "eventUri": "eng-12251325",
-      "summary": "Another tanker hit a mine in the Strait of Hormuz, and Iran issued a NOTAM warning that civilian aircraft near the strait could be mistaken for military ones, citing electronic warfare and air-defence readiness, as it unveiled the 'Paveh' cruise missile. Lead with the second mine strike in days (the first was covered 12-04) and what it does to ship traffic through the Strait of Hormuz and to insurance. Note the air-corridor risk for Gulf civil aviation. The mine report comes via TV and TASS, so attribute it."
-    },
-    {
-      "id": "us-caribbean-boat-strike-two-killed-southcom",
-      "label": "US strikes boat in Caribbean Sea, killing two people -- Southern Command",
-      "firstSeen": "2026-12-06T22:05:13.066Z",
-      "lastCovered": "2026-12-06T22:05:13.066Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-us-caribbean-boat-strike-two-killed-southcom"
-      ],
-      "eventUri": null,
-      "summary": "Continuation of the US boat-strike campaign: US Southern Command says it killed two people on a speedboat in the Caribbean and asserts narco-trafficking without public evidence. Update the running toll from the 246 reported on 12-01. Lead with the killings and the absence of any arrest, trial or named victim. Russian state news agency TASS is the only feed source, so attribute it, and quote Southern Command's own statement."
-    },
-    {
-      "id": "nigeria-ndc-alleges-inec-officials-told-collaborate-apc",
-      "label": "NDC accuses APC of holding secret meetings with INEC ahead of 2027 elections",
-      "firstSeen": "2026-12-06T22:05:13.066Z",
-      "lastCovered": "2026-12-06T22:05:13.066Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-06-nigeria-ndc-alleges-inec-officials-told-collaborate-apc"
-      ],
-      "eventUri": null,
-      "summary": "Nigeria's opposition NDC alleges that INEC's resident electoral commissioners and administrative secretaries in several states were told to 'collaborate' with APC governors and ministers ahead of the 2027 vote. It comes a day after NDI flagged shrinking political space (covered 12-05). Lead with the specific allegation of who was instructed and by whom, treat it as an allegation, and give INEC's response if there is one. The structural point is who appoints the state electoral officials."
     }
   ]
 }
