@@ -1,25 +1,5 @@
 [
   {
-    "ts": "2026-09-24T08:18:38.754Z",
-    "cycleId": "2026-09-24T08-18",
-    "cycleHour": "08",
-    "schema": 2,
-    "rvs": 55.81,
-    "clusters": {
-      "picking": null,
-      "writing": 44.23,
-      "briefing": null,
-      "sourcing": 47.03,
-      "coverage": 80.04
-    },
-    "articleCount": 13,
-    "briefCount": 0,
-    "guardrailFailures": [
-      "category science below floor 2 (got 1)"
-    ],
-    "degenerate": false
-  },
-  {
     "ts": "2026-09-24T12:13:25.849Z",
     "cycleId": "2026-09-24T12-13",
     "cycleHour": "12",
@@ -7267,6 +7247,25 @@
       "coverage": 87.76
     },
     "articleCount": 15,
+    "briefCount": 0,
+    "guardrailFailures": [],
+    "degenerate": false
+  },
+  {
+    "ts": "2026-12-08T05:16:08.444Z",
+    "cycleId": "2026-12-08T05-16",
+    "runId": "2026-12-08_0503",
+    "cycleHour": "05",
+    "schema": 3,
+    "rvs": 71.9,
+    "clusters": {
+      "picking": null,
+      "writing": 95.45,
+      "briefing": null,
+      "sourcing": 44.6,
+      "coverage": 67.78
+    },
+    "articleCount": 11,
     "briefCount": 0,
     "guardrailFailures": [],
     "degenerate": false
