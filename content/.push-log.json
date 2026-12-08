@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-11-19T05:11:40.105Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-11-19-houthi-missile-riyadh-advance-aden",
-        "title": "Houthi Missile Debris Hits Riyadh",
-        "category": "politics",
-        "eventCoverage": 412,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-board-of-peace-gaza-ceasefire-collapse-report",
-        "title": "Board Warns Gaza Truce Failing",
-        "category": "politics",
-        "eventCoverage": 304,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-france-election-centre-collapse-le-pen-melenchon",
-        "title": "Centre Stalls in France",
-        "category": "politics",
-        "eventCoverage": 158,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-iran-strikes-kuwait-bahrain-after-us-qeshm-strike",
-        "title": "Iran Hits Kuwait, Bahrain",
-        "category": "politics",
-        "eventCoverage": 49,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-bitcoin-miner-ai-pivot-cash-shortfall",
-        "title": "Miner Warns of Cash Shortfall",
-        "category": "tech",
-        "eventCoverage": 20,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-nigeria-army-admits-talks-bandits-kwara",
-        "title": "Army Admits Bandit Talks",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-fed-minutes-rate-hike-risk-daly",
-        "title": "Fed Eyes Further Hikes",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-china-trade-yuan-settlement-30-percent",
-        "title": "China Settles Trade in Yuan",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-south-africa-west-coast-fishers-totalenergies-court",
-        "title": "Fishers Challenge TotalEnergies Drilling",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-google-gemini-4-neon-fourth-model-seven-weeks",
-        "title": "Google Ships Gemini Neon",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-jd-com-q3-revenue-growth-food-delivery-retreat",
-        "title": "JD.com Returns to Profit",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-19-houthi-missile-riyadh-advance-aden",
-      "title": "Houthi Missile Debris Hits Riyadh",
-      "category": "politics",
-      "body": "Debris from a Houthi missile fell on the",
-      "eventCoverage": 412,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Houthi missile debris falls on Riyadh, Saudi-led coalition says",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-19T10:13:06.842Z",
     "candidateCount": 10,
     "candidates": [
@@ -9979,6 +9879,120 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "NYT sues SpaceX's AI unit over Grok copyright infringement, filing says",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-08T22:13:10.302Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-08-us-russia-christmas-prisoner-exchange-brussels-talks",
+        "title": "Christmas Prisoner Swap Planned",
+        "category": "politics",
+        "eventCoverage": 196,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-mamdani-nyc-millionaire-tax-childcare-muni-yields",
+        "title": "Mamdani Tax Lifts Muni Yields",
+        "category": "economy",
+        "eventCoverage": 196,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-iran-mps-impeachment-motion-araghchi-us-contacts",
+        "title": "Iran Lawmakers Target Araghchi",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-venezuela-union-members-wages-persecution",
+        "title": "Venezuela Detains Striking Miners",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-belo-monte-dam-xingu-flow-drought-volta-grande",
+        "title": "Belo Monte Drains Xingu",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-qatar-blames-iran-lng-tanker-umm-slal-hormuz",
+        "title": "Qatar Accuses Iran Over Tanker",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-sweden-rejects-uk-us-drug-pricing-deal-mfn",
+        "title": "Sweden Rejects UK Drug Deal",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-nigeria-health-workers-30-percent-pay-rise",
+        "title": "Nigeria Raises Health Pay",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-honduras-asfura-eight-metal-mining-licences-minosa",
+        "title": "Honduras Licenses Metal Mining",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-eukaryote-origin-bacterial-archaeal-equal-genes-nature",
+        "title": "Complex Cells Had Equal Parents",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-china-shahed-style-drones-100000-a-year",
+        "title": "China Unveils Mass-Produced Drones",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-australia-digital-duty-of-care-platforms-algorithms",
+        "title": "Australia Passes Duty of Care",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-08-zai-tang-jie-china-path-to-agi",
+        "title": "Z.ai Founder Warns Data Shortage",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-08-us-russia-christmas-prisoner-exchange-brussels-talks",
+      "title": "Christmas Prisoner Swap Planned",
+      "category": "politics",
+      "body": "[Russia](country:RU) and [Ukraine](country:UA) are negotiating a pre-Christmas",
+      "eventCoverage": 196,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Russia, Ukraine negotiate prisoner swap before Christmas, TRT World reports",
     "response": {
       "pushed": 1,
       "skipped": 0,
