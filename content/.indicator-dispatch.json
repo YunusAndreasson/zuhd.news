@@ -2444,8 +2444,44 @@
         "2026-12-08-woolworths-cyberattack-online-shopping-offline"
       ],
       "generatedAt": "2026-12-08T10:10:48.693Z"
+    },
+    "poly-will-pete-buttigieg-win-the-2028-democratic-pres": {
+      "standingFingerprint": "034c8a8f273e1a24",
+      "recentFingerprint": "f762b24212d097f1",
+      "standing": "A Polymarket contract that pays out if Pete Buttigieg, the former US transportation secretary, becomes the Democratic presidential nominee for 2028. Its price is what traders will pay for that outcome.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-08T14:13:03.378Z"
+    },
+    "poly-b200-average-rental-price-in-december-2026-above": {
+      "standingFingerprint": "c6a497fbceb01476",
+      "recentFingerprint": "f0f5c3eb6596f1ed",
+      "standing": "A Polymarket contract on whether the rental price of Nvidia's B200, a data-centre AI chip, as published by the compute marketplace Ornn, settles above $8.60 in December 2026. It is a bet on how scarce AI computing power is.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-08T14:13:04.979Z"
+    },
+    "poly-will-jon-ossoff-win-the-2028-us-presidential-ele": {
+      "standingFingerprint": "4b993b1f66fb7cbb",
+      "recentFingerprint": "cc5cc27e1eaa017a",
+      "standing": "A Polymarket contract that pays out if Jon Ossoff, the Democratic senator from Georgia, wins the 2028 US presidential election. Its price is what traders will pay for that outcome while the Democratic field is still open.",
+      "recent": "The fortnight's US political news included the Senate Democratic leader saying he will not seek re-election in 2028 and California suing Kalshi as an illegal bookie. None of it concerned Ossoff, and none of it accounts for the price.",
+      "citations": [],
+      "generatedAt": "2026-12-08T14:13:05.945Z"
+    },
+    "stocks:MSFT": {
+      "standingFingerprint": "31d90bd1d18692ca",
+      "recentFingerprint": "47666b1d3b89288e",
+      "standing": "The maker of Windows and Office and the owner of Azure, the second-largest cloud platform after Amazon's. It is one of the largest companies by market value, so its share price weighs heavily on the main US stock indices.",
+      "recent": "Microsoft declared a Code Red after a 24-hour outage hit governments in Canada, the US, Australia and Japan. Five days later Amazon launched AI-powered Docs, Sheets and Slides to challenge Microsoft 365, and Brussels then named Azure a gatekeeper, giving it six months to meet EU rules.",
+      "citations": [
+        "2026-11-25-microsoft-code-red-24-hour-outage",
+        "2026-11-30-amazon-aws-quick-docs-sheets-slides-microsoft-google",
+        "2026-12-08-eu-dma-gatekeeper-aws-azure-cloud-lock-in"
+      ],
+      "generatedAt": "2026-12-08T14:13:17.082Z"
     }
   },
-  "generatedAt": "2026-12-08T10:10:48.694Z",
+  "generatedAt": "2026-12-08T14:13:17.083Z",
   "windowDays": 14
 }
