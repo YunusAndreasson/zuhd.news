@@ -1,37 +1,38 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "metrics": {
-    "articles": { "value": 62, "detail": "5 of 5 cycles completed, avg 12/cycle (40 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.2, "max": 0.4, "target": 1.0, "met": true },
-    "categories": { "politics": 22, "economy": 16, "science": 7, "tech": 17 },
-    "multiSource": { "pct": 32, "target": 30, "met": true },
-    "usDatelines": { "pct": 16, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 3, "target": 5, "met": false },
+    "articles": { "value": 58, "detail": "5 of 5 cycles completed, avg 12/cycle (62 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.9, "target": 1.0, "met": true },
+    "categories": { "politics": 24, "economy": 14, "science": 4, "tech": 16 },
+    "multiSource": { "pct": 22, "target": 30, "met": false },
+    "usDatelines": { "pct": 21, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 16, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
     "stateOrAdvocacyOnly": 3,
-    "imageUrlPct": 97,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "EU": 15, "ME": 14, "AS": 12, "AM": 12, "AF": 8, "OC": 1 } },
-    "sciTech": { "ratio": 39, "target": 25, "met": true },
-    "topSourceShare": { "source": "Bloomberg Business", "pct": 10, "target": 20, "met": true },
-    "uniqueSources": 57,
+    "imageUrlPct": 98,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 21, "EU": 12, "ME": 10, "AS": 9, "OC": 3, "AF": 3 } },
+    "sciTech": { "ratio": 34, "target": 25, "met": true },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 16, "target": 20, "met": true },
+    "uniqueSources": 52,
     "duplicates": 0,
-    "avgCycleDuration": 1052
+    "avgCycleDuration": 1035
   },
-  "experiment": "Skipped. No experiment is active and there is no pause gate; every target but Latin American datelines is met, and that one (3%, two datelines: Brasília and Prainha) was 10% yesterday and has averaged about 7% over the last seven days, missing on two of them. The last lever tried for it, adding Mexico and Argentina to GAP_COUNTRIES (2026-09-18), was reverted.",
-  "weakestArea": "Latin American datelines at 3% against 5%. It is a one-day dip on a 62-article Monday whose extra volume went to Europe, the Middle East and tech rather than a trend: the week's daily values were 8, 7, 8, 7, 7, 4, 10 and today 3. Multi-source at 32% is the next closest to its line, down from 48% yesterday as volume rose.",
+  "experiment": "Skipped. No experiment is active and there is no pause gate. Multi-source (22%) and science (4) both missed, but each is a one-day dip: over the previous ten days multi-source ran 26–48% (missing once) and science reached 5 or more on seven of ten days. The last multi-source lever, raising the selector's floors to 3 (2026-05-09), was reverted, so there is no new untried parameter worth a test on one day's evidence.",
+  "weakestArea": "Multi-source at 22% against 30%, 8 points short and the lowest in at least eleven days (yesterday 32%, ten-day range 26–48%). Today's mix leaned on single-outlet regional and niche reporting: Venezuela, Honduras and Brazil from Latin American outlets, and tech from TMTPost, 404 Media and The Register. That lifted Latin American datelines to 16% but left fewer wire-corroborated stories. Science at 4 against 5 rests on New Scientist and Phys.org, both real science sources, so this is a thin science day rather than a sourcing gap.",
   "watching": [
-    "US strikes around the Strait of Hormuz and the Gulf of Oman: a disabled blockade tanker, an Iranian claim on a US drone boat, and an RAF drone shoot-down near a carrier.",
-    "Pakistan's two-front accusations, against India's RAW and against Afghanistan over a siege, alongside a petrol price rise.",
-    "Sudan's drone war reaching shelters in El Obeid, North Kordofan; sourced only to state or advocacy outlets today.",
-    "Trump pressing for a large rate cut while tying the shutdown to troop pay; Fed and Treasury replies due.",
-    "Bitcoin at $40,800 and Binance draining a wallet: whether the slide deepens into exchange stress.",
-    "Nigeria declared Ebola-free while India's Telangana raises a Nipah alert."
+    "Iran's parliament moving to impeach Foreign Minister Araghchi over US contacts, while Qatar accuses Iran over a tanker and Likud ties a handover to Iran.",
+    "A US–Russia Christmas prisoner exchange planned through Brussels talks; sourced only to state or advocacy outlets today.",
+    "The Megaspeed export case: a second defendant indicted and Nvidia's lawyer defending its vetting.",
+    "Venezuela: striking miners detained in Bolívar, prisoners awaiting amnesty, and London still holding the central bank's gold.",
+    "Israel's coalition politics: Eisenkot courting ultra-Orthodox votes ahead of elections.",
+    "Platform rules converging: the EU naming AWS and Azure gatekeepers, the UK setting a social-media age ban, and Australia passing a duty of care."
   ],
   "coverageGaps": [
-    "Latin America: two datelines out of 62; no Mexico, Argentina, Colombia or Andean story today.",
-    "Oceania: one story (Sydney), with the Pacific atolls piece the only other Pacific item.",
-    "Science rests on general outlets (Al Jazeera, NDTV, India Today, BBC) for most of its seven stories; Nature- or journal-led science is absent."
+    "Africa: three datelines, and all from Nigeria (Abuja twice); nothing from the Sahel, Sudan or East Africa despite yesterday's El Obeid drone war.",
+    "Oceania: three stories, all Australian; no Pacific island coverage.",
+    "Science: four stories, none from a journal-led outlet such as Nature or Science, and no space or climate-policy science.",
+    "Three locations are a country, not a city (\"United States\" three times, \"Australia\", \"Honduras\"); the dateline must be a city."
   ],
-  "context": "A heavy day after a light Sunday (62 against 40), with all five cycles completing at an average 1052s and freshness at a 0.1-day median. Three stories rest on state or advocacy sources only (El Obeid, Northern Cyprus, UK torture-risk requests), labelled in the body; nothing was quarantined."
+  "context": "A steady 58-article day with all five cycles completing in an average 1035s (selector 150s, writer 121s, editor 57s) and freshness well inside target (median 0.1 days). US datelines (21%) and Latin American datelines (16%, up from 3%) both met their targets on the same day, which is rare. Al Jazeera at 16% is again the top source and has led on eight of the last ten days, sometimes above 20% (23% on 12-01). It is worth watching if it holds there, but today it is within the cap."
 }
