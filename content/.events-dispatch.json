@@ -2,17 +2,17 @@
   "items": {
     "fomc-2026-12": {
       "standingFingerprint": "7461ec820c9cf170",
-      "recentFingerprint": "43a7385332c9be2e",
+      "recentFingerprint": "9786fe0c3d89a8cc",
       "prompt": "cc42a1f1",
       "standing": "The Federal Reserve's rate-setting committee, which meets eight times a year to set the overnight rate US banks lend at. Its decisions price dollar borrowing worldwide, from American mortgages to emerging-market debt.",
-      "recent": "Inflation reached 3.8% in October while payrolls shrank by 6,000 jobs, so the committee's two mandates now pull in opposite directions. Trump has demanded rates near 1%, which makes this vote a test of how far the Fed answers to the White House. Bowman is already under a Fed probe over a dinner with bankers.",
+      "recent": "The Fed's preferred inflation gauge ran at 3.8% in October, yet the economy lost 6,000 jobs in November, so the committee's two mandates now point in opposite directions. Trump wants 1% rates, which makes this meeting a test of the Fed's independence from the White House. Tokyo is watching too, with the yen already past 160 per dollar.",
       "citations": [
         "2026-11-25-us-pce-inflation-october-fed-december-hike",
         "2026-12-04-us-lost-6000-jobs-november-unemployment-4-percent",
         "2026-12-07-trump-giant-rate-cut-fed-expected-hike",
-        "2026-11-24-fed-bowman-blackout-probe-bank-of-america-dinner"
+        "2026-12-02-yen-breaks-160-tokyo-waits-fed-decision"
       ],
-      "generatedAt": "2026-12-07T05:23:54.650Z"
+      "generatedAt": "2026-12-08T05:27:47.560Z"
     },
     "g20-2026-miami": {
       "standingFingerprint": "041eb1ecc79e970b",
@@ -25,59 +25,60 @@
     },
     "ecb-2026-12": {
       "standingFingerprint": "644eb225dab9953a",
-      "recentFingerprint": "32daa91992eb11b0",
+      "recentFingerprint": "cf79e3fa42af0283",
       "prompt": "cc42a1f1",
       "standing": "The European Central Bank's Governing Council, which meets eight times a year to set interest rates for the countries sharing the euro. Its deposit rate drives borrowing costs for some 350 million people, and the euro moves with it.",
-      "recent": "The council meets with its succession settled: euro countries chose Pablo Hernández de Cos over Dutch hawk Klaas Knot to follow Lagarde. Its own analysis finds corporate default risk can peak a year after an oil shock, a lag that bears on what any rate decision does to euro zone banks' balance sheets.",
+      "recent": "Pablo Hernández de Cos, picked over Dutch hawk Klaas Knot to succeed Lagarde, has backed 'measured' tightening, and this meeting shows whether a third hike in 6 months fits that pace. The bank's own analysis finds corporate default risk can peak a year after an oil shock, so the cost of tightening reaches euro-zone borrowers late.",
       "citations": [
+        "2026-12-07-ecb-de-cos-measured-tightening-rate-hikes",
         "2026-11-26-hernandez-de-cos-next-ecb-president-lagarde",
         "2026-12-01-ecb-buch-euro-zone-banks-iran-war-oil-shock-lag"
       ],
-      "generatedAt": "2026-12-07T05:24:05.814Z"
+      "generatedAt": "2026-12-08T05:27:57.670Z"
     },
     "boe-2026-12": {
       "standingFingerprint": "498a0992d302cf13",
-      "recentFingerprint": "f92f83341102deb0",
+      "recentFingerprint": "f1b2d3889e02d285",
       "prompt": "cc42a1f1",
       "standing": "The Bank of England's Monetary Policy Committee, nine members who vote eight times a year on Bank Rate. Their decision sets the price of UK mortgages and business loans, and sterling and gilt yields move with it.",
-      "recent": "The Bank of England meets to decide whether to hold or move its policy rate, a decision that settles what households and businesses pay to borrow into the new year.",
+      "recent": "This is the committee's last decision of the year, and it settles the rate British borrowers and savers carry into the new year.",
       "citations": [],
-      "generatedAt": "2026-12-07T05:24:06.024Z"
+      "generatedAt": "2026-12-08T05:27:56.117Z"
     },
     "boj-2026-12": {
       "standingFingerprint": "b08124a86f654bb7",
-      "recentFingerprint": "409cbb596ca0a876",
+      "recentFingerprint": "56691b2453b1569a",
       "prompt": "cc42a1f1",
       "standing": "The Bank of Japan's policy board, which meets eight times a year to set the country's short-term interest rate. Its decisions move the yen and the yield on Japanese government debt, and reach borrowers far beyond Japan.",
-      "recent": "Core prices in Tokyo rose 2.9%, the fastest since July 2025, and the yen slid to 160.90 per dollar, past Japan's defended line. Both bear on the same question for the board: whether a higher rate is the answer to a currency weakness driven largely by Fed hike bets, or whether that is left to intervention.",
+      "recent": "Tokyo core prices rose 2.9%, the fastest since July 2025, while the yen slid past 160 per dollar, beyond Japan's defended line. With Prime Minister Takaichi pledging close coordination with Washington on the yen, the board decides whether its own rate, not intervention alone, answers the imported inflation reaching households' food bills.",
       "citations": [
         "2026-11-27-tokyo-core-inflation-16-month-high-boj-hike",
         "2026-12-02-yen-intervention-risk-dollar-21-month-high-fed-hike-bets",
-        "2026-12-02-yen-breaks-160-tokyo-waits-fed-decision"
+        "2026-12-07-yen-slide-takaichi-us-coordination-intervention"
       ],
-      "generatedAt": "2026-12-07T05:24:06.882Z"
+      "generatedAt": "2026-12-08T05:27:57.806Z"
     },
     "fred-us-cpi-2026-12-10": {
       "standingFingerprint": "64727509ea55676d",
-      "recentFingerprint": "e896f08e1a692474",
+      "recentFingerprint": "10895898806d07a0",
       "prompt": "cc42a1f1",
       "standing": "The Bureau of Labor Statistics' monthly consumer price index, tracking what urban Americans pay for a fixed basket of goods and services. It sets Social Security's yearly raise and inflation-linked bond payouts, and steers the Fed.",
-      "recent": "Prices and jobs are pulling the Fed in opposite directions. Its preferred gauge ran at 3.8% in October, and an upgrade to US GDP figures kept a December rate rise in play, yet the economy lost 6,000 jobs. Trump is demanding 1% rates. This print settles how much of that inflation is reaching what households pay at the till.",
+      "recent": "The economy lost 6,000 jobs in November, yet the Fed's preferred inflation gauge ran at 3.8% in October and traders have priced a hike. This release arrives with a December rate rise in play, and settles whether the jobs slump has begun to cool consumer prices while Trump demands 1% rates.",
       "citations": [
-        "2026-11-25-us-pce-inflation-october-fed-december-hike",
         "2026-11-29-fed-quiet-period-december-rate-hike-inflation",
+        "2026-11-25-us-pce-inflation-october-fed-december-hike",
         "2026-12-07-trump-giant-rate-cut-fed-expected-hike"
       ],
-      "generatedAt": "2026-12-07T05:23:56.014Z"
+      "generatedAt": "2026-12-08T05:27:45.666Z"
     },
     "fred-us-ppi-2026-12-15": {
       "standingFingerprint": "2edeeef889391405",
-      "recentFingerprint": "f7a382d442b2336a",
+      "recentFingerprint": "a973988cc7fa897f",
       "prompt": "cc42a1f1",
       "standing": "The Bureau of Labor Statistics' monthly Producer Price Index, which tracks what US businesses receive for goods and services before they reach shoppers. It often signals consumer inflation ahead of time and feeds Fed rate thinking.",
-      "recent": "",
+      "recent": "This release settles how fast the prices US producers charge rose over the latest month, the pipeline reading that reaches consumer prices later.",
       "citations": [],
-      "generatedAt": "2026-12-05T05:26:01.635Z"
+      "generatedAt": "2026-12-08T05:27:42.077Z"
     },
     "fred-us-retail-sales-2026-12-16": {
       "standingFingerprint": "88dc24dc4edbc81f",
@@ -89,6 +90,6 @@
       "generatedAt": "2026-12-06T05:27:34.421Z"
     }
   },
-  "generatedAt": "2026-12-07T05:24:06.883Z",
+  "generatedAt": "2026-12-08T05:27:57.807Z",
   "windowDays": 14
 }
