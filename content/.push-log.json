@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-19T14:12:11.219Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-19-gta-vi-17-million-copies-1-65-billion-launch",
-        "title": "Grand Theft Auto Sells 17 Million",
-        "category": "tech",
-        "eventCoverage": 2238,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-denmark-ratifies-greenland-us-security-deal",
-        "title": "Denmark Ratifies Greenland Deal",
-        "category": "politics",
-        "eventCoverage": 155,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-deutsche-bank-leak-cutrale-slave-labour-cartel",
-        "title": "Deutsche Bank Softened Cutrale Allegations",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-port-sudan-iran-houthis-red-sea-foothold",
-        "title": "Houthis Court Port Sudan",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-anthropic-ipo-83-crypto-tokenized-shares-okx",
-        "title": "Crypto Prices Anthropic Higher",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-pakistan-karachi-lahore-airports-outsourcing-ey",
-        "title": "Pakistan Hires EY for Airports",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-human-liver-alive-seven-weeks-machine-perfusion",
-        "title": "Liver Survives Seven Weeks",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-nasa-artemis-orion-lander-orbit-change",
-        "title": "Artemis Shift Burdens Orion",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-ukraine-ransomware-arrests-40-million",
-        "title": "Ukraine Arrests Ransomware Suspects",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-google-deepmind-self-improvement-memory-agents",
-        "title": "Memory Lets AI Agents Adapt",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-19-gta-vi-17-million-copies-1-65-billion-launch",
-      "title": "Grand Theft Auto Sells 17 Million",
-      "category": "tech",
-      "body": "Grand Theft Auto VI has sold 17 million",
-      "eventCoverage": 2238,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "GTA VI sells 17 million copies, generates $1.65 billion in launch revenue, Sensor Tower says",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-19T18:16:29.097Z",
     "candidateCount": 14,
     "candidates": [
@@ -9986,6 +9893,113 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Afghanistan says it strikes Pakistan, killing or wounding 24 personnel",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-09T10:13:44.363Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-09-iata-fuel-costs-airline-profits-2027",
+        "title": "Fuel Squeezes Airline Profits",
+        "category": "economy",
+        "eventCoverage": 166,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-nipah-telangana-four-deaths-jagtial",
+        "title": "Nipah Kills 4 in Telangana",
+        "category": "science",
+        "eventCoverage": 116,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-ecb-digital-euro-3000-cap-banks-deposits",
+        "title": "Digital Euro Capped",
+        "category": "economy",
+        "eventCoverage": 1,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-senate-fails-block-saudi-nuclear-deal",
+        "title": "Senate Lets Saudi Deal Stand",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-pakistan-india-indus-waters-treaty-un",
+        "title": "Pakistan Challenges India Over Indus",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-angola-offshore-oil-spills-majors-coast",
+        "title": "Oil Spills Poison Angola's Coast",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-china-gold-reserves-third-largest-pboc",
+        "title": "China Overtakes Italy, France Gold",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-pakistan-nepra-fuel-surcharge-power-bills",
+        "title": "Nepra Adds Winter Fuel Charge",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-bytedance-ceo-takes-seed-ai-reorganization",
+        "title": "ByteDance CEO Takes AI Lab",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-meta-muse-ember-small-model-undercuts-deepseek",
+        "title": "Meta Undercuts DeepSeek Pricing",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-ethereum-foundation-quantum-ai-war-mode",
+        "title": "Ethereum Prepares for Quantum",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-cells-prime-genes-days-before-transcription",
+        "title": "Cells Prime Genes Days Early",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-09-nipah-telangana-four-deaths-jagtial",
+      "title": "Nipah Kills 4 in Telangana",
+      "category": "science",
+      "body": "Nipah has now killed 4 of Telangana's 6 confirmed",
+      "eventCoverage": 116,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Nipah virus kills 4 of 6 confirmed cases in Telangana",
     "response": {
       "pushed": 1,
       "skipped": 0,
