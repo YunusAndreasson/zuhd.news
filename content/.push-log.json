@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-20T05:14:35.092Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-19-jpmorgan-visa-mastercard-vendor-breach",
-        "title": "Vendor Breach Hits Visa, Mastercard",
-        "category": "tech",
-        "eventCoverage": 259,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-white-house-removes-cyber-director-cairncross",
-        "title": "White House Fires Cyber Chief",
-        "category": "politics",
-        "eventCoverage": 147,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-prabowo-xi-bilateral-shenzhen-apec",
-        "title": "Prabowo Meets Xi",
-        "category": "politics",
-        "eventCoverage": 121,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-fifteen-states-back-uk-australia-settlement-sanctions",
-        "title": "Britain Sanctions Settlement Builders",
-        "category": "politics",
-        "eventCoverage": 65,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-south-africa-reserve-bank-holds-repo-rate-hawkish",
-        "title": "South Africa Holds Rates",
-        "category": "economy",
-        "eventCoverage": 53,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-us-licensed-nvidia-amd-gpus-chinese-military-companies",
-        "title": "Washington Licenses Nvidia Exports",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-japan-core-inflation-boj-hike-yen",
-        "title": "Japan Inflation Cements Hike",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-lahore-punjab-smog-aqi-hazardous",
-        "title": "Punjab Smog Turns Hazardous",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-ethereum-glamsterdam-upgrade-delayed-2027",
-        "title": "Ethereum Delays Glamsterdam Upgrade",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-colombia-armed-violence-surges-de-la-espriella",
-        "title": "Colombia Violence Rises",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-19-jpmorgan-visa-mastercard-vendor-breach",
-      "title": "Vendor Breach Hits Visa, Mastercard",
-      "category": "tech",
-      "body": "Hackers took customer data from 3 payment",
-      "eventCoverage": 259,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Vendor breach exposes customer data at JPMorgan, Visa, Mastercard, companies say",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-20T10:12:55.164Z",
     "candidateCount": 12,
     "candidates": [
@@ -10014,6 +9921,120 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Far-right AfD takes power in Saxony-Anhalt, Germany's first since 1945",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-09T22:16:24.367Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-09-rubio-no-spare-interceptors-ukraine-grid-winter",
+        "title": "Rubio Backs Ukraine Aid Threat",
+        "category": "politics",
+        "eventCoverage": 427,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-netanyahu-knesset-rally-eisenkot-vote",
+        "title": "Netanyahu Calls Knesset Rally",
+        "category": "politics",
+        "eventCoverage": 370,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-kash-patel-unannounced-moscow-visit-fbi",
+        "title": "Patel Visits Russia Unannounced",
+        "category": "politics",
+        "eventCoverage": 212,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-house-stopgap-shutdown-iran-war-funding-senate",
+        "title": "House Passes Stopgap Bill",
+        "category": "politics",
+        "eventCoverage": 145,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-paraguay-storm-asuncion-11-dead-water-cut",
+        "title": "Storm Cuts Asunción Water",
+        "category": "politics",
+        "eventCoverage": 141,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-cape-town-122-bodies-funeral-parlour-oversight",
+        "title": "Cape Town Funeral Scandal",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-nigeria-tinubu-signs-state-police-amendment",
+        "title": "Tinubu Signs State Police",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-tanker-strikes-mine-east-of-hormuz-iran-navy",
+        "title": "Tanker Hits Mine, Iran Says",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-broadcom-forecast-custom-ai-chips-google-tpu",
+        "title": "Broadcom Forecast Beats Estimates",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-pakistan-wheat-crisis-flour-prices-imf-procurement",
+        "title": "Pakistan Flour Prices Soar",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-johannesburg-cape-town-brt-freeze-treasury-rail",
+        "title": "Bus Rapid Transit Freeze",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-germany-wildberger-net-neutrality-digital-networks-act",
+        "title": "Wildberger Reopens Net Neutrality",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-infinigence-self-improving-agent-deepresearch-bench",
+        "title": "Infinigence Agent Tops Benchmark",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-09-kash-patel-unannounced-moscow-visit-fbi",
+      "title": "Patel Visits Russia Unannounced",
+      "category": "politics",
+      "body": "The Federal Bureau of Investigation omitted Russia from Patel's",
+      "eventCoverage": 212,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "FBI Director Patel makes unannounced trip to Russia, sources say",
     "response": {
       "pushed": 1,
       "skipped": 0,
