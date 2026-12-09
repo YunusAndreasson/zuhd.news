@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-19T10:13:06.842Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-19-pew-islam-largest-religion-2030s-projection",
-        "title": "Pew Projects Islam Overtaking Christianity",
-        "category": "politics",
-        "eventCoverage": 180,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-icj-myanmar-rohingya-genocide-ruling-10000-killed",
-        "title": "ICJ Counts Rohingya Dead",
-        "category": "politics",
-        "eventCoverage": 125,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-bangladesh-paramilitary-hasina-return-grameen-arson",
-        "title": "Arsonists Target Grameen Bank",
-        "category": "politics",
-        "eventCoverage": 78,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-north-korea-yongbyon-enrichment-expansion-iaea",
-        "title": "North Korea Expands Yongbyon",
-        "category": "politics",
-        "eventCoverage": 77,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-palo-alto-applied-compute-open-weight-ai-security",
-        "title": "Palo Alto Buys Applied Compute",
-        "category": "tech",
-        "eventCoverage": 72,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-iea-weo-hormuz-pipelines-gulf-dependence",
-        "title": "Pipelines Leave Gulf Exposed",
-        "category": "economy",
-        "eventCoverage": 68,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-china-banks-ai-compute-bills-loans",
-        "title": "Chinese Banks Lend Against Tokens",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-deepseek-compute-shortage-rations-app-free-developer-search",
-        "title": "DeepSeek Frees Developer Search",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-china-first-pcie-6-ssd-mass-production-ai-storage",
-        "title": "China Mass-Produces PCIe 6.0 SSD",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-19-potatoes-simulated-lunar-soil-yield",
-        "title": "Potatoes Grow in Moon Soil",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-19-pew-islam-largest-religion-2030s-projection",
-      "title": "Pew Projects Islam Overtaking Christianity",
-      "category": "politics",
-      "body": "Muslims overtake Christians as the largest religion by 2035, Pew",
-      "eventCoverage": 180,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Pew projects Islam to overtake Christianity as largest religion by 2035",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-19T14:12:11.219Z",
     "candidateCount": 10,
     "candidates": [
@@ -9993,6 +9900,92 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Russia, Ukraine negotiate prisoner swap before Christmas, TRT World reports",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-09T05:13:46.782Z",
+    "candidateCount": 9,
+    "candidates": [
+      {
+        "slug": "2026-12-09-us-treasury-iran-oil-sanctions-economic-outcast",
+        "title": "US Sanctions Iran Shippers",
+        "category": "economy",
+        "eventCoverage": 205,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-hezbollah-nationwide-strike-lebanon-explosives-court",
+        "title": "Hezbollah Calls Lebanon Shutdown",
+        "category": "politics",
+        "eventCoverage": 202,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-afghanistan-airstrikes-balochistan-pakistan-retaliation",
+        "title": "Kabul Strikes Balochistan",
+        "category": "politics",
+        "eventCoverage": 98,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-tankers-hit-mines-strait-of-hormuz-restricted-zone",
+        "title": "Tankers Hit Hormuz Mines",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-trump-aide-emails-fed-governors-rate-cuts",
+        "title": "Trump Aide Emails Fed",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-china-november-ppi-cpi-factory-gate-inflation-slows",
+        "title": "China Factory Inflation Slows",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-anthropic-claude-bans-encryption-breaking-nsa",
+        "title": "Anthropic Bars Encryption Research",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-zcash-bonsai-quantum-safe-signatures-testnet",
+        "title": "Zcash Tests Quantum-Safe Signatures",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-09-google-nano-banana-3-image-layers-editing",
+        "title": "Google Nano Banana 3 Splits Layers",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-09-afghanistan-airstrikes-balochistan-pakistan-retaliation",
+      "title": "Kabul Strikes Balochistan",
+      "category": "politics",
+      "body": "[Afghanistan](country:AF) says it killed or wounded 24 Pakistani",
+      "eventCoverage": 98,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Afghanistan says it strikes Pakistan, killing or wounding 24 personnel",
     "response": {
       "pushed": 1,
       "skipped": 0,
