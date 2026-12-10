@@ -2315,8 +2315,75 @@
         "2026-11-29-fed-quiet-period-december-rate-hike-inflation"
       ],
       "generatedAt": "2026-12-10T10:12:20.470Z"
+    },
+    "poly-h100-average-rental-price-in-march-2027-above-2p": {
+      "standingFingerprint": "56d3f0564c2e7c8e",
+      "recentFingerprint": "c5b80c9fd8db7f74",
+      "standing": "A Polymarket contract on whether Ornn's index of hourly H100 rental prices tops $2.80 in March 2027. The H100 is Nvidia's workhorse AI chip, so its rent shows how scarce training compute is for the labs that hire it.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-10T14:09:39.675Z"
+    },
+    "poly-will-jd-vance-win-the-2028-us-presidential-elect": {
+      "standingFingerprint": "61098124dd5f5ddd",
+      "recentFingerprint": "4c4417e1176d0e62",
+      "standing": "A Polymarket contract that pays out if JD Vance, Donald Trump's vice president, wins the 2028 US presidential election. Its price is what traders will pay for that outcome, and it reprices on any shift in the Republican succession.",
+      "recent": "Nothing in the fortnight's headlines concerned JD Vance himself. The nearest US item, the US Senate Democratic leader saying they would not seek re-election in 2028, does not bear on this contract, and none of it accounts for the price.",
+      "citations": [],
+      "generatedAt": "2026-12-10T14:09:41.153Z"
+    },
+    "stocks:V": {
+      "standingFingerprint": "a9c6c92bbcfc280b",
+      "recentFingerprint": "5f987cee7af56c4c",
+      "standing": "The largest card payments network in the world. It takes a small fee on each payment routed over its rails while banks issue the cards and carry the credit risk, so its revenue follows how much consumers spend, and where.",
+      "recent": "The news about Visa's own business came from Europe. The central bank in Frankfurt dropped a 2029 launch target from its digital euro report. The EU then agreed a digital euro meant to reduce reliance on US payment giants, with holdings capped at around €3,000 per person. Neither accounts for the share's rise.",
+      "citations": [
+        "2026-12-10-eu-digital-euro-deal-visa-mastercard",
+        "2026-12-02-ecb-drops-2029-digital-euro-launch-date"
+      ],
+      "generatedAt": "2026-12-10T14:09:44.680Z"
+    },
+    "stocks:1810.HK": {
+      "standingFingerprint": "41dac30b591d3818",
+      "recentFingerprint": "583d84e001c49bc5",
+      "standing": "A Beijing-based maker of smartphones, consumer electronics and, more recently, electric cars, listed in Hong Kong. Its phone business depends on bought-in chips, so component prices feed straight into its margins.",
+      "recent": "Demand for AI has drawn memory chips away from phones: Xiaomi says the memory it buys for them costs about 4x what it did in Q3 2025, and the industry now expects 160 million fewer phones to sell in 2026. That squeezes Xiaomi on cost and on volume at the same time.",
+      "citations": [
+        "2026-12-10-xiaomi-memory-prices-fourfold-ai-squeeze",
+        "2026-12-03-smartphone-shipments-record-fall-ai-memory-costs"
+      ],
+      "generatedAt": "2026-12-10T14:09:51.564Z"
+    },
+    "poly-will-the-bank-of-brazil-make-no-change-to-the-ta": {
+      "standingFingerprint": "f34f05fb180f94a2",
+      "recentFingerprint": "8e5898de88ba1550",
+      "standing": "A Polymarket contract that pays out if Brazil's central bank leaves the Selic, its benchmark overnight rate, unchanged at its January meeting. The Selic prices Brazilian credit and the carry trade into the real.",
+      "recent": "The only Brazilian news in the fortnight was the betting ban waiting in a Brasília committee, and the nearest rate decision was the Fed's 12-0 vote to raise to 4.00%-4.25%. Neither says anything about Brazil's own rate path, so nothing here accounts for the change in the odds.",
+      "citations": [],
+      "generatedAt": "2026-12-10T14:09:54.203Z"
+    },
+    "stocks:MA": {
+      "standingFingerprint": "ec05260d349e0233",
+      "recentFingerprint": "ef12a01e8ed380fd",
+      "standing": "A card payments network that links the banks issuing cards to the merchants accepting them. It lends nothing and takes a fee on each transaction, so its revenue follows consumer spending, especially across borders.",
+      "recent": "The fortnight's news on its business was the digital euro, a public rival to card payments in Europe: the central bank dropped its 2029 launch target, and the EU then agreed the scheme with holdings capped around €3,000 per person. That deal landed after the last price shown, and nothing else in the input accounts for the share's rise.",
+      "citations": [
+        "2026-12-02-ecb-drops-2029-digital-euro-launch-date",
+        "2026-12-10-eu-digital-euro-deal-visa-mastercard"
+      ],
+      "generatedAt": "2026-12-10T14:09:55.519Z"
+    },
+    "poly-will-deepseek-ipo-by-march-31-2027-2026071417593": {
+      "standingFingerprint": "7af736f7dc69cc9d",
+      "recentFingerprint": "0ff95ee3d4549ec2",
+      "standing": "A Polymarket contract that pays out if DeepSeek, the Hangzhou AI lab spun out of the quant fund High-Flyer, lists its shares by March 31, 2027. It is a bet on whether China's most-watched model maker goes public.",
+      "recent": "The one report on DeepSeek's plans came from Hangzhou, where the lab was said to be targeting a $250bn valuation, nearly triple October's. That puts a price on a listing but no date on one, and nothing in it explains why traders now pay less for a float before the deadline.",
+      "citations": [
+        "2026-12-10-deepseek-ipo-star-market-250-billion"
+      ],
+      "generatedAt": "2026-12-10T14:10:04.030Z"
     }
   },
-  "generatedAt": "2026-12-10T10:12:20.471Z",
+  "generatedAt": "2026-12-10T14:10:04.036Z",
   "windowDays": 14
 }
