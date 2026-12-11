@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-11-21T14:15:22.672Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-11-21-poland-two-russian-missiles-provocation-nato",
-        "title": "Poland Accuses Russia Over Missiles",
-        "category": "politics",
-        "eventCoverage": 641,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-uk-eu-summit-deals-tuition-fees-row",
-        "title": "UK-EU Deals Face Fees Row",
-        "category": "economy",
-        "eventCoverage": 513,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-kryvyi-rih-ballistic-missile-boy-paramedic-killed",
-        "title": "Missiles Kill Two in Kryvyi Rih",
-        "category": "politics",
-        "eventCoverage": 172,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-kaliningrad-cargo-ship-drones-gulf-of-finland",
-        "title": "Drones Hit Kaliningrad-Bound Ship",
-        "category": "politics",
-        "eventCoverage": 115,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-20-bayelsa-boat-capsize-mourners-funeral-nigeria",
-        "title": "Funeral Boat Capsizes in Bayelsa",
-        "category": "politics",
-        "eventCoverage": 76,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-signal-blocks-ai-agents-screen-capture-encryption",
-        "title": "Signal Blocks AI Agents",
-        "category": "tech",
-        "eventCoverage": 70,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-cop31-civil-society-turkey-australia-presidency-climate-finance",
-        "title": "Groups Warn COP31 Is Failing",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-btcs-ether-treasury-aave-loan-liquidation-risk",
-        "title": "BTCS Warns of Loan Liquidation",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-gomspace-blue-origin-lunar-prospecting-contract",
-        "title": "GomSpace Wins Moon Contract",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-kalahari-craton-failed-rift-reawakening-botswana",
-        "title": "Ancient Rift Reawakens Beneath Botswana",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-21-eagles-hunt-adult-baboons-chad-human-ancestors",
-        "title": "Eagles Hunt Adult Baboons",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-21-poland-two-russian-missiles-provocation-nato",
-      "title": "Poland Accuses Russia Over Missiles",
-      "category": "politics",
-      "body": "2 missiles and a drone fell on southeast",
-      "eventCoverage": 641,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Two Russian missiles and drone hit southeast Poland, Tusk says",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-21T18:14:13.734Z",
     "candidateCount": 10,
     "candidates": [
@@ -10021,6 +9921,113 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Hackers access passport data of 1.7 million Changi Airport passengers",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-11T10:14:30.653Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-11-eisenkot-sworn-in-security-cabinet-minority-government",
+        "title": "Eisenkot Takes Office",
+        "category": "politics",
+        "eventCoverage": 459,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-el-nino-strongest-on-record-scientists-split",
+        "title": "El Niño Record Odds Fall",
+        "category": "science",
+        "eventCoverage": 223,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-african-immigration-systems-passport-data-exposed",
+        "title": "Passport Flaws Expose Millions",
+        "category": "tech",
+        "eventCoverage": 214,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-us-government-shutdown-deadline-iran-war-funding",
+        "title": "Congress Splits Over Funding",
+        "category": "politics",
+        "eventCoverage": 106,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-tata-sons-ipo-roadmap-rbi-board-dispute",
+        "title": "Tata Sons Sets Listing Clock",
+        "category": "economy",
+        "eventCoverage": 105,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-manipur-displaced-voters-postal-ballot-election",
+        "title": "Manipur Displaced Get Postal Ballots",
+        "category": "politics",
+        "eventCoverage": 102,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-anthropic-raises-catastrophic-risk-assessment-ai-research",
+        "title": "Anthropic Raises AI Risk",
+        "category": "tech",
+        "eventCoverage": 93,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-oil-brent-falls-house-vote-iran-war-netanyahu-exit",
+        "title": "Brent Falls on Political Exit",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-pakistan-shehbaz-cancels-lpg-bidding-open-auction",
+        "title": "Pakistan Cancels Sealed Gas Auction",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-west-africa-arms-fair-china-turkey-drones",
+        "title": "West Africa Arms Race",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-ai-embryo-selection-ivf-evidence-biocreep",
+        "title": "AI Embryo Selection Unproven",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-11-openai-china-subsidiary-shanghai-hardware-supply-chain",
+        "title": "OpenAI Registers Shanghai Subsidiary",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-11-eisenkot-sworn-in-security-cabinet-minority-government",
+      "title": "Eisenkot Takes Office",
+      "category": "politics",
+      "body": "Gadi Eisenkot won the confidence vote 58 to",
+      "eventCoverage": 459,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Eisenkot wins Knesset confidence vote 58 to 50, takes office as Israel PM",
     "response": {
       "pushed": 1,
       "skipped": 0,
