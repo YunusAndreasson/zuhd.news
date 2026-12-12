@@ -1209,7 +1209,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
   const countryInline = (data: CountryProfile | null, iso: string, box: HTMLElement): Node => {
     const body = document.createDocumentFragment()
     if (!data) {
-      body.append(el('p', 'map-popup-loading', 'No profile for this territory.'))
+      body.append(el('p', 'map-popup-loading', 'No profile'))
       return body
     }
     body.append(el('p', 'map-popup-entity-head', data.region || 'country'))
@@ -1705,7 +1705,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
 
       if (!data) {
         const miss = el('div', 'map-popup-body map-popup-country')
-        miss.append(el('p', 'map-popup-lead', 'No profile for this territory.'))
+        miss.append(el('p', 'map-popup-lead', 'No profile'))
         popup.setDOMContent(miss)
         return
       }

@@ -38,6 +38,8 @@
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body {
+    max-width: none;
+    padding: 0;
     margin: 0;
     background: var(--ground-dark);
     color: var(--ink-heading);
@@ -62,16 +64,7 @@
     line-height: var(--leading-tight);
   }
   h1 span { color: var(--ink-quiet); font-weight: var(--weight-light); }
-  .promise {
-    margin: var(--space-sm) 0 var(--space-md);
-    max-width: 25rem;
-    font-size: var(--type-lede);
-    letter-spacing: var(--track-heading);
-    line-height: 1.38;
-    color: var(--ink-prose);
-    text-wrap: balance;
-  }
-  .stores { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .stores { margin-top: var(--space-md); display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .stores a {
     display: inline-flex;
     align-items: center;
@@ -112,14 +105,12 @@
     <section aria-labelledby="app-name">
       <img class="app-icon" src="/apple-touch-icon.png" width="76" height="76" alt="">
       <h1 id="app-name">zuhd<span>.news</span></h1>
-      <p class="promise">Global news that barely uses data. No ads, no accounts.</p>
       <div class="stores">
-        <a id="ios" href="https://apps.apple.com/app/id6760964753" rel="noopener">Download on the App Store</a>
-        <a id="play" href="https://play.google.com/store/apps/details?id=news.zuhd.app" rel="noopener">Get it on Google Play</a>
+        <a id="ios" href="https://apps.apple.com/app/id6760964753" rel="noopener">App Store</a>
+        <a id="play" href="https://play.google.com/store/apps/details?id=news.zuhd.app" rel="noopener">Google Play</a>
       </div>
       <figure class="scan">
         <img src="/app-preview/get-qr.svg" width="99" height="99" alt="QR code for https://zuhd.news/get">
-        <figcaption>Scan with your phone</figcaption>
       </figure>
     </section>
     <div class="screens">

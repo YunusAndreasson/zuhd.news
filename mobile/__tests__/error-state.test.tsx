@@ -37,7 +37,7 @@ function deferred() {
 it('says it is trying until the attempt settles, and cannot be pressed twice', async () => {
   const attempt = deferred();
   const onRetry = jest.fn(() => attempt.promise);
-  render(<ErrorState offline={false} error={null} onRetry={onRetry} />);
+  render(<ErrorState offline={false} onRetry={onRetry} />);
   expect(screen.getByText('try again')).toBeTruthy();
   act(press);
   expect(screen.getByText('trying…')).toBeTruthy();
@@ -51,16 +51,14 @@ it('says it is trying until the attempt settles, and cannot be pressed twice', a
 
 it('says it is waiting for a connection while offline', async () => {
   const attempt = deferred();
-  render(<ErrorState offline error={null} onRetry={() => attempt.promise} />);
+  render(<ErrorState offline onRetry={() => attempt.promise} />);
   act(press);
   expect(screen.getByText('waiting for a connection…')).toBeTruthy();
   await act(async () => attempt.resolve());
 });
 
 it('goes back to `try again` when the attempt fails', async () => {
-  render(
-    <ErrorState offline={false} error={null} onRetry={() => Promise.reject(new Error('no'))} />,
-  );
+  render(<ErrorState offline={false} onRetry={() => Promise.reject(new Error('no'))} />);
   await act(async () => press());
   expect(screen.getByText('try again')).toBeTruthy();
 });

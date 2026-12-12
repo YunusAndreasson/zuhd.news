@@ -5,23 +5,14 @@ import { Stack, Text } from './primitives';
 
 interface EmptyStateProps {
   message: string;
-  /** Optional secondary line — the actionable instruction under the headline.
-   *  Splits the empty state into a small-caps title + a caption so it reads as
-   *  a designed state rather than faint placeholder microcopy. */
-  hint?: string;
 }
 
-export const EmptyState = memo(function EmptyState({ message, hint }: EmptyStateProps) {
+export const EmptyState = memo(function EmptyState({ message }: EmptyStateProps) {
   return (
-    <Stack align="center" justify="center" gap="row" paddingX="xl" style={styles.container}>
+    <Stack align="center" justify="center" paddingX="xl" style={styles.container}>
       <Text variant="label" style={styles.text}>
         {message}
       </Text>
-      {hint ? (
-        <Text variant="caption" style={styles.text}>
-          {hint}
-        </Text>
-      ) : null}
     </Stack>
   );
 });

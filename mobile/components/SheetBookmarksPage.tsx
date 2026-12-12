@@ -72,9 +72,7 @@ export function SheetBookmarksPage({ bottomInset, onSelectArticle }: SheetBookma
       keyExtractor={keyExtractor}
       bottomInset={bottomInset}
       contentContainerStyle={listStyles.content}
-      ListEmptyComponent={
-        <EmptyState message="nothing saved" hint="Tap save at the end of a story to keep it here" />
-      }
+      ListEmptyComponent={<EmptyState message="nothing saved" />}
       ListHeaderComponent={
         removed.length > 0 ? (
           <Stack direction="row" justify="space-between" align="center" gap="item" paddingY="md">

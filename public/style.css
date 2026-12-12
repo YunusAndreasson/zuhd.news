@@ -2210,8 +2210,6 @@ body.archetype-page-body {
   }
 }
 
-.article-app-text { color: var(--text); }
-
 .article-app-store,
 .article-app-store:visited {
   display: block;
@@ -2221,11 +2219,6 @@ body.archetype-page-body {
   color: var(--bg);
   text-align: center;
   text-decoration: none;
-}
-
-.article-app-note {
-  font-size: var(--type-label);
-  color: var(--text-secondary);
 }
 
 /* Android's bar (`appBar`, `_app-prompt.ts`): the foot of the screen, and a
@@ -2247,14 +2240,6 @@ body.archetype-page-body {
 }
 
 body.has-app-bar { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
-
-.app-bar-text {
-  flex: 0 1 auto;
-  min-width: 0;
-  color: var(--text-secondary);
-}
-
-.app-bar-sep { color: var(--text-dim); }
 
 .app-bar-link,
 .app-bar-link:visited {
@@ -4326,7 +4311,7 @@ body.map-wide .map-hud > .map-range-group {
   border-radius: var(--map-radius-ctl);
 }
 
-/* Empty rail — the filters excluded everything. */
+/* Empty or unavailable story list. */
 .map-feed-empty {
   padding: 1.2rem var(--map-gutter-x);
   font-size: var(--type-item);

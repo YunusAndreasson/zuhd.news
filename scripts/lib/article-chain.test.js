@@ -208,7 +208,7 @@ const withAngle = (name, angle, sentiment = 0) => ({ name, country: 'GB', url: `
 
 test('the isnad stays last — about.md says every article ends with its chain', () => {
   const html = renderIsnad([withAngle('The Guardian', 'foregrounds the setback')], '', FRAMING, {})
-  assert.ok(html.includes('article-framing'), 'framing should render')
+  assert.ok(html.includes('<summary>1 outlet</summary>'))
   assert.ok(
     html.indexOf('article-framing') < html.indexOf('article-sources-flat'),
     'the source chain must be the last thing on the page',

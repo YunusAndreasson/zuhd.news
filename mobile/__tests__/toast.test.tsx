@@ -42,7 +42,7 @@ it('is a button that says what it does when a tap acts on it', async () => {
   const ref = await mount();
   const onPress = jest.fn();
   act(() =>
-    ref.current?.show('Removed · tap to undo', {
+    ref.current?.show('Removed · Undo', {
       onPress,
       hint: 'Puts the story back in saved stories',
     }),
@@ -72,7 +72,7 @@ it('waits for VoiceOver to finish before it is said', async () => {
 it('stays up as long as the reader has asked controls to stay', async () => {
   (AccessibilityInfo.getRecommendedTimeoutMillis as jest.Mock).mockResolvedValueOnce(10_000);
   const ref = await mount();
-  act(() => ref.current?.show('Removed · tap to undo', { onPress: jest.fn(), hint: 'Undoes it' }));
+  act(() => ref.current?.show('Removed · Undo', { onPress: jest.fn(), hint: 'Undoes it' }));
   act(() => jest.advanceTimersByTime(5000));
   expect(screen.queryByTestId('toast')).not.toBeNull();
   act(() => jest.advanceTimersByTime(5000));

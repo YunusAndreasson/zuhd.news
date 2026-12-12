@@ -289,7 +289,7 @@ const renderFraming = (sources, framing, meta) => {
 
   return (
     `<details class="article-framing">` +
-    `<summary>How each outlet framed it</summary>` +
+    `<summary>${rows.length} ${rows.length === 1 ? 'outlet' : 'outlets'}</summary>` +
     `${caption}<dl class="framing-list">${rows.join('')}</dl>` +
     `</details>`
   )

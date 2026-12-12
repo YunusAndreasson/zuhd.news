@@ -1252,7 +1252,7 @@ export default function HomeScreen() {
           return;
         }
         if (!result.countryName) {
-          toastRef.current?.show('No current story for this coverage');
+          toastRef.current?.show('No current story');
           return;
         }
         result = countryTap(result.countryName);
@@ -1276,7 +1276,7 @@ export default function HomeScreen() {
       toastRef.current?.show('Saved');
       void analytics.track(ANALYTICS_EVENTS.STORY_SAVED);
     } else {
-      toastRef.current?.show('Removed · tap to undo', {
+      toastRef.current?.show('Removed · Undo', {
         onPress: () => {
           if (removed) restoreBookmark(removed);
           hapticNotification();
@@ -1318,7 +1318,7 @@ export default function HomeScreen() {
   }, []);
   const handleBriefingUnavailable = useCallback(() => {
     hapticError();
-    toastRef.current?.show('No briefing today yet', undefined, 'top');
+    toastRef.current?.show('Briefing unavailable', undefined, 'top');
   }, []);
   const handleBriefingPlaybackError = useCallback(() => {
     hapticError();
@@ -1330,7 +1330,7 @@ export default function HomeScreen() {
       return;
     }
     toastRef.current?.show(
-      'Could not play the briefing · tap to try again',
+      'Briefing playback failed · Retry',
       { onPress: handleBriefingPress, hint: 'Plays today’s briefing' },
       'top',
     );
@@ -1634,12 +1634,6 @@ export default function HomeScreen() {
     if (item) handleNowPress(item);
   }, [handleNowPress]);
 
-  // Held: this screen is not compiled, so a handler written inline is a new
-  // one on every commit, and a memoized child handed it renders with each.
-  const handleMenuDismissToast = useCallback(
-    (message: string) => toastRef.current?.show(message, undefined, 'top'),
-    [],
-  );
   const handleExplore = useCallback(() => setExplored(true), []);
   const handleWidgetDismiss = useCallback(() => setPlaybackRequest(null), []);
   const handleMenuDismiss = useCallback(() => {
@@ -1718,7 +1712,7 @@ export default function HomeScreen() {
       toast?.show('That story is no longer available');
       return;
     }
-    toast?.show('Could not open that story · tap to try again', {
+    toast?.show('Story unavailable · Retry', {
       onPress: () => storyPressRef.current(slug),
       hint: 'Opens the story',
     });
@@ -1812,15 +1806,6 @@ export default function HomeScreen() {
         );
         const mins = Math.max(1, Math.ceil(words / EDITORIAL.readingWpm));
         toastRef.current?.show(`${addedArticles.length} new · ~${mins} min read`, undefined, 'top');
-      } else {
-        const built = generatedRef.current ? Date.parse(generatedRef.current) : Number.NaN;
-        toastRef.current?.show(
-          Number.isFinite(built)
-            ? `Already up to date · ${formatTimeAgo(built)}`
-            : 'Already up to date',
-          undefined,
-          'top',
-        );
       }
     } catch {
       await held();
@@ -1957,7 +1942,7 @@ export default function HomeScreen() {
   const showNewToast = useCallback(
     (added: number) => {
       toastRef.current?.show(
-        `${added} new · tap to see`,
+        `${added} new · View`,
         {
           hint: 'Goes to the first new story',
           onPress: () => {
@@ -2244,7 +2229,7 @@ export default function HomeScreen() {
   const renderEnd = useCallback(
     () =>
       storyCount === 0 ? (
-        <EmptyState message="no stories yet" hint="New stories arrive through the day" />
+        <EmptyState message="no stories" />
       ) : (
         <EndCard fresh={storyFresh} slugs={storySlugs} />
       ),
@@ -2356,7 +2341,7 @@ export default function HomeScreen() {
   if (loading)
     return (
       <Screen edges={['left', 'right']}>
-        <EmptyState message="loading" hint="This is taking longer than usual" />
+        <EmptyState message="loading" />
       </Screen>
     );
 
@@ -2367,14 +2352,14 @@ export default function HomeScreen() {
     !activeCard &&
     Object.values(grouped).every((a) => a.length === 0)
   ) {
-    return <ErrorState offline={offline} error={error} onRetry={retry} />;
+    return <ErrorState offline={offline} onRetry={retry} />;
   }
 
   if (firstLaunch && !starter && !explored && !briefingVisible) {
     return (
       <Screen>
         <Stack fill align="center" justify="center" gap="row">
-          <Text variant="body">No opening report available.</Text>
+          <Text variant="body">No opening report</Text>
           <Pressable accessibilityRole="button" onPress={handleExplore}>
             <Text variant="bodyEmphasis">Explore the globe</Text>
           </Pressable>
@@ -2553,7 +2538,6 @@ export default function HomeScreen() {
           onStoryPress={handleMenuStoryPress}
           rootKey={menuRootKey}
           toastRef={menuToastRef}
-          onDismissToast={handleMenuDismissToast}
         />
 
         <CardSheet

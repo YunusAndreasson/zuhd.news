@@ -1592,14 +1592,14 @@ test('a failed map.json says so, and Refresh recovers everything it was to build
     const refresh = env.host.querySelector('.map-feed-refresh')
     const label = () => refresh.querySelector('.map-feed-refresh-label').textContent
 
-    assert.match(empty(), /could not be loaded/)
+    assert.equal(empty(), 'Stories unavailable')
     assert.equal(label(), 'Try again')
     assert.equal(env.host.querySelector('.map-timeline'), null)
 
     refresh.click()
     await settle()
     env.pump()
-    assert.match(empty(), /could not be loaded/, 'a retry that fails says the same')
+    assert.equal(empty(), 'Stories unavailable', 'a retry that fails says the same')
     assert.equal(requests.at(-1), 'no-cache', 'and a retry revalidates')
 
     online = true

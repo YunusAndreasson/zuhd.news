@@ -311,11 +311,8 @@ const formatKickerDate = (addedAt) => {
  */
 const appHandoffHtml = () =>
   `<aside class="article-app" aria-label="The app">` +
-  `<span class="label article-app-label">The app</span>` +
-  `<p class="article-app-text">This story’s map, and the globe it sits on, live in the app.</p>` +
   `<a class="article-app-store" data-platform="ios" href="${SHARE.APP_IOS}" rel="noopener" target="_blank">Download on the App Store</a>` +
   `<a class="article-app-store" data-platform="android" href="${SHARE.APP_ANDROID}" rel="noopener" target="_blank">Get it on Google Play</a>` +
-  `<p class="article-app-note">No ads, no accounts.</p>` +
   `</aside>`
 
 /**
@@ -330,7 +327,7 @@ const buildArticlePage = (article, prev, next, thread, template, indicatorMap, e
   const sourceRows = article.sourcemark
     .replace('<p class="article-sources-flat">Sources: ', '<p class="article-sources-flat"><span class="ledger-label">Sources</span>')
   const mapLink = extras.onMap
-    ? `<p class="article-map-link"><span class="ledger-label">Map</span><a href="/s/${slug}">See it on the map →</a></p>`
+    ? `<p class="article-map-link"><span class="ledger-label">Map</span><a href="/s/${slug}">${escHtml(displayLocation(meta.location || '') || 'Open map')} →</a></p>`
     : ''
   const isoDate = meta.date || new Date(addedAt).toISOString()
   const category = meta.category || 'politics'

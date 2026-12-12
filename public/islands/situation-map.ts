@@ -932,7 +932,7 @@ export function mount(
   genocideChip.dataset.kind = 'layer'
   genocideChip.dataset.key = 'genocide'
   genocideChip.title =
-    'A situation a named UN body has determined to be genocide — click the mark for the finding'
+    'A situation a named UN body has determined to be genocide'
   // The hue reaches the mark and not the word, which is what `--cat` does on
   // every other chip. As `color` on the whole item it made the gravest thing on
   // the map read as an alert about the interface.

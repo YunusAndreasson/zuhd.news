@@ -201,7 +201,7 @@ test('the refresh control is a sibling of the handle, not a child of it', async 
   assert.equal(presses, 1)
 })
 
-test('the refresh control says what it found, including nothing', async () => {
+test('refresh shows new stories or errors and resets silently on zero', async () => {
   setupDom()
   const { createFeed } = await import(bundlePath)
   let presses = 0
@@ -222,7 +222,7 @@ test('the refresh control says what it found, including nothing', async () => {
   // without it, "found nothing" and "failed" look identical.
   feed.setRefreshState(0)
   assert.equal(refresh.getAttribute('aria-disabled'), 'false')
-  assert.equal(label(), 'Nothing new')
+  assert.equal(label(), 'Refresh')
 
   feed.setRefreshState(3)
   assert.equal(label(), '+3 new')
@@ -231,7 +231,7 @@ test('the refresh control says what it found, including nothing', async () => {
   assert.equal(label(), 'Try again')
 })
 
-test('an empty list blames the filters only when the stories did load', async () => {
+test('an empty list distinguishes zero matches from a failed load', async () => {
   setupDom()
   const { createFeed } = await import(bundlePath)
   const feed = createFeed({ onSelect() {}, onHover() {} })
@@ -239,13 +239,13 @@ test('an empty list blames the filters only when the stories did load', async ()
   const count = () => feed.element.querySelector('.map-feed-count').textContent
 
   feed.setItems([], Date.now())
-  assert.match(empty(), /Widen the range/)
+  assert.equal(empty(), 'No matching stories')
   assert.equal(count(), '0 stories')
 
   feed.setLoadFailed(true)
   feed.setItems([], Date.now())
-  assert.match(empty(), /could not be loaded/)
-  assert.equal(count(), 'Stories did not load')
+  assert.equal(empty(), 'Stories unavailable')
+  assert.equal(count(), 'Stories unavailable')
 
   feed.setLoadFailed(false)
   feed.setItems([point('a')], Date.now())

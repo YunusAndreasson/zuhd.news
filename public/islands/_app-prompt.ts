@@ -26,7 +26,7 @@
 // ── On a phone, at the end of an article ───────────────────────────────────
 //
 // A phone reading an article is a reader the app was made for, so the article
-// ends with a block naming it (`appHandoffHtml`, `build.js`): one sentence, the
+// ends with a block naming it (`appHandoffHtml`, `build.js`): the
 // reader's own store, and no counter, because it is the end of the page and
 // not something laid over it. Android has no banner of its own the way Safari
 // does (the `apple-itunes-app` meta), so Android also gets a slim bar at the
@@ -89,9 +89,7 @@ export function appPrompt(counted = true): HTMLElement | null {
 
   const text = document.createElement('span')
   text.className = 'app-prompt-text'
-  // Present tense, and a fact about the app rather than an instruction to the
-  // reader. "Get the app" is a demand; this is the reason someone would.
-  text.textContent = 'Breaking stories reach the app as a notification.'
+  text.textContent = 'Breaking news notifications'
   p.append(text, ' ')
 
   const sep = document.createElement('span')
@@ -169,15 +167,6 @@ export function appBar(counted = true): HTMLElement | null {
   bar.setAttribute('role', 'region')
   bar.setAttribute('aria-label', 'The app')
 
-  const text = document.createElement('span')
-  text.className = 'app-bar-text'
-  text.textContent = 'Read this on the map in the app'
-
-  const sep = document.createElement('span')
-  sep.className = 'app-bar-sep'
-  sep.setAttribute('aria-hidden', 'true')
-  sep.textContent = '·'
-
   const close = document.createElement('button')
   close.type = 'button'
   close.className = 'app-bar-close'
@@ -195,7 +184,7 @@ export function appBar(counted = true): HTMLElement | null {
 
   const link = store(APP_ANDROID, 'Get it on Google Play', 'app-bar-link')
   link.addEventListener('click', shut)
-  bar.append(text, sep, link, close)
+  bar.append(link, close)
   document.body.append(bar)
   document.body.classList.add('has-app-bar')
   return bar

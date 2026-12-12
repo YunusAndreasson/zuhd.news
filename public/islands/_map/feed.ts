@@ -44,7 +44,7 @@ export interface Feed {
   focusList(): void
   /**
    * What the refresh control is doing. `idle` restores the button; `busy`
-   * disables it; a number reports how many stories arrived, including zero.
+   * disables it; positive counts briefly show how many stories arrived.
    */
   setRefreshState(state: 'idle' | 'busy' | 'error' | number): void
   /**
@@ -205,15 +205,6 @@ export function createFeed(opts: FeedOptions): Feed {
 
   root.append(head, filterHost, list)
 
-  /**
-   * The result of a refresh, said once and then withdrawn.
-   *
-   * "No new stories" is the answer most presses deserve and the one a spinner
-   * alone never gives — without it a refresh that found nothing is
-   * indistinguishable from a refresh that failed. It replaces the button's own
-   * label for a few seconds rather than opening a toast, because the reader is
-   * already looking at the thing they pressed.
-   */
   let resultTimer = 0
   const setRefreshState = (state: 'idle' | 'busy' | 'error' | number) => {
     clearTimeout(resultTimer)
@@ -225,12 +216,11 @@ export function createFeed(opts: FeedOptions): Feed {
       refreshLabel.textContent = 'Checking'
       return
     }
-    if (state === 'idle') {
+    if (state === 'idle' || state === 0) {
       refreshLabel.textContent = 'Refresh'
       return
     }
-    refreshLabel.textContent =
-      state === 'error' ? 'Try again' : state === 0 ? 'Nothing new' : `+${state} new`
+    refreshLabel.textContent = state === 'error' ? 'Try again' : `+${state} new`
     resultTimer = self.setTimeout(() => {
       refreshLabel.textContent = 'Refresh'
     }, 4000)
@@ -564,17 +554,12 @@ export function createFeed(opts: FeedOptions): Feed {
       if (slug) rows.delete(slug)
       if (staleDay) dayRows.delete(staleDay)
     }
-    // Nothing matched. A rail that just goes blank reads as a failure to load
-    // rather than a filter that excluded everything — and leaves the reader
-    // with no idea which of the three controls to move to get back.
     if (!sorted.length) {
-      // Reused across empties rather than recreated: the sweep above detaches
-      // it with everything else, and re-appending the same node is one DOM op.
+      // The live count already announces this state to screen readers.
       emptyRow ??= document.createElement('li')
       emptyRow.className = 'map-feed-empty'
-      emptyRow.textContent = loadFailed
-        ? 'The stories could not be loaded. Press Refresh to try again.'
-        : 'No stories in this slice. Widen the range, or turn a category back on.'
+      emptyRow.setAttribute('aria-hidden', 'true')
+      emptyRow.textContent = loadFailed ? 'Stories unavailable' : 'No matching stories'
       list.append(emptyRow)
     }
 
@@ -589,10 +574,9 @@ export function createFeed(opts: FeedOptions): Feed {
     // The count describes the map; the rail stops at MAX_ROWS. Saying "722
     // stories" over a list that ends at 120 makes the reader think they have
     // reached the end of the corpus, so the cap is stated rather than hidden.
-    // On a phone this is the drawer's label, the one line of the rail in sight.
     const label =
       !n && loadFailed
-        ? 'Stories did not load'
+        ? 'Stories unavailable'
         : n > MAX_ROWS
           ? `${n} stories \u00b7 newest ${MAX_ROWS} listed`
           : `${n} ${n === 1 ? 'story' : 'stories'}`

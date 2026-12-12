@@ -12,7 +12,7 @@ export function refreshFailedToast(offline: boolean, generated: string | null): 
   return [
     offline ? 'No connection' : 'Could not refresh',
     ago && ago !== 'now' ? `updated ${ago}` : null,
-    'tap to try again',
+    'Retry',
   ]
     .filter(Boolean)
     .join(' · ');

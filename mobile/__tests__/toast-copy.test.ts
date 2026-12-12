@@ -3,11 +3,8 @@ import { join, relative } from 'node:path';
 import { parse } from '@babel/parser';
 
 /**
- * A toast is one voice: sentence case, its parts parted by
- * ` · `, and one a tap acts on ends `· tap to <verb>`. Only such a toast says
- * "tap": a reader told to tap one that does nothing has been misled. No dash
- * and no "Please". Read off every toast written in the source: the message a
- * toast is shown with, and the messages the screen's sheets hand to it
+ * Only actionable toasts end with an action label. Check both direct calls
+ * and the messages the screen's sheets hand to the toast
  * (`onToast`, `onDone`). A message built by a function (`refreshFailedToast`)
  * is held by that function's own test.
  */
@@ -104,7 +101,8 @@ it('starts in sentence case', () => {
   expect(toasts.filter((t) => !/^([A-Z0-9]|\{\})/.test(t.message))).toEqual([]);
 });
 
-it('says "tap" exactly when a tap acts, and ends on what the tap does', () => {
-  expect(toasts.filter((t) => /\btap\b/.test(t.message) !== t.acts)).toEqual([]);
-  expect(toasts.filter((t) => t.acts && !/ · tap to [a-z ]+$/.test(t.message))).toEqual([]);
+it('ends with an action label exactly when the toast acts', () => {
+  const action = / · (Undo|Retry|View)$/;
+  expect(toasts.filter((t) => action.test(t.message) !== t.acts)).toEqual([]);
+  expect(toasts.filter((t) => /\btap\b/i.test(t.message))).toEqual([]);
 });

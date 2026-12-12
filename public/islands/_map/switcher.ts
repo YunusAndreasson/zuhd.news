@@ -158,7 +158,7 @@ export function createSwitcher(opts: SwitcherOptions): Switcher {
   list.setAttribute('role', 'listbox')
   list.setAttribute('aria-label', 'Matches')
 
-  const empty = el('p', 'map-switcher-empty', 'Nothing in this edition matches.')
+  const empty = el('p', 'map-switcher-empty', 'No matches')
   empty.hidden = true
 
   root.append(field, list, empty)

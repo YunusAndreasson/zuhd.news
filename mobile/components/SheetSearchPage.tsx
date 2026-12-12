@@ -145,7 +145,7 @@ export function SheetSearchPage({
           ref={inputRef}
           value={query}
           onChangeText={setQuery}
-          placeholder="search stories…"
+          placeholder="recent and saved stories"
           placeholderTextColor={colors.textSecondary}
           // Default caret is iOS system blue — the one off-brand pixel in a
           // monochrome-plus-gold app. Tint it to the single brand accent.
@@ -183,16 +183,9 @@ export function SheetSearchPage({
         )}
       </View>
 
-      {deferredQuery.length === 0 ? (
+      {deferredQuery.length === 0 ? null : results.length === 0 ? (
         <View style={styles.emptyFill}>
-          <EmptyState
-            message="search stories"
-            hint="Recent and saved stories, by title, topic or place"
-          />
-        </View>
-      ) : results.length === 0 ? (
-        <View style={styles.emptyFill}>
-          <EmptyState message="no matching stories" hint="Try fewer words, or another one" />
+          <EmptyState message="no matching stories" />
         </View>
       ) : (
         <SheetFlatList

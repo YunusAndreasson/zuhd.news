@@ -26,6 +26,7 @@ export function WidgetSetup({ done }: { done: () => void }) {
   const face = widgetPreview(),
     e = currentWidgetEdition();
   const points = e?.close?.observations;
+  const baseline = points?.[0]?.value;
   useEffect(() => {
     void analytics.track(ANALYTICS_EVENTS.WIDGET_OFFER_VIEWED, { source: 'menu' });
     return () => {
@@ -42,9 +43,7 @@ export function WidgetSetup({ done }: { done: () => void }) {
   };
   return (
     <View style={styles.page}>
-      <Text variant="sectionHeading">
-        {guide ? 'Add to your Home Screen' : 'Home Screen widgets'}
-      </Text>
+      {guide ? <Text variant="sectionHeading">Add to your Home Screen</Text> : null}
       {guide ? (
         (ios
           ? [
@@ -68,18 +67,12 @@ export function WidgetSetup({ done }: { done: () => void }) {
       ) : (
         <>
           <MenuRow
+            first
             title="Latest news"
-            description="Headlines by section, with optional maps."
+            description="By section · optional maps"
             onPress={() => setGuide(true)}
           />
-          <Text variant="sectionHeading">Daily briefing</Text>
-          <Text variant="body">
-            {face.subject
-              ? 'See how a market moved over seven days. Tap to listen when the briefing is available, or open the dated chart.'
-              : face.date
-                ? 'See the edition and its listening time. Tap to open the briefing.'
-                : 'Open the app when connected to load an edition.'}
-          </Text>
+          {face.subject ? <Text variant="sectionHeading">Daily briefing</Text> : null}
         </>
       )}
       <Pressable
@@ -104,27 +97,29 @@ export function WidgetSetup({ done }: { done: () => void }) {
             <Text variant="display" style={styles.flex}>
               {face.value}
             </Text>
-            {points?.length ? (
+            {points && baseline ? (
               <Spark
                 path={{
                   days: points.map((p) => Date.parse(p.date) / 86400000),
-                  values: points.map((p) => (p.value / points[0]!.value - 1) * 100),
+                  values: points.map((p) => (p.value / baseline - 1) * 100),
                 }}
               />
             ) : null}
           </View>
         ) : null}
         {face.move ? <Text variant="caption">{face.move}</Text> : null}
-        <View style={[styles.footer, { borderColor: colors.rule }]}>
-          <Icon
-            name={face.action === 'Listened' ? 'check' : face.playable ? 'play' : 'headphones'}
-            size="sm"
-          />
-          <Text variant="rowTitle" style={styles.flex}>
-            {face.action ?? 'Open zuhd.news'}
-          </Text>
-          <Text variant="caption">{face.minutes ?? ''}</Text>
-        </View>
+        {face.action ? (
+          <View style={[styles.footer, { borderColor: colors.rule }]}>
+            <Icon
+              name={face.action === 'Listened' ? 'check' : face.playable ? 'play' : 'headphones'}
+              size="sm"
+            />
+            <Text variant="rowTitle" style={styles.flex}>
+              {face.action}
+            </Text>
+            <Text variant="caption">{face.minutes ?? ''}</Text>
+          </View>
+        ) : null}
       </Pressable>
       {!guide && !ios && Number(Platform.Version) >= 31 ? (
         <Pressable
@@ -143,7 +138,7 @@ export function WidgetSetup({ done }: { done: () => void }) {
         </Pressable>
       ) : null}
       <MenuRow
-        title={guide ? 'Done' : pin ? 'Add to Home screen' : 'Show how to add'}
+        title={guide ? 'Done' : pin ? 'Add to Home screen' : 'Setup instructions'}
         onPress={guide ? done : setup}
       />
     </View>
@@ -164,6 +159,7 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
+    gap: SPACING.sm,
     alignItems: 'center',
   },
 });

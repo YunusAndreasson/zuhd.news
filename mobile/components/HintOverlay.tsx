@@ -25,17 +25,17 @@ import { Text } from './primitives';
 // hint, because a reader who follows it and gets a different result stops
 // trusting the next.
 const HINT_COPY: Record<HintId, string> = {
-  swipe: 'swipe for the next story · tap to read',
+  swipe: 'swipe for next story',
   // Never shown (`eligibleHint`): the open card prints `sources · save` as
   // words, and a visible control needs no pill. Persisted ids, so they stay —
   // with copy that is at least true, should either come back.
-  sources: 'open a story for its sources',
-  bookmark: 'open a story and tap save to keep it',
+  sources: 'sources',
+  bookmark: 'save story',
   // A coloured light: the white ones on the night side are capitals.
-  globe: 'tap a coloured light on the globe for its story',
+  globe: 'coloured lights · stories',
   // The id predates the dock; it is a persisted key, so it keeps its name.
   // It taught the dock's `⌃` too until that went (2026-09-22).
-  masthead: '▶ plays the briefing',
+  masthead: '▶ daily briefing',
 };
 
 const HINT_SLIDE_OFFSET = SPACING.xxl;
@@ -117,11 +117,8 @@ export const HintOverlay = memo(function HintOverlay({
           accessibilityLabel={HINT_COPY[hint]}
           accessibilityHint="Dismisses this tip"
         >
-          {/* One instruction a line. Run on, the pill wrapped wherever the
-              width ran out — `… for the next story ·` over `tap to read`,
-              the separator left hanging. */}
           <Text variant="labelSm" tone="inverse" style={styles.copy}>
-            {HINT_COPY[hint].replaceAll(' · ', '\n')}
+            {HINT_COPY[hint]}
           </Text>
         </Pressable>
       </Animated.View>

@@ -118,7 +118,7 @@ const APP_VERSION = Constants.expoConfig?.version ?? '';
 const CONTACT_EMAIL = 'contact@zuhd.news';
 /** A list with nothing in it, in the empty state's lowercase: the `label`
  *  face is small caps, where a capital prints full size among them. */
-const NOTHING_LISTED = 'nothing to list right now';
+const NOTHING_LISTED = 'no entries';
 
 const SPEED_OPTIONS = BRIEFING_SPEEDS.map((value) => ({
   value,
@@ -249,7 +249,6 @@ interface MenuSheetProps extends BaseSheetProps {
    */
   rootKey: number;
   toastRef: React.RefObject<ToastRef | null>;
-  onDismissToast: (message: string) => void;
 }
 
 export const MenuSheet = memo(function MenuSheet({
@@ -266,7 +265,6 @@ export const MenuSheet = memo(function MenuSheet({
   onStoryPress,
   rootKey,
   toastRef,
-  onDismissToast,
 }: MenuSheetProps) {
   const { typography } = useTheme();
   const prefsApi = usePreferences();
@@ -521,7 +519,6 @@ export const MenuSheet = memo(function MenuSheet({
           <MenuRow
             first
             title="haptics"
-            description="A light tap as you swipe and scrub"
             trailing={<Toggle value={preferences.haptics} />}
             accessibilityRole="switch"
             accessibilityState={{ checked: preferences.haptics }}
@@ -537,12 +534,14 @@ export const MenuSheet = memo(function MenuSheet({
             title="notifications"
             description={
               permissionOff
-                ? 'Notification permission is off. You can enable it in device settings.'
+                ? 'Blocked by device settings'
                 : preferences.notifications && !enabled
                   ? registration.status === 'failed'
-                    ? 'Registration failed · tap to turn off'
-                    : 'Publisher alerts requested · tap to turn off'
-                  : 'One alert per briefing, plus breaking news as it happens.'
+                    ? 'Couldn’t enable alerts'
+                    : 'Turning on alerts…'
+                  : enabled
+                    ? undefined
+                    : 'One alert per briefing, plus breaking news'
             }
             trailing={<Toggle value={enabled} />}
             accessibilityRole="switch"
@@ -560,7 +559,7 @@ export const MenuSheet = memo(function MenuSheet({
           />
           {preferences.notifications && !channelsOff && registration.status === 'failed' ? (
             <MenuRow
-              title="retry registration"
+              title="try again"
               onPress={() => void registerPushToken(undefined, 'retry', offerHistory().generation)}
             />
           ) : null}
@@ -586,10 +585,8 @@ export const MenuSheet = memo(function MenuSheet({
             title="show tips again"
             // "tips" — the reader's word, and this row's. The code calls
             // them hints (HintId, HINT_COPY); no screen does.
-            description="The tips return as you read"
             onPress={() => {
               resetOnboarding();
-              onDismissToast('Tips return as you read');
               sheetRef.current?.dismiss();
             }}
           />
@@ -920,14 +917,7 @@ const DataUsedRow = memo(function DataUsedRow() {
   // This is the app's central promise made checkable — see lib/data-usage.ts
   // for what it counts and why it counts high.
   const used = useSyncExternalStore(subscribeDataUsage, getDataUsage);
-  return (
-    <MenuRow
-      first
-      title="data used"
-      description="Fetched since you opened the app"
-      value={formatBytes(used)}
-    />
-  );
+  return <MenuRow first title="this session" value={formatBytes(used)} />;
 });
 
 /** The window every row under `economy` moves over, as its head names it. */

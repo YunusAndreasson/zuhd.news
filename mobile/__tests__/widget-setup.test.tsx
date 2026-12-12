@@ -36,7 +36,7 @@ beforeEach(() => {
 it('shows the iPhone guide and checks actual placement on leaving setup', () => {
   const done = jest.fn();
   const view = render(<WidgetSetup done={done} />);
-  fireEvent.click(screen.getByText('Show how to add'));
+  fireEvent.click(screen.getByText('Setup instructions'));
   expect(screen.getByText('Add to your Home Screen')).toBeTruthy();
   expect(pinWidget).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('Done'));
@@ -62,7 +62,7 @@ it('offers manual placement immediately on a launcher without pin support', () =
   rn.Platform.OS = 'android';
   jest.mocked(canPinWidget).mockReturnValue(false);
   render(<WidgetSetup done={() => {}} />);
-  fireEvent.click(screen.getByText('Show how to add'));
+  fireEvent.click(screen.getByText('Setup instructions'));
   expect(screen.getByText('Touch and hold an empty area of your Home screen.')).toBeTruthy();
   expect(pinWidget).not.toHaveBeenCalled();
 });

@@ -50,7 +50,7 @@ export const OfferContext = createContext<{
   storyBottom: number;
 } | null>(null);
 
-const SCOPE = 'One alert per briefing, plus breaking news as it happens.';
+const SCOPE = 'One alert per briefing, plus breaking news';
 
 export function PublisherOffer(entry: OfferEntry) {
   const { source } = entry;
@@ -196,12 +196,8 @@ export function PublisherOffer(entry: OfferEntry) {
   if ((visibleStage || recovering) && host) {
     if (consent || answer === 'granted') {
       if (publisherEnabled(consent, state)) {
-        note =
-          state.delivery.breaking && state.delivery.briefing
-            ? 'Publisher alerts on'
-            : state.delivery.briefing
-              ? 'Briefing alerts on'
-              : 'Breaking news alerts on';
+        if (!state.delivery.breaking) note = 'Breaking news alerts off';
+        else if (!state.delivery.briefing) note = 'Briefing alerts off';
       } else if (state.deliveryChecked && !state.delivery.briefing && !state.delivery.breaking) {
         note = 'News alerts off';
       } else if (state.status === 'failed') {
@@ -211,21 +207,21 @@ export function PublisherOffer(entry: OfferEntry) {
           void registerPushToken(undefined, 'retry', offerHistory().generation);
         };
       } else if (state.status === 'accepted') note = 'News alerts off';
-      else note = 'Turning on alerts. We’ll retry automatically.';
+      else note = 'Turning on alerts…';
     } else if (mode === 'direct' && (answer === 'denied' || settingsVisited || later)) {
       note = SCOPE;
       label = 'Get news alerts';
       action = press;
     } else if (settingsVisited) note = 'News alerts off';
     else if (answer) note = resultText(answer);
-    else if (offline) note = 'Publisher alerts are available when you’re online.';
+    else if (offline) note = 'Connect to enable alerts';
     else if (mode) {
       note = settingsError
         ? 'Couldn’t open notification settings.'
         : later || mode !== 'prompt'
           ? SCOPE
           : null;
-      label = later || mode === 'blocked' ? 'Review notification settings' : 'Get news alerts';
+      label = later || mode === 'blocked' ? 'Notification settings' : 'Get news alerts';
       action = press;
     }
   }
@@ -241,11 +237,6 @@ export function PublisherOffer(entry: OfferEntry) {
       accessible={!label}
       accessibilityLiveRegion="polite"
     >
-      {later && !consent && !settingsVisited && mode !== 'direct' ? (
-        <Text variant="labelXs" tone="secondary">
-          News alerts off
-        </Text>
-      ) : null}
       {note ? (
         <Text variant="body" tone="secondary" maxFontSizeMultiplier={0}>
           {note}
