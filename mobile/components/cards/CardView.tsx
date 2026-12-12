@@ -21,10 +21,8 @@ import { CardFrame } from './CardFrame';
 /**
  * One card, whichever kind it is.
  *
- * Every block renders at `variant="context"`, not `"article"`. A card owns a
- * whole screen and keeps its daily reading compact; the article-sized chart
- * (180pt against 148) pushed the source caption below the fold on the very
- * first card, and a card that scrolls is a card that did not fit.
+ * Cards use the expanded chart with axes and scrubbing. The sheet owns
+ * vertical scrolling, leaving horizontal drags to the chart.
  *
  * `components/blocks/` deliberately has no dispatcher — a sheet knows which
  * block it wants and imports it. Cards are the opposite case: a builder emits

@@ -7,7 +7,7 @@ import {
 } from '../components/blocks/trend-readout';
 import type { CardDelta } from '../lib/cards/types';
 
-const up: CardDelta = { direction: 'up', magnitude: '3.1%', window: 'since' };
+const up: CardDelta = { direction: 'up', magnitude: '3.1%', window: 'since then' };
 const brent: ScrubSource = {
   series: [{ label: 'Brent', values: [124.24, 124.16, 128.1] }],
   primaryValues: [124.24, 124.16, 128.1],
@@ -44,9 +44,9 @@ it('has no move at the newest point, and no reading off the line', () => {
 it('says a reading as a sentence, a cited story included', () => {
   const reading = scrubReading(brent, 1);
   if (!reading) throw new Error('no reading');
-  expect(spokenScrubReading(reading)).toBe('$124.16 on Sep 19, up 3.1% since');
+  expect(spokenScrubReading(reading)).toBe('$124.16 on Sep 19, up 3.1% since then');
   expect(spokenScrubReading(reading, { cited: true })).toBe(
-    '$124.16 on Sep 19, up 3.1% since, a cited story',
+    '$124.16 on Sep 19, up 3.1% since then, a cited story',
   );
 });
 

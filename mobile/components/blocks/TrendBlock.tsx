@@ -32,13 +32,18 @@ import {
   vec,
 } from 'react-native-skia';
 import { scheduleOnRN } from 'react-native-worklets';
-import { ANIMATION, type ColorPalette, EASING, SPACING } from '../../constants/theme';
+import {
+  ANIMATION,
+  type ColorPalette,
+  EASING,
+  MAX_FONT_SCALE,
+  SPACING,
+} from '../../constants/theme';
 import { useTheme } from '../../hooks/useTheme';
 import { nearestIndex } from '../../lib/arrays';
 import { citedLabels } from '../../lib/cards/card-chart';
 import { chartScale, partLabels } from '../../lib/cards/chart-scale';
 import type { CardDelta } from '../../lib/cards/types';
-import { clearLabelSpot } from '../../lib/chart-label';
 import { readingWidth } from '../../lib/deck-layout';
 import { hapticTick } from '../../lib/haptics';
 import { DeltaChip } from '../DeltaChip';
@@ -47,16 +52,16 @@ import {
   type BlockVariant,
   blockContainerStyle,
   blockSharedStyles,
-  formatBlockNumber,
+  formatTrendLevel,
   useChartDrawProgress,
 } from './shared';
 import {
   buildTrendLinePath,
   buildTrendXLayout,
+  fitTimeTicks,
+  hasRoomForDots,
   settledWidth,
   type TrendShape,
-  type TrendTimeTick,
-  trendLineVertices,
 } from './trend-geometry';
 import {
   periodPreposition,
@@ -68,56 +73,26 @@ import {
 
 type Pt = { x: number; y: number };
 
-const CHART_HEIGHT = { context: 148, inline: 64 } as const;
-const STROKE_WIDTH = 1.5;
+const AXIS_SCALE = 13 / 11;
+const SERIES_STROKES = [2.25, 1.75, 1.5] as const;
 const DATA_DOT_R = 2;
 const EVENT_DOT_R = 4;
 const ENDPOINT_DOT_R = 4;
 const ENDPOINT_RING_R = 8;
-const LABEL_ROW_HEIGHT = 14;
+
 /** A time tick's mark under the plot, so its label below reads as a place on
  *  the line and not as a caption. */
 const TICK_MARK = 4;
-/** Width of one `labelXs` caps character with its tracking, for sizing the
- *  reference label before it has been laid out. */
-const REFERENCE_LABEL_CHAR_WIDTH = 7.5;
-/** The clear space kept between two cited-story labels. */
 const ANNOTATION_LABEL_GAP = SPACING.sm;
-/** How far along the line each candidate position for the label moves. */
-const REFERENCE_LABEL_STEP = 8;
-const CHART_TOP_PAD = LABEL_ROW_HEIGHT + 10;
-const CHART_BOTTOM_PAD = 14;
-// Share the plot inset with the labels' width. Seven-figure market readings
-// need room at the large in-app text setting too; put units on their own row
-// so neither the number nor its unit runs into the chart edge.
-const CHART_RIGHT_PAD = 72;
-const CHART_LEFT_PAD = 2;
+const CHART_LEFT_PAD = ENDPOINT_RING_R;
 
-/**
- * The plot's insets. An axis chart keeps a gutter on the right for its
- * extremes and a row above for cited-story labels. The inline chart prints
- * neither, and a blank 72pt gutter under a story is exactly the failure the
- * web's sparkline record describes — so it keeps room for the end ring, the
- * tick marks under the plot and nothing else. Both print the time axis.
- */
 interface PlotInsets {
   top: number;
   bottom: number;
   right: number;
 }
-const AXIS_INSETS: PlotInsets = {
-  top: CHART_TOP_PAD,
-  bottom: CHART_BOTTOM_PAD,
-  right: CHART_RIGHT_PAD,
-};
 const INLINE_INSETS: PlotInsets = { top: 8, bottom: 8, right: 10 };
 const MAX_SERIES = 3;
-const SCRUB_LABEL_W_SINGLE = 96;
-const SCRUB_LABEL_W_MULTI = 132;
-const SCRUB_VALUE_LINE_H = 16;
-const SCRUB_PERIOD_LINE_H = 14;
-/** The line under the day: how far the reading has moved since. */
-const SCRUB_MOVE_LINE_H = 18;
 /** The crosshair answers a finger landing on the chart, as a press does, and
  *  leaves at the pace the scrub's tooltip does. */
 const CROSSHAIR_IN = { duration: ANIMATION.press, easing: EASING.out } as const;
@@ -155,7 +130,7 @@ function seriesColor(index: number, colors: ColorPalette): string {
  * a rate quoted per dollar, drawn so its line rises as the currency does.
  *
  * The chart drew its lines on one copy of this and the block placed the scrub
- * stops, the cited marks and the reference label on another: two copies that
+ * stops, the cited marks and the reference rule on another: two copies that
  * had to agree for a dot to sit on its line.
  */
 function trendYScale(lo: number, hi: number, top: number, bottom: number, inverted: boolean) {
@@ -165,7 +140,7 @@ function trendYScale(lo: number, hi: number, top: number, bottom: number, invert
 }
 
 /** A level the series is measured against — a strait's 90-day average —
- *  drawn as a dashed hairline with its label at the left end. It joins the
+ *  drawn as a dashed rule keyed in the legend. It joins the
  *  y-extent, so the line is always on the canvas. */
 interface TrendReference {
   value: number;
@@ -279,7 +254,7 @@ const Chart = memo(function Chart({
           p1={vec(CHART_LEFT_PAD, y)}
           p2={vec(chartRightX, y)}
           color={colors.textSecondary}
-          opacity={0.35}
+          opacity={0.28}
           strokeWidth={StyleSheet.hairlineWidth}
         />
       ))}
@@ -298,8 +273,8 @@ const Chart = memo(function Chart({
           p1={vec(CHART_LEFT_PAD, referenceY)}
           p2={vec(chartRightX, referenceY)}
           color={colors.textSecondary}
-          opacity={0.6}
-          strokeWidth={StyleSheet.hairlineWidth}
+          opacity={0.8}
+          strokeWidth={1}
         >
           <DashPathEffect intervals={[3, 3]} />
         </Line>
@@ -309,7 +284,7 @@ const Chart = memo(function Chart({
           key={`series-${i}`}
           path={sp.path}
           style="stroke"
-          strokeWidth={STROKE_WIDTH}
+          strokeWidth={SERIES_STROKES[i]}
           strokeJoin="round"
           strokeCap="round"
           color={sp.color}
@@ -322,7 +297,7 @@ const Chart = memo(function Chart({
         p2={crosshairP2}
         color={colors.textEmphasis}
         opacity={crosshairOpacity}
-        strokeWidth={StyleSheet.hairlineWidth}
+        strokeWidth={1}
       />
       {dotsPath ? <Path path={dotsPath} color={colors.textEmphasis} /> : null}
       {annotations?.map((a, i) => {
@@ -331,7 +306,7 @@ const Chart = memo(function Chart({
         return (
           <Line
             key={`ann-leader-${i}`}
-            p1={vec(pt.x, LABEL_ROW_HEIGHT + 2)}
+            p1={vec(pt.x, insets.top - EVENT_DOT_R - 2)}
             p2={vec(pt.x, pt.y - EVENT_DOT_R - 1)}
             color={colors.accent}
             opacity={0.55}
@@ -346,7 +321,13 @@ const Chart = memo(function Chart({
           <Circle key={`ann-dot-${i}`} cx={pt.x} cy={pt.y} r={EVENT_DOT_R} color={colors.accent} />
         );
       })}
-      <Circle cx={activeCx} cy={activeCy} r={ENDPOINT_RING_R} color={colors.accent} opacity={0.2} />
+      <Circle
+        cx={activeCx}
+        cy={activeCy}
+        r={ENDPOINT_RING_R}
+        color={colors.textEmphasis}
+        opacity={0.16}
+      />
       <Circle cx={activeCx} cy={activeCy} r={ENDPOINT_DOT_R} color={colors.textEmphasis} />
     </Canvas>
   );
@@ -371,7 +352,6 @@ const ScrubReadout = memo(function ScrubReadout({
   cited,
   scrubHeld,
   moveSince,
-  ground,
 }: {
   scrubIdx: SharedValue<number>;
   points: Pt[];
@@ -386,10 +366,9 @@ const ScrubReadout = memo(function ScrubReadout({
    *  make no tick, since a tick answers a hand. */
   scrubHeld: SharedValue<boolean>;
   moveSince?: (index: number) => CardDelta | undefined;
-  /** The sheet's ground, behind the readout: it stands over the plot's top,
-   *  where the line is at its highest. */
-  ground: string;
 }) {
+  const { colors, typography } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const [scrubIdxJs, setScrubIdxJs] = useState<number>(-1);
 
   // One hop per change, carrying both effects. Two `scheduleOnRN` calls meant
@@ -424,54 +403,33 @@ const ScrubReadout = memo(function ScrubReadout({
     { series: normalizedSeries, primaryValues, periods, unit, moveSince },
     scrubIdxJs,
   );
-  const scrubInfo = reading
-    ? {
-        idx: scrubIdxJs,
-        value: reading.values.join('\n'),
-        period: reading.period,
-        move: reading.move,
-      }
-    : null;
+  const point = points[scrubIdxJs];
+  if (!reading || !point) return null;
 
-  // Scrub box dimensions scale with series count — single series fits a tight
-  // 96×30 popover, but multi-series stacks one value line per series and
-  // would clip without a taller box. Width also widens slightly so each
-  // "Series: value" line stays on one line.
-  // The move's line is the widest a single series prints (`0.50 points
-  // since`), so a chart that reads one takes the wider box at every stop.
-  const scrubW =
-    normalizedSeries.length > 1 || moveSince ? SCRUB_LABEL_W_MULTI : SCRUB_LABEL_W_SINGLE;
-  const scrubH =
-    SCRUB_PERIOD_LINE_H +
-    SCRUB_VALUE_LINE_H * Math.max(1, normalizedSeries.length) +
-    (scrubInfo?.move ? SCRUB_MOVE_LINE_H : 0);
-  const scrubPt = scrubInfo ? points[scrubInfo.idx] : null;
-  const scrubLeft = scrubPt ? Math.max(0, Math.min(width - scrubW, scrubPt.x - scrubW / 2)) : 0;
-
-  if (!scrubInfo) return null;
+  // Allow the content to determine height. Keep the marker visible by
+  // placing the readout on the opposite side of the cursor when possible.
+  const scale = (typography.sizeSm / 13) * Math.min(fontScale, MAX_FONT_SCALE.body);
+  const preferred = normalizedSeries.length > 1 ? 204 : moveSince ? 156 : 124;
+  const scrubW = Math.min(width, Math.ceil(preferred * scale));
+  const x = point.x < width / 2 ? point.x + 12 : point.x - scrubW - 12;
+  const left = Math.max(0, Math.min(width - scrubW, x));
   return (
     <View
       pointerEvents="none"
       style={[
         styles.scrubLabel,
-        { left: scrubLeft, width: scrubW, height: scrubH, backgroundColor: ground },
+        { left, width: scrubW, backgroundColor: colors.sheetBg, borderColor: colors.rule },
       ]}
     >
-      {/* Scrub readout: regular + sizeSm + oldstyle+tabular nums
-                      + emphasis color. No exact variant — caption (regular +
-                      sizeSm + secondary) + tone="emphasis" + fontVariant. */}
-      <Text
-        variant="caption"
-        tone="emphasis"
-        numberOfLines={normalizedSeries.length}
-        style={styles.scrubValue}
-      >
-        {scrubInfo.value}
+      {reading.period ? (
+        <Text variant="caption" tone="secondary">
+          {reading.period}
+        </Text>
+      ) : null}
+      <Text variant="tabularEmphasis" scale={1.4} style={styles.scrubValue}>
+        {reading.values.join('\n')}
       </Text>
-      <Text variant="labelXs" numberOfLines={1} style={styles.scrubPeriod}>
-        {scrubInfo.period.toUpperCase()}
-      </Text>
-      {scrubInfo.move ? <DeltaChip delta={scrubInfo.move} scale={1} /> : null}
+      {reading.move ? <DeltaChip delta={reading.move} /> : null}
     </View>
   );
 });
@@ -591,10 +549,18 @@ export const TrendBlock = memo(function TrendBlock({
   onPress,
   scrubbable = true,
 }: TrendBlockProps) {
-  const { colors, font } = useTheme();
+  const { colors, typography } = useTheme();
+  const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
   const isInline = variant === 'inline';
-  const height = CHART_HEIGHT[variant];
-  const insets = isInline ? INLINE_INSETS : AXIS_INSETS;
+  const axisSize = Math.round(typography.sizeXs * AXIS_SCALE);
+  const axisFont = axisSize * Math.min(fontScale, MAX_FONT_SCALE.tabular);
+  const axisLineHeight = Math.round(axisSize * 1.35);
+  const rowHeight = Math.ceil(axisFont * 1.45);
+  const height = isInline
+    ? windowHeight < 700
+      ? 64
+      : 76
+    : Math.max(rowHeight * 5, Math.min(190, Math.max(148, Math.round(windowHeight * 0.25))));
 
   // Normalize to an array of series. If `series` is provided, use it (capped
   // at MAX_SERIES). Otherwise wrap `values` in a single-series array. Empty
@@ -629,7 +595,6 @@ export const TrendBlock = memo(function TrendBlock({
 
   const progress = useChartDrawProgress();
 
-  const { width: windowWidth } = useWindowDimensions();
   // Match the article column on the first paint; onLayout supplies the
   // measured width after layout settles, where it differs by a pixel or more
   // (`settledWidth`).
@@ -638,6 +603,30 @@ export const TrendBlock = memo(function TrendBlock({
     const measured = e.nativeEvent.layout.width;
     setWidth((drawn) => settledWidth(drawn, measured, PixelRatio.get()));
   }, []);
+
+  // Measure the longest formatted row, keeping units below numbers. Both
+  // Skia and the native labels use the same gutter, even without a caption.
+  const levels = useMemo(() => {
+    const values = domain
+      ? [scale.hi, (scale.lo + scale.hi) / 2, scale.lo]
+      : max === min
+        ? [max]
+        : [max, min];
+    return values.map((value) => ({
+      value,
+      text: formatTrendLevel(value, unit).replace(' ', '\n'),
+    }));
+  }, [domain, scale, max, min, unit]);
+  const insets = useMemo(() => {
+    if (isInline) return INLINE_INSETS;
+    const rows = levels.flatMap(({ text }) => text.split('\n'));
+    const longest = Math.max(...rows.map((row) => row.replaceAll('\u2060', '').length));
+    return {
+      top: rowHeight + (annotations?.length ? 10 : 0),
+      bottom: rowHeight,
+      right: Math.min(width * 0.42, Math.ceil(longest * axisFont * 0.65) + 16),
+    };
+  }, [isInline, levels, rowHeight, annotations, width, axisFont]);
 
   const xLayout = useMemo(
     () =>
@@ -660,16 +649,7 @@ export const TrendBlock = memo(function TrendBlock({
   // lowest value drawn, each at its own height. Two that fall within a label
   // of each other part around their middle (`partLabels`).
   const rules = useMemo(() => {
-    // A level series has one extreme, and one rule.
-    const levels = domain
-      ? [scale.hi, (scale.lo + scale.hi) / 2, scale.lo]
-      : max === min
-        ? [max]
-        : [max, min];
-    const marks = levels.map((level) => ({
-      y: yScale(level),
-      text: formatBlockNumber(level, unit).replace(' ', '\n'),
-    }));
+    const marks = levels.map(({ value, text }) => ({ y: yScale(value), text }));
     const [first, second] = marks;
     if (marks.length !== 2 || !first || !second) {
       return marks.map((mark) => ({ ...mark, centre: mark.y }));
@@ -679,7 +659,7 @@ export const TrendBlock = memo(function TrendBlock({
     const [upper, lower] = partLabels(
       Math.min(first.y, second.y),
       Math.max(first.y, second.y),
-      rows * LABEL_ROW_HEIGHT,
+      rows * rowHeight,
       0,
       height,
     );
@@ -687,13 +667,12 @@ export const TrendBlock = memo(function TrendBlock({
       { ...first, centre: flipped ? lower : upper },
       { ...second, centre: flipped ? upper : lower },
     ];
-  }, [domain, scale, max, min, yScale, unit, height]);
+  }, [levels, yScale, rowHeight, height]);
   const ruleYs = useMemo(() => rules.map((rule) => rule.y), [rules]);
 
   // The primary series on the canvas: the scrub stops, the cited marks and
   // the crosshair's anchor — a multi-series scrub reads every series out, but
-  // the dot lands on the first. And where the reference rule lands, for its
-  // label.
+  // the dot lands on the first.
   const { points, referenceY } = useMemo<{ points: Pt[]; referenceY: number | null }>(() => {
     if (width <= 0 || primaryValues.length === 0) return { points: [], referenceY: null };
     return {
@@ -719,37 +698,15 @@ export const TrendBlock = memo(function TrendBlock({
       const pt = points[a.atIndex];
       if (pt) marks.push({ x: pt.x, label: a.label });
     }
-    return citedLabels(marks, REFERENCE_LABEL_CHAR_WIDTH, ANNOTATION_LABEL_GAP);
-  }, [annotations, points]);
-
-  // Where the reference label sits on its line: the first stretch, from the
-  // left, that the series leaves clear for a label-wide band — above the line
-  // by preference, below it otherwise. Pinned to the left end, "NORMAL 10.2"
-  // printed straight across the curve of a disrupted strait whose normal sits
-  // under its early peak.
-  const referenceLabelPos = useMemo(() => {
-    if (referenceY == null || !reference) return { left: CHART_LEFT_PAD, top: 0 };
-    const text = `${reference.label} ${formatBlockNumber(reference.value)}`;
-    const aboveTop = Math.max(0, referenceY - LABEL_ROW_HEIGHT);
-    const spot = clearLabelSpot({
-      lines: [trendLineVertices(points, shape)],
-      ruleY: referenceY,
-      labelWidth: text.length * REFERENCE_LABEL_CHAR_WIDTH,
-      labelHeight: LABEL_ROW_HEIGHT,
-      minLeft: CHART_LEFT_PAD,
-      maxRight: width - insets.right,
-      step: REFERENCE_LABEL_STEP,
-    });
-    if (!spot) return { left: CHART_LEFT_PAD, top: aboveTop };
-    return {
-      left: spot.left,
-      top: spot.above ? aboveTop : Math.min(referenceY + 2, height - LABEL_ROW_HEIGHT),
-    };
-  }, [points, shape, reference, referenceY, width, height, insets]);
+    return citedLabels(marks, axisFont * 0.7, ANNOTATION_LABEL_GAP);
+  }, [annotations, points, axisFont]);
 
   const scrubIdx = useSharedValue(-1);
   const scrubHeld = useSharedValue(false);
-  const timeTicks: TrendTimeTick[] | null = xLayout.ticks;
+  const timeTicks = useMemo(
+    () => fitTimeTicks(xLayout.ticks, width - insets.right + ENDPOINT_RING_R, axisFont),
+    [xLayout.ticks, width, insets, axisFont],
+  );
   const tickXs = useMemo(() => (timeTicks ?? []).map((tick) => tick.x), [timeTicks]);
 
   const panConfig = useMemo((): PanGestureConfig => {
@@ -788,17 +745,17 @@ export const TrendBlock = memo(function TrendBlock({
   const highlightValue = primaryValues[defaultHighlightIdx];
   const highlightPeriod = periods?.[defaultHighlightIdx];
   const referenceText = reference
-    ? `${reference.label} ${formatBlockNumber(reference.value, unit)}`
+    ? `${reference.label} · ${formatTrendLevel(reference.value, unit)}`
     : null;
   // The chart's name and scale; a screen reader steps the readings as its value.
-  const adjustableLabel = `${label}, range ${formatBlockNumber(min, unit)} to ${formatBlockNumber(max, unit)}${referenceText ? `, ${referenceText}` : ''}`;
+  const adjustableLabel = `${label}, range ${formatTrendLevel(min, unit)} to ${formatTrendLevel(max, unit)}${referenceText ? `, ${referenceText}` : ''}`;
   const readoutSource = useMemo(
     () => ({ series: normalizedSeries, primaryValues, periods, unit, moveSince }),
     [normalizedSeries, primaryValues, periods, unit, moveSince],
   );
   const a11yLabel =
     highlightValue !== undefined
-      ? `${label}, ${formatBlockNumber(highlightValue, unit)}${highlightPeriod ? ` ${periodPreposition(highlightPeriod)} ${highlightPeriod}` : ''}, range ${formatBlockNumber(min, unit)} to ${formatBlockNumber(max, unit)}${referenceText ? `, ${referenceText}` : ''}`
+      ? `${label}, ${formatTrendLevel(highlightValue, unit)}${highlightPeriod ? ` ${periodPreposition(highlightPeriod)} ${highlightPeriod}` : ''}, range ${formatTrendLevel(min, unit)} to ${formatTrendLevel(max, unit)}${referenceText ? `, ${referenceText}` : ''}`
       : label;
 
   if (normalizedSeries.length === 0) return null;
@@ -826,16 +783,36 @@ export const TrendBlock = memo(function TrendBlock({
         </Text>
       )}
 
-      {legend ? (
+      {legend || referenceText ? (
         <View style={styles.legendRow}>
-          {legend.map((l, i) => (
+          {legend?.map((l, i) => (
             <View key={`${l.label}-${i}`} style={styles.legendItem}>
-              <View style={[blockSharedStyles.swatch, { backgroundColor: l.color }]} />
-              <Text variant="labelXs" tone="secondary" numberOfLines={1}>
+              <View
+                style={[
+                  blockSharedStyles.swatch,
+                  { backgroundColor: l.color, height: SERIES_STROKES[i] },
+                ]}
+              />
+              <Text variant="caption" style={styles.legendText}>
                 {l.label}
               </Text>
             </View>
           ))}
+          {referenceText ? (
+            <View style={styles.legendItem}>
+              <View style={styles.dashes}>
+                {[0, 1, 2].map((i) => (
+                  <View
+                    key={i}
+                    style={{ width: 3, height: 1, backgroundColor: colors.textSecondary }}
+                  />
+                ))}
+              </View>
+              <Text variant="caption" style={styles.legendText}>
+                {referenceText}
+              </Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -858,31 +835,28 @@ export const TrendBlock = memo(function TrendBlock({
                 colors={colors}
                 annotations={annotations}
                 xPositions={xLayout.positions}
-                // Point markers communicate the scrub stops in interactive
-                // charts. Card previews do not scrub, so mounting dozens of
-                // Skia circles there adds cost and visual noise without
-                // exposing any interaction or information the line lacks.
-                showDataDots={scrubbable}
+                showDataDots={scrubbable && hasRoomForDots(xLayout.positions)}
                 tickXs={tickXs}
                 insets={insets}
               />
               {annotationLabels.map((a) => {
-                const LABEL_W = 72;
-                const leftClamped = Math.max(0, Math.min(width - LABEL_W, a.x - LABEL_W / 2));
+                const labelWidth = Math.ceil(a.label.length * axisFont * 0.7);
+                const leftClamped = Math.max(0, Math.min(width - labelWidth, a.x - labelWidth / 2));
                 return (
                   <View
                     key={`ann-label-${a.label}`}
                     pointerEvents="none"
                     style={[
                       styles.annotationLabelWrap,
-                      { left: leftClamped, top: 0, width: LABEL_W, height: LABEL_ROW_HEIGHT },
+                      { left: leftClamped, top: 0, width: labelWidth, height: rowHeight },
                     ]}
                   >
                     <Text
-                      variant="labelXs"
+                      variant="tabularEmphasis"
+                      scale={AXIS_SCALE}
                       tone="accent"
                       numberOfLines={1}
-                      style={styles.annotationLabelText}
+                      style={{ lineHeight: axisLineHeight }}
                     >
                       {a.label}
                     </Text>
@@ -900,64 +874,34 @@ export const TrendBlock = memo(function TrendBlock({
                 cited={citedPoints}
                 scrubHeld={scrubHeld}
                 moveSince={moveSince}
-                ground={colors.sheetBg}
               />
-              {/* Both boxes are two `LABEL_ROW_HEIGHT` rows tall, which is
-                  what the label needs when its unit wraps ("4,599.4" over
-                  "$/oz"). `tabular` leads at 1.55 though — 17pt a line, 34pt
-                  for two — so the second line overflowed a 28pt box and the
-                  chart clipped it through the middle of the glyphs. Setting
-                  the leading to the row height the box was built from is the
-                  whole fix; 11pt over 14pt is tighter than body text and
-                  looser than `leadingTight`, which is the right register for
-                  two stacked axis labels. `numberOfLines` caps it so no unit
-                  can ever reach a third line and clip again. */}
-              {isInline || !showLabel
+              {isInline
                 ? null
                 : rules.map((rule) => (
                     <View
                       key={`rule-label-${rule.y}`}
                       pointerEvents="none"
-                      style={[styles.yAxis, { top: rule.centre - LABEL_ROW_HEIGHT }]}
+                      style={[
+                        styles.yAxis,
+                        {
+                          top: rule.centre - rowHeight,
+                          width: insets.right - 10,
+                          height: rowHeight * 2,
+                        },
+                      ]}
                     >
                       <Text
                         variant="tabular"
+                        scale={AXIS_SCALE}
                         tone="secondary"
                         numberOfLines={2}
-                        style={styles.yAxisText}
+                        adjustsFontSizeToFit
+                        style={[styles.yAxisText, { lineHeight: axisLineHeight }]}
                       >
                         {rule.text}
                       </Text>
                     </View>
                   ))}
-              {/* On the line, at its left end, rather than in the right gutter:
-                  a disrupted strait's normal sits near the top of its own
-                  range, exactly where the max label already is, and a label
-                  that hides when it matters is not a label. Clamped so a
-                  reference at the very top still prints. */}
-              {reference && referenceY != null ? (
-                // Backed with the sheet's ground: where no stretch of the rule
-                // is clear (Brent's line crosses its Aug 3 level all the way
-                // along), the least-crossed spot still sits on the line, and
-                // "88.9" printed through it. Over clear space it is invisible.
-                <View
-                  pointerEvents="none"
-                  style={[
-                    styles.referenceLabelWrap,
-                    referenceLabelPos,
-                    { backgroundColor: colors.sheetBg },
-                  ]}
-                >
-                  <Text
-                    variant="labelXs"
-                    tone="secondary"
-                    numberOfLines={1}
-                    style={styles.referenceLabelText}
-                  >
-                    {`${reference.label} ${formatBlockNumber(reference.value)}`}
-                  </Text>
-                </View>
-              ) : null}
             </>
           ) : null}
         </View>
@@ -967,18 +911,17 @@ export const TrendBlock = memo(function TrendBlock({
           chart had none, and its header reads `▲9.6% over 7 days`: a reader
           took the line for that week when it ran eleven. */}
       {timeTicks ? (
-        <View style={styles.timeAxisRow}>
-          {timeTicks.map((t, i) => (
+        <View style={[styles.timeAxisRow, { height: rowHeight }]}>
+          {timeTicks.map((t) => (
             <Text
-              key={`tick-${i}`}
-              variant="labelXs"
+              key={t.x}
+              variant="tabular"
+              scale={AXIS_SCALE}
               tone="secondary"
+              numberOfLines={1}
               style={[
                 styles.timeAxisTick,
-                {
-                  left: Math.max(0, Math.min(width - 60, t.x - 30)),
-                },
-                font.regular,
+                { left: t.left, width: t.width, lineHeight: axisLineHeight },
               ]}
             >
               {t.label}
@@ -986,12 +929,17 @@ export const TrendBlock = memo(function TrendBlock({
           ))}
         </View>
       ) : firstPeriod || lastPeriod ? (
-        <View style={styles.xAxisRow}>
-          <Text variant="labelXs" style={[styles.xAxisLabel, font.regular]}>
-            {firstPeriod ? firstPeriod.toUpperCase() : ''}
+        <View style={[styles.xAxisRow, { paddingRight: insets.right - ENDPOINT_RING_R }]}>
+          <Text variant="tabular" scale={AXIS_SCALE} tone="secondary" style={styles.xAxisLabel}>
+            {firstPeriod}
           </Text>
-          <Text variant="labelXs" style={[styles.xAxisLabel, styles.xAxisLabelEnd, font.regular]}>
-            {lastPeriod ? lastPeriod.toUpperCase() : ''}
+          <Text
+            variant="tabular"
+            scale={AXIS_SCALE}
+            tone="secondary"
+            style={[styles.xAxisLabel, styles.xAxisLabelEnd]}
+          >
+            {lastPeriod === firstPeriod ? '' : lastPeriod}
           </Text>
         </View>
       ) : null}
@@ -1041,18 +989,19 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     marginBottom: SPACING.xs,
   },
+  legendText: { flexShrink: 1 },
+  dashes: { flexDirection: 'row', gap: 3 },
   legendItem: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.xxs,
+    gap: SPACING.xs,
   },
   // Two label rows tall and centred on its rule, which is what a number over
   // its unit needs.
   yAxis: {
     position: 'absolute',
     right: 0,
-    width: CHART_RIGHT_PAD,
-    height: LABEL_ROW_HEIGHT * 2,
     alignItems: 'flex-end',
     justifyContent: 'center',
     paddingRight: 2,
@@ -1061,7 +1010,6 @@ const styles = StyleSheet.create({
     // Constrain the text itself: Android otherwise lets an unbroken number
     // overflow this flex-end container instead of wrapping its unit.
     width: '100%',
-    lineHeight: LABEL_ROW_HEIGHT,
     textAlign: 'right',
   },
   annotationLabelWrap: {
@@ -1069,35 +1017,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  referenceLabelWrap: {
-    position: 'absolute',
-    left: CHART_LEFT_PAD,
-    height: LABEL_ROW_HEIGHT,
-    justifyContent: 'center',
-    // A little ground either side of the backing, without moving the text.
-    paddingHorizontal: 2,
-    marginLeft: -2,
-  },
-  referenceLabelText: {
-    lineHeight: LABEL_ROW_HEIGHT,
-  },
-  annotationLabelText: {
-    textAlign: 'center',
-    lineHeight: LABEL_ROW_HEIGHT,
-  },
   scrubLabel: {
     position: 'absolute',
     top: 0,
+    zIndex: 1,
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: SPACING.sm,
   },
-  scrubValue: {
-    textAlign: 'center',
-    fontVariant: ['oldstyle-nums'],
-  },
-  scrubPeriod: {
-    textAlign: 'center',
-  },
+  scrubValue: { textAlign: 'center' },
   xAxisRow: {
     direction: 'ltr',
     flexDirection: 'row',
@@ -1113,12 +1043,10 @@ const styles = StyleSheet.create({
   timeAxisRow: {
     direction: 'ltr',
     position: 'relative',
-    height: LABEL_ROW_HEIGHT,
     marginTop: SPACING.xs,
   },
   timeAxisTick: {
     position: 'absolute',
-    width: 60,
     textAlign: 'center',
   },
 });

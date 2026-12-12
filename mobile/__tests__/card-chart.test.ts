@@ -153,7 +153,7 @@ describe('the move since the day under the finger', () => {
     expect(moveSince(series(), 0)).toMatchObject({
       direction: 'up',
       magnitude: '300%',
-      window: 'since',
+      window: 'since then',
     });
     expect(moveSince(series(), 2)).toMatchObject({ direction: 'up', magnitude: '33%' });
     expect(moveSince(series({ values: [50, 45, 44, 40] }), 0)).toMatchObject({

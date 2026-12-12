@@ -160,3 +160,28 @@ export function buildTrendLinePath(points: TrendPoint[], shape?: TrendShape): st
       .curve(curveLinear)(trendLineVertices(points, shape)) ?? ''
   );
 }
+
+/** Clamp the labels, not the dates. Edge labels can collide even when their
+ * ticks are well spaced. Keep the end ticks first, then fit interior ones. */
+export function fitTimeTicks(ticks: TrendTimeTick[] | null, width: number, fontSize: number) {
+  const boxes = ticks?.map((tick) => {
+    const size = Math.ceil(tick.label.length * fontSize * 0.77 + 4);
+    return { ...tick, width: size, left: Math.max(0, Math.min(width - size, tick.x - size / 2)) };
+  });
+  const first = boxes?.[0];
+  const last = boxes?.at(-1);
+  if (!boxes || !first || !last || first.left + first.width + 8 > last.left) return null;
+  const kept = [first];
+  let right = first.left + first.width;
+  for (const box of boxes.slice(1, -1)) {
+    if (box.left < right + 8 || box.left + box.width + 8 > last.left) continue;
+    kept.push(box);
+    right = box.left + box.width;
+  }
+  return [...kept, last];
+}
+
+/** Points need room between neighbours, including on irregular time axes. */
+export function hasRoomForDots(positions: readonly number[]) {
+  return positions.every((x, i) => i === 0 || x - (positions[i - 1] ?? x) >= 14);
+}

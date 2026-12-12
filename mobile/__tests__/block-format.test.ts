@@ -1,4 +1,4 @@
-import { formatBlockNumber } from '../components/blocks/shared';
+import { formatBlockNumber, formatTrendLevel } from '../components/blocks/shared';
 
 /**
  * The number grammar every chart axis is written in.
@@ -63,4 +63,10 @@ describe('formatBlockNumber', () => {
   it('leaves a bare number alone when there is no unit to place', () => {
     expect(formatBlockNumber(1234)).toBe('1,234');
   });
+});
+
+it('matches rate and currency levels to the readings without extra zeros', () => {
+  expect(formatTrendLevel(12.25, '%')).toBe('12.25%');
+  expect(formatTrendLevel(15, '%')).toBe('15%');
+  expect(formatTrendLevel(1.04357, '$')).toBe('$1.0436');
 });

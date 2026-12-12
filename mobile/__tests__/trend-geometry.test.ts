@@ -1,6 +1,8 @@
 import {
   buildTrendLinePath,
   buildTrendXLayout,
+  fitTimeTicks,
+  hasRoomForDots,
   settledWidth,
   trendLineVertices,
 } from '../components/blocks/trend-geometry';
@@ -206,5 +208,31 @@ describe('settledWidth', () => {
 
   it('takes the first real width when nothing was drawn', () => {
     expect(settledWidth(0, 0.3, 2)).toBe(0.3);
+  });
+});
+
+describe('phone chart density', () => {
+  const ticks = [2, 67, 137, 207].map((x) => ({ x, label: 'JAN 26' }));
+
+  it('keeps dates aligned with the data while fitting larger labels inside the plot', () => {
+    const fitted = fitTimeTicks(ticks, 210, 18);
+    expect(fitted?.map((tick) => tick.x)).toEqual([2, 207]);
+    expect(fitted?.[0]?.left).toBe(0);
+    const end = fitted?.at(-1);
+    expect((end?.left ?? 0) + (end?.width ?? 0)).toBe(210);
+    expect(fitTimeTicks(ticks, 135, 18)).toBeNull();
+    expect(fitTimeTicks(null, 320, 13)).toBeNull();
+  });
+
+  it('keeps well-spaced labels and hides dots on a crowded stretch', () => {
+    expect(
+      fitTimeTicks(
+        ticks.map((t) => ({ ...t, label: 'JAN' })),
+        235,
+        13,
+      ),
+    ).toHaveLength(4);
+    expect(hasRoomForDots([0, 60, 120])).toBe(true);
+    expect(hasRoomForDots([0, 60, 63, 180])).toBe(false);
   });
 });

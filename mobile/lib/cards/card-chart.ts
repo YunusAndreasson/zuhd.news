@@ -145,7 +145,7 @@ export function moveUnitOf(card: Pick<Card, 'id' | 'kind'>, series: CardSeries):
 }
 
 /** The window a scrub's move is said over: from the day under the finger. */
-export const SINCE_WINDOW = 'since';
+export const SINCE_WINDOW = 'since then';
 
 /**
  * The move from one observation to the newest, as the chip every surface

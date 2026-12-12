@@ -27,7 +27,7 @@ import { Icon, Pressable, Text } from './primitives';
  * continuation of the prose, and one spring press that opens the full card.
  * Small by rule: the open story is one height for every story, and a chart
  * the size of the card's own would make every story that carries one scroll.
- * So it is the subject, the reading, the move and its date on one line, and
+ * Keep the subject and date together, the reading and its move together, and
  * the line under it over its time axis — no value axis, no scrub (a drag
  * across it is the deck's swipe), and a strait's 90-day average as the dashed
  * rule the card draws. The months under the line are what say how long it
@@ -81,26 +81,12 @@ export const StoryChart = memo(function StoryChart({
       accessibilityLabel={spoken}
       accessibilityHint="Opens the chart"
     >
-      {/* A contract states its question before its price: a percentage
-          without an outcome has no meaning. */}
-      {belief ? (
-        <Text variant="labelXs" tone="secondary" numberOfLines={2}>
-          {`traders price · ${subject}`}
+      <View style={styles.metadata}>
+        <Text variant="captionEmphasis" numberOfLines={2} style={styles.subject}>
+          {belief ? `traders price · ${subject}` : subject}
         </Text>
-      ) : null}
-      <View style={styles.reading}>
-        {belief ? null : (
-          <Text variant="labelXs" numberOfLines={1} style={styles.subject}>
-            {subject}
-          </Text>
-        )}
-        <Text variant="tabularEmphasis" scale={1.25}>
-          {card.reading}
-        </Text>
-        {delta ? <DeltaChip delta={delta} /> : null}
-        <View style={styles.spacer} />
         {observed ? (
-          <Text variant="labelXs" tone="secondary" numberOfLines={1}>
+          <Text variant="caption" tone="secondary">
             {observed}
           </Text>
         ) : null}
@@ -117,6 +103,12 @@ export const StoryChart = memo(function StoryChart({
             <Icon name="chevron-forward" size="sm" tone="secondary" />
           </View>
         ) : null}
+      </View>
+      <View style={styles.reading}>
+        <Text variant="tabularEmphasis" scale={19 / 11}>
+          {card.reading}
+        </Text>
+        {delta ? <DeltaChip delta={delta} /> : null}
       </View>
       {/* The button's label already speaks the reading; the chart's own
           image label would announce the same series a second time. */}
@@ -155,16 +147,20 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  metadata: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: SPACING.sm,
+  },
   reading: {
+    flexWrap: 'wrap',
+    rowGap: 0,
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: SPACING.sm,
     marginBottom: SPACING.xxs,
   },
   subject: {
-    flexShrink: 1,
-  },
-  spacer: {
     flex: 1,
   },
   // Centred on the row, which is otherwise set on the text's baseline.

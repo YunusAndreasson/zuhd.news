@@ -1,3 +1,4 @@
+import { dataDecimals } from '@shared/chart/series';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import {
@@ -30,9 +31,9 @@ export const blockSharedStyles = StyleSheet.create({
    *  labels, scrub readouts) on top of a Skia canvas. Height is applied
    *  inline per block. */
   chartWrap: { position: 'relative', width: '100%' },
-  /** 10×10 legend / detail swatch. `RADIUS.handle` (not a literal `2`) so the
+  /** Line sample for the legend. `RADIUS.handle` (not a literal `2`) so the
    *  rounding tracks the token if it ever changes. */
-  swatch: { width: 10, height: 10, borderRadius: RADIUS.handle },
+  swatch: { width: 16, borderRadius: RADIUS.handle },
 });
 
 /**
@@ -77,6 +78,12 @@ export function formatBlockNumber(n: number, unit?: string, decimals?: number): 
   // anything. They are zero-width and screen readers ignore them, so the
   // scrub tooltip and the accessibility label are unaffected.
   return `${s} ${unit.replace(/\//g, '\u2060/\u2060')}`;
+}
+
+/** Keep a rate such as 12.25% exact on the scale. Use the same precision
+ * ceiling as the scrub readout, without padding whole levels with zeros. */
+export function formatTrendLevel(value: number, unit?: string): string {
+  return formatBlockNumber(value, unit, Math.min(4, dataDecimals([value])));
 }
 
 /** Mount-time draw progress for a chart block: a `0 → 1` shared value that
