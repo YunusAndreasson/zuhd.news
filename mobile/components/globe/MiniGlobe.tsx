@@ -399,16 +399,14 @@ const ACTIVE_DOT_R = 6;
  *  being read. It was 14pt. */
 const DOT_LABEL_PT = 16;
 /** How far right of the dot's centre the location starts: the dot's radius,
- *  its 2pt ring and 4pt of air. It was 6, inside the ring, so the dot sat on
- *  the first letter and the time tucked under the dot. */
-const DOT_LABEL_DX = ACTIVE_DOT_R + 2 + 4;
+ *  its 2pt ring and 5pt of air. Shared with the label collision box. */
+const DOT_LABEL_DX = ACTIVE_DOT_R + 2 + 5;
 /** Its ascent above the baseline, and its width per character before the font
  *  has loaded, for the collision boxes. */
 const DOT_LABEL_ASCENT = 14;
 const DOT_LABEL_CHAR_W = 8;
-/** The local time's baseline below the dot: one line under the location's,
- *  which sits at +4. */
-const DOT_SUB_DY = 4 + DOT_LABEL_PT;
+/** The time sits one point below a full line from the location's +4 baseline. */
+const DOT_SUB_DY = 4 + DOT_LABEL_PT + 1;
 /** The tapped light's burst. The screen waits this long before flying the
  *  camera, so the burst plays where the mark was rather than being dragged. */
 export const COLLECT_MS = 420;
@@ -425,8 +423,8 @@ const MAKKAH_GLOW_LAYERS: GlowLayer[] = [
 const HOTSPOT_LIGHT = 0.5;
 
 const DOT_GLOW_LAYERS: GlowLayer[] = [
-  { r: 14, opacity: 0.04, blur: 10 },
-  { r: 7, opacity: 0.12, blur: 5 },
+  { r: 12, opacity: 0.05, blur: 6 },
+  { r: 8, opacity: 0.16, blur: 3 },
   { r: 3.5, opacity: 0.28, blur: 2 },
   { r: 2, opacity: 0.8 },
 ];
@@ -458,7 +456,7 @@ function makeGlowSpec(layers: GlowLayer[], size: number): GlowSpec {
   };
 }
 
-// Ghost: max r+blur ≈ 12 → 32px. Dot: max ≈ 24 → 56px. Makkah: max ≈ 20 → 48px.
+// Ghost: max r+blur ≈ 12 → 32px. Dot: max ≈ 18 → 56px. Makkah: max ≈ 20 → 48px.
 const GHOST_GLOW = makeGlowSpec(GHOST_GLOW_LAYERS, 32);
 const DOT_GLOW = makeGlowSpec(DOT_GLOW_LAYERS, 56);
 const MAKKAH_GLOW = makeGlowSpec(MAKKAH_GLOW_LAYERS, 48);
@@ -470,8 +468,8 @@ const MAKKAH_GLOW = makeGlowSpec(MAKKAH_GLOW_LAYERS, 48);
 // its stories, and two places that overlap at a wide zoom are both tappable —
 // the hit test takes the nearest, as the web's does.
 const STORY_HALO_LAYERS: GlowLayer[] = [
-  { r: 11, opacity: 0.1, blur: 6 },
-  { r: 6.5, opacity: 0.24, blur: 3 },
+  { r: 9, opacity: 0.08, blur: 4 },
+  { r: 6.5, opacity: 0.2, blur: 2.5 },
 ];
 const STORY_HALO = makeGlowSpec(STORY_HALO_LAYERS, 40);
 /** Scaled by coverage (`STORY_SCALE_*`) onto the web's 3.4–7.5 px radius. */
@@ -634,10 +632,8 @@ const LABEL_LINE_HEIGHT = 14;
 // 11.5pt neighborFont (14 × 11.5/12 ≈ 13.4, rounded down so the two-line
 // stack stays compact at the smaller size).
 const NEIGHBOR_LINE_HEIGHT = 13;
-// Halo stroke width for primary-tier labels (focused country, chokepoint).
-// 2.4 reads as a soft cushion behind the glyphs without becoming a visible
-// plate; 3+ starts to feel like a solid background rectangle at 14px text.
-const LABEL_HALO_WIDTH = 2.4;
+// A point of separation on either side of the glyph.
+const LABEL_HALO_WIDTH = 2;
 // Unified halo opacity — every haloed label on the globe uses the same pair
 // so the labels read as one material. Slightly lower in dark mode where the
 // bg is already low-contrast against the land tint.
@@ -1472,9 +1468,10 @@ function strokePaint(
   return pathPaint(color, opacity, width, join, cap);
 }
 
-const RIM_POSITIONS = [0, 0.78, 0.84, 0.93, 1];
-const OCEAN_POSITIONS = [0, 1];
-const GLAZE_POSITIONS = [0, 0.9, 0.97, 0.995, 1];
+// The outer ramp spans 1.25 radii, so its peak at 0.8 sits on the horizon.
+const RIM_POSITIONS = [0, 0.78, 0.8, 0.86, 1];
+const OCEAN_POSITIONS = [0, 0.65, 1];
+const GLAZE_POSITIONS = [0, 0.9, 0.98, 0.996, 1];
 let atmosphereCache: {
   key: string;
   rim: SkPaint;
@@ -1507,14 +1504,18 @@ function atmospherePaints(atm: string, light: boolean) {
         [
           `${atm}00`,
           `${atm}00`,
-          `${atm}${light ? '55' : '40'}`,
-          `${atm}${light ? '18' : '14'}`,
+          `${atm}${light ? '50' : '48'}`,
+          `${atm}${light ? '12' : '10'}`,
           `${atm}00`,
         ],
         RIM_POSITIONS,
       ),
       ocean: gradientPaint(
-        [`${atm}${light ? '14' : '0A'}`, `${atm}${light ? '29' : '19'}`],
+        [
+          `${atm}${light ? '14' : '0C'}`,
+          `${atm}${light ? '1B' : '14'}`,
+          `${atm}${light ? '36' : '30'}`,
+        ],
         OCEAN_POSITIONS,
       ),
       glaze: gradientPaint(
@@ -1901,7 +1902,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
   // 0.8 wide, not 0.5 — a hairline under a device pixel never reaches its own
   // alpha, which is how the web's grid spent a month not being on screen.
   if (f.graticulePath) {
-    c.drawPath(f.graticulePath, strokePaint(colors.accent, light ? 0.16 : 0.1, 0.8));
+    c.drawPath(f.graticulePath, strokePaint(colors.accent, light ? 0.13 : 0.085, 0.8));
   }
 
   // Land — a faint fill for body plus a crisp coastline for definition. The
@@ -1931,7 +1932,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
   }
 
   if (f.bordersPath) {
-    c.drawPath(f.bordersPath, strokePaint(colors.accent, 0.3, 0.7, StrokeJoin.Round));
+    c.drawPath(f.bordersPath, strokePaint(colors.accent, 0.26, 0.65, StrokeJoin.Round));
   }
 
   // Low-sun band, then the night veil and the terminator stroke. Dark mode
@@ -1993,7 +1994,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
       c,
       z.x,
       z.y,
-      18 + z.intensity * 16,
+      16 + z.intensity * 13,
       [
         tint(colors.text, (0.18 + z.intensity * 0.18) * halo),
         tint(colors.text, (0.08 + z.intensity * 0.1) * halo),
@@ -2297,7 +2298,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
   for (const m of f.storyMarks) {
     const radius = BEACON_R * m.scale;
     c.drawCircle(m.x, m.y, radius, fillPaint(m.color, m.alpha));
-    c.drawCircle(m.x, m.y, radius, strokePaint(colors.markOutline, 0.82, 1.25));
+    c.drawCircle(m.x, m.y, radius, strokePaint(colors.markOutline, 0.9, 1.1));
   }
   // The web's ring on a story its sources disagree sharply about.
   for (const m of f.storyMarks) {
