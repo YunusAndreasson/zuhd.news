@@ -515,7 +515,7 @@ describe('a row’s thirty days', () => {
   });
 });
 
-describe('AI models', () => {
+describe('ai models', () => {
   const lab = (id: string, score: number, values: number[]) => ({
     id,
     name: id,
@@ -558,7 +558,7 @@ describe('AI models', () => {
     });
     expect(groups.map((g) => g.key)).toEqual(['crypto', 'ai']);
     const list = group(groups, 'ai');
-    expect(list?.title).toBe('AI models');
+    expect(list?.title).toBe('ai models');
     expect(list?.rows.map((r) => r.id)).toEqual(['ai:alpha', 'ai:beta']);
     for (const row of list?.rows ?? []) {
       expect(row.weekly).toBe(false);

@@ -145,7 +145,7 @@ type PageKey =
   | 'search'
   | 'saved'
   | 'map key'
-  | 'Home Screen widget'
+  | 'home screen widget'
   | GroupKey
   | 'world hazards'
   | HazardKey
@@ -438,7 +438,7 @@ export const MenuSheet = memo(function MenuSheet({
   // after it, the whole menu silently skipped the compiler.
   function renderPage() {
     const current = nav.current;
-    if (current === 'Home Screen widget')
+    if (current === 'home screen widget')
       return <WidgetSetup done={() => sheetRef.current?.dismiss()} />;
     if (current === 'world hazards') {
       return layers.length > 0 ? (
@@ -864,9 +864,9 @@ function MenuRootPage({
       />
       {widgetSupported() ? (
         <MenuRow
-          title="Home Screen widget"
+          title="home screen widget"
           trailing="push"
-          onPress={() => navPush('Home Screen widget')}
+          onPress={() => navPush('home screen widget')}
         />
       ) : null}
       <SavedRow onPress={() => navPush('saved')} />
