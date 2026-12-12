@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-22T14:13:44.588Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-22-iran-bahrain-civilian-site-gulf-condemnation-blockade",
-        "title": "Iran Hits Bahraini Industrial Site",
-        "category": "economy",
-        "eventCoverage": 175,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-nepal-balen-shah-first-india-visit-modi",
-        "title": "Nepal Seeks Indian Aid Package",
-        "category": "politics",
-        "eventCoverage": 153,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-kaliningrad-air-alert-baltiysk-drones-lithuania-denies",
-        "title": "Kaliningrad Air Alert Sounds",
-        "category": "politics",
-        "eventCoverage": 109,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-gaza-khan-younis-mawasi-strikes-ceasefire-toll",
-        "title": "Israeli Drone Hits Gaza Aid Van",
-        "category": "politics",
-        "eventCoverage": 100,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-virginia-child-measles-death-vaccination",
-        "title": "Virginia Child Dies Of Measles",
-        "category": "politics",
-        "eventCoverage": 54,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-west-bank-settler-arson-four-villages-eisenkot",
-        "title": "Settlers Torch West Bank Cars",
-        "category": "politics",
-        "eventCoverage": 51,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-pti-detained-leaders-khyber-pakhtunkhwa-whereabouts",
-        "title": "PTI Detainees' Whereabouts Undisclosed",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-byd-retractable-steering-wheel-autonomous-driving",
-        "title": "BYD Folds Steering Wheel",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-etian-aichen-energy-storage-data-centre-power",
-        "title": "Etian Buys Into Energy Storage",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-22-glp-1-drugs-food-demand-farmland-larger-than-italy",
-        "title": "GLP-1 Drugs Could Free Farmland",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-22-iran-bahrain-civilian-site-gulf-condemnation-blockade",
-      "title": "Iran Hits Bahraini Industrial Site",
-      "category": "economy",
-      "body": "[Iran](country:IR)'s strike on a Bahraini industrial site injured",
-      "eventCoverage": 175,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Iran strikes Bahraini industrial site, injures 2",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 4
-    }
-  },
-  {
     "timestamp": "2026-11-22T18:12:52.574Z",
     "candidateCount": 11,
     "candidates": [
@@ -10126,6 +10033,99 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Mob attacks Abhishek Banerjee's convoy near Kolkata, injures driver",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-12T18:15:30.331Z",
+    "candidateCount": 10,
+    "candidates": [
+      {
+        "slug": "2026-12-12-serbia-baric-munitions-plant-11-dead-1700-injured",
+        "title": "Baric Blasts Level Munitions Plant",
+        "category": "politics",
+        "eventCoverage": 1783,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-north-korea-threatens-japan-hokkaido-missile-sites",
+        "title": "Pyongyang Targets Hokkaido Launchers",
+        "category": "politics",
+        "eventCoverage": 151,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-germany-protests-afd-governor-siegmund-berlin-levers",
+        "title": "Germans Protest Far-Right Governor",
+        "category": "politics",
+        "eventCoverage": 102,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-house-house-untitled-goose-game-xbox-bds",
+        "title": "Goose Game Quits Xbox",
+        "category": "tech",
+        "eventCoverage": 94,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-saudi-strikes-saada-detention-site-55-killed",
+        "title": "Saudi Strike Hits Saada",
+        "category": "politics",
+        "eventCoverage": 92,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-india-sim-binding-rule-whatsapp-telegram",
+        "title": "India Binds Messaging Apps to SIMs",
+        "category": "tech",
+        "eventCoverage": 82,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-plateau-barkin-ladi-army-disputes-cleric-claims",
+        "title": "Army Disputes Plateau Cleric",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-mojtaba-khamenei-declines-marja-religious-authority",
+        "title": "Khamenei Declines Marja Status",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-bitcoin-miner-claims-misformatted-transfer-23-btc",
+        "title": "Miner Claims Misformatted Bitcoin",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-12-hominins-butchered-giant-elephant-2-6-million-years",
+        "title": "Early Hominins Butchered Elephant",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-12-serbia-baric-munitions-plant-11-dead-1700-injured",
+      "title": "Baric Blasts Level Munitions Plant",
+      "category": "politics",
+      "body": "At least 11 died and 1,772 sought medical help, [Serbia](country:RS) officials",
+      "eventCoverage": 1783,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Serbia munitions plant blasts kill at least 11, injure 1,772, officials say",
     "response": {
       "pushed": 1,
       "skipped": 0,
