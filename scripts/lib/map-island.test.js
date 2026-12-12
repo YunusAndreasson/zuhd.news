@@ -1318,6 +1318,37 @@ test('the sky is painted behind MapLibre, and paints nothing into it', async () 
     for (const f of map.handlers.move || []) f({ type: 'move' })
     assert.equal(map.stateWrites, 0, 'a move repaints the sky and writes nothing to the map')
 
+    const calls = sky.getContext('2d').calls
+    const fills = () => calls.filter((op) => op === 'fill').length
+    const initial = fills()
+    const project = map.project.bind(map)
+    let scale = 1
+    map.project = (point) => {
+      const { x, y } = project(point)
+      return { x: 600 + (x - 600) * scale, y: 300 + (y - 300) * scale }
+    }
+    const fire = (type) => {
+      for (const f of map.handlers[type] || []) f({ type })
+    }
+    fire('movestart')
+    for (let i = 1; i <= 8; i++) {
+      scale = 1 + i / 100
+      fire('move')
+    }
+    assert.equal(fills(), initial, 'a small continuous zoom reuses the atmosphere')
+    assert.match(sky.style.transform, /scale\(1\.0/)
+    fire('moveend')
+    assert.ok(fills() > initial, 'the resting rim is rasterized at full resolution')
+    assert.doesNotMatch(sky.style.transform, /scale\(/)
+    const settled = fills()
+    scale = 2
+    fire('move')
+    fire('moveend')
+    assert.equal(fills(), settled, 'a limb outside the viewport needs no bitmap')
+    scale = 1
+    fire('move')
+    assert.ok(fills() > settled, 'the atmosphere returns with the limb')
+
     teardown()
     assert.equal(env.host.querySelector('canvas.map-sky'), null, 'teardown removes the sky')
   } finally {
@@ -1478,7 +1509,13 @@ test('a strait row’s flight hands the pointer back when it lands', async () =>
       }
       return queries > before
     }
+    const beforeHover = queries
     assert.ok(hover(), 'the pointer is answered before any flight')
+    const perHover = queries - beforeHover
+    assert.equal(perHover, 3, 'marks, combined land and bloom, and the wider prayer probe')
+    for (let i = 0; i < 10; i++) assert.equal(hover(), false, 'a burst waits for paint')
+    env.pump()
+    assert.equal(queries - beforeHover, 2 * perHover, 'one trailing hover and no polling')
 
     // With no `map.json` there is no scrubber to seat the rail; a resize
     // places it the way a layout change does.

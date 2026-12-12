@@ -1744,6 +1744,13 @@ export function mount(
    * anywhere on it.
    */
   let lastPointer: Point | null = null
+  let hoverFrame: number | null = null
+  let queuedHover: [number, number] | null = null
+  const cancelHover = () => {
+    if (hoverFrame !== null) cancelAnimationFrame(hoverFrame)
+    hoverFrame = null
+    queuedHover = null
+  }
 
   const ambientMarks: Record<'hover' | 'selected', AmbientMark | null> = { hover: null, selected: null }
   const writeAmbientMark = (state: keyof typeof ambientMarks, mark: AmbientMark | null) => {
@@ -4147,10 +4154,10 @@ export function mount(
     return id == null ? null : String(id)
   }
 
-  /** ISO2 of the country under a screen point, or null over ocean/unmapped. */
-  const countryAt = (point: PointLike): string | null => {
-    if (!layersReady) return null
-    for (const f of map.queryRenderedFeatures(point, { layers: ['land'] })) {
+  /** ISO2 of the first mapped land feature in a point query. */
+  const countryFrom = (hits: MapGeoJSONFeature[]): string | null => {
+    for (const f of hits) {
+      if (f.layer.id !== 'land') continue
       const iso = f.properties?.iso2
       if (iso) return String(iso)
     }
@@ -4783,7 +4790,7 @@ export function mount(
       map.getZoom() > HOME_VIEW.zoom + 0.15 ||
       Math.abs(c.lat - HOME_CENTER[1]) > 4 ||
       Math.abs(((c.lng - HOME_CENTER[0] + 540) % 360) - 180) > 8
-    resetBtn.hidden = !moved
+    if (resetBtn.hidden !== !moved) resetBtn.hidden = !moved
   }
 
   const onWordmarkClick = (e: MouseEvent) => {
@@ -4898,10 +4905,11 @@ export function mount(
      * petals. The bloom's rendered disc runs past the flower by its blur, so
      * the distance is checked against the flower's own reach.
      */
-    const bloomAt = (point: Point): StoryPlace | null => {
+    const bloomAt = (point: Point, hits: MapGeoJSONFeature[]): StoryPlace | null => {
       let best: StoryPlace | null = null
       let bestD = Number.POSITIVE_INFINITY
-      for (const h of map.queryRenderedFeatures(point, { layers: ['story-bloom'] })) {
+      for (const h of hits) {
+        if (h.layer.id !== 'story-bloom') continue
         const place = placeForFeature(h)
         if (!place || place.count < 2) continue
         const c = map.project([place.lng, place.lat])
@@ -4945,6 +4953,7 @@ export function mount(
      * what a click on empty space is expected to do.
      */
     map.on('click', (e) => {
+      cancelHover()
       const f = topHit(e.point)
       // A press commits: whatever card it opens stands where the tip did, and
       // the tip was left over its head until the pointer moved.
@@ -4994,7 +5003,7 @@ export function mount(
         return
       }
 
-      const iso = countryAt(e.point)
+      const iso = layersReady ? countryFrom(map.queryRenderedFeatures(e.point, { layers: ['land'] })) : null
       if (!iso) return
       openSlug = null
       void popup?.openCountry(iso, [e.lngLat.lng, e.lngLat.lat], standingFor(iso))
@@ -5016,7 +5025,7 @@ export function mount(
       /**
        * Not during a gesture, and `flying` was only ever half of that rule.
        *
-       * Every one of these events costs `topHit`, `prayerAt` and `countryAt` —
+       * Every one of these events costs `topHit`, `prayerAt` and a background hit test —
        * three `queryRenderedFeatures`, one of them against `countries`, which
        * is 1.6 MB and 99k points — plus a feature-state write. A drag-pan is a
        * *stream* of `mousemove`s by construction, so this was main-thread work
@@ -5031,8 +5040,24 @@ export function mount(
        */
       lastPointer = e.point
       if (flying || interacting) return
+      // Answer the first event immediately. High-rate mice can deliver
+      // several more before paint. Only the newest can affect that frame.
+      if (hoverFrame !== null) {
+        queuedHover = [e.lngLat.lng, e.lngLat.lat]
+        return
+      }
+      hoverFrame = requestAnimationFrame(flushHover)
       resolvePointer(e.point, [e.lngLat.lng, e.lngLat.lat])
     })
+
+    function flushHover() {
+      hoverFrame = null
+      const position = queuedHover
+      queuedHover = null
+      if (!position || !lastPointer || interacting || flying || !mounted) return
+      hoverFrame = requestAnimationFrame(flushHover)
+      resolvePointer(lastPointer, position)
+    }
 
     /**
      * What is under a canvas point, and what the chrome should say about it.
@@ -5079,6 +5104,9 @@ export function mount(
 
       // A flower explains itself: over a dot, its numeral, or the glow
       // between its petals. The glow takes no click, only this tip.
+      // Land and the glow share the exact pointer footprint. Keep both
+      // out of the marker query so a mark never pays for a polygon hit.
+      const background = f ? [] : map.queryRenderedFeatures(point, { layers: ['story-bloom', 'land'] })
       let tipStory: MapPoint | null = null
       let tipPlace: StoryPlace | null = null
       if (f?.layer.id === 'story-points') {
@@ -5087,7 +5115,7 @@ export function mount(
       } else if (f?.layer.id === 'story-place-count') {
         tipPlace = placeForFeature(f)
       } else if (!f) {
-        tipPlace = bloomAt(point)
+        tipPlace = bloomAt(point, background)
       }
       if (tipStory || (tipPlace && tipPlace.count > 1)) showPlaceTip(tipPlace, tipStory, point)
       else hidePlaceTip()
@@ -5098,7 +5126,7 @@ export function mount(
       setHoverPrayer(onPrayer)
       if (onPrayer) showPrayerTip(onPrayer, e.point, e.lngLat)
       else hidePrayerTip()
-      const iso = overMarker ? null : countryAt(e.point)
+      const iso = countryFrom(background)
       writeCountryHover(iso)
       if (!overMarker) map.getCanvas().style.cursor = iso ? 'pointer' : ''
     }
@@ -5108,6 +5136,7 @@ export function mount(
     map.on('movestart', hidePlaceTip)
 
     map.on('mouseout', () => {
+      cancelHover()
       lastPointer = null
       writeAmbientMark('hover', null)
       setHoverSlug(null)
@@ -5175,12 +5204,14 @@ export function mount(
      * tests while the camera is being dragged.
      */
     map.on('movestart', () => {
+      cancelHover()
       interacting = true
     })
     map.on('move', () => {
-      sky.draw()
+      sky.draw(undefined, true)
     })
     map.on('moveend', () => {
+      cancelHover()
       interacting = false
       sky.draw()
       // The pointer has not moved and the world under it has. See
@@ -6947,6 +6978,7 @@ export function mount(
     clearTimeout(arrivalCap)
     clearInterval(clockTimer)
     clearInterval(sunTimer)
+    cancelHover()
     if (refreshFrame) cancelAnimationFrame(refreshFrame)
     window.clearTimeout(prefetchTimer)
     clearPeekClose()

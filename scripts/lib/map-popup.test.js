@@ -21,9 +21,11 @@ writeFileSync(
     constructor() { this.open = false; this.handlers = {} }
     on(ev, fn) { (this.handlers[ev] ||= []).push(fn); return this }
     off() { return this }
-    setLngLat() { return this }
+    setLngLat(at) { this.at = at; return this }
+    getLngLat() { return this.at }
+    setPadding() { return this }
     setDOMContent(node) { this.content = node; globalThis.__card = node; return this }
-    addTo() { this.open = true; return this }
+    addTo(map) { this.open = true; this.root = map.popupRoot; return this }
     remove() {
       const was = this.open
       this.open = false
@@ -31,7 +33,7 @@ writeFileSync(
       return this
     }
     isOpen() { return this.open }
-    getElement() { return null }
+    getElement() { return this.open ? this.root ?? null : null }
   }
   `,
 )
@@ -489,4 +491,49 @@ test('a story still loading does not land on the preview of the next one pressed
   await settle()
   assert.match(globalThis.__card.textContent, /Next/)
   assert.doesNotMatch(globalThis.__card.textContent, /Slow/)
+})
+
+
+test('a moving card sizes itself locally and remeasures the canvas only on size changes', async () => {
+  await openCard(storyOf({}))
+  const { createStoryPopup } = await import(`${bundlePath}?${Math.random()}`)
+  const canvas = document.createElement('canvas')
+  const host = document.createElement('div')
+  const popupRoot = document.createElement('div')
+  host.append(canvas, popupRoot)
+  const moves = new Set()
+  let reads = 0
+  let y = 180
+  canvas.style.height = '700px'
+  Object.defineProperty(canvas, 'clientHeight', {
+    get() {
+      reads++
+      return Number.parseFloat(canvas.style.height)
+    },
+  })
+  const popup = createStoryPopup({
+    popupRoot,
+    getContainer: () => host,
+    getCanvas: () => canvas,
+    project: () => ({ x: 200, y }),
+    on(type, fn) { if (type === 'move') moves.add(fn) },
+    off(type, fn) { if (type === 'move') moves.delete(fn) },
+  })
+  const move = () => { for (const fn of moves) fn() }
+  await popup.open(point, Date.now())
+  const cap = (el) => el.style.getPropertyValue('--map-card-fit')
+  assert.equal(cap(host), '494px')
+  y = 500
+  for (let i = 0; i < 60; i++) move()
+  assert.equal(reads, 1)
+  assert.equal(cap(popupRoot), '474px')
+  assert.equal(cap(host), '494px')
+  canvas.style.height = '1100px'
+  move()
+  assert.equal(reads, 2)
+  assert.equal(cap(popupRoot), '574px')
+  popup.setPadding({ bottom: 40 })
+  assert.equal(cap(popupRoot), '534px')
+  popup.destroy()
+  assert.equal(moves.size, 0)
 })

@@ -72,7 +72,7 @@ import { useAiModels } from '../hooks/useAiModels';
 import { useAnalysis } from '../hooks/useAnalysis';
 import type { AppReturn } from '../hooks/useArticles';
 import { useArticles } from '../hooks/useArticles';
-import { useCameraFlight } from '../hooks/useCameraFlight';
+import { type DeckDestination, useCameraFlight } from '../hooks/useCameraFlight';
 import { useChokepoints } from '../hooks/useChokepoints';
 import { useCompanies } from '../hooks/useCompanies';
 import { useConflictEvents } from '../hooks/useConflictEvents';
@@ -120,6 +120,7 @@ import { datedCard, widgetRoute, widgetTap } from '../lib/daily-widget';
 import {
   ACTIONS_ROW,
   computeDeckLayout,
+  globeCanvasHeight,
   openHeightNeedsMeasuring,
   openStoryHeight,
   readingWidth,
@@ -227,7 +228,7 @@ interface FocusOptions {
 /**
  * Whether the swipe from story `from` to story `to` flies rather than riding
  * the card (`crossingFlies`) — asked once per river for every claim
- * (`ridesFinger`) and again at each release (`handleDeckRelease`). A story with
+ * (`ridesFinger`) and again for a release without a prepared destination. A story with
  * no place has no crossing to fly; a framing the globe cannot say yet is the
  * widest.
  */
@@ -433,11 +434,13 @@ export default function HomeScreen() {
   /** Per story, whether the swipe to the next rides the finger — see
    *  `claimForDeck`. Filled once the globe can say each story's framing. */
   const ridesFinger = useSharedValue<boolean[]>([]);
+  const destinations = useSharedValue<(DeckDestination | null)[]>([]);
   /** Flights: a jump travels the way a swipe does, and lands handing the
    *  camera back to the deck (`hooks/useCameraFlight.ts`). */
   const {
     setFront: setCameraFront,
     claimForDeck,
+    commitForDeck,
     releaseForDeck,
     cancelFlight,
     hold: holdCamera,
@@ -458,6 +461,7 @@ export default function HomeScreen() {
     clip: globeClip,
     storyProgress,
     ridesFinger,
+    destinations,
   });
 
   const toastRef = useRef<ToastRef>(null);
@@ -859,12 +863,23 @@ export default function HomeScreen() {
   /** The clip story `index` rests at, for a flight to land on. */
   const framingFor = useCallback((index: number) => globeRef.current?.framingFor(index) ?? 0, []);
 
-  // Which crossings ride the finger: the same comparison `handleDeckRelease`
-  // makes at the lift, made once per river so the pan can read it on the UI
-  // thread the moment it claims a swipe.
+  // Prepare both decisions for the UI thread. The pan reads the crossing
+  // when claimed and the destination when released, even while JS is busy.
   useEffect(() => {
-    ridesFinger.value = storyRows.map((_, i) => !swipeFlies(storyRows, i, i + 1, framingFor));
-  }, [framingFor, ridesFinger, storyRows]);
+    // The opening globe only knows the starter's framing. Let JS resolve
+    // the first swipe until the full article list has mounted.
+    if (opening) {
+      destinations.value = [];
+      ridesFinger.value = [];
+      return;
+    }
+    const targets = storyRows.map(({ coords }, i) =>
+      coords ? { lat: coords[0], lng: coords[1], framing: framingFor(i) } : null,
+    );
+    const framing = (i: number) => targets[i]?.framing ?? 0;
+    ridesFinger.value = storyRows.map((_, i) => !swipeFlies(storyRows, i, i + 1, framing));
+    destinations.value = targets;
+  }, [destinations, framingFor, opening, ridesFinger, storyRows]);
 
   // The story in front, for a swipe to decide whether the camera is still on
   // it. Read from the ref, which a swipe sets as it is let go: `deckIndex`
@@ -1515,14 +1530,14 @@ export default function HomeScreen() {
    * by `handleDeckLanded`.
    */
   const handleDeckRelease = useCallback(
-    (index: number) => {
+    (index: number, cameraHandled = false) => {
       const leavingIndex = deckIndexRef.current;
       deckIndexRef.current = index;
       const row = storyRowsRef.current[index];
       currentSlugRef.current = row?.slug ?? null;
       releasedRef.current = { index };
       // The next swipe's claim reads the front before `deckIndex` has moved.
-      setCameraFront(row?.coords ?? null);
+      if (!cameraHandled) setCameraFront(row?.coords ?? null);
       // The story being left is still the one in front until the landing, and
       // its dwell must not run out on the way.
       restartDwellRef.current();
@@ -1534,7 +1549,10 @@ export default function HomeScreen() {
       // it takes its place.
       const said = row?.mark === 'earlier' && handleCaughtUp();
       if (!said) hapticSwipe();
-      if (row?.coords) {
+      // Accessibility steps and releases before the first framing is
+      // available still use the JS path. A swipe already started on UI
+      // must not be replayed after the reader has touched the globe.
+      if (!cameraHandled && row?.coords) {
         const framing = framingFor(index);
         if (swipeFlies(storyRowsRef.current, leavingIndex, index, framingFor)) {
           // Longer than the card's own landing: the camera leaves the deck
@@ -2264,6 +2282,7 @@ export default function HomeScreen() {
         renderEnd={renderEnd}
         onDragStart={handleDeckDragStart}
         onClaim={claimForDeck}
+        onCommit={commitForDeck}
         onRollback={releaseForDeck}
         onRelease={handleDeckRelease}
         onSettle={handleDeckLanded}
@@ -2271,6 +2290,7 @@ export default function HomeScreen() {
     ),
     [
       claimForDeck,
+      commitForDeck,
       releaseForDeck,
       layout.dock,
       frontIndex,
@@ -2406,6 +2426,7 @@ export default function HomeScreen() {
             cameraLng={cameraLng}
             width={screenWidth}
             height={screenHeight}
+            canvasHeight={globeCanvasHeight(screenHeight, layout.peek)}
             radius={layout.radius}
             centerY={layout.centerY}
             zoomActive={zoomActive}

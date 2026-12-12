@@ -9,6 +9,7 @@ import { feature, mesh } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import { decodeGeographyArc } from '../components/globe/geography-codec';
 import { containsPoint, createOrthoLayer, type PathSink } from '../components/globe/ortho-stream';
+import { preparePaths } from '../components/globe/path-prefetch';
 import { orthoView } from '../components/globe/sphere-circles';
 import { countries } from '../components/globe/shared';
 import { reachFor, viewAngleFor } from '../lib/globe-camera';
@@ -378,6 +379,33 @@ describe('createOrthoLayer', () => {
     }
   });
 
+  it.each([5, 25, 90])('keeps edges grazing a %p degree view', (clip) => {
+    const crossing = [
+      [clip - 0.0002, 0],
+      [clip + 1, 0],
+    ];
+    const grazing = [
+      [clip + 0.00001, 0],
+      [clip + 2, 0],
+    ];
+    const hidden = [
+      [clip + 0.001, 0],
+      [clip + 3, 0],
+    ];
+    const lines: GeoJSON.MultiLineString = {
+      type: 'MultiLineString',
+      coordinates: [crossing, grazing, hidden],
+    };
+    const layer = createOrthoLayer(lines);
+    const visible = (angle: number) =>
+      (layer.visible(0, 0, angle) as GeoJSON.MultiLineString).coordinates;
+    expect(visible(clip)).toEqual([crossing, grazing]);
+    expect(visible(180)).toEqual(lines.coordinates);
+    for (const precision of [0, 0.25]) {
+      expect(expectSame(lines, 0, 0, 1000, clip, precision)).toBeGreaterThan(0);
+    }
+  });
+
   it('culls the same parts the cap culler does and reuses its result', () => {
     const layer = createOrthoLayer(landFull as GeoJSON.GeoJSON);
     expect(layer.partCount).toBe(124);
@@ -462,4 +490,66 @@ it('matches detailed coastlines and borders at narrow view angles', () => {
       }
     }
   }
+});
+
+it('resumes neighbouring paths exactly after a foreground turn interrupts each slice', () => {
+  const view = orthoView(39.8, 21.4, 300, TX, TY);
+  const layers = [landFull, bordersMeshFull].map((geometry) =>
+    createOrthoLayer(geometry as GeoJSON.GeoJSON),
+  );
+  const pending = recorder();
+  const snapshots = jest.fn(() => pending.out.splice(0));
+  const resume = preparePaths(layers, view, 90, pending.sink, snapshots);
+  expect(resume(() => true)).toBeNull();
+  expect(snapshots).not.toHaveBeenCalled();
+
+  const foreground = recorder();
+  for (const layer of layers) {
+    layer.draw(orthoView(-95, -30, 1200, TX, TY), 24, 0, foreground.sink);
+  }
+  let paths = resume(() => true);
+  expect(paths).toBeNull();
+  paths = resume(() => false);
+  expect(paths).toHaveLength(2);
+  for (const [i, layer] of layers.entries()) {
+    const whole = recorder();
+    layer.draw(view, 90, 0.25, whole.sink);
+    expect(paths?.[i]).toEqual(whole.out);
+  }
+  expect(snapshots).toHaveBeenCalledTimes(2);
+});
+
+it('keeps polygon and line order across a slice boundary within a mixed layer', () => {
+  const mixed = createOrthoLayer({
+    type: 'GeometryCollection',
+    geometries: [
+      {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [0, 2],
+            [2, 2],
+            [2, 0],
+            [0, 0],
+          ],
+        ],
+      },
+      {
+        type: 'MultiLineString',
+        coordinates: Array.from({ length: 32 }, (_, x) => [
+          [x, 0],
+          [x, 10],
+        ]),
+      },
+    ],
+  });
+  const view = orthoView(0, 0, 300, TX, TY);
+  const whole = recorder();
+  mixed.draw(view, 90, 0.25, whole.sink);
+  const pending = recorder();
+  const resume = preparePaths([mixed], view, 90, pending.sink, () => pending.out);
+  expect(resume(() => true)).toBeNull();
+  expect(resume(() => true)).toBeNull();
+  expect(resume(() => true)).toEqual([whole.out]);
 });

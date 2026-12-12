@@ -25,6 +25,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { ANIMATION, KEEP_MOTION, LAYOUT, RADIUS, SPACING } from '../../constants/theme';
 import { useTheme } from '../../hooks/useTheme';
+import { PULL_RESISTANCE, sheetTranslation } from '../../lib/deck-layout';
 import { sheetStop } from '../../lib/deck-swipe';
 import { hapticTick } from '../../lib/haptics';
 
@@ -121,10 +122,8 @@ interface MapSheetProps {
  *  does not nudge the sheet. */
 const CLAIM_SLOP = 8;
 
-/** How far past peek a pull must carry the finger, in points, to ask for a
- *  refresh — and the share of that travel the sheet visibly follows. */
+/** How far past peek a pull must carry the finger, in points, to ask for a refresh. */
 const PULL_TRIGGER = 72;
-const PULL_RESISTANCE = 0.35;
 
 /** The two detents, as accessibility actions. */
 const ADJUST_ACTIONS = [{ name: 'increment' as const }, { name: 'decrement' as const }];
@@ -420,7 +419,7 @@ export function MapSheet({
   );
 
   const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: offset.value }],
+    transform: [{ translateY: sheetTranslation(offset.value, travel, peek) }],
   }));
 
   // The handle stretches and inks in as a pull nears the refresh trigger —

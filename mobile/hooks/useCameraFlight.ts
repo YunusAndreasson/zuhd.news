@@ -67,6 +67,8 @@ interface FlightPlan {
   id: number;
 }
 
+export type DeckDestination = { lat: number; lng: number; framing: number };
+
 export interface CameraFlightInputs {
   cameraOwner: SharedValue<number>;
   cameraLat: SharedValue<number>;
@@ -81,6 +83,7 @@ export interface CameraFlightInputs {
   /** Per story, whether the crossing to the next one rides the finger:
    *  `deckCrossingRides`, computed on JS once per river. */
   ridesFinger?: SharedValue<boolean[]>;
+  destinations?: SharedValue<(DeckDestination | null)[]>;
 }
 
 export interface CameraFlight {
@@ -106,6 +109,8 @@ export interface CameraFlight {
    * finger is heading for, +1 or −1.
    */
   claimForDeck: (direction: number) => void;
+  /** Start the landing at finger lift. False asks JS to resolve a missing destination. */
+  commitForDeck: (from: number, to: number) => boolean;
   /** A worklet for a swipe that snapped back to the story it started on: a
    *  camera `claimForDeck` held for it goes back to the deck, as it was. */
   releaseForDeck: () => void;
@@ -154,6 +159,7 @@ export function useCameraFlight({
   clip,
   storyProgress,
   ridesFinger,
+  destinations,
 }: CameraFlightInputs): CameraFlight {
   const flightT = useSharedValue(1);
   const plan = useSharedValue<FlightPlan | null>(null);
@@ -359,6 +365,22 @@ export function useCameraFlight({
     ],
   );
 
+  // Resolve the camera on the UI thread, alongside the card spring. A
+  // delayed JS release must never start an old flight over a newer gesture.
+  const commitForDeck = useCallback(
+    (from: number, to: number) => {
+      'worklet';
+      const target = destinations?.value[to];
+      if (!target?.framing) return false;
+      frontLat.value = target.lat;
+      frontLng.value = target.lng;
+      const rides = ridesFinger?.value[Math.min(from, to)] !== false;
+      startUI(target.lat, target.lng, to, target.framing, rides);
+      return true;
+    },
+    [destinations, frontLat, frontLng, ridesFinger, startUI],
+  );
+
   const releaseForDeck = useCallback(() => {
     'worklet';
     if (!deckHeld.value) return;
@@ -470,6 +492,7 @@ export function useCameraFlight({
     requestEpoch,
     setFront,
     claimForDeck,
+    commitForDeck,
     releaseForDeck,
     cancelFlight,
     hold,

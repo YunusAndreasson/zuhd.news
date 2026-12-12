@@ -1,4 +1,6 @@
+import { globeCanvasHeight } from '../lib/deck-layout';
 import {
+  atmosphereCutout,
   GlobeFrameHistory,
   globeTransform,
   IDENTITY_GLOBE_TRANSFORM,
@@ -96,7 +98,19 @@ it('keeps every overlapping reference and market cluster member selectable', () 
   expect(hitGlobeMarks(frame, 10, 10, 1, context)).toBeNull();
 });
 
-it('uses no warp for a whole planet, missing camera or a far-side camera', () => {
+it('tracks every zoom step from the whole planet while keeping its centre fixed', () => {
+  const cam = { lat: 20, lng: 5, k: 180 };
+  for (const clip of [89, 80, 70, 60, 45]) {
+    const live = { lat: 22, lng: 10, clip };
+    const t = globeTransform(cam, live, 200, 350, 400, 800, 180);
+    expect(t.scale).toBeCloseTo(1 / Math.sin((clip * Math.PI) / 180), 8);
+    expect(t.x + t.scale * 200).toBeCloseTo(200, 8);
+    expect(t.y + t.scale * 350).toBeCloseTo(350, 8);
+    expect(inverseGlobePoint(200 + 180 * t.scale, 350, t).x).toBeCloseTo(380, 8);
+  }
+});
+
+it('uses no translation for a whole planet, missing camera or a far-side camera', () => {
   const live = { lat: 0, lng: 20, clip: 90 };
   for (const cam of [
     null,
@@ -122,4 +136,31 @@ it('retains a tapped frame while JS publishes newer frames, then releases consum
   expect(history.get(latest)).toBe(empty);
   expect(history.get(latest - 1)).toBe(empty);
   expect(history.get(latest - 2)).toBeUndefined();
+});
+
+it('preserves both atmosphere ramps when the horizon is in view', () => {
+  expect(atmosphereCutout(195, 345, 390, 846, 500)).toBeUndefined();
+});
+
+it('skips transparent atmosphere when only the covered sheet area exceeds the clear disc', () => {
+  expect(atmosphereCutout(195, 345, 390, 846, 560)).toBeUndefined();
+  expect(atmosphereCutout(195, 345, 390, globeCanvasHeight(846, 254), 560)).toBeDefined();
+});
+it.each([
+  [390, 846, 195, 345],
+  [844, 390, 360, 232],
+  [700, 700, 350, 350],
+])('skips only transparent atmosphere pixels on a %d × %d view', (width, height, cx, cy) => {
+  const disc = 900;
+  const rect = atmosphereCutout(cx, cy, width, height, disc);
+  if (!rect) throw new Error('Expected the horizon beyond all four corners');
+  expect(rect.x).toBeLessThan(0);
+  expect(rect.y).toBeLessThan(0);
+  expect(rect.x + rect.width).toBeGreaterThan(width);
+  expect(rect.y + rect.height).toBeGreaterThan(height);
+  for (const x of [rect.x, rect.x + rect.width]) {
+    for (const y of [rect.y, rect.y + rect.height]) {
+      expect(Math.hypot(x - cx, y - cy)).toBeLessThan(disc * 0.9);
+    }
+  }
 });

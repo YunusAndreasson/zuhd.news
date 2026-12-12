@@ -80,7 +80,7 @@ steps:
     args:
       condition: text
       selector:
-        text: Today's stories
+        text: Today’s stories
       expectedText: Story 1 of
       timeoutMs: 10000
 executionPrerequisite: Android development app on first collapsed story, default

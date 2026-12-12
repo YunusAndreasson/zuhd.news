@@ -531,8 +531,9 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
    */
   const syncOccludedPointer = () => {
     const root = popup.getElement()
+    if (!root) return
     const box = contentBox()
-    if (!root || !box) return
+    if (!box) return
     const want = root.style.opacity === '0' ? 'none' : ''
     if (box.style.pointerEvents !== want) box.style.pointerEvents = want
   }
@@ -556,22 +557,37 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
    * listener is registered before MapLibre binds `_update` (on `addTo`), so on
    * a pan the cap is written before the card is measured against it.
    *
-   * Written on the map's container, which outlives the popup's own elements:
-   * `setDOMContent` replaces `.maplibregl-popup-content` every time.
+   * The first measurement precedes attachment, so the new popup inherits it
+   * from the map. During motion keep the property on the popup itself to
+   * avoid invalidating inherited styles throughout the map on every frame.
    */
   let padding: Required<PaddingOptions> = { top: 0, bottom: 0, left: 0, right: 0 }
+  // MapLibre writes the canvas's inline height before dispatching move
+  // on resize. Read layout only when that height changes or a card opens.
+  let measuredCanvas: HTMLCanvasElement | null = null
+  let measuredHeight = ''
+  let canvasHeight = 0
   const fit = (at: LngLatLike | null = popup.isOpen() ? popup.getLngLat() : null) => {
     if (!at) return
     const { y } = map.project(at)
-    const h = map.getCanvas().clientHeight
+    const canvas = map.getCanvas()
+    const root = popup.getElement()
+    if (!root || canvas !== measuredCanvas || canvas.style.height !== measuredHeight) {
+      measuredCanvas = canvas
+      measuredHeight = canvas.style.height
+      canvasHeight = canvas.clientHeight
+    }
     // MapLibre weighs the whole popup, the 7px tip included, against the
     // room past its 14px offset: 4px short of that and it flips a card that
     // fits above to below, off the canvas. The padding keeps 8px off the chrome.
     const above = y - padding.top - 26
-    const below = h - padding.bottom - y - 26
-    map.getContainer().style.setProperty('--map-card-fit', `${Math.round(Math.max(above, below))}px`)
+    const below = canvasHeight - padding.bottom - y - 26
+    const cap = `${Math.round(Math.max(above, below))}px`
+    const style = (root ?? map.getContainer()).style
+    if (style.getPropertyValue('--map-card-fit') !== cap) style.setProperty('--map-card-fit', cap)
   }
-  map.on('move', () => fit())
+  const fitOnMove = () => fit()
+  map.on('move', fitOnMove)
 
   const swap = (root: HTMLElement) => {
     const before = popup.isOpen() ? contentBox() : null
@@ -1727,6 +1743,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     },
 
     setPadding(edges) {
+      measuredCanvas = null
       padding = { ...padding, ...edges }
       popup.setPadding(edges)
       fit()
@@ -1748,6 +1765,9 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     // Not while it fades out: a press that lands on the map then is a new one.
     isOpen: () => docked || (popup.isOpen() && !cancelPopupLeave),
     destroy() {
+      map.off('move', fitOnMove)
+      map.off('move', syncOccludedPointer)
+      map.off('moveend', syncOccludedPointer)
       pending = null
       cache.clear()
       countryCache.clear()

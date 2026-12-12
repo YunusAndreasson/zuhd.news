@@ -1,14 +1,17 @@
-import { DARK_COLORS, FONT_SOURCE, makeTypography } from '../constants/theme';
+import { DARK_COLORS, FONT_SOURCE, makeTypography, RADIUS } from '../constants/theme';
 import {
   BAND_MIN,
   BLOCK_GAP_RATIO,
   computeDeckLayout,
   type DeckLayoutInput,
+  globeCanvasHeight,
   LEDE_GAP_RATIO,
   lineCharsBound,
   openHeightNeedsMeasuring,
   openStoryHeight,
+  PULL_RESISTANCE,
   readingWidth,
+  sheetTranslation,
 } from '../lib/deck-layout';
 import { makeMarkdownStyles } from '../lib/markdown';
 
@@ -47,6 +50,30 @@ function small(overrides: Partial<DeckLayoutInput> = {}): DeckLayoutInput {
     ...overrides,
   };
 }
+
+describe('globe under the opaque sheet', () => {
+  it.each([small(), tall(), wide(), small({ opening: true, fontScale: 2 })])(
+    'covers the rounded corners through open, close and refresh at $width × $height',
+    (input) => {
+      const { full, peek, centerY, storyCenterY } = computeDeckLayout(input);
+      const travel = Math.max(1, full - peek);
+      const canvas = globeCanvasHeight(input.height, peek);
+      expect(canvas).toBeLessThan(input.height);
+      const maxDrag = travel + peek * PULL_RESISTANCE;
+      for (const offset of [0, travel / 2, travel, maxDrag, maxDrag + 1, maxDrag + 10000]) {
+        const shift = sheetTranslation(offset, travel, peek);
+        if (offset <= maxDrag) expect(shift).toBe(offset);
+        const lift = (centerY - storyCenterY) * Math.max(0, 1 - offset / travel);
+        const sheetTop = input.height - full + shift;
+        expect(canvas - lift).toBeGreaterThanOrEqual(sheetTop + RADIUS.floating);
+      }
+    },
+  );
+
+  it('keeps the whole canvas when the sheet cannot hide a strip', () => {
+    expect(globeCanvasHeight(320, 24)).toBe(320);
+  });
+});
 
 describe('computeDeckLayout', () => {
   it('sizes the resting card from its type on a small phone', () => {

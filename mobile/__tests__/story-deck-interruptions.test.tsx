@@ -40,7 +40,7 @@ beforeEach(() => {
   mockReactions.length = 0;
 });
 
-function setup(index = 0) {
+function setup(index = 0, onCommit?: (from: number, to: number) => boolean) {
   const progress = shared(0);
   const committedPosition = shared(0);
   const onRelease = jest.fn();
@@ -61,6 +61,7 @@ function setup(index = 0) {
     renderFooter,
     renderEnd: () => null,
     onDragStart: jest.fn(),
+    onCommit,
     onRelease,
     onSettle,
     onRollback,
@@ -150,4 +151,31 @@ it('does not report an old spring landing after a scrub commits a newer target o
   act(() => landing.react(landing.prepare()));
   drain();
   expect(onSettle).toHaveBeenCalledWith(4);
+});
+
+it('starts each camera landing at lift even while the JS release queue is blocked', () => {
+  const commit = jest.fn(() => true);
+  const { progress, onRelease, drain, flick } = setup(0, commit);
+  flick();
+  progress.value = 0.25;
+  flick();
+  flick(true);
+  expect(commit.mock.calls).toEqual([
+    [0, 1],
+    [1, 2],
+  ]);
+  expect(onRelease).not.toHaveBeenCalled();
+  drain();
+  expect(onRelease.mock.calls).toEqual([
+    [1, true],
+    [2, true],
+  ]);
+  expect(commit).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the normal release for a story without prepared coordinates', () => {
+  const { onRelease, drain, flick } = setup(0, () => false);
+  flick();
+  drain();
+  expect(onRelease.mock.calls).toEqual([[1]]);
 });

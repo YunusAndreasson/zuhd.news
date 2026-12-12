@@ -24,6 +24,7 @@ let mockPan: PanGestureConfig;
 let mockPinch: PinchGestureConfig;
 let mockSurface: ReactElement<{ style: unknown[] }>;
 let mockBounds: unknown[];
+let mockGesture: unknown;
 Object.assign(Reanimated.default, {
   View: ({ style, children }: { style: unknown[]; children: ReactNode }) => {
     mockBounds = style;
@@ -43,8 +44,10 @@ jest.mock('react-native-gesture-handler', () => ({
     mockPinch = config;
     return config;
   },
-  useCompetingGestures: () => ({}),
-  GestureDetector: ({ children }: { children: typeof mockSurface }) => {
+  useSimultaneousGestures: (...gestures: unknown[]) => ({ simultaneous: gestures }),
+  useCompetingGestures: (...gestures: unknown[]) => ({ competing: gestures }),
+  GestureDetector: ({ children, gesture }: { children: typeof mockSurface; gesture: unknown }) => {
+    mockGesture = gesture;
     mockSurface = children;
     return null;
   },
@@ -174,12 +177,44 @@ it('maps absolute tap coordinates to the canvas regardless of detector-local coo
   expect(globe.hitTest).toHaveBeenCalledTimes(1);
 });
 
+it('anchors a one-finger drag in the canvas and wraps across the date line', () => {
+  const { props } = setup();
+  props.cameraLng.value = 179;
+  jest.mocked(anchorZoom).mockReturnValueOnce({ lng: 181, lat: 5 });
+  act(() => {
+    if (typeof mockPan.onUpdate === 'function') {
+      mockPan.onUpdate(event({ absoluteX: 220, absoluteY: 310, changeX: -5, changeY: 6 }));
+    }
+  });
+  expect(anchorZoom).toHaveBeenCalledWith(225, 284, 220, 290, 179, 0, 150, 150, 200, 300);
+  expect(props.cameraLng.value).toBe(-179);
+  expect(props.cameraLat.value).toBe(5);
+});
+
+it.each([true, false])(
+  'honours Reduce Motion (%s) and stops both axes on touch',
+  (reduceMotion) => {
+    const { props } = setup(0, false, reduceMotion);
+    act(() => mockPan.onDeactivate?.(event({ velocityX: 800, velocityY: 500, canceled: false })));
+    if (reduceMotion) {
+      expect(props.cameraLng.value).toBe(0);
+      expect(props.cameraLat.value).toBe(0);
+    } else {
+      expect(props.cameraLng.value).toBeLessThan(0);
+      expect(props.cameraLat.value).toBeGreaterThan(0);
+    }
+    act(() => mockPan.onBegin?.(event({})));
+    expect(Reanimated.cancelAnimation).toHaveBeenCalledWith(props.cameraLng);
+    expect(Reanimated.cancelAnimation).toHaveBeenCalledWith(props.cameraLat);
+  },
+);
+
 it.each([0, 100])(
   'keeps pinch anchors in canvas coordinates when detector offset is %s',
   (offset) => {
     const { props } = setup();
     act(() => {
-      mockPinch.onTouchesDown?.(
+      mockTap.onTouchesDown?.(
         event({ allTouches: [{ x: 40, y: 150 - offset, absoluteX: 40, absoluteY: 150 }] }),
       );
       mockPinch.onActivate?.(event({ focalX: 40, focalY: 150 - offset }));
@@ -203,7 +238,9 @@ it.each([0, 100])(
     );
     act(() => {
       if (typeof mockPan.onUpdate === 'function')
-        mockPan.onUpdate(event({ changeX: 10, changeY: 0 }));
+        mockPan.onUpdate(event({ numberOfPointers: 1, changeX: 0, changeY: 0 }));
+      if (typeof mockPan.onUpdate === 'function')
+        mockPan.onUpdate(event({ numberOfPointers: 1, changeX: 10, changeY: 0 }));
     });
     expect(props.cameraLng.value).not.toBe(0);
     expect(props.cameraLat.value).toBe(0);
@@ -299,4 +336,73 @@ it('accepts a delayed normal tap when no newer input has claimed the camera', ()
   } finally {
     mockRNQueue = null;
   }
+});
+
+it('hands a drag to a pinch and resumes on the remaining finger without a jump', () => {
+  const { props } = setup();
+  expect(mockGesture).toEqual({ competing: [{ simultaneous: [mockPinch, mockPan] }, mockTap] });
+  expect(mockPan.maxPointers).toBeUndefined();
+  expect(mockPinch.onTouchesDown).toBeUndefined();
+  expect(mockPan.onTouchesDown).toBeUndefined();
+  const pan = (numberOfPointers: number, changeX: number) => {
+    if (typeof mockPan.onUpdate === 'function') {
+      mockPan.onUpdate(
+        event({ numberOfPointers, absoluteX: 210, absoluteY: 320, changeX, changeY: 0 }),
+      );
+    }
+  };
+  act(() => {
+    mockPan.onBegin?.(event({}));
+    mockPan.onActivate?.(event({}));
+    pan(1, 10);
+    const before = props.cameraLng.value;
+    expect(before).toBeLessThan(0);
+    pan(2, 80);
+    expect(props.cameraLng.value).toBe(before);
+    mockPinch.onActivate?.(event({ focalX: 200, focalY: 320 }));
+    if (typeof mockPinch.onUpdate === 'function') {
+      mockPinch.onUpdate(event({ numberOfPointers: 2, focalX: 200, focalY: 320, scaleChange: 2 }));
+    }
+    expect(props.zoomAngle.value).toBeCloseTo(30);
+    pan(2, -60);
+    mockPinch.onDeactivate?.(event({ canceled: false }));
+    pan(1, -90);
+    expect(props.cameraLng.value).toBe(before);
+    pan(1, 10);
+    const resumed = props.cameraLng.value;
+    expect(resumed).toBeLessThan(before);
+    mockPan.onDeactivate?.(event({ velocityX: 800, velocityY: 0, canceled: false }));
+    expect(props.cameraLng.value).toBeLessThan(resumed);
+  });
+});
+
+it('does not fling from pinch velocity or a small lift jitter', () => {
+  const { props } = setup();
+  act(() => {
+    mockPinch.onActivate?.(event({ focalX: 200, focalY: 320 }));
+    if (typeof mockPan.onUpdate === 'function') {
+      mockPan.onUpdate(event({ numberOfPointers: 1, changeX: 80, changeY: 0 }));
+      mockPan.onUpdate(event({ numberOfPointers: 1, changeX: 1, changeY: 0 }));
+    }
+    const before = props.cameraLng.value;
+    mockPan.onDeactivate?.(event({ velocityX: 1200, velocityY: 800, canceled: false }));
+    expect(props.cameraLng.value).toBe(before);
+    expect(props.cameraLat.value).toBe(0);
+  });
+});
+
+it('ignores a two-finger contact too short for a pinch and accepts the next tap', () => {
+  const { globe } = setup();
+  const lift = event({ absoluteX: 40, absoluteY: 150, canceled: false });
+  act(() => {
+    mockTap.onTouchesDown?.(event({ allTouches: [{}] }));
+    mockTap.onTouchesDown?.(event({ allTouches: [{}, {}] }));
+    mockTap.onDeactivate?.(lift);
+  });
+  expect(globe.hitTest).not.toHaveBeenCalled();
+  act(() => {
+    mockTap.onTouchesDown?.(event({ allTouches: [{}] }));
+    mockTap.onDeactivate?.(lift);
+  });
+  expect(globe.hitTest).toHaveBeenCalledTimes(1);
 });

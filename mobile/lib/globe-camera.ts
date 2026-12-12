@@ -63,22 +63,59 @@ export function dragDelta(
 }
 
 /**
- * Release velocity in degrees per second, capped at `MAX_FLING_PX_S` along the
- * direction of travel. Zero when the release was slower than a throw.
+ * Match the old 60 Hz throw (192 points per 1000 pt/s) at every refresh
+ * rate. A cubic ease-out starts at slope 3, so travelling v * duration / 3
+ * picks up the exact release velocity. Shorten the trip at a latitude
+ * limit to preserve that initial speed and finish with zero velocity.
  */
-export function flingVelocity(
-  velocityX: number,
-  velocityY: number,
-  clip: number,
-  radius: number,
-  lat: number,
-): { vLng: number; vLat: number } {
+export const GLIDE_MS = 576;
+
+export function glideEase(t: number): number {
   'worklet';
-  const speed = Math.hypot(velocityX, velocityY);
-  if (speed < MIN_FLING_PX_S) return { vLng: 0, vLat: 0 };
-  const k = speed > MAX_FLING_PX_S ? MAX_FLING_PX_S / speed : 1;
-  const d = dragDelta(velocityX * k, velocityY * k, clip, radius, lat);
-  return { vLng: d.dLng, vLat: d.dLat };
+  const remaining = 1 - t;
+  return 1 - remaining * remaining * remaining;
+}
+
+export function glideAxis(start: number, velocity: number, limit = Infinity) {
+  'worklet';
+  const end = start + (velocity * GLIDE_MS) / 3000;
+  const target = Math.max(-limit, Math.min(limit, end));
+  const duration = velocity === 0 ? 0 : Math.min(GLIDE_MS, (3000 * (target - start)) / velocity);
+  return { target, duration };
+}
+
+// Integral of sec(latitude). Once a throw crosses the equator, hold
+// its equatorial angular speed rather than spinning up at the other pole.
+function meridianDistance(angle: number) {
+  'worklet';
+  return angle > 0 ? Math.asinh(Math.tan(angle)) : angle;
+}
+
+/** One degree of longitude covers more ground as a fling leaves a pole.
+ * Integrate the changing conversion along the latitude glide so both
+ * screen velocities ease out together. A constant angular velocity here
+ * could accelerate the earth after release and carry it a full turn. */
+export function longitudeGlide(start: number, vLng: number, lat: number, vLat: number) {
+  'worklet';
+  const axis = glideAxis(start, vLng);
+  const travel = (Math.abs(vLat) * GLIDE_MS * DEG2RAD) / 3000;
+  let distance = axis.target - start;
+  let easing = glideEase;
+  if (vLng !== 0 && lat * vLat < 0 && travel >= 1e-6) {
+    const from = Math.abs(lat) * DEG2RAD;
+    const origin = meridianDistance(from);
+    const span = origin - meridianDistance(from - travel);
+    distance *= Math.cos(from) * (span / travel);
+    easing = (t: number) => {
+      'worklet';
+      return (origin - meridianDistance(from - travel * glideEase(t))) / span;
+    };
+  }
+  // At high latitudes even a short horizontal flick can rotate the globe
+  // all the way back to its starting point. Stop at the opposite meridian,
+  // shortening time in proportion to distance to keep the release speed.
+  const fraction = Math.abs(distance) > 180 ? 180 / Math.abs(distance) : 1;
+  return { target: start + distance * fraction, duration: axis.duration * fraction, easing };
 }
 
 /**
@@ -139,19 +176,14 @@ export function invertOrthographic(
   'worklet';
   const px = (x - cx) / scale;
   const py = (cy - y) / scale;
-  const z = Math.hypot(px, py);
-  if (z > 1) return null;
-  const c = Math.asin(z);
-  const sinC = Math.sin(c);
-  const cosC = Math.cos(c);
-  // Raw orthographic inverse, in the rotated frame.
-  const lam = Math.atan2(px * sinC, z * cosC);
-  const phi = Math.asin(z === 0 ? 0 : (py * sinC) / z);
-  // Undo d3's rotation: φ by −camLat, then λ by −camLng.
-  const cosPhi = Math.cos(phi);
-  const vx = Math.cos(lam) * cosPhi;
-  const vy = Math.sin(lam) * cosPhi;
-  const vz = Math.sin(phi);
+  // Orthographic screen coordinates already supply two components of
+  // the rotated unit vector. The visible hemisphere has positive depth.
+  const depth2 = 1 - px * px - py * py;
+  // Roundoff at the limb can put an on-circle tap just outside the unit disc.
+  if (depth2 < -1e-14) return null;
+  const vx = Math.sqrt(Math.max(0, depth2));
+  const vy = px;
+  const vz = py;
   const dPhi = -camLat * DEG2RAD;
   const cosD = Math.cos(dPhi);
   const sinD = Math.sin(dPhi);
@@ -161,29 +193,12 @@ export function invertOrthographic(
   return [lng, lat];
 }
 
-/** Shortest signed longitude difference `a − b`, in (−180, 180]. */
-function lngDiff(a: number, b: number): number {
-  'worklet';
-  let d = (a - b) % 360;
-  if (d > 180) d -= 360;
-  if (d <= -180) d += 360;
-  return d;
-}
-
-/** Fixed-point passes in `anchorZoom`. One leaves ~0.3 px per step of drift
- *  off-centre (6 px over a 2× pinch); three converge below a hundredth. */
-const ANCHOR_PASSES = 3;
-
 /**
- * Camera after a pinch step that keeps the ground the fingers hold under them:
- * the point under `(fromX, fromY)` at `fromScale` ends under `(toX, toY)` at
- * `toScale`, so a pinch zooms about the fingers and a two-finger drag turns the
- * earth with them, as the web's map does.
- *
- * Each pass moves the camera by the held point minus the point under the
- * fingers now. A camera step is a rotation, not a translation, so one pass is
- * only first-order off the centre of the disc; a few converge. Null when the
- * fingers are off the disc: zoom about the centre then.
+ * Hold the geographic point under a moving pinch or drag. In the rotated
+ * frame, x is east and y is north. Undo camera tilt to get the point's
+ * horizontal and vertical components. Changing longitude preserves height,
+ * so the new horizontal component follows from the new x alone. The angular
+ * differences then give the camera rotation without iterative inversion.
  */
 export function anchorZoom(
   fromX: number,
@@ -198,18 +213,90 @@ export function anchorZoom(
   cy: number,
 ): { lng: number; lat: number } | null {
   'worklet';
-  const target = invertOrthographic(fromX, fromY, camLng, camLat, fromScale, cx, cy);
-  if (!target) return null;
-  let lng = camLng;
-  let lat = camLat;
-  for (let i = 0; i < ANCHOR_PASSES; i++) {
-    const under = invertOrthographic(toX, toY, lng, lat, toScale, cx, cy);
-    if (!under) return null;
-    lng += lngDiff(target[0], under[0]);
-    lat += target[1] - under[1];
-    lat = lat > MAX_LAT ? MAX_LAT : lat < -MAX_LAT ? -MAX_LAT : lat;
+  const x = (fromX - cx) / fromScale;
+  const y = (cy - fromY) / fromScale;
+  const u = (toX - cx) / toScale;
+  const v = (cy - toY) / toScale;
+  const depth2 = 1 - x * x - y * y;
+  const nextDepth2 = 1 - u * u - v * v;
+  if (depth2 < 0 || nextDepth2 < 0) return null;
+  const depth = Math.sqrt(depth2);
+  const nextDepth = Math.sqrt(nextDepth2);
+  const theta = camLat * DEG2RAD;
+  const h = depth * Math.cos(theta) - y * Math.sin(theta);
+  const height = depth * Math.sin(theta) + y * Math.cos(theta);
+  const nextH2 = h * h + x * x - u * u;
+  // At a pole the requested horizontal displacement may be impossible.
+  // Avoid switching hemispheres or spinning the camera around the pole.
+  const flatLng = (x - u) / Math.max(MIN_COS_LAT, Math.cos(theta));
+  const flatLat = y - v;
+  // Ease toward centre-based motion where the inverse becomes singular.
+  // This also bounds a drag across the horizon or directly over a pole.
+  const margin = Math.min(h, Math.sqrt(Math.max(0, nextH2)), depth, nextDepth);
+  const weight = Math.max(0, Math.min(1, (margin - MIN_COS_LAT) / 0.2));
+  let dLng = flatLng;
+  let dLat = flatLat;
+  if (weight > 0) {
+    const nextH = Math.sqrt(nextH2);
+    const exactLng = Math.atan2(x, h) - Math.atan2(u, nextH);
+    const exactLat = Math.atan2(height, nextH) - Math.atan2(v, nextDepth) - theta;
+    dLng += weight * (exactLng - flatLng);
+    dLat += weight * (exactLat - flatLat);
   }
-  return { lng, lat };
+  return {
+    lng: camLng + dLng * RAD2DEG,
+    lat: Math.max(-MAX_LAT, Math.min(MAX_LAT, camLat + dLat * RAD2DEG)),
+  };
+}
+
+/**
+ * Release velocity in degrees per second, capped at `MAX_FLING_PX_S` along the
+ * direction of travel. Zero when the release was slower than a throw.
+ */
+export function flingVelocity(
+  velocityX: number,
+  velocityY: number,
+  clip: number,
+  radius: number,
+  lat: number,
+  offsetX = 0,
+  offsetY = 0,
+): { vLng: number; vLat: number } {
+  'worklet';
+  const speed = Math.hypot(velocityX, velocityY);
+  if (speed < MIN_FLING_PX_S) return { vLng: 0, vLat: 0 };
+  const k = speed > MAX_FLING_PX_S ? MAX_FLING_PX_S / speed : 1;
+  if (offsetX || offsetY) {
+    // Follow the same tangent as the last drag update. Project one
+    // millisecond forward at the capped speed, including the same blend
+    // near the limb. The calculation is independent of camera longitude.
+    const scale = projScaleFor(clip, radius);
+    const step = anchorZoom(
+      offsetX,
+      offsetY,
+      offsetX + (velocityX * k) / 1000,
+      offsetY + (velocityY * k) / 1000,
+      0,
+      lat,
+      scale,
+      scale,
+      0,
+      0,
+    );
+    if (step) {
+      // The centre can move faster than the finger near the horizon.
+      // Cap that speed too, keeping the direction of the release.
+      const speedAtCentre =
+        scale *
+        DEG2RAD *
+        1000 *
+        Math.hypot(step.lng * Math.max(MIN_COS_LAT, Math.cos(lat * DEG2RAD)), step.lat - lat);
+      const factor = 1000 * Math.min(1, MAX_FLING_PX_S / speedAtCentre);
+      return { vLng: step.lng * factor, vLat: (step.lat - lat) * factor };
+    }
+  }
+  const d = dragDelta(velocityX * k, velocityY * k, clip, radius, lat);
+  return { vLng: d.dLng, vLat: d.dLat };
 }
 
 /**

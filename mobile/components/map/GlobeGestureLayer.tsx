@@ -8,6 +8,7 @@ import {
   useCompetingGestures,
   usePanGesture,
   usePinchGesture,
+  useSimultaneousGestures,
   useTapGesture,
 } from 'react-native-gesture-handler';
 import Animated, {
@@ -16,7 +17,6 @@ import Animated, {
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
-  withDecay,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -25,6 +25,9 @@ import {
   anchorZoom,
   dragDelta,
   flingVelocity,
+  glideAxis,
+  glideEase,
+  longitudeGlide,
   MAX_LAT,
   pinchClip,
   pinchHandsBack,
@@ -48,12 +51,10 @@ import type { MiniGlobeRef } from '../globe/MiniGlobe';
  * drag stopped dead, and a pinch jumped between three zoom levels. MapLibre does
  * none of that, so neither does this:
  *
- * - **The ground stays under the finger.** A drag converts points to degrees at
- *   the projection's own scale (`dragDelta`), which is `radius / sin(clip)` — the
- *   old fixed `0.28° · clip/90` turned the earth at half the finger's speed at a
- *   tight zoom.
- * - **A release glides.** `withDecay` on the camera, from the release velocity
- *   capped at MapLibre's 1400 pt/s. A touch stops it. Reduce Motion drops the
+ * - **The ground stays under the finger.** A pan and a pinch both anchor
+ *   the touched point. Outside the globe a pan turns it at centre speed.
+ * - **A release glides.** An elapsed-time curve starts at the release velocity,
+ *   capped at 1400 pt/s. A touch stops it. Reduce Motion drops the
  *   glide: it is momentum the reader did not ask for, where the drag itself is
  *   direct manipulation and is not gated.
  * - **A pinch zooms continuously, about the fingers.** It writes the clip
@@ -77,11 +78,6 @@ import type { MiniGlobeRef } from '../globe/MiniGlobe';
  * Latitude is clamped short of the poles: an orthographic projection at ±90°
  * has no defined "up", and the graticule tears.
  */
-
-/** Per-frame velocity retention while a released drag glides. Reanimated's
- *  0.998 default coasts for seconds; this settles in about half of one, which
- *  is what a MapLibre throw feels like. */
-const FLING_DECELERATION = 0.994;
 
 /** The sheet's rise, as a share of its travel, below which it counts as at
  *  rest and the gesture surface reaches down to peek. */
@@ -113,7 +109,7 @@ interface GlobeGestureLayerProps {
   requestEpoch: SharedValue<number>;
   stripExploring?: SharedValue<boolean>;
   tapFrame: SharedValue<GlobeTapFrame>;
-  /** The clip in effect at the last projection, in degrees. */
+  /** The clip in effect at the live camera, in degrees. */
   clip: SharedValue<number>;
   /** The clip the story in front would take on its own. */
   storyClip: SharedValue<number>;
@@ -240,12 +236,30 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
   // not know, so a v2 callback name (`onEnd`, `onStart`, `onChange`) beside
   // valid ones fails the typecheck instead of compiling and never firing. The
   // events are typed by it too.
+  // A short two-finger contact may end before either navigation
+  // recognizer activates. It must not select a country on lift.
+  const multiTouch = useSharedValue(false);
+  // All three recognizers share the detector's coordinate space. Record
+  // its offset on the first touch, before a pan cancels the tap. Requesting
+  // raw touches on the simultaneous pinch would keep the native pointer
+  // stream alive for the entire drag, even with just one finger down.
+  const touchOffsetX = useSharedValue(0);
+  const touchOffsetY = useSharedValue(0);
   const tapConfig = useMemo(
     (): TapGestureConfig => ({
       enabled: tapEnabledSV,
+      maxDistance: 10,
+      onTouchesDown: ({ allTouches }) => {
+        'worklet';
+        multiTouch.value = allTouches.length > 1;
+        const touch = allTouches[0];
+        if (!touch) return;
+        touchOffsetX.value = touch.absoluteX - touch.x;
+        touchOffsetY.value = touch.absoluteY - touch.y;
+      },
       onDeactivate: ({ absoluteX, absoluteY, canceled }) => {
         'worklet';
-        if (canceled) return;
+        if (canceled || multiTouch.value) return;
         scheduleOnRN(
           handleTap,
           absoluteX,
@@ -256,22 +270,30 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
         );
       },
     }),
-    [tapEnabledSV, handleTap, requestEpoch, tapFrame, sheetProgress],
+    [
+      tapEnabledSV,
+      handleTap,
+      requestEpoch,
+      tapFrame,
+      sheetProgress,
+      multiTouch,
+      touchOffsetX,
+      touchOffsetY,
+    ],
   );
 
+  // Native pan velocity can include the pinch or the change of pointer.
+  // Require a fresh drag before admitting momentum from the remaining finger.
+  const panThreshold = 6;
+  const resumedDistance = useSharedValue(panThreshold);
   const panConfig = useMemo(
     (): PanGestureConfig => ({
       enabled: restingTurnable,
       // Enough travel that a slightly imprecise tap is still a tap.
-      minDistance: 6,
-      // One finger. Competing gestures go to whichever activates first, and a
-      // pan with no pointer cap took every two-finger touch before the pinch
-      // could — observed on the emulator: a pinch logged `pan activate` and
-      // never `pinch activate`. A second finger now fails the pan; the pinch
-      // turns the earth with two fingers itself.
-      maxPointers: 1,
+      minDistance: panThreshold,
       onBegin: () => {
         'worklet';
+        resumedDistance.value = panThreshold;
         // A finger on the earth stops a glide or a flight, as it does on the
         // web. Stopping the flight's tween is not enough on its own: the zoom
         // override is the flight's, and a touch at the top of a long crossing
@@ -286,39 +308,86 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
         if (stripExploring) stripExploring.value = true;
         takeCamera(cameraOwner, cameraLat, cameraLng, viewLat, viewLng);
       },
-      onUpdate: ({ changeX, changeY }) => {
+      onUpdate: ({ changeX, changeY, absoluteX, absoluteY, numberOfPointers }) => {
         'worklet';
-        const d = dragDelta(changeX, changeY, clip.value, radius, cameraLat.value);
-        // Keep longitude in (−180, 180] so the slerp that resumes on the next
-        // scroll does not take the long way round.
-        let lng = cameraLng.value + d.dLng;
-        if (lng > 180) lng -= 360;
-        if (lng < -180) lng += 360;
-        cameraLng.value = lng;
-        const lat = cameraLat.value + d.dLat;
-        cameraLat.value = lat > MAX_LAT ? MAX_LAT : lat < -MAX_LAT ? -MAX_LAT : lat;
+        if (numberOfPointers > 1) {
+          resumedDistance.value = -1;
+          return;
+        }
+        if (numberOfPointers === 0) return;
+        const distance = resumedDistance.value;
+        if (distance < 0) {
+          // The first single-pointer delta can still include two-finger
+          // travel. Rebase here, then follow this finger normally.
+          resumedDistance.value = 0;
+          return;
+        }
+        if (distance < panThreshold) {
+          resumedDistance.value = distance + Math.hypot(changeX, changeY);
+        }
+        const lat = cameraLat.value;
+        const lng = cameraLng.value;
+        const scale = projScaleFor(clip.value, radius);
+        const y = absoluteY - canvasTop;
+        const held = anchorZoom(
+          absoluteX - changeX,
+          y - changeY,
+          absoluteX,
+          y,
+          lng,
+          lat,
+          scale,
+          scale,
+          centerX,
+          centerY,
+        );
+        // A gesture may start outside the disc or cross its edge.
+        let nextLng: number;
+        if (held) {
+          nextLng = held.lng;
+          cameraLat.value = held.lat;
+        } else {
+          const d = dragDelta(changeX, changeY, clip.value, radius, lat);
+          nextLng = lng + d.dLng;
+          cameraLat.value = Math.max(-MAX_LAT, Math.min(MAX_LAT, lat + d.dLat));
+        }
+        cameraLng.value = nextLng > 180 ? nextLng - 360 : nextLng < -180 ? nextLng + 360 : nextLng;
       },
-      onDeactivate: ({ velocityX, velocityY, canceled }) => {
+      onDeactivate: ({ velocityX, velocityY, absoluteX, absoluteY, canceled }) => {
         'worklet';
-        if (canceled || reduceMotion) return;
-        const v = flingVelocity(velocityX, velocityY, clip.value, radius, cameraLat.value);
+        if (canceled || reduceMotion || resumedDistance.value < panThreshold) return;
+        const v = flingVelocity(
+          velocityX,
+          velocityY,
+          clip.value,
+          radius,
+          cameraLat.value,
+          absoluteX - centerX,
+          absoluteY - canvasTop - centerY,
+        );
         if (v.vLng === 0 && v.vLat === 0) return;
-        cameraLng.value = withDecay({ velocity: v.vLng, deceleration: FLING_DECELERATION });
-        cameraLat.value = withDecay({
-          velocity: v.vLat,
-          deceleration: FLING_DECELERATION,
-          clamp: [-MAX_LAT, MAX_LAT],
-        });
+        const x = longitudeGlide(cameraLng.value, v.vLng, cameraLat.value, v.vLat);
+        const y = glideAxis(cameraLat.value, v.vLat, MAX_LAT);
+        if (x.duration > 0) {
+          cameraLng.value = withTiming(x.target, { duration: x.duration, easing: x.easing });
+        }
+        if (y.duration > 0) {
+          cameraLat.value = withTiming(y.target, { duration: y.duration, easing: glideEase });
+        }
       },
     }),
     [
       cameraLat,
       cameraLng,
       cameraOwner,
+      canvasTop,
+      centerX,
+      centerY,
       cancelFlight,
       clip,
       radius,
       reduceMotion,
+      resumedDistance,
       restingTurnable,
       stripExploring,
       viewLat,
@@ -330,23 +399,12 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
   // under the fingers wherever they have moved.
   const focusX = useSharedValue(0);
   const focusY = useSharedValue(0);
-  // A V3 detector's native coordinate view can differ from its styled parent.
-  // Touch events expose both spaces, so derive the conversion from the actual
-  // detector rather than adding the header's height to the focal point.
-  const touchOffsetX = useSharedValue(0);
-  const touchOffsetY = useSharedValue(0);
   const pinchConfig = useMemo(
     (): PinchGestureConfig => ({
       enabled: restingTurnable,
-      onTouchesDown: ({ allTouches }) => {
-        'worklet';
-        const touch = allTouches[0];
-        if (!touch) return;
-        touchOffsetX.value = touch.absoluteX - touch.x;
-        touchOffsetY.value = touch.absoluteY - touch.y;
-      },
       onActivate: ({ focalX, focalY }) => {
         'worklet';
+        resumedDistance.value = -1;
         if (stripExploring) stripExploring.value = true;
         // Through `cancelFlight`, as the pan does: stopping the tween alone
         // left the flight's plan standing, so the deck read a flight still
@@ -433,6 +491,7 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
       requestEpoch,
       radius,
       reduceMotion,
+      resumedDistance,
       storyClip,
       restingTurnable,
       stripExploring,
@@ -446,9 +505,10 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
   const tap = useTapGesture(tapConfig);
   const pan = usePanGesture(panConfig);
   const pinch = usePinchGesture(pinchConfig);
-  // Competing, not simultaneous: a two-finger pinch and a one-finger drag are
-  // different intentions. The pinch turns the earth with the fingers itself.
-  const gesture = useCompetingGestures(pinch, pan, tap);
+  // A second finger can join a drag and one can stay after a pinch.
+  // Only the pinch writes the camera while both fingers are down.
+  const navigation = useSimultaneousGestures(pinch, pan);
+  const gesture = useCompetingGestures(navigation, tap);
 
   return (
     <Animated.View

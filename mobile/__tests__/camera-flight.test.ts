@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import * as Reanimated from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
-import { useCameraFlight } from '../hooks/useCameraFlight';
+import { type DeckDestination, useCameraFlight } from '../hooks/useCameraFlight';
 import {
   arcDegrees,
   crossingFlies,
@@ -50,6 +50,7 @@ function setup({
   rides?: boolean[];
 } = {}) {
   const inputs = {
+    destinations: { value: [] } as unknown as SharedValue<(DeckDestination | null)[]>,
     cameraOwner: shared(owner),
     cameraLat: shared(0),
     cameraLng: shared(0),
@@ -426,4 +427,39 @@ it('refuses an old tap delivered after a newer UI gesture, before it can hold or
   expect(inputs.cameraOwner.value).toBe(0);
   expect(inputs.zoomActive.value).toBe(0);
   expect(delayedCallbacks).toHaveLength(0);
+});
+
+it('starts a distant deck crossing on UI and lets a newer touch cancel it', () => {
+  const { inputs, flight } = setup({ rides: [false] });
+  inputs.destinations.value = [null, { lat: 40, lng: 120, framing: 24 }];
+  act(() => {
+    flight.claimForDeck(1);
+    expect(flight.commitForDeck(0, 1)).toBe(true);
+  });
+  play(0.35);
+  expect(inputs.cameraLng.value).not.toBe(20);
+  const interrupted = inputs.cameraLng.value;
+  act(() => flight.cancelFlight());
+  play(1);
+  expect(inputs.cameraLng.value).toBe(interrupted);
+});
+
+it('keeps nearby swipes on the deck but flies back from a held globe', () => {
+  for (const owner of [0, 1]) {
+    const { inputs, flight } = setup({ rides: [true], owner, progress: 0 });
+    inputs.destinations.value = [{ lat: 11, lng: 21, framing: 20 }];
+    act(() => {
+      expect(flight.commitForDeck(1, 0)).toBe(true);
+    });
+    play(1);
+    expect(inputs.cameraLat.value).toBeCloseTo(owner ? 11 : 0, 10);
+    expect(inputs.cameraOwner.value).toBe(0);
+  }
+});
+
+it('defers a missing or unframed destination to the existing release path', () => {
+  const { inputs, flight } = setup();
+  inputs.destinations.value = [null, { lat: 0, lng: 0, framing: 0 }];
+  for (const to of [0, 1, 2]) expect(flight.commitForDeck(1, to)).toBe(false);
+  expect(inputs.cameraOwner.value).toBe(0);
 });

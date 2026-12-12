@@ -96,7 +96,7 @@ export interface SkyView {
 export interface Sky {
   element: HTMLCanvasElement
   /** Repaint. Idempotent and safe to call per `move`. */
-  draw(now?: Date): void
+  draw(now?: Date, moving?: boolean): void
   /** Re-read the element's box. Call on resize before `draw`. */
   resize(): void
   destroy(): void
@@ -138,7 +138,7 @@ export function createSky(view: SkyView): Sky {
    * filling 72 gradient wedges again. Measured on a spin: the fills were a
    * quarter of the GPU process's time per frame.
    */
-  let painted: { cx: number; cy: number; r: number; fade: number; dpr: number; toSun: number | null } | null =
+  let painted: { r: number; fade: number; dpr: number; toSun: number | null } | null =
     null
   /** The canvas's side and where it sits, in CSS px. */
   let side = 0
@@ -150,7 +150,7 @@ export function createSky(view: SkyView): Sky {
     dpr = Math.min(2, window.devicePixelRatio || 1)
     width = frame?.clientWidth ?? 0
     height = frame?.clientHeight ?? 0
-    painted = null
+    clear()
   }
 
   /**
@@ -166,8 +166,8 @@ export function createSky(view: SkyView): Sky {
   }
 
   const clear = () => {
+    if (!painted || !ctx) return
     painted = null
-    if (!ctx) return
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
   }
@@ -264,28 +264,30 @@ export function createSky(view: SkyView): Sky {
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     drawHalo(side / 2, cam.r, toSun, fade)
-    painted = { cx: cam.cx, cy: cam.cy, r: cam.r, fade, dpr, toSun }
+    painted = { r: cam.r, fade, dpr, toSun }
     pose(cam, 0)
   }
 
   /** Puts the canvas's centre on the disc's, turned by `turn` radians. */
-  const pose = (cam: SkyCamera, turn: number) => {
+  const pose = (cam: SkyCamera, turn: number, scale = 1) => {
     const x = cam.cx - side / 2
     const y = cam.cy - side / 2
-    canvas.style.transform = turn ? `translate(${x}px, ${y}px) rotate(${turn}rad)` : `translate(${x}px, ${y}px)`
+    const translate = `translate(${x}px, ${y}px)`
+    const rotate = turn ? ` rotate(${turn}rad)` : ''
+    canvas.style.transform = translate + rotate + (scale === 1 ? '' : ` scale(${scale})`)
   }
 
-  /** Whether the painted canvas still fits this camera, so turning it will do. */
-  const fits = (cam: SkyCamera, toSun: number | null, fade: number) =>
+  // Scale around the centre during a zoom. Bound the resulting change in
+  // the 2.2px rim to a quarter pixel, then rasterize at the exact resting
+  // size on moveend. Translation and rotation don't change the texture.
+  const fits = (cam: SkyCamera, toSun: number | null, fade: number, moving: boolean) =>
     painted !== null &&
     painted.dpr === dpr &&
-    Math.abs(painted.cx - cam.cx) < 0.25 &&
-    Math.abs(painted.cy - cam.cy) < 0.25 &&
-    Math.abs(painted.r - cam.r) < 0.25 &&
+    Math.abs(painted.r - cam.r) < (moving ? painted.r * 0.1 : 0.25) &&
     Math.abs(painted.fade - fade) < 0.002 &&
     (painted.toSun === null) === (toSun === null)
 
-  const draw = (at?: Date) => {
+  const draw = (at?: Date, moving = false) => {
     if (!ctx) return
     now = at ?? new Date()
     if (width === 0 || height === 0) return clear()
@@ -296,6 +298,12 @@ export function createSky(view: SkyView): Sky {
 
     const cam = calibrate(view.project, view.centre(), view.bearing(), view.pitch())
     if (!cam) return clear()
+
+    // The annulus begins 0.6px inside the limb. Once even the most
+    // distant corner is inside it, avoid allocating a globe-sized bitmap.
+    const dx = Math.max(cam.cx, width - cam.cx)
+    const dy = Math.max(cam.cy, height - cam.cy)
+    if (cam.r > Math.hypot(dx, dy) + 2) return clear()
 
     const n = daysSinceJ2000(now)
     const [lng, lat] = view.centre()
@@ -312,8 +320,8 @@ export function createSky(view: SkyView): Sky {
     // The sun itself is not drawn.
     const toSun = sun ? Math.atan2(sun.y - cam.cy, sun.x - cam.cx) : null
 
-    if (painted && fits(cam, toSun, fade)) {
-      pose(cam, toSun === null || painted.toSun === null ? 0 : toSun - painted.toSun)
+    if (painted && fits(cam, toSun, fade, moving)) {
+      pose(cam, toSun === null || painted.toSun === null ? 0 : toSun - painted.toSun, cam.r / painted.r)
       return
     }
     paint(cam, toSun, fade)

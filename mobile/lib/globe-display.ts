@@ -48,7 +48,6 @@ export function globeTransform(
       (cam.k / reachFor(cx, cy, width, height) - WARP_NO_LIMB) / (WARP_FULL_LIMB - WARP_NO_LIMB),
     ),
   );
-  if (strength === 0) return IDENTITY_GLOBE_TRANSFORM;
   const rad = Math.PI / 180;
   const phi0 = cam.lat * rad;
   const phi = live.lat * rad;
@@ -60,7 +59,10 @@ export function globeTransform(
   const dy =
     -strength * cam.k * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * cosPhi * Math.cos(dl));
   const kNow = radius / Math.sin(Math.max(1, live.clip) * rad);
-  const scale = 1 + (kNow / cam.k - 1) * strength;
+  // Translation approximates a turn, so it fades near the limb. Zoom
+  // is exact even there. Keep a pinch responsive between projections
+  // without moving the centre of a fully visible planet.
+  const scale = kNow / cam.k;
   if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05 && Math.abs(scale - 1) < 1e-4)
     return IDENTITY_GLOBE_TRANSFORM;
   return { x: cx - scale * (cx + dx), y: cy - scale * (cy + dy), scale };
@@ -94,4 +96,25 @@ export class GlobeFrameHistory<T> {
       if (key < revision - 1) this.frames.delete(key);
     }
   }
+}
+
+/** The glaze starts at 90% of the disc radius, the rim at 78% of
+ * 125%. Inscribe a rectangle within both clear centres, leaving a
+ * margin for pixel rounding. Only clip when it covers the whole view.
+ * Keep the rest of the ramps for pans and pinches between projections. */
+export function atmosphereCutout(
+  cx: number,
+  cy: number,
+  width: number,
+  height: number,
+  disc: number,
+) {
+  const dx = Math.max(cx, width - cx);
+  const dy = Math.max(cy, height - cy);
+  const reach = Math.hypot(dx, dy);
+  const clear = disc * 0.88;
+  if (clear <= reach || reach === 0) return;
+  const x = (dx * clear) / reach;
+  const y = (dy * clear) / reach;
+  return { x: cx - x, y: cy - y, width: 2 * x, height: 2 * y };
 }

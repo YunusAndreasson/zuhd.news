@@ -1,4 +1,5 @@
 import {
+  createMarketTracker,
   followMarketLayout,
   layoutMarketClusters,
   type MarketCluster,
@@ -326,5 +327,64 @@ describe('followMarketLayout', () => {
     const rest = layoutMarketClusters([point('a', 100, 100)], [], room);
     const carried = followMarketLayout(rest, [point('a', 110, 100), point('new', 300, 300)], room);
     expect(carried.flatMap((m) => m.ids)).toEqual(['a']);
+  });
+});
+
+describe('createMarketTracker', () => {
+  const room = { width: 400, height: 700, top: 60, bottom: 500 };
+
+  test('only searches for positions when a new city is visible or the map settles', () => {
+    const track = createMarketTracker();
+    const place = jest.fn((newcomers: MarketPoint[], held: MarketCluster[]) =>
+      layoutMarketClusters(newcomers, held, room),
+    );
+    const a = point('a', 100, 100);
+    const b = point('b', 300, 510);
+    const first = track([a, b], room, true, place);
+    expect(first.map((m) => m.id)).toEqual(['a']);
+    track([a, b], room, false, place);
+    track([a, { ...b, y: 59 }], room, false, place);
+    expect(place).toHaveBeenCalledTimes(1);
+
+    const now = [
+      { ...a, x: 120 },
+      { ...b, y: 400 },
+    ];
+    const both = track(now, room, false, place);
+    expect(place).toHaveBeenLastCalledWith([now[1]], [both[0]]);
+    expect(both.map((m) => m.id)).toEqual(['a', 'b']);
+    expect(track([], room, false, place)).toEqual([]);
+    expect(track(now, room, false, place)).toEqual(both);
+    expect(place).toHaveBeenCalledTimes(2);
+    expect(first[0]?.originX).toBe(100);
+
+    track([], room, true, place);
+    expect(place).toHaveBeenCalledTimes(2);
+    track(now, room, false, place);
+    expect(place).toHaveBeenLastCalledWith(now, []);
+  });
+
+  test('updates current quotes and counts as a held group leaves and re-enters', () => {
+    const track = createMarketTracker();
+    const place = jest.fn((newcomers: MarketPoint[]) =>
+      layoutMarketClusters(newcomers, [], { ...room, split: false }),
+    );
+    const a = point('a', 100, 100);
+    const b = point('b', 115, 100, 'down');
+    const first = track([a, b], room, true, place);
+    expect(first[0]).toMatchObject({ rising: 1, falling: 1, ids: ['a', 'b'] });
+    const updated = { ...a, move: '-3%', direction: 'down' as const };
+    expect(track([updated], room, false, place)[0]).toMatchObject({
+      ...updated,
+      rising: 0,
+      falling: 1,
+    });
+    expect(track([updated, b], room, false, place)[0]).toMatchObject({
+      rising: 0,
+      falling: 2,
+      ids: ['a', 'b'],
+    });
+    expect(first[0]?.rising).toBe(1);
+    expect(place).toHaveBeenCalledTimes(1);
   });
 });

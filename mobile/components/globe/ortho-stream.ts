@@ -51,6 +51,8 @@ const COS_MIN_DISTANCE = Math.cos(30 * DEG2RAD);
 /** Slack on the cap cull, as `cap-cull.ts` has it: far below a pixel, only
  *  there so rounding cannot drop a part grazing the cone. */
 const CULL_MARGIN = 1e-6;
+const COS_MARGIN = Math.cos(CULL_MARGIN);
+const SIN_MARGIN = Math.sin(CULL_MARGIN);
 
 /** Where the paths go — a Skia `SkPathBuilder` satisfies it. */
 export interface PathSink {
@@ -63,8 +65,17 @@ export interface OrthoLayer {
   /**
    * Draw the layer as `view` sees it, clipped `clipAngleDeg` from the camera,
    * resampled to `precisionPx` (0 for straight chords), into `sink`.
+   * Idle preparation can append a range [start, end) of whole parts.
+   * Polygons precede lines, so rings and their holes always stay together.
    */
-  draw(view: OrthoView, clipAngleDeg: number, precisionPx: number, sink: PathSink): void;
+  draw(
+    view: OrthoView,
+    clipAngleDeg: number,
+    precisionPx: number,
+    sink: PathSink,
+    start?: number,
+    end?: number,
+  ): void;
   /** Polygons plus lines the layer holds. */
   readonly partCount: number;
   /**
@@ -82,14 +93,17 @@ interface Ring {
   u: Float64Array;
   n: number;
   blocks: ClipBlock[] | null;
+  distinct: boolean;
 }
 
 interface Cap {
   x: number;
   y: number;
   z: number;
-  /** Angular radius, radians. `Math.PI` never culls. */
-  radius: number;
+  /** Sine and cosine of the padded angular radius. A zero cosine
+   * marks an unbounded part, which always takes the full clipper. */
+  sinRadius: number;
+  cosRadius: number;
 }
 
 interface PolygonPart extends Cap {
@@ -141,6 +155,21 @@ function unitsOf(points: GeoJSON.Position[], n: number): Float64Array {
   return u;
 }
 
+/** Camera rotation preserves chord length. Two points within d3's
+ * longitude/latitude epsilon box are at most 2ε apart on the sphere.
+ * Check once, including the closing edge, before skipping pointEqual. */
+function distinctEdges(u: Float64Array, ring: boolean): boolean {
+  let prev = ring ? u.length - 3 : 0;
+  for (let i = ring ? 0 : 3; i < u.length; i += 3) {
+    const dx = (u[i] as number) - (u[prev] as number);
+    const dy = (u[i + 1] as number) - (u[prev + 1] as number);
+    const dz = (u[i + 2] as number) - (u[prev + 2] as number);
+    if (dx * dx + dy * dy + dz * dz <= 4 * EPS * EPS) return false;
+    prev = i;
+  }
+  return true;
+}
+
 /** The bounding cap of a set of unit vectors: their mean direction and the
  *  widest angle from it. A cap of a hemisphere or more never culls. */
 function capOf(units: Float64Array[]): Cap {
@@ -155,7 +184,7 @@ function capOf(units: Float64Array[]): Cap {
     }
   }
   const norm = Math.hypot(sx, sy, sz);
-  if (norm < 1e-9) return { x: 0, y: 0, z: 1, radius: PI };
+  if (norm < 1e-9) return { x: 0, y: 0, z: 1, sinRadius: 1, cosRadius: 0 };
   sx /= norm;
   sy /= norm;
   sz /= norm;
@@ -166,8 +195,17 @@ function capOf(units: Float64Array[]): Cap {
       if (d < minDot) minDot = d;
     }
   }
-  const radius = Math.acos(Math.max(-1, Math.min(1, minDot)));
-  return { x: sx, y: sy, z: sz, radius: radius >= HALF_PI ? PI : radius };
+  // minDot already is the cosine of the largest angle. Add the
+  // margin once, without an inverse/forward trigonometric round trip.
+  if (minDot <= SIN_MARGIN) return { x: sx, y: sy, z: sz, sinRadius: 1, cosRadius: 0 };
+  const sin = Math.sqrt(1 - minDot * minDot);
+  return {
+    x: sx,
+    y: sy,
+    z: sz,
+    sinRadius: sin * COS_MARGIN + minDot * SIN_MARGIN,
+    cosRadius: minDot * COS_MARGIN - sin * SIN_MARGIN,
+  };
 }
 
 /** A large ring can cross the view while most of its coast is far away.
@@ -179,7 +217,8 @@ function blocksOf(u: Float64Array, n: number): ClipBlock[] | null {
   const blocks: ClipBlock[] = [];
   for (let from = 0; from < n; from += CLIP_BLOCK_SIZE) {
     const to = Math.min(n, from + CLIP_BLOCK_SIZE);
-    blocks.push({ ...capOf([u.subarray(from * 3, to * 3)]), from, to });
+    const cap = capOf([u.subarray(from * 3, to * 3)]);
+    blocks.push({ ...cap, from, to });
   }
   return blocks;
 }
@@ -195,7 +234,7 @@ const WINDING_NOISE = 1e-9;
 /**
  * Whether d3 reads a ring as the rest of the sphere — `geoArea` over 2π, a
  * ring wound the other way — for a ring whose vertices fit a cap narrower
- * than a hemisphere (`cap.radius < PI`).
+ * than a hemisphere (`cap.cosRadius > 0`).
  *
  * It was `geoArea` itself on every polygon of every layer: five
  * transcendental calls and an exact-sum `Adder` per vertex through d3's
@@ -284,7 +323,7 @@ export function ringWoundOutward(ring: GeoJSON.Position[]): boolean | null {
   const n = Math.max(0, ring.length - 1);
   const u = unitsOf(ring, n);
   const cap = capOf([u]);
-  return cap.radius < PI ? woundOutward(ring, u, n, cap) : null;
+  return cap.cosRadius > 0 ? woundOutward(ring, u, n, cap) : null;
 }
 
 // ── Per-frame state ────────────────────────────────────────────────────────
@@ -313,6 +352,7 @@ let tanR = 0;
 let notHemisphere = false;
 // The resampling.
 let delta2 = 0;
+let shortEdgeDot = 1;
 let out: PathSink = { moveTo() {}, lineTo() {}, close() {} };
 
 /**
@@ -350,17 +390,11 @@ let y0 = 0;
 let a0 = 0;
 let b0 = 0;
 let c0 = 0;
-// The equatorial direction of the previous point (cos λ, sin λ), for the one
-// place d3's resampling reads a longitude: two points on the same meridian.
-let e0a = 1;
-let e0b = 0;
 let x00 = 0;
 let y00 = 0;
 let a00 = 0;
 let b00 = 0;
 let c00 = 0;
-let e00a = 1;
-let e00b = 0;
 
 function emitStart(ring: boolean) {
   emitFirst = true;
@@ -370,46 +404,57 @@ function emitStart(ring: boolean) {
 function emitPoint(a: number, b: number, c: number) {
   const x = tx + k * b;
   const y = ty - k * c;
-  let ea = 1;
-  let eb = 0;
-  if (delta2 > 0) {
-    const rho = Math.sqrt(a * a + b * b);
-    if (rho > 0) {
-      ea = a / rho;
-      eb = b / rho;
-    }
-  }
   if (emitFirst) {
     emitFirst = false;
     out.moveTo(x, y);
-    if (emitRing) {
+    if (emitRing && delta2 > 0) {
       x00 = x;
       y00 = y;
       a00 = a;
       b00 = b;
       c00 = c;
-      e00a = ea;
-      e00b = eb;
     }
   } else {
-    if (delta2 > 0) resampleLineTo(x0, y0, a0, b0, c0, e0a, e0b, x, y, a, b, c, ea, eb, MAX_DEPTH);
+    if (delta2 > 0) resampleEdge(x, y, a, b, c);
     out.lineTo(x, y);
   }
+  if (delta2 === 0) return;
   x0 = x;
   y0 = y;
   a0 = a;
   b0 = b;
   c0 = c;
-  e0a = ea;
-  e0b = eb;
+}
+
+// Equatorial directions are only needed for a possible subdivision.
+// Most edges are short enough to skip both square roots and all four divides.
+function resampleEdge(x: number, y: number, a: number, b: number, c: number) {
+  if (Math.abs(c0 + c) <= 1.8 && a0 * a + b0 * b + c0 * c > shortEdgeDot) return;
+  const r0 = Math.sqrt(a0 * a0 + b0 * b0);
+  const r1 = Math.sqrt(a * a + b * b);
+  resampleLineTo(
+    x0,
+    y0,
+    a0,
+    b0,
+    c0,
+    r0 > 0 ? a0 / r0 : 1,
+    r0 > 0 ? b0 / r0 : 0,
+    x,
+    y,
+    a,
+    b,
+    c,
+    r1 > 0 ? a / r1 : 1,
+    r1 > 0 ? b / r1 : 0,
+    MAX_DEPTH,
+  );
 }
 
 function emitEnd() {
   if (emitFirst) return;
   if (emitRing) {
-    if (delta2 > 0) {
-      resampleLineTo(x0, y0, a0, b0, c0, e0a, e0b, x00, y00, a00, b00, c00, e00a, e00b, MAX_DEPTH);
-    }
+    if (delta2 > 0) resampleEdge(x00, y00, a00, b00, c00);
     out.close();
   }
 }
@@ -786,12 +831,23 @@ function link(list: Intersection[]) {
 function emitSegment(s: number, reverse: boolean, dropLast: boolean) {
   const from = segStart[s] as number;
   const to = (segEnd[s] as number) - (dropLast ? 3 : 0);
-  if (reverse) {
-    for (let i = to - 3; i >= from; i -= 3) {
-      emitPoint(seg[i] as number, seg[i + 1] as number, seg[i + 2] as number);
+  if (from >= to) return;
+  const step = reverse ? -3 : 3;
+  const end = reverse ? from - 3 : to;
+  let i = reverse ? to - 3 : from;
+  // Motion has no subdivision. After the first move, project straight
+  // from the buffer without loading depth or updating resampling state.
+  if (delta2 === 0) {
+    if (emitFirst) {
+      emitFirst = false;
+      out.moveTo(tx + k * (seg[i + 1] as number), ty - k * (seg[i + 2] as number));
+      i += step;
+    }
+    for (; i !== end; i += step) {
+      out.lineTo(tx + k * (seg[i + 1] as number), ty - k * (seg[i + 2] as number));
     }
   } else {
-    for (let i = from; i < to; i += 3) {
+    for (; i !== end; i += step) {
       emitPoint(seg[i] as number, seg[i + 1] as number, seg[i + 2] as number);
     }
   }
@@ -904,6 +960,7 @@ function contains(part: PolygonPart, sx: number, sy: number, sz: number): boolea
   const mx = sx + rx;
   const my = sy + ry;
   const mz = sz + rz;
+  const normalLength = Math.sqrt(nx * nx + ny * ny + nz * nz);
   let crossings = 0;
   for (const ring of part.rings) {
     const u = ring.u;
@@ -914,6 +971,16 @@ function contains(part: PolygonPart, sx: number, sy: number, sz: number): boolea
     let pz = u[(n - 1) * 3 + 2] as number;
     let dp = nx * px + ny * py + nz * pz;
     for (let i = 0; i < n; i++) {
+      // If the entire block lies strictly on the previous vertex's
+      // side of the crossing plane, none of its edges can cross. Still
+      // visit its last vertex to seed the next block's entering edge.
+      if (ring.blocks && i % CLIP_BLOCK_SIZE === 0) {
+        const block = ring.blocks[i / CLIP_BLOCK_SIZE] as ClipBlock;
+        const distance = nx * block.x + ny * block.y + nz * block.z;
+        if ((dp < 0 ? -distance : distance) > normalLength * block.sinRadius) {
+          i = block.to - 1;
+        }
+      }
       const qx = u[i * 3] as number;
       const qy = u[i * 3 + 1] as number;
       const qz = u[i * 3 + 2] as number;
@@ -958,7 +1025,7 @@ function refContains(part: PolygonPart, ref: [number, number]): boolean {
 export function containsPoint(polygon: GeoJSON.Polygon, lng: number, lat: number): boolean {
   const rings = polygon.coordinates.map((ring) => {
     const n = Math.max(0, ring.length - 1);
-    return { u: unitsOf(ring, n), n, blocks: null };
+    return { u: unitsOf(ring, n), n, blocks: null, distinct: false };
   });
   const part: PolygonPart = {
     ...capOf(rings.map((r) => r.u)),
@@ -976,31 +1043,54 @@ function containsStart(part: PolygonPart): boolean {
   return contains(part, cr * ax - sr * cx, cr * ay - sr * cy, cr * az - sr * cz);
 }
 
-function clipRange(u: Float64Array, from: number, to: number) {
+function clipRange({ u, distinct }: Ring, from: number, to: number) {
   for (let i = from * 3; i < to * 3; i += 3) {
     const x = u[i] as number;
     const y = u[i + 1] as number;
     const z = u[i + 2] as number;
-    clipPoint(ax * x + ay * y + az * z, bx * x + by * y + bz * z, cx * x + cy * y + cz * z);
+    const a = ax * x + ay * y + az * z;
+    const b = bx * x + by * y + bz * z;
+    const c = cx * x + cy * y + cz * z;
+    // Once inside, consecutive distinct vertices cannot cross the limb or
+    // collapse into one point. Only the last endpoint is needed on exit.
+    if (distinct && v0 && a > cr) {
+      if (buffering) pushPoint(a, b, c);
+      else emitPoint(a, b, c);
+      pa0 = a;
+      pb0 = b;
+      pc0 = c;
+    } else {
+      clipPoint(a, b, c);
+    }
   }
 }
 
+/** Compare the centre dot product to cos(clip ± padded radius). Expand
+ * the cosine sum so every shape shares the camera's sine and cosine.
+ * The view is at most a hemisphere. Larger caps always need clipping. */
+function capVisibility(cap: Cap): -1 | 0 | 1 {
+  if (cap.cosRadius === 0) return 0;
+  const dot = cap.x * ax + cap.y * ay + cap.z * az;
+  const offset = dot - cr * cap.cosRadius;
+  const span = sr * cap.sinRadius;
+  if (offset < -span) return -1;
+  return offset > span && cr < cap.cosRadius ? 1 : 0;
+}
+
 function clipVertices(ring: Ring) {
-  if (!ring.blocks || !notHemisphere) {
-    clipRange(ring.u, 0, ring.n);
+  if (!ring.blocks) {
+    clipRange(ring, 0, ring.n);
     return;
   }
-  const clip = clipRad + CULL_MARGIN;
   for (const block of ring.blocks) {
-    const reach = block.radius + clip;
-    if (reach < PI && block.x * ax + block.y * ay + block.z * az < Math.cos(reach)) {
+    if (capVisibility(block) < 0) {
       // Keep both endpoints: the edge entering the block is still clipped,
       // and the edge leaving it starts at the same point as the full walk.
       // The shortcut between them stays within this convex, hidden cap.
-      clipRange(ring.u, block.from, block.from + 1);
-      if (block.to > block.from + 1) clipRange(ring.u, block.to - 1, block.to);
+      clipRange(ring, block.from, block.from + 1);
+      if (block.to > block.from + 1) clipRange(ring, block.to - 1, block.to);
     } else {
-      clipRange(ring.u, block.from, block.to);
+      clipRange(ring, block.from, block.to);
     }
   }
 }
@@ -1062,7 +1152,7 @@ function drawPolygon(part: PolygonPart) {
   }
   if (polygonSegments.length) {
     rejoin(containsStart(part));
-  } else if ((anyHidden || part.radius === PI) && containsStart(part)) {
+  } else if ((anyHidden || part.cosRadius === 0) && containsStart(part)) {
     // A ring drawn whole and inside the view holds the clip circle's start
     // point only when its interior is the rest of the sphere, which the cap
     // radius already says; a small ring is spared the containment test.
@@ -1076,7 +1166,25 @@ function drawPolygon(part: PolygonPart) {
 /** A part strictly inside the clip cap needs no intersections or rejoin.
  * Keep the clipper's duplicate-point rule and, for rings, its dropped closing
  * point. Holding the final point avoids the polygon's temporary segment buffer. */
-function drawInside(u: Float64Array, n: number, ring: boolean) {
+function drawInside({ u, n, distinct }: Ring, ring: boolean) {
+  if (distinct) {
+    // All vertices survive, including the last one before a ring closes.
+    // In the motion tier only the two screen coordinates are needed.
+    emitStart(ring);
+    for (let i = 0; i < u.length; i += 3) {
+      const x = u[i] as number;
+      const y = u[i + 1] as number;
+      const z = u[i + 2] as number;
+      const b = bx * x + by * y + bz * z;
+      const c = cx * x + cy * y + cz * z;
+      if (delta2 > 0) emitPoint(ax * x + ay * y + az * z, b, c);
+      else if (i === 0) out.moveTo(tx + k * b, ty - k * c);
+      else out.lineTo(tx + k * b, ty - k * c);
+    }
+    if (delta2 > 0) emitEnd();
+    else if (ring && n) out.close();
+    return;
+  }
   if (n === 0) return;
   emitStart(ring);
   let hasPrev = false;
@@ -1133,7 +1241,7 @@ export function createOrthoLayer(input: Input): OrthoLayer {
       // GeoJSON closes a ring with its first point; d3 drops it.
       const n = Math.max(0, ring.length - 1);
       const u = unitsOf(ring, n);
-      rings.push({ u, n, blocks: blocksOf(u, n) });
+      rings.push({ u, n, blocks: blocksOf(u, n), distinct: distinctEdges(u, true) });
     }
     const cap = capOf(rings.map((r) => r.u));
     // The cap bounds the ring; it bounds the interior only when the interior
@@ -1142,19 +1250,27 @@ export function createOrthoLayer(input: Input): OrthoLayer {
     const outer = coords[0];
     const outerRing = rings[0];
     if (
-      cap.radius < PI &&
+      cap.cosRadius > 0 &&
       outer &&
       outerRing &&
       woundOutward(outer, outerRing.u, outerRing.n, cap)
     ) {
-      cap.radius = PI;
+      cap.sinRadius = 1;
+      cap.cosRadius = 0;
     }
     polygons.push({ ...cap, rings, coords, refInside: null, refInside2: null });
   };
   const lineOf = (coords: GeoJSON.Position[]) => {
     const n = coords.length;
     const u = unitsOf(coords, n);
-    lines.push({ ...capOf([u]), u, n, blocks: blocksOf(u, n), coords });
+    lines.push({
+      ...capOf([u]),
+      u,
+      n,
+      blocks: blocksOf(u, n),
+      distinct: distinctEdges(u, false),
+      coords,
+    });
   };
   const collect = (g: Input | null): void => {
     if (!g) return;
@@ -1201,7 +1317,7 @@ export function createOrthoLayer(input: Input): OrthoLayer {
 
   return {
     partCount: polygons.length + lines.length,
-    draw(view, clipAngleDeg, precisionPx, sink) {
+    draw(view, clipAngleDeg, precisionPx, sink, start = 0, end = polygons.length + lines.length) {
       ax = view.ax;
       ay = view.ay;
       az = view.az;
@@ -1220,27 +1336,33 @@ export function createOrthoLayer(input: Input): OrthoLayer {
       tanR = Math.tan(clipRad);
       notHemisphere = Math.abs(cr) > EPS;
       delta2 = precisionPx * precisionPx;
+      // For unit endpoints p,q the chord midpoint is sqrt((1+p·q)/2)
+      // from the origin. Normalizing it moves its projection by at most
+      // k*(1-p·q)/2. Below half a tolerance, neither the perpendicular
+      // error nor the 30% along-edge test (length > 2 tolerances) can fire.
+      // Keep d3's longitude special cases for poles and tiny tolerances.
+      const tolerance = precisionPx / k;
+      shortEdgeDot = tolerance > 10 * EPS ? Math.max(COS_MIN_DISTANCE, 1 - tolerance) : 1;
       out = sink;
       // The cull: a part farther from the camera than the clip plus its own
       // radius has nothing to draw (`cap-cull.ts`).
-      const clip = clipRad + CULL_MARGIN;
-      for (const p of polygons) {
-        const reach = p.radius + clip;
-        const dot = p.x * ax + p.y * ay + p.z * az;
-        if (reach < PI && dot < Math.cos(reach)) continue;
-        const inner = clipRad - p.radius - CULL_MARGIN;
-        if (inner > 0 && dot > Math.cos(inner)) {
-          for (const ring of p.rings) drawInside(ring.u, ring.n, true);
+      const polygonEnd = Math.min(end, polygons.length);
+      for (let i = start; i < polygonEnd; i++) {
+        const p = polygons[i] as PolygonPart;
+        const visibility = capVisibility(p);
+        if (visibility < 0) continue;
+        if (visibility > 0) {
+          for (const ring of p.rings) drawInside(ring, true);
         } else {
           drawPolygon(p);
         }
       }
-      for (const l of lines) {
-        const reach = l.radius + clip;
-        const dot = l.x * ax + l.y * ay + l.z * az;
-        if (reach < PI && dot < Math.cos(reach)) continue;
-        const inner = clipRad - l.radius - CULL_MARGIN;
-        if (inner > 0 && dot > Math.cos(inner)) drawInside(l.u, l.n, false);
+      const lineEnd = Math.min(end - polygons.length, lines.length);
+      for (let i = Math.max(0, start - polygons.length); i < lineEnd; i++) {
+        const l = lines[i] as LinePart;
+        const visibility = capVisibility(l);
+        if (visibility < 0) continue;
+        if (visibility > 0) drawInside(l, false);
         else drawLine(l);
       }
     },
@@ -1251,18 +1373,26 @@ export function createOrthoLayer(input: Input): OrthoLayer {
       const vx = cosLat * Math.cos(lng);
       const vy = cosLat * Math.sin(lng);
       const vz = Math.sin(lat);
-      const clip = clipAngleDeg * DEG2RAD + CULL_MARGIN;
+      const clip = Math.min(180, clipAngleDeg) * DEG2RAD;
+      const cos = Math.cos(clip);
+      const sin = Math.sin(clip);
       polygonOut.length = 0;
       for (const p of polygons) {
-        const reach = p.radius + clip;
-        if (reach >= PI || p.x * vx + p.y * vy + p.z * vz >= Math.cos(reach)) {
+        if (
+          cos <= -p.cosRadius ||
+          p.cosRadius === 0 ||
+          p.x * vx + p.y * vy + p.z * vz >= cos * p.cosRadius - sin * p.sinRadius
+        ) {
           polygonOut.push(p.coords);
         }
       }
       lineOut.length = 0;
       for (const l of lines) {
-        const reach = l.radius + clip;
-        if (reach >= PI || l.x * vx + l.y * vy + l.z * vz >= Math.cos(reach)) {
+        if (
+          cos <= -l.cosRadius ||
+          l.cosRadius === 0 ||
+          l.x * vx + l.y * vy + l.z * vz >= cos * l.cosRadius - sin * l.sinRadius
+        ) {
           lineOut.push(l.coords);
         }
       }

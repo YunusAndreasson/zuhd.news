@@ -1,4 +1,26 @@
-import { LAYOUT, SPACING } from '../constants/theme';
+import { LAYOUT, RADIUS, SPACING } from '../constants/theme';
+
+export const PULL_RESISTANCE = 0.35;
+const SPRING_ROOM = 16;
+
+/** A finger can travel the whole height of the resting card on a pull.
+ * Beyond that, ease any remaining spring momentum into the extra space.
+ * This affects presentation only, never the refresh or detent thresholds. */
+export function sheetTranslation(offset: number, travel: number, peek: number): number {
+  'worklet';
+  const end = travel + peek * PULL_RESISTANCE;
+  if (offset <= end) return offset;
+  const excess = offset - end;
+  return end + (SPRING_ROOM * excess) / (SPRING_ROOM + excess);
+}
+
+/** The sheet rises twice as far as the globe when opened. Its lowest
+ * edge relative to the canvas is therefore at maximum pull. Leave both
+ * rounded corners and two points for layout rounding and minimum travel. */
+export function globeCanvasHeight(height: number, peek: number): number {
+  const covered = peek * (1 - PULL_RESISTANCE) - SPRING_ROOM - RADIUS.floating - 2;
+  return height - Math.max(0, Math.floor(covered));
+}
 
 /**
  * How tall the story card is at rest and open, and what that leaves the earth.

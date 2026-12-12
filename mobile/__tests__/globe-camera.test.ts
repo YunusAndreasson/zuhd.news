@@ -12,6 +12,10 @@ import {
   flyPeak,
   flyPosition,
   flySpanClip,
+  GLIDE_MS,
+  glideAxis,
+  glideEase,
+  longitudeGlide,
   invertOrthographic,
   MAX_CLIP,
   MAX_FLING_PX_S,
@@ -86,10 +90,98 @@ describe('flingVelocity', () => {
     expect(capped.vLat).toBeCloseTo(atCap.dLat, 9);
   });
 
+  it('continues the off-centre drag in the direction of the release', () => {
+    const scale = projScaleFor(30, R);
+    const target = projection(20, 35, scale).invert?.([CX + 100, CY - 80]);
+    if (!target) throw new Error('expected a visible point');
+    const v = flingVelocity(600, 0, 30, R, 35, 100, -80);
+    const after = projection(20 + v.vLng / 1000, 35 + v.vLat / 1000, scale)(target);
+    expect(after?.[0]).toBeCloseTo(CX + 100.6, 6);
+    expect(after?.[1]).toBeCloseTo(CY - 80, 6);
+  });
+
   it('matches the drag conversion under the cap', () => {
     const v = flingVelocity(600, 0, 18, R, 30);
     expect(v.vLng).toBeCloseTo(dragDelta(600, 0, 18, R, 30).dLng, 9);
     expect(v.vLat).toBe(0);
+  });
+});
+
+describe('glideAxis', () => {
+  it.each([30, 60, 90, 120])('preserves the throw at %p Hz', (hz) => {
+    const { target, duration } = glideAxis(20, -100);
+    expect(duration).toBe(GLIDE_MS);
+    const position = (ms: number) => 20 + (target - 20) * glideEase(Math.min(ms / duration, 1));
+    expect((position(0.001) - 20) * 1e6).toBeCloseTo(-100, 2);
+    expect((position(duration) - position(duration - 0.001)) * 1e6).toBeCloseTo(0, 4);
+    let time = 0;
+    while (time < duration) time += 1000 / hz;
+    expect(position(time)).toBeCloseTo(0.8, 8);
+  });
+
+  it('shortens the trip as it approaches a pole and skips stationary axes', () => {
+    expect(glideAxis(80, 100, MAX_LAT)).toEqual({ target: MAX_LAT, duration: 60 });
+    expect(glideAxis(-80, -100, MAX_LAT)).toEqual({ target: -MAX_LAT, duration: 60 });
+    expect(glideAxis(15, 0)).toEqual({ target: 15, duration: 0 });
+  });
+});
+
+describe('longitudeGlide', () => {
+  it.each([-82, -65, 65, 82])('slows a diagonal throw towards the equator from %p°', (lat) => {
+    const { vLng, vLat } = flingVelocity(1100, -Math.sign(lat) * 1000, 90, R, lat);
+    const start = 173;
+    const x = longitudeGlide(start, vLng, lat, vLat);
+    const y = glideAxis(lat, vLat, MAX_LAT);
+    const position = (t: number) => start + (x.target - start) * x.easing(t);
+    expect(x.duration).toBeCloseTo(GLIDE_MS);
+    expect(position(0)).toBeCloseTo(start);
+    expect(position(1)).toBeCloseTo(x.target);
+    expect(Math.abs(x.target - start)).toBeLessThan(150);
+    expect(((position(1e-7) - start) * 1e10) / x.duration).toBeCloseTo(vLng, 2);
+    for (const hz of [30, 60, 90, 120]) {
+      let lastSpeed = MAX_FLING_PX_S;
+      const steps = Math.ceil((hz * GLIDE_MS) / 1000);
+      for (let i = 0; i < steps; i++) {
+        const a = i / steps;
+        const b = (i + 1) / steps;
+        const point = (t: number): [number, number] => [
+          position(t),
+          lat + (y.target - lat) * glideEase(t),
+        ];
+        const speed = (geoDistance(point(a), point(b)) * R * steps * 1000) / GLIDE_MS;
+        expect(speed).toBeLessThanOrEqual(lastSpeed + 1e-5);
+        lastSpeed = speed;
+      }
+    }
+  });
+
+  it('keeps horizontal and poleward throws unchanged', () => {
+    for (const vLat of [0, 10, 200]) {
+      const glide = longitudeGlide(12, -180, 65, vLat);
+      expect(glide).toEqual({ ...glideAxis(12, -180), easing: glideEase });
+    }
+  });
+
+  it.each([-1400, 1400])('limits a polar spin while matching the release at %p pt/s', (vx) => {
+    const { vLng, vLat } = flingVelocity(vx, 0, 90, R, MAX_LAT);
+    const x = longitudeGlide(120, vLng, MAX_LAT, vLat);
+    const distance = x.target - 120;
+    expect(distance).toBeCloseTo(-Math.sign(vx) * 180);
+    expect(x.duration).toBeLessThan(GLIDE_MS);
+    expect((distance * x.easing(1e-7) * 1e10) / x.duration).toBeCloseTo(vLng, 2);
+    expect(x.easing(1)).toBe(1);
+  });
+
+  it('passes through the equator without reversing or wrapping longitude', () => {
+    const glide = longitudeGlide(179, 130, 12, -220);
+    expect(glide.target).toBeGreaterThan(180);
+    let last = 0;
+    for (let i = 1; i <= 100; i++) {
+      const progress = glide.easing(i / 100);
+      expect(progress).toBeGreaterThan(last);
+      last = progress;
+    }
+    expect(last).toBeCloseTo(1);
   });
 });
 
@@ -181,12 +273,50 @@ describe('invertOrthographic', () => {
     for (let i = 0; i < 3; i++) expect(a[i]).toBeCloseTo(b[i] as number, 6);
   });
 
+  it('keeps taps exactly on the limb despite floating-point roundoff', () => {
+    for (let i = 0; i < 360; i++) {
+      const angle = (i * Math.PI) / 180;
+      const x = CX + R * Math.cos(angle);
+      const y = CY + R * Math.sin(angle);
+      expect(invertOrthographic(x, y, 179, -67, R, CX, CY)).not.toBeNull();
+    }
+  });
+
   it('returns null off the disc', () => {
     expect(invertOrthographic(CX + R + 5, CY, 0, 0, R, CX, CY)).toBeNull();
   });
 });
 
 describe('anchorZoom', () => {
+  it.each([
+    [179, 25, 300, 300, 75, -55],
+    [-179, -25, 350, 350, -85, 40],
+    [40, 35, 300, 550, 20, -35],
+  ])(
+    'holds an off-centre point through a large update at (%p, %p)',
+    (lng, lat, from, to, dx, dy) => {
+      const x = CX + 60;
+      const y = CY - 50;
+      const target = projection(lng, lat, from).invert?.([x, y]);
+      const cam = anchorZoom(x, y, x + dx, y + dy, lng, lat, from, to, CX, CY);
+      if (!target || !cam) throw new Error('expected a visible anchor');
+      const point = projection(cam.lng, cam.lat, to)(target);
+      expect(point?.[0]).toBeCloseTo(x + dx, 6);
+      expect(point?.[1]).toBeCloseTo(y + dy, 6);
+    },
+  );
+
+  it('keeps motion bounded across a pole and near the limb', () => {
+    for (const lat of [-MAX_LAT, 0, MAX_LAT]) {
+      for (let x = -179; x < 179; x++) {
+        const cam = anchorZoom(CX + x, CY, CX + x + 1, CY, 40, lat, R, R, CX, CY);
+        if (!cam) throw new Error('expected an on-disc anchor');
+        expect(Math.abs(cam.lng - 40)).toBeLessThan(2);
+        expect(Math.abs(cam.lat)).toBeLessThanOrEqual(MAX_LAT);
+      }
+    }
+  });
+
   it('keeps the ground under the fingers through a pinch', () => {
     let lng = 20;
     let lat = 30;

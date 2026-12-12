@@ -211,11 +211,6 @@ function groupDistance2(a: MarketPoint[], b: MarketPoint[]): number {
 
 const byId = (a: MarketPoint, b: MarketPoint) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-const meanOf = (group: readonly MarketPoint[]) => ({
-  x: group.reduce((sum, q) => sum + q.x, 0) / group.length,
-  y: group.reduce((sum, q) => sum + q.y, 0) / group.length,
-});
-
 /** A group's mark with its target at `p`: one market by name, or several by
  *  count, with the room kept for a lone market's name (`labelDy`). */
 function markOf(
@@ -226,15 +221,27 @@ function markOf(
   const first = group[0];
   if (!first) return null;
   const lone = group.length === 1;
-  const origin = meanOf(group);
+  const ids: string[] = [];
+  let rising = 0;
+  let falling = 0;
+  let x = 0;
+  let y = 0;
+  for (const point of group) {
+    ids.push(point.id);
+    x += point.x;
+    y += point.y;
+    if (point.direction === 'up') rising++;
+    if (point.direction === 'down') falling++;
+  }
   return {
     ...first,
-    ...p,
-    originX: origin.x,
-    originY: origin.y,
-    ids: group.map((q) => q.id),
-    rising: group.filter((q) => q.direction === 'up').length,
-    falling: group.filter((q) => q.direction === 'down').length,
+    x: p.x,
+    y: p.y,
+    originX: x / group.length,
+    originY: y / group.length,
+    ids,
+    rising,
+    falling,
     label: lone ? first.label : `${group.length} markets`,
     move: lone ? first.move : undefined,
     direction: lone ? first.direction : undefined,
@@ -503,6 +510,8 @@ export function layoutMarketClusters(
   return scene.placed;
 }
 
+type MarketViewport = Pick<MarketLayoutOptions, 'width' | 'height' | 'top' | 'bottom'>;
+
 /**
  * The resting layout, carried by the ground while the globe moves.
  *
@@ -525,13 +534,17 @@ export function layoutMarketClusters(
 export function followMarketLayout(
   held: readonly MarketCluster[],
   points: readonly MarketPoint[],
-  options: Pick<MarketLayoutOptions, 'width' | 'height' | 'top' | 'bottom'>,
+  { width, height, top = 0, bottom = height }: MarketViewport,
+  tracking?: { known: ReadonlySet<string>; entering: MarketPoint[] },
 ): MarketCluster[] {
-  const { width, height, top = 0, bottom = height } = options;
   const visible = new Map<string, MarketPoint>();
   for (const p of points) {
-    if (p.x >= 0 && p.x <= width && p.y >= top && p.y <= bottom) visible.set(p.id, p);
+    if (p.x >= 0 && p.x <= width && p.y >= top && p.y <= bottom) {
+      if (tracking && !tracking.known.has(p.id)) tracking.entering.push(p);
+      else visible.set(p.id, p);
+    }
   }
+  if (!visible.size) return [];
   const out: MarketCluster[] = [];
   for (const mark of held) {
     const group: MarketPoint[] = [];
@@ -541,18 +554,42 @@ export function followMarketLayout(
     }
     const first = group[0];
     if (!first) continue;
-    if (group.length === 1 && mark.ids.length > 1) {
-      const lone = markOf(group, first);
-      if (lone) out.push(lone);
-      continue;
+    const collapsed = group.length === 1 && mark.ids.length > 1;
+    const followed = markOf(group, first, collapsed ? undefined : mark.labelDy);
+    if (!followed) continue;
+    if (!collapsed) {
+      followed.x = followed.originX + (mark.x - mark.originX);
+      followed.y = followed.originY + (mark.y - mark.originY);
     }
-    const origin = meanOf(group);
-    const followed = markOf(
-      group,
-      { x: origin.x + (mark.x - mark.originX), y: origin.y + (mark.y - mark.originY) },
-      mark.labelDy,
-    );
-    if (followed) out.push(followed);
+    out.push(followed);
   }
   return out;
+}
+
+/** Keep market groupings and label slots through a drag. Only ask for a
+ * collision search when a market actually enters the visible area. The
+ * next resting frame replaces the layout, including any offscreen groups. */
+export function createMarketTracker() {
+  let held: MarketCluster[] = [];
+  const known = new Set<string>();
+  return (
+    points: readonly MarketPoint[],
+    viewport: MarketViewport,
+    settled: boolean,
+    place: (entering: MarketPoint[], carried: MarketCluster[]) => MarketCluster[],
+  ): MarketCluster[] => {
+    if (settled) {
+      known.clear();
+      held = [];
+    }
+    const entering: MarketPoint[] = [];
+    const carried = followMarketLayout(held, points, viewport, { known, entering });
+    if (!entering.length) return carried;
+    const added = place(entering, carried);
+    for (const mark of added) {
+      held.push(mark);
+      for (const id of mark.ids) known.add(id);
+    }
+    return carried.length ? carried.concat(added) : added;
+  };
 }

@@ -156,12 +156,14 @@ interface StoryDeckProps {
    *  `onDragStart` reaches JS: whatever must be decided on the frame the card
    *  starts to move (whether the camera follows the finger). */
   onClaim?: (direction: number) => void;
+  /** UI worklet called only for a committed swipe, before JS receives the release. */
+  onCommit?: (from: number, to: number) => boolean;
   /** A worklet, run as a swipe snaps back to the story it started on. */
   onRollback?: () => void;
   /** A swipe was let go toward a different story. Runs at the lift and must
    *  set no React state: a commit there holds the landing's first frames
    *  back. Must be a stable, named callback. */
-  onRelease: (index: number) => void;
+  onRelease: (index: number, cameraHandled?: boolean) => void;
   /** The card is on that story, or a finger came down before it was: where
    *  the screen is told. Must be a stable, named callback. */
   onSettle: (index: number) => void;
@@ -423,6 +425,7 @@ export const StoryDeck = memo(function StoryDeck({
   renderEnd,
   onDragStart,
   onClaim,
+  onCommit,
   onRollback,
   onRelease,
   onSettle,
@@ -461,9 +464,10 @@ export const StoryDeck = memo(function StoryDeck({
   }, [committed, index, landed, progress]);
 
   const release = useCallback(
-    (target: number) => {
+    (target: number, cameraHandled: boolean) => {
       stepTarget.current = target;
-      onRelease(target);
+      if (cameraHandled) onRelease(target, true);
+      else onRelease(target);
     },
     [onRelease],
   );
@@ -557,12 +561,14 @@ export const StoryDeck = memo(function StoryDeck({
           velocity,
         });
         if (target !== committed.value) {
+          const from = committed.value;
           committed.value = target;
+          const cameraHandled = onCommit?.(from, target) ?? false;
           // The card being landed on is at its top (a slot is put back there
           // when it leaves the front); the offset still held is the one being
           // left, and the sheet reads it to decide what a downward drag does.
           onScrollOffset.value = 0;
-          scheduleOnRN(release, target);
+          scheduleOnRN(release, target, cameraHandled);
         } else if (onRollback) {
           onRollback();
         }
@@ -573,6 +579,7 @@ export const StoryDeck = memo(function StoryDeck({
       count,
       landed,
       onClaim,
+      onCommit,
       onDragStart,
       onRollback,
       onScrollOffset,
