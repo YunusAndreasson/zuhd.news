@@ -109,7 +109,7 @@ import { type BaseSheetProps, SheetLayout } from './SheetLayout';
 import { SheetMapKeyPage } from './SheetMapKeyPage';
 import { SheetPager } from './SheetPager';
 import { SheetPrivacyPage } from './SheetPrivacyPage';
-import { SheetSearchPage } from './SheetSearchPage';
+import { type SearchPosition, SheetSearchPage } from './SheetSearchPage';
 import { Toast, type ToastRef } from './Toast';
 import { Toggle } from './Toggle';
 import { WidgetSetup } from './WidgetSetup';
@@ -313,6 +313,10 @@ export const MenuSheet = memo(function MenuSheet({
   // and the second result of a search cost the search again. Leaving the page
   // by its back, or the menu going back to its root, clears it.
   const [searchQuery, setSearchQuery] = useState('');
+  const searchPosition = useRef<SearchPosition | null>(null);
+  useEffect(() => {
+    if (!searchQuery) searchPosition.current = null;
+  }, [searchQuery]);
   const navPop = useCallback(() => {
     if (!pop()) return;
     if (nav.current === 'search') setSearchQuery('');
@@ -669,6 +673,8 @@ export const MenuSheet = memo(function MenuSheet({
             bottomInset={bottomInset}
             query={searchQuery}
             onQueryChange={setSearchQuery}
+            positionRef={searchPosition}
+            backGesture={swipeBack}
             onSelectArticle={onSelectArticle}
           />
         ) : nav.current === 'saved' ? (

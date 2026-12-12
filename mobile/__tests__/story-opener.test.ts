@@ -1,9 +1,16 @@
 import type { GroupedArticles } from '@shared/types';
 import { act, renderHook } from '@testing-library/react';
+import { dehydrate, hydrate, onlineManager } from '@tanstack/react-query';
+import { queryClient } from '../lib/query-client';
+import { storyKey } from '../lib/story-cache';
+import { DAY_MS } from '../lib/time';
 import { useStoryOpener } from '../hooks/useStoryOpener';
 import { fetchJson, HttpError } from '../lib/fetchJson';
 import { articleFromStory } from '../lib/story-payload';
 
+jest.mock('../lib/query-client', () => ({
+  queryClient: new (jest.requireActual('@tanstack/react-query').QueryClient)(),
+}));
 jest.mock('../lib/fetchJson', () => ({
   ...jest.requireActual('../lib/fetchJson'),
   fetchJson: jest.fn(),
@@ -19,7 +26,12 @@ const payload = (slug: string) => ({
   bodyHtml: '<p>The exact story.</p>',
   location: null,
 });
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  queryClient.clear();
+  onlineManager.setOnline(true);
+});
+afterEach(() => onlineManager.setOnline(true));
 
 it('fetches and opens the notification article absent from the cached feed', async () => {
   fetchStory.mockResolvedValue(payload('notified-story'));
@@ -136,4 +148,55 @@ it('reports a story the site has no file for as missing', async () => {
   await act(() => result.current('placeless-story'));
   expect(open).not.toHaveBeenCalled();
   expect(error).toHaveBeenCalledWith('placeless-story', true);
+});
+
+it('shares a double tap and opens the persisted story offline after a restart', async () => {
+  fetchStory.mockResolvedValue(payload('outside'));
+  const open = jest.fn();
+  const error = jest.fn();
+  const { result } = renderHook(() => useStoryOpener(grouped, open, error));
+  await act(async () => {
+    await Promise.all([result.current('outside'), result.current('outside')]);
+  });
+  expect(open).toHaveBeenCalledTimes(1);
+  const saved = dehydrate(queryClient);
+  queryClient.clear();
+  hydrate(queryClient, saved);
+  onlineManager.setOnline(false);
+  await act(() => result.current('outside'));
+  expect(open).toHaveBeenCalledTimes(2);
+  expect(fetchStory).toHaveBeenCalledTimes(1);
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('expires each story independently and never opens a paused tap on reconnect', async () => {
+  queryClient.setQueryData(storyKey('older'), articleFromStory(payload('older')), {
+    updatedAt: Date.now() - DAY_MS,
+  });
+  onlineManager.setOnline(false);
+  const open = jest.fn();
+  const error = jest.fn();
+  const { result } = renderHook(() => useStoryOpener(grouped, open, error));
+  await act(() => result.current('older'));
+  expect(error).toHaveBeenCalledWith('older', false);
+  expect(fetchStory).not.toHaveBeenCalled();
+  onlineManager.setOnline(true);
+  expect(open).not.toHaveBeenCalled();
+  fetchStory.mockResolvedValue(payload('older'));
+  await act(() => result.current('older'));
+  expect(open).toHaveBeenCalledTimes(1);
+});
+
+it('evicts the oldest download when a 31st story opens', async () => {
+  for (let i = 0; i < 30; i++) {
+    queryClient.setQueryData(storyKey(String(i)), articleFromStory(payload(String(i))), {
+      updatedAt: Date.now() - 100 + i,
+    });
+  }
+  fetchStory.mockResolvedValue(payload('latest'));
+  const { result } = renderHook(() => useStoryOpener(grouped, jest.fn(), jest.fn()));
+  await act(() => result.current('latest'));
+  expect(queryClient.getQueryData(storyKey('0'))).toBeUndefined();
+  expect(queryClient.getQueryData(storyKey('latest'))).toEqual(articleFromStory(payload('latest')));
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(30);
 });

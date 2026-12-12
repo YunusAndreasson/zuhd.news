@@ -1,15 +1,18 @@
 import { BottomSheetTextInput } from '@expo/ui/community/bottom-sheet';
 import type { Article, Category, GroupedArticles } from '@shared/types';
 import {
+  type RefObject,
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Pressable, StyleSheet, type TextInputInstance, View } from 'react-native';
+import { type FlatList, Pressable, StyleSheet, type TextInputInstance, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { IS_ANDROID } from '../constants/platform';
 import {
   CATEGORIES,
@@ -19,6 +22,7 @@ import {
   SPACING,
   VARIANT_CAP,
 } from '../constants/theme';
+import type { useSwipeBackGesture } from '../hooks/useSwipeBack';
 import { useTheme } from '../hooks/useTheme';
 import { announce } from '../lib/announce';
 import { articleTime } from '../lib/article-utils';
@@ -59,7 +63,16 @@ function searchDocs(grouped: GroupedArticles, bookmarks: Bookmark[]): SearchDoc<
   return docs;
 }
 
+export interface SearchPosition {
+  query: string;
+  offset: number;
+  slug: string;
+  index: number;
+}
+
 interface SheetSearchPageProps {
+  positionRef: RefObject<SearchPosition | null>;
+  backGesture: ReturnType<typeof useSwipeBackGesture>;
   grouped: GroupedArticles;
   bottomInset: number;
   /** The words searched for, held by the menu so they outlive this page. */
@@ -72,6 +85,8 @@ export function SheetSearchPage({
   grouped,
   bottomInset,
   query,
+  positionRef,
+  backGesture,
   onQueryChange: setQuery,
   onSelectArticle,
 }: SheetSearchPageProps) {
@@ -80,15 +95,17 @@ export function SheetSearchPage({
   const inputRef = useRef<TextInputInstance>(null);
 
   const bookmarks = useSyncExternalStore(subscribe, getSnapshot);
+  // Leave the opening transition and keyboard free of indexing work.
+  const searching = deferredQuery.length > 0;
   const searchIndex = useMemo(
-    () => buildSearchIndex(searchDocs(grouped, bookmarks)),
-    [grouped, bookmarks],
+    () => (searching ? buildSearchIndex(searchDocs(grouped, bookmarks)) : null),
+    [grouped, bookmarks, searching],
   );
   const results = useMemo(
     () =>
       searchIndex
-        .search(deferredQuery)
-        .map((hit): SearchResult => ({ ...hit.item, note: hit.note })),
+        ?.search(deferredQuery)
+        .map((hit): SearchResult => ({ ...hit.item, note: hit.note })) ?? [],
     [searchIndex, deferredQuery],
   );
 
@@ -117,6 +134,55 @@ export function SheetSearchPage({
     return () => clearTimeout(h);
   }, [startedEmpty]);
 
+  const list = useRef<FlatList<SearchResult>>(null);
+  const viewport = useRef(0);
+  const offset = useRef(0);
+  const pending = useRef<SearchPosition | null>(null);
+  const previousQuery = useRef(deferredQuery);
+  useLayoutEffect(() => {
+    if (previousQuery.current !== deferredQuery) {
+      previousQuery.current = deferredQuery;
+      positionRef.current = null;
+      offset.current = 0;
+      pending.current = null;
+      list.current?.scrollToOffset({ offset: 0, animated: false });
+    } else {
+      const saved = positionRef.current;
+      pending.current = saved?.query === deferredQuery ? saved : null;
+    }
+  }, [deferredQuery, positionRef]);
+
+  const select = useCallback(
+    (slug: string, category: Category) => {
+      positionRef.current = {
+        query: deferredQuery,
+        offset: offset.current,
+        slug,
+        index: results.findIndex((row) => row.slug === slug),
+      };
+      onSelectArticle(slug, category);
+    },
+    [positionRef, deferredQuery, results, onSelectArticle],
+  );
+
+  // Variable-height rows are measured in batches. Move through the measured
+  // content until the saved offset is reachable, yielding to a drag at once.
+  const restore = useCallback(
+    (_width: number, height: number) => {
+      const saved = pending.current;
+      if (!saved || !list.current) return;
+      if (results[saved.index]?.slug !== saved.slug) {
+        const index = results.findIndex((row) => row.slug === saved.slug);
+        pending.current = null;
+        if (index >= 0) list.current.scrollToIndex({ index, animated: false, viewPosition: 0.5 });
+        return;
+      }
+      list.current.scrollToOffset({ offset: saved.offset, animated: false });
+      if (viewport.current > 0 && height >= saved.offset + viewport.current) pending.current = null;
+    },
+    [results],
+  );
+
   const renderItem = useCallback(
     ({ item, index }: { item: SearchResult; index: number }) => (
       <ArticleRow
@@ -127,10 +193,10 @@ export function SheetSearchPage({
         location={item.location}
         note={item.note}
         first={index === 0}
-        onPress={onSelectArticle}
+        onPress={select}
       />
     ),
-    [onSelectArticle],
+    [select],
   );
 
   const keyExtractor = useCallback((item: SearchResult) => item.slug, []);
@@ -183,35 +249,61 @@ export function SheetSearchPage({
         )}
       </View>
 
-      {deferredQuery.length === 0 ? null : results.length === 0 ? (
-        <View style={styles.emptyFill}>
-          <EmptyState message="no matching stories" />
-        </View>
-      ) : (
-        <SheetFlatList
-          data={results}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          bottomInset={bottomInset}
-          contentContainerStyle={listStyles.content}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          // iOS: the last results sit behind the keyboard in the fixed-height
-          // menu. Android lifts the sheet over it (`useKeyboardTop`).
-          automaticallyAdjustKeyboardInsets
-          ListHeaderComponent={
-            <ListIntro
-              note={`${results.length} ${results.length === 1 ? 'story' : 'stories'}`}
-              style={styles.resultCount}
+      <GestureDetector gesture={backGesture}>
+        <View style={styles.results}>
+          {deferredQuery.length === 0 ? null : results.length === 0 ? (
+            <View style={styles.emptyFill}>
+              <EmptyState message="no matching stories" />
+            </View>
+          ) : (
+            <SheetFlatList
+              ref={list}
+              data={results}
+              initialNumToRender={8}
+              maxToRenderPerBatch={5}
+              windowSize={5}
+              onLayout={(event) => {
+                viewport.current = event.nativeEvent.layout.height;
+              }}
+              onContentSizeChange={restore}
+              onScrollBeginDrag={() => {
+                pending.current = null;
+              }}
+              onScroll={(event) => {
+                offset.current = Math.max(0, event.nativeEvent.contentOffset.y);
+              }}
+              onScrollToIndexFailed={({ index, averageItemLength }) => {
+                pending.current = positionRef.current;
+                list.current?.scrollToOffset({
+                  offset: index * averageItemLength,
+                  animated: false,
+                });
+              }}
+              renderItem={renderItem}
+              keyExtractor={keyExtractor}
+              bottomInset={bottomInset}
+              contentContainerStyle={listStyles.content}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              // iOS: the last results sit behind the keyboard in the fixed-height
+              // menu. Android lifts the sheet over it (`useKeyboardTop`).
+              automaticallyAdjustKeyboardInsets
+              ListHeaderComponent={
+                <ListIntro
+                  note={`${results.length} ${results.length === 1 ? 'story' : 'stories'}`}
+                  style={styles.resultCount}
+                />
+              }
             />
-          }
-        />
-      )}
+          )}
+        </View>
+      </GestureDetector>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  results: { flex: 1 },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',

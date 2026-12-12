@@ -183,3 +183,31 @@ it('keeps a newer save queued ahead of legacy migration and an erase queued behi
   await immediatePersister.removeClient();
   expect(mockDisk.size).toBe(0);
 });
+
+it('restores only readable stories under their exact key and expires each independently', async () => {
+  const previous = new QueryClient();
+  const story = {
+    article: {
+      slug: 'one',
+      title: 'One',
+      date: '2026-11-21',
+      addedAt: 1,
+      sources: [],
+      concepts: [],
+      sentences: ['Readable.'],
+    },
+    category: 'science',
+  };
+  previous.setQueryData(['story', 'one'], story);
+  previous.setQueryData(['story', 'wrong'], story);
+  previous.setQueryData(['story', 'bad'], { article: null });
+  const old = { ...story, article: { ...story.article, slug: 'old' } };
+  previous.setQueryData(['story', 'old'], old, { updatedAt: Date.now() - PERSIST_MAX_AGE_MS });
+  await immediatePersister.persistClient({ ...saved(), clientState: dehydrate(previous) });
+  expect(mockDisk.get(fullCacheKey)).not.toContain('"old"');
+  expect(mockDisk.get('REACT_QUERY_LAUNCH_HEAT')).not.toContain('Readable');
+  const restored = await immediatePersister.restoreClient();
+  expect(restored?.clientState.queries.map((q) => q.queryKey)).toEqual([['story', 'one']]);
+  await immediatePersister.removeClient();
+  expect(mockDisk.has(fullCacheKey)).toBe(false);
+});

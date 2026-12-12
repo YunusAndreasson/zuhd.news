@@ -7,6 +7,7 @@ import type {
   Entity,
   GdacsAlert,
 } from '@shared/types';
+import { useIsRestoring } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   useCallback,
@@ -160,6 +161,7 @@ import { oddsByStory, oddsLabels, type StoryOdds } from '../lib/predictions';
 import { getSnapshot as getReadSlugs, markRead, pruneRead } from '../lib/read-store';
 import { refreshFailedToast } from '../lib/refresh-toast';
 import { resumeLanding, unreadNewBehind } from '../lib/resume-landing';
+import { trackReading } from '../lib/sentry';
 import { maybeRequestReview, recordStorySwipe } from '../lib/store-review';
 import { storyCharts } from '../lib/story-chart';
 import { storyShare } from '../lib/story-share';
@@ -216,6 +218,8 @@ interface FocusOptions {
   cameraEpoch?: number;
   /** A mark was tapped: the camera waits for its burst before it flies. */
   afterBurst?: boolean;
+  /** Start of the tap, carried through a pending focus until its row arrives. */
+  started?: number;
   /** Grow the card into the whole story. */
   grow?: boolean;
   /** Where the grown story was asked for, for its `Story Opened`. */
@@ -361,9 +365,10 @@ export default function HomeScreen() {
   /** Where the story growing now was asked for, until the sheet is open
    *  (`handleDetentChange`). An open with none is the reader's own, on the
    *  map: `card`. */
-  const openViaRef = useRef<{ via: StoryOpenVia; at: number } | null>(null);
+  const openViaRef = useRef<{ via: StoryOpenVia; at: number; started: number } | null>(null);
   /** The opener of the story last asked for by name (`handleCardStoryPress`),
    *  read when it resolves (`openResolvedStory`). */
+  const requestedAt = useRef(0);
   const pressViaRef = useRef<{ slug: string; via: StoryOpenVia } | null>(null);
   /** The story in front of the deck. The end card is `storyRows.length`. */
   const [deckIndex, setDeckIndex] = useState(0);
@@ -977,10 +982,12 @@ export default function HomeScreen() {
       if (options.grow) {
         const via = options.via ?? 'card';
         // Already open, the sheet does not move, and nothing else would say so.
+        const started = options.started ?? Date.now();
         if (sheetDetentRef.current === 'full') {
+          trackReading('story.open', started);
           void analytics.track(ANALYTICS_EVENTS.STORY_OPENED, { via });
         } else {
-          openViaRef.current = { via, at: Date.now() };
+          openViaRef.current = { via, at: Date.now(), started };
         }
         mapSheetRef.current?.expand();
       }
@@ -1044,6 +1051,7 @@ export default function HomeScreen() {
 
   const handleSelectArticle = useCallback(
     (slug: string, category: Category, via: StoryOpenVia = 'card') => {
+      const started = Date.now();
       menuSheetRef.current?.dismiss();
       // `category` is still in the signature because callers (bookmarks,
       // notification payloads, related-story rows) know it and the feed is
@@ -1056,11 +1064,12 @@ export default function HomeScreen() {
           pinStory(slug);
           injectArticle(bookmark.article, category);
         } else {
+          trackReading('story.open', started, 'missing');
           toastRef.current?.show('That story is no longer available');
           return;
         }
       }
-      focusStory(slug, { grow: true, via });
+      focusStory(slug, { grow: true, via, started });
     },
     [focusStory, injectArticle, pinStory],
   );
@@ -1637,7 +1646,12 @@ export default function HomeScreen() {
       openViaRef.current = null;
       if (detent !== 'full') return;
       // Asked for by name a moment ago, or the reader's own open on the map.
-      const via = asked && Date.now() - asked.at < STORY_OPEN_VIA_MS ? asked.via : 'card';
+      const recent = asked && Date.now() - asked.at < STORY_OPEN_VIA_MS;
+      if (recent) {
+        trackReading('story.open', asked.started);
+        trackReading('story.expand', asked.at);
+      }
+      const via = recent ? asked.via : 'card';
       void analytics.track(ANALYTICS_EVENTS.STORY_OPENED, { via });
       dismissActiveHint('swipe');
       // Opening a story is reading it, without waiting out the dwell.
@@ -1715,7 +1729,11 @@ export default function HomeScreen() {
         sheet.current?.dismiss();
       }
       const pressed = pressViaRef.current;
-      focusStory(slug, { grow: true, via: pressed?.slug === slug ? pressed.via : 'card' });
+      focusStory(slug, {
+        grow: true,
+        started: requestedAt.current,
+        via: pressed?.slug === slug ? pressed.via : 'card',
+      });
     },
     [focusStory, injectArticle, pinStory],
   );
@@ -1723,6 +1741,7 @@ export default function HomeScreen() {
   // the press through a ref.
   const storyPressRef = useRef<(slug: string) => void>(() => {});
   const reportStoryError = useCallback((slug: string, missing: boolean) => {
+    trackReading('story.open', requestedAt.current, missing ? 'missing' : 'retry');
     const toast = (menuOpenRef.current ? menuToastRef.current : null) ?? toastRef.current;
     // A story the site has no file for (one without a place, or a slug since
     // removed) cannot be fetched by trying again.
@@ -1743,6 +1762,7 @@ export default function HomeScreen() {
       explicitStoryRef.current = true;
       frontFlightRef.current = false;
       pendingFocusRef.current = null;
+      requestedAt.current = Date.now();
       void resolveStory(slug);
     },
     [resolveStory],
@@ -1845,7 +1865,9 @@ export default function HomeScreen() {
 
   useLaunchSplash(loading, !!starter || heatmapReady);
 
-  usePendingNotification(loading, grouped, handleNotificationStory, {
+  // The starter story can paint before SQLite has restored linked stories.
+  const restoring = useIsRestoring();
+  usePendingNotification(loading || restoring, grouped, handleNotificationStory, {
     verify: verifyNotificationFeed,
     generated,
     play: handleBriefingPush,
@@ -1920,7 +1942,7 @@ export default function HomeScreen() {
         );
     }
   }, [widgetIntent, widgetPreview, firstLaunch, explored, loading, briefing, offline, openCard]);
-  useLinkedStory(loading, grouped, handleLinkedStory);
+  useLinkedStory(loading || restoring, grouped, handleLinkedStory);
 
   const storyCount = storyRows.length;
   const frontIndex = Math.min(deckIndex, storyCount);

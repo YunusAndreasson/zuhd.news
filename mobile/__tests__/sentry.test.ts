@@ -1,5 +1,6 @@
 const mockSentry = {
   init: jest.fn(),
+  startInactiveSpan: jest.fn(() => ({ end: jest.fn() })),
   setTags: jest.fn(),
   reactNavigationIntegration: jest.fn(() => ({ name: 'ReactNavigation' })),
   breadcrumbsIntegration: jest.fn(() => ({ name: 'Breadcrumbs' })),
@@ -131,4 +132,17 @@ it('reports crashes in releases without capturing what anyone read', () => {
   expect(mockSentry.setTags).toHaveBeenCalledWith(
     expect.objectContaining({ app: 'zuhd-news', expo_update_id: 'test-update' }),
   );
+});
+
+it('times reading actions with fixed labels and no content', () => {
+  dev.__DEV__ = false;
+  mockExtra.sentryDsn = DSN;
+  load().trackReading('story.open', 123, 'retry');
+  expect(mockSentry.startInactiveSpan).toHaveBeenCalledWith({
+    name: 'story.open',
+    op: 'ui.action',
+    startTime: 123,
+    attributes: { outcome: 'retry' },
+  });
+  expect(mockSentry.startInactiveSpan.mock.results[0]?.value.end).toHaveBeenCalledTimes(1);
 });

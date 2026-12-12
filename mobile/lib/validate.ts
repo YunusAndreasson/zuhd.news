@@ -34,7 +34,7 @@ const isStringArray = (v: unknown): v is string[] =>
 
 const isNumberArray = (v: unknown): v is number[] => Array.isArray(v) && v.every(isFiniteNumber);
 
-const isCategory = (v: unknown): v is Category =>
+export const isCategory = (v: unknown): v is Category =>
   v === 'politics' || v === 'economy' || v === 'science' || v === 'tech';
 
 const isNullableString = (v: unknown): boolean => v == null || typeof v === 'string';
@@ -51,7 +51,7 @@ export const isArticleSource = (v: unknown): v is WireSource =>
   isNullableString(v.angle) &&
   isNullableNumber(v.sentiment);
 
-const isArticle = (v: unknown): v is Article => {
+export const isArticle = (v: unknown): v is Article => {
   if (!isObject(v) || !Array.isArray(v.sources) || !v.sources.every(isArticleSource)) return false;
   if (v.sources.some((source) => typeof source.name !== 'string')) {
     v.sources = v.sources.filter((source) => typeof source.name === 'string');

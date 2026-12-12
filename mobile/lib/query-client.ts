@@ -9,6 +9,7 @@ import { API_SNAPSHOTS, type ApiSnapshot, snapshotData } from './api-snapshots';
 import { markLaunch } from './launch-timing';
 import { subscribeConnectivity } from './network';
 import { deleteLegacyFile, orderStorageWork } from './store-plumbing';
+import { limitStoryCache } from './story-cache';
 import { DAY_MS } from './time';
 
 // TanStack Query's browser focus/network listeners do not exist in React
@@ -106,7 +107,7 @@ function saveNow(client: PersistedClient) {
     // Both foreground and headless saves commit the small first-frame read
     // with the full restore, including when this save drops the heat query.
     return Storage.multiSet([
-      [QUERY_CACHE_KEY, JSON.stringify(client)],
+      [QUERY_CACHE_KEY, JSON.stringify(limitStoryCache(client, false))],
       [HEAT_CACHE_KEY, JSON.stringify(launchHeat(client))],
     ]);
   });
@@ -121,10 +122,13 @@ export const immediatePersister: Persister = {
     const client = await orderStorageWork(async () => disk.restoreClient());
     if (before !== removal || !client) return undefined;
     const { clientState } = client;
-    return {
-      ...client,
-      clientState: { ...clientState, queries: clientState.queries.filter(validSnapshotQuery) },
-    };
+    return limitStoryCache(
+      {
+        ...client,
+        clientState: { ...clientState, queries: clientState.queries.filter(validSnapshotQuery) },
+      },
+      true,
+    );
   },
   removeClient() {
     const generation = ++removal;

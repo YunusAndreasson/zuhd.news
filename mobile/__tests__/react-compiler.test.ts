@@ -25,6 +25,7 @@ const MUST_COMPILE: Record<string, string[]> = {
   'components/ConflictSheet.tsx': ['ConflictSheet', 'ConflictBody'],
   'components/DisasterSheet.tsx': ['DisasterSheet', 'DisasterBody'],
   'components/CountrySheet.tsx': ['CountrySheet', 'CountryBody'],
+  'components/SheetSearchPage.tsx': ['SheetSearchPage'],
   'components/SheetBookmarksPage.tsx': ['SheetBookmarksPage'],
   'components/BriefingChrome.tsx': ['BriefingChrome'],
   // Skipped for one `try…finally` in a handler until it moved to `afterwards`.

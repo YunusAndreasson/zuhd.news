@@ -78,3 +78,19 @@ if (navigationIntegration) {
     expo_is_embedded: String(Updates.isEmbeddedLaunch),
   });
 }
+
+// Retrospective spans need no long-lived handle across gestures, cancellations
+// or a sheet that never lands. Only fixed labels and elapsed time leave the app.
+export function trackReading(
+  name: 'story.open' | 'story.expand',
+  startTime: number,
+  outcome: 'opened' | 'missing' | 'retry' = 'opened',
+) {
+  if (!sentryEnabled) return;
+  Sentry.startInactiveSpan({
+    name,
+    op: 'ui.action',
+    startTime,
+    attributes: { outcome },
+  }).end();
+}
