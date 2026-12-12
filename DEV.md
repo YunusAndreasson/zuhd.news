@@ -10,29 +10,6 @@
 | Foundation (Notion) | [Notion](https://www.notion.so/Foundation-Manifesto-307e4123a255814cb5d5fac97ac210ac) |
 | Project tasks | [Notion DB](https://www.notion.so/307e4123a25581759d59ee259ae389ac) |
 | Build retrospective | [Notion](https://www.notion.so/Build-Retrospective-307e4123a255812ebdd3e3201536be52) |
-| Notion skill | `~/.claude/commands/notion.md` |
-
-## Key Files
-
-| File | Purpose |
-|------|---------|
-| `scripts/fetch-news.js` | RSS fetcher for the niche outlets (`scripts/lib/rss-sources.js`); the feeds are deduplicated later, by `merge-feeds.js` and `prefilter-feed.js` |
-| `scripts/build.js` | Markdown → HTML static site generator (custom) |
-| `scripts/validate-articles.js` | Validates frontmatter/structure before deploy; moves malformed articles aside |
-| `scripts/write-last-cycle.js` | Writes `content/.last-cycle.json` from validated articles (selector dedup signal) |
-| `scripts/coverage-map.js` | Generates compact topic-group coverage map injected into selector prompt |
-| `scripts/generate-briefing.js` | Daily audio briefing: a model writes the script, Gemini TTS reads it (Chirp 3 HD for any section Gemini cannot, or for all of it without a Gemini key), output to `content/audio/` |
-| `scripts/select-prompt.md` | Selector prompt: read pre-fetched feed, pick stories, save selection JSON |
-| `scripts/write-prompt.md` | Writer prompt: read selection + prefetched content, draft markdown |
-| `scripts/check-prompt.md` | Editor prompt: check new articles for style violations only |
-| `scripts/run-cycle.sh` | Takes the lock and starts the cycle; the stages, build, commit and deploy are the list in `scripts/cycle/stages.js` |
-| `scripts/lib/frontmatter.js` | Shared YAML frontmatter parser |
-| `templates/article.html` | Article page template |
-| `templates/index.html` | Homepage template |
-| `public/style.css` | Typography-first CSS design system |
-| `public/islands/situation-map.ts` | The homepage map (replaced `public/reader.js`, deleted 2026-07-24) |
-| `content/.last-cycle.json` | Published articles from last cycle (selector dedup signal) |
-| `content/.story-ledger.json` | Cross-cycle story deduplication ledger |
 
 ## Sources
 
@@ -86,10 +63,3 @@ Knobs for a run by hand. The unit file and `.env` set none of them.
 | `PM_HAIKU_TIMEOUT_MS` | `100000` | the Polymarket title call's deadline |
 | `SKIP_OG` | off (`1` under `npm run dev`) | build without share cards |
 | `ZUHD_BUILD_VERBOSE` | off; `1` to set | one `Built:` line per article in the build's output |
-
-## Working With Notion
-
-Use `curl` for creating pages and databases (MCP `parent` serialization bug). MCP works for search, reads, and block appends. See `/notion` skill for templates.
-
-**Always create Notion tasks** in the [Project Tasks DB](https://www.notion.so/307e4123a25581759d59ee259ae389ac) when implementing features or changes. Tasks are the system of record.
-

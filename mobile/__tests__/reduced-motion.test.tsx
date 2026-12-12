@@ -7,7 +7,7 @@ import { dissolveIn, dissolveOut, OPACITY } from '../constants/theme';
 
 // Under Reduce Motion a slide gives way to a dissolve in place, which keeps
 // its fade: Reanimated would otherwise drop the slide to a cut, and a cut is
-// no feedback at all (DESIGN.md Motion). The builders are the jest mock's
+// no feedback at all. The builders are the jest mock's
 // recording chains: `kind` is the preset, `calls` its configuration.
 
 jest.mock('../hooks/useTheme', () => ({

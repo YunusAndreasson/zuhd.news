@@ -81,3 +81,131 @@ it('opts MiniGlobe itself out of React Compiler', () => {
   });
   expect(directives).toContain('use no memo');
 });
+
+const arrayCallbacks = new Set([
+  'every',
+  'filter',
+  'find',
+  'findIndex',
+  'findLast',
+  'findLastIndex',
+  'flatMap',
+  'forEach',
+  'map',
+  'reduce',
+  'reduceRight',
+  'some',
+  'sort',
+  'toSorted',
+]);
+
+function violations(program: unknown, file: string) {
+  const issues: string[] = [];
+  const report = (node: Node, rule: string) => {
+    const line = (node.loc as { start: { line: number } }).start.line;
+    issues.push(`${file}:${line} ${rule}`);
+  };
+  const inline = (arg?: Node) =>
+    arg?.type === 'ArrowFunctionExpression' || arg?.type === 'FunctionExpression';
+  const inspect = (body: Node, completion = false) => {
+    walk(body, (call) => {
+      if (call.type !== 'CallExpression' && call.type !== 'OptionalCallExpression') return;
+      const callee = call.callee as Node;
+      const method = callee.property as Node | undefined;
+      if (arrayCallbacks.has(String(method?.name)) && inline((call.arguments as Node[])[0])) {
+        report(call, 'inline array callback in worklet');
+      }
+      if (completion && callee.name === 'scheduleOnRN')
+        report(call, 'scheduleOnRN in animation completion');
+    });
+  };
+  walk(program, (node) => {
+    if (node.type === 'ImportDeclaration') {
+      const source = (node.source as Node).value;
+      for (const spec of node.specifiers as Node[]) {
+        const name = (spec.imported as Node | undefined)?.name;
+        if (source === 'react-native-gesture-handler' && name === 'Gesture')
+          report(spec, 'legacy gesture builder');
+        if (source === 'react-native-skia' && name === 'usePathValue')
+          report(spec, 'permanent frame callback');
+        if (
+          source === 'expo-symbols' &&
+          name === 'SymbolView' &&
+          file !== 'components/primitives/Icon.ios.tsx'
+        )
+          report(spec, 'use Icon');
+      }
+    }
+    if (/^(app|components|hooks)\//.test(file)) {
+      if (
+        node.type === 'StringLiteral' &&
+        /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(String(node.value))
+      )
+        report(node, 'use theme color');
+      if (
+        node.type === 'ObjectProperty' &&
+        (node.key as Node).name === 'fontSize' &&
+        (node.value as Node).type === 'NumericLiteral'
+      )
+        report(node, 'use typography scale');
+    }
+    if (
+      node.type === 'BlockStatement' &&
+      (node.directives as Node[]).some((d) => (d.value as Node).value === 'worklet')
+    )
+      inspect(node);
+    if (node.type !== 'CallExpression') return;
+    const name = (node.callee as Node).name;
+    const args = node.arguments as Node[];
+    if (['withTiming', 'withSpring', 'withDecay', 'withRepeat'].includes(String(name))) {
+      const callback = args[name === 'withDecay' ? 1 : name === 'withRepeat' ? 3 : 2];
+      if (callback && inline(callback)) inspect(callback, true);
+    }
+    if (
+      [
+        'useAnimatedStyle',
+        'useDerivedValue',
+        'useAnimatedReaction',
+        'useAnimatedProps',
+        'useFrameCallback',
+      ].includes(String(name))
+    ) {
+      for (const arg of args.slice(0, name === 'useAnimatedReaction' ? 2 : 1))
+        if (inline(arg)) inspect(arg);
+    }
+  });
+  return [...new Set(issues)];
+}
+
+it('guards explicit and implicit worklets without banning JS callbacks', () => {
+  const source = `
+    items.map(x => x)
+    useAnimatedStyle(() => items.map(x => x))
+    function f() { 'worklet'; items.filter(function(x) { return x }) }
+    withTiming(1, {}, () => scheduleOnRN(done))
+    useDerivedValue(() => items.filter(named))
+  `;
+  expect(violations(parse(source).program, 'fixture')).toEqual([
+    'fixture:3 inline array callback in worklet',
+    'fixture:4 inline array callback in worklet',
+    'fixture:5 scheduleOnRN in animation completion',
+  ]);
+});
+
+it('keeps native callbacks safe and routes UI through the primitives', () => {
+  expect(
+    FILES.flatMap((file) => violations(parseFile(file).program, relative(ROOT, file))),
+  ).toEqual([]);
+});
+
+it('recognizes aliased imports and literal styles, allowing token expressions', () => {
+  const source = `
+    import { Gesture as Old } from 'react-native-gesture-handler'
+    import { SymbolView as Symbol } from 'expo-symbols'
+    import { usePathValue as path } from 'react-native-skia'
+    const styles = [{color: '#aaa', fontSize: 13}, {color: theme.ink, fontSize: typography.sizeLg}]
+  `;
+  expect(violations(parse(source, { sourceType: 'module' }).program, 'app/page.tsx')).toHaveLength(
+    5,
+  );
+});

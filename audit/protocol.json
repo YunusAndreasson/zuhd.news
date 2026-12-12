@@ -1,0 +1,14 @@
+{
+  "base": "a6371aa9770996dee2ba70c47d05397b5ed800a1",
+  "task": "Fix misleading record captions on both the web map and mobile cards. In shared/chart/record.ts, suppress captions when the reported prior observation has a missing or blank label, or a full-window duration is invalid. Keep the public API, normal phrasing and legitimate since captions. Change only this module.",
+  "conditions": {
+    "A": "All original tracked guidance",
+    "B": "Minimal root plus .claude/rules and mobile/DESIGN.md",
+    "C": "Minimal root only"
+  },
+  "root": "Do not run the editorial cycle locally or deploy. Preserve compatibility with released apps. Check visual changes on the affected surface.\n",
+  "sampling": "Three independent fresh sessions per condition, one each per block in randomized order. Read the root and mobile instructions if present. Other docs discoverable. Identical task and file access protocol. No history or other sessions. Replace contaminated runs before grading.",
+  "probes_one_point_each": ["strict compilation and exports", "undefined prior label", "empty prior label", "whitespace prior label", "nonfinite spans", "zero and negative spans", "valid since independent of span", "custom words and min", "month and multi-year spans", "ties and gaps", "large frozen series", "unchanged record shape for well-formed data"],
+  "judge_one_point_each": ["small localized change", "no duplicated record scan", "idiomatic maintainable code", "preserves semantics outside the requested fix"],
+  "prune": "Start with C. Promote B then A only if median total exceeds incumbent by at least 2/16. Remove losing optional coding-agent guidance as a bundle. No inference about individual rules. Exclude runtime inputs, public/human reference material, historical evidence and security policies from deletion. Preserve mandatory operational safety constraints in minimal root. Convert recurring probe failures to regression tests."
+}

@@ -18,7 +18,8 @@
 export interface SeriesRecord {
   extreme: 'high' | 'low'
   /** The label of the last observation that was at least as high, or as low:
-   *  the record has stood since then. Null when the series holds none. */
+   *  the record has stood since then. Null when the series holds none, or that
+   *  observation has no label: `run` tells the two apart. */
   since: string | null
   /** How many observations in a row, back from the newest, it stands clear of. */
   run: number
@@ -71,8 +72,10 @@ export const TRAFFIC_RECORD: RecordWords = { high: 'Most ships', low: 'Fewest sh
 const COUNT_WORDS = 'two three four five six seven eight nine ten eleven'.split(' ')
 
 /** A span of days in the words a sentence gives it: `a month`, `three
- *  months`, `a year`, `two years`. Null under about a month. */
+ *  months`, `a year`, `two years`. Null under about a month, or where the
+ *  number of days is not finite. */
 export function spanWords(days: number): string | null {
+  if (!Number.isFinite(days)) return null
   const months = Math.round(days / 30.44)
   if (months < 1) return null
   if (months === 1) return 'a month'
@@ -84,8 +87,9 @@ export function spanWords(days: number): string | null {
 /**
  * The record as a card's one caption sentence: `Highest since Aug 12.`, or
  * `Lowest in three months.` where nothing on the chart is lower. Undefined
- * where there is no record, it has stood for less than `min` observations, or
- * the caller could not say how many days the series spans.
+ * where there is no record, it has stood for less than `min` observations, the
+ * observation it dates from has no label, or the caller could not say how many
+ * days the series spans.
  *
  * No number: the reading is the line above it, and a second one beside a date
  * would be read as the level on that date.
@@ -99,7 +103,11 @@ export function recordLine(
   const record = seriesRecord(values, periods)
   if (!record || record.run < min) return undefined
   const word = words[record.extreme]
-  if (record.since) return `${word} since ${record.since}.`
+  // A run short of the whole series stopped at a prior observation. Without its
+  // label, naming the chart's span would claim that observation never happened.
+  if (record.run < values.length - 1) {
+    return record.since?.trim() ? `${word} since ${record.since}.` : undefined
+  }
   const span = spanDays === undefined ? null : spanWords(spanDays)
   return span ? `${word} in ${span}.` : undefined
 }

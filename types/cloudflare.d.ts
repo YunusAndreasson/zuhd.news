@@ -13,8 +13,7 @@
 // permissive `any` would silently type nothing forever.
 //
 // functions/s/[slug].js lifts the <title> and the whole og:* block out of
-// /a/{slug} to build the share page — see "Sharing, discovery, and the app" in
-// CLAUDE.md.
+// /a/{slug} to build the share page.
 
 interface HTMLRewriterElement {
   getAttribute(name: string): string | null

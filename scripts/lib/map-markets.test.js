@@ -1028,6 +1028,21 @@ test('a record is said only when it has stood, and only as far back as the chart
   assert.equal(seriesRecord([100, 101], ['only-one-label']), null)
 })
 
+test('a missing record date suppresses the caption without erasing the record', () => {
+  const values = [5, 1, 2, 3]
+  const opts = { min: 2, spanDays: 31 }
+  for (const label of [undefined, '', '  ']) {
+    const periods = [label, 'b', 'c', 'd']
+    assert.deepEqual(seriesRecord(values, periods), { extreme: 'high', since: label ?? null, run: 2 })
+    assert.equal(recordLine(values, periods, undefined, opts), undefined)
+  }
+  for (const spanDays of [NaN, Infinity, -Infinity, 0, -31]) {
+    const dates = ['a', 'b', 'c', 'd']
+    assert.equal(recordLine([0, 1, 2, 3], dates, undefined, { ...opts, spanDays }), undefined)
+    assert.equal(recordLine(values, dates, undefined, { ...opts, spanDays }), 'Highest since a.')
+  }
+})
+
 // --- Flagged markets ---------------------------------------------------------
 
 /** One signal as `/api/market-signals.json` publishes it, valid to the shared guard. */

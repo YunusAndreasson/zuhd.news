@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { parse } from '@babel/parser';
 
 /**
- * A toast is one voice (DESIGN.md Voice): sentence case, its parts parted by
+ * A toast is one voice: sentence case, its parts parted by
  * ` · `, and one a tap acts on ends `· tap to <verb>`. Only such a toast says
  * "tap": a reader told to tap one that does nothing has been misled. No dash
  * and no "Please". Read off every toast written in the source: the message a

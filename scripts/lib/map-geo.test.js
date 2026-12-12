@@ -2613,6 +2613,16 @@ test('every ISO-coded country on the basemap resolves to its code', async () => 
  * pathology this grouping exists to handle was found by measuring the corpus and
  * none of them would have been guessed.
  */
+// A checkout can trail the live cycle by days. Calibrate absolute volume
+// against the full fortnight ending at the newest story, retaining the live
+// payload for every grouping and saturation check.
+function calibrationPlaces(points) {
+  const end = points.at(-1).t
+  const archive = JSON.parse(readFileSync(join(ROOT, 'dist/api/map-archive.json'), 'utf8'))
+  const sample = [...archive.points, ...points].filter(p => p.t >= end - 14 * 86400_000)
+  return M.countPlaces(M.buildPlaceIndex(sample), sample, end)
+}
+
 test('a place is a name and a distance, never a grid cell', (t) => {
   const path = join(ROOT, 'dist/api/map.json')
   if (!existsSync(path)) {
@@ -2659,7 +2669,12 @@ test('a place is a name and a distance, never a grid cell', (t) => {
   // coordinates inside 2.2 km that must merge, and the largest count on the map.
   const dc = places.filter((p) => p.loc === 'Washington')
   assert.equal(dc.length, 1, 'Washington must be one place, not seventeen')
-  assert.ok(dc[0].count > 40, `Washington should hold its whole pile, got ${dc[0].count}`)
+  for (const point of points.filter(p => p.loc === 'Washington')) {
+    assert.ok(dc[0].slugs.includes(point.slug), point.slug)
+  }
+  const calibrated = calibrationPlaces(points).filter(p => p.loc === 'Washington')
+  assert.equal(calibrated.length, 1)
+  assert.ok(calibrated[0].count > 40, `Washington should hold its whole pile, got ${calibrated[0].count}`)
 
   // And the split that must survive all of that merging: `La Paz` is two cities
   // 4,511 km apart, Bolivia and Mexico. A grid catches this and so does
@@ -2766,19 +2781,24 @@ test('the density wash cannot saturate on the corpus it was calibrated against',
   // 0.669 alone. Anchoring the ramp's top on the busiest single place would put
   // every one of those regions past the last stop, where MapLibre clamps them all
   // to one tone — so the ramp must reach roughly as far as the corpus does.
-  const busiest = [...places].sort((a, b) => b.count - a.count).slice(0, 40)
-  let worst = 0
-  for (const a of busiest) {
-    const near = busiest.filter(
-      (b) => Math.abs(a.lat - b.lat) < 10 && Math.abs(a.lng - b.lng) < 10,
-    )
-    const sum = near
-      .map((b) => M.placeDensity(b.count))
-      .sort((x, y) => y - x)
-      .slice(0, 3)
-      .reduce((s, v) => s + v, 0)
-    worst = Math.max(worst, sum)
+  const peak = (sample) => {
+    const busiest = [...sample].sort((a, b) => b.count - a.count).slice(0, 40)
+    let worst = 0
+    for (const a of busiest) {
+      const near = busiest.filter(
+        (b) => Math.abs(a.lat - b.lat) < 10 && Math.abs(a.lng - b.lng) < 10,
+      )
+      const sum = near
+        .map((b) => M.placeDensity(b.count))
+        .sort((x, y) => y - x)
+        .slice(0, 3)
+        .reduce((s, v) => s + v, 0)
+      worst = Math.max(worst, sum)
+    }
+    return worst
   }
+  const calibrated = peak(calibrationPlaces(points))
+  const worst = Math.max(peak(places), calibrated)
   const top = M.DENSITY_STOPS[M.DENSITY_STOPS.length - 1][0]
   assert.ok(
     worst <= top * 1.1,
@@ -2788,8 +2808,8 @@ test('the density wash cannot saturate on the corpus it was calibrated against',
   // tones on densities nothing produces, which is the flat-ramp failure the land
   // ramp was fixed for, one layer down.
   assert.ok(
-    worst >= top * 0.6,
-    `the ramp tops out at ${top} but nothing on the map exceeds ${worst.toFixed(2)}`,
+    calibrated >= top * 0.6,
+    `the ramp tops out at ${top} but the calibration fortnight peaks at ${calibrated.toFixed(2)}`,
   )
 })
 

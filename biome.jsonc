@@ -7,7 +7,7 @@
 // The formatter is OFF, and that is a decision rather than an omission. This
 // codebase is hand-aligned in places where the alignment is the point — the
 // vertex tables in _map/glyphs.ts, the ramp stops in _map/style.ts, the comment
-// prose that CLAUDE.md is built out of. A format pass over 171 files would
+// prose around them. A format pass over 171 files would
 // produce a diff nobody can review and would throw away the blame that makes
 // those decisions traceable. Turning it on is one line, later, if the trade ever
 // changes. organizeImports is off for the same reason: reordering imports is

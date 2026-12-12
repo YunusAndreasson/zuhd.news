@@ -231,7 +231,7 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
     // Spread-conditionally, the way `corrections` is added to the article
     // payloads: absent on any indicator the dispatch stage has not reached, so
     // the published shape is unchanged and every existing consumer keeps
-    // parsing. See `.claude/rules/pipeline/articles.md`.
+    // parsing.
     ...(dispatch?.standing ? { standing: dispatch.standing } : {}),
     ...(dispatch?.recent ? { recent: dispatch.recent } : {}),
     /**

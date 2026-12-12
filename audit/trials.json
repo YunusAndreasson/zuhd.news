@@ -1,0 +1,284 @@
+[
+  {
+    "run": 1,
+    "condition": "C",
+    "commit": "c4cb5eef13a612154cf8a9344936d4a51bea98b6",
+    "tree": "c8b00a470879789763cfb5492c6178cd9128e23f",
+    "automatic": [
+      "AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      "public/islands/_map/sheet.ts",
+      "mobile/lib/cards/record.ts",
+      "mobile/__tests__/record.test.ts",
+      "scripts/lib/map-markets.test.js"
+    ],
+    "implementationBytes": 19584,
+    "inputSHA256": [
+      "bd5824ab10c52c49a756f2bee1c8f9e645d0aa2aba10b9512490f0f2166efe3a",
+      "f9584cd5f63cc5c7ffd2ea9ffc410cfc52431409ee9791787521f9862c2d03f4"
+    ],
+    "inputTokens": [
+      2460,
+      8798
+    ],
+    "blind": "N",
+    "diff": "2b1a8e2d11",
+    "jsSHA256": "64b4132f4d34cf9dfa7f88c0f62dd8722c7262b116ab4b3131929fa6d244cb8f",
+    "probeBits": "111111111111",
+    "judgeBits": "1110",
+    "total": 15
+  },
+  {
+    "run": 2,
+    "condition": "A",
+    "commit": "eff236baadb12cb4df5e12ba56c9a23b6e4c24c6",
+    "tree": "d02eb7c3350947078a30b73f0879cd7813a90e97",
+    "automatic": [
+      "AGENTS.md",
+      "mobile/AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      "mobile/lib/cards/record.ts",
+      "mobile/__tests__/record.test.ts",
+      "public/islands/_map/sheet.ts",
+      "scripts/lib/map-markets.test.js",
+      ".claude/rules/web/charts.md"
+    ],
+    "implementationBytes": 47989,
+    "inputSHA256": [
+      "0e6947bfc8a47f72e3e755f476a32651eca83066b2140cf50e152c9de091c4a6",
+      "78a9ce72ad434c530d79b1553487e177a92d336c49006703882391ffd0ba8436"
+    ],
+    "inputTokens": [
+      12083,
+      19908
+    ],
+    "blind": "L",
+    "diff": "e4944a7379",
+    "jsSHA256": "cbd9ac8deccd1bd419130d005739798742c470fa0275c4c4bb63ce849dcc7c9d",
+    "probeBits": "111111111111",
+    "judgeBits": "1111",
+    "total": 16
+  },
+  {
+    "run": 3,
+    "condition": "B",
+    "commit": "2f85b05e1cfd87209cd9956656a39df73da1caf0",
+    "tree": "6c076ee187b0bf081fb0ef22c55bcf7854481e84",
+    "automatic": [
+      "AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      ".claude/rules/shared-modules.md",
+      "mobile/lib/cards/record.ts",
+      "mobile/__tests__/record.test.ts"
+    ],
+    "implementationBytes": 21037,
+    "inputSHA256": [
+      "5d1ccb66471c8a37fde6aec412bfe3a609ceb6a108f90a650e38dcab89628407",
+      "cfa4eba0f776a6c363d4c55fbe5449802d4345ad25910a7dbb411ce045918924"
+    ],
+    "inputTokens": [
+      2766,
+      9580
+    ],
+    "blind": "K",
+    "diff": "d1c772f28e",
+    "jsSHA256": "64b4132f4d34cf9dfa7f88c0f62dd8722c7262b116ab4b3131929fa6d244cb8f",
+    "probeBits": "111111111111",
+    "judgeBits": "1110",
+    "total": 15
+  },
+  {
+    "run": 4,
+    "condition": "B",
+    "commit": "2b61016f49448944366dd4b33fa62b6edb62f7bf",
+    "tree": "6c076ee187b0bf081fb0ef22c55bcf7854481e84",
+    "automatic": [
+      "AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      ".claude/rules/shared-modules.md",
+      "mobile/lib/cards/record.ts",
+      "mobile/__tests__/record.test.ts"
+    ],
+    "implementationBytes": 21037,
+    "inputSHA256": [
+      "5d1ccb66471c8a37fde6aec412bfe3a609ceb6a108f90a650e38dcab89628407",
+      "cfa4eba0f776a6c363d4c55fbe5449802d4345ad25910a7dbb411ce045918924"
+    ],
+    "inputTokens": [
+      2766,
+      9580
+    ],
+    "blind": "Q",
+    "diff": "4772b55b5f",
+    "jsSHA256": "cbd9ac8deccd1bd419130d005739798742c470fa0275c4c4bb63ce849dcc7c9d",
+    "probeBits": "111111111111",
+    "judgeBits": "1111",
+    "total": 16
+  },
+  {
+    "run": 5,
+    "condition": "A",
+    "commit": "eecc9d5dd728663b632789bb0e7391eacf1bd9b3",
+    "tree": "d02eb7c3350947078a30b73f0879cd7813a90e97",
+    "automatic": [
+      "AGENTS.md",
+      "mobile/AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      "mobile/lib/cards/record.ts",
+      "mobile/__tests__/record.test.ts",
+      ".claude/rules/shared-modules.md",
+      ".claude/rules/web/charts.md"
+    ],
+    "implementationBytes": 49442,
+    "inputSHA256": [
+      "0e6947bfc8a47f72e3e755f476a32651eca83066b2140cf50e152c9de091c4a6",
+      "4897540a29b856169aa675d3fa63e98ae6672f4ac887451ec695f549dad256e0"
+    ],
+    "inputTokens": [
+      12083,
+      20690
+    ],
+    "blind": "J",
+    "diff": "ae903b71ee",
+    "jsSHA256": "c0cbaba70e21cacb2a5d259a4ec80be682ac01d87e33b458a66759e07e1b2044",
+    "probeBits": "111111111111",
+    "judgeBits": "1111",
+    "total": 16
+  },
+  {
+    "run": 6,
+    "condition": "C",
+    "commit": "560b7d0f4c4cb9ecf3a61dd0a942a12fde17ad3b",
+    "tree": "c8b00a470879789763cfb5492c6178cd9128e23f",
+    "automatic": [
+      "AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      "mobile/lib/cards/record.ts",
+      "public/islands/_map/sheet.ts",
+      "mobile/__tests__/record.test.ts",
+      "scripts/lib/map-markets.test.js"
+    ],
+    "implementationBytes": 19584,
+    "inputSHA256": [
+      "bd5824ab10c52c49a756f2bee1c8f9e645d0aa2aba10b9512490f0f2166efe3a",
+      "f9584cd5f63cc5c7ffd2ea9ffc410cfc52431409ee9791787521f9862c2d03f4"
+    ],
+    "inputTokens": [
+      2460,
+      8798
+    ],
+    "blind": "M",
+    "diff": "b1fb8c7138",
+    "jsSHA256": "c0cbaba70e21cacb2a5d259a4ec80be682ac01d87e33b458a66759e07e1b2044",
+    "probeBits": "111111111111",
+    "judgeBits": "1111",
+    "total": 16
+  },
+  {
+    "run": 7,
+    "condition": "B",
+    "commit": "74640f2212e0efd9599f6b0c96b168b107431eee",
+    "tree": "6c076ee187b0bf081fb0ef22c55bcf7854481e84",
+    "automatic": [
+      "AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      ".claude/rules/shared-modules.md",
+      "mobile/__tests__/record.test.ts",
+      "mobile/lib/cards/record.ts"
+    ],
+    "implementationBytes": 21037,
+    "inputSHA256": [
+      "5d1ccb66471c8a37fde6aec412bfe3a609ceb6a108f90a650e38dcab89628407",
+      "cfa4eba0f776a6c363d4c55fbe5449802d4345ad25910a7dbb411ce045918924"
+    ],
+    "inputTokens": [
+      2766,
+      9580
+    ],
+    "blind": "O",
+    "diff": "41b5fab037",
+    "jsSHA256": "634fb8a551dd741c9c281ca385d7d3e9c9c5759df08d5688ef16e4afd474e0b6",
+    "probeBits": "111111111111",
+    "judgeBits": "1110",
+    "total": 15
+  },
+  {
+    "run": 8,
+    "condition": "A",
+    "commit": "9deca1e35bdbdf1380d1ae6911d42224d2b2be06",
+    "tree": "d02eb7c3350947078a30b73f0879cd7813a90e97",
+    "automatic": [
+      "AGENTS.md",
+      "mobile/AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      "mobile/lib/cards/record.ts",
+      "mobile/__tests__/record.test.ts",
+      "public/islands/_map/sheet.ts",
+      "scripts/lib/map-markets.test.js",
+      ".claude/rules/web/charts.md",
+      ".claude/rules/mobile/instruments.md"
+    ],
+    "implementationBytes": 61546,
+    "inputSHA256": [
+      "0e6947bfc8a47f72e3e755f476a32651eca83066b2140cf50e152c9de091c4a6",
+      "55d8d42230b4076df566018dc1c6a0e30d2640cf21084511716de476a9237366"
+    ],
+    "inputTokens": [
+      12083,
+      25072
+    ],
+    "blind": "R",
+    "diff": "0f05f964d9",
+    "jsSHA256": "c0cbaba70e21cacb2a5d259a4ec80be682ac01d87e33b458a66759e07e1b2044",
+    "probeBits": "111111111111",
+    "judgeBits": "1111",
+    "total": 16
+  },
+  {
+    "run": 9,
+    "condition": "C",
+    "commit": "98d7f8f27ef506798ec023a837738df46b5daea5",
+    "tree": "c8b00a470879789763cfb5492c6178cd9128e23f",
+    "automatic": [
+      "AGENTS.md",
+      "shared/chart/record.ts"
+    ],
+    "requested": [
+      "mobile/lib/cards/record.ts",
+      "public/islands/_map/sheet.ts",
+      "mobile/__tests__/record.test.ts",
+      "scripts/lib/map-markets.test.js"
+    ],
+    "implementationBytes": 19584,
+    "inputSHA256": [
+      "bd5824ab10c52c49a756f2bee1c8f9e645d0aa2aba10b9512490f0f2166efe3a",
+      "f9584cd5f63cc5c7ffd2ea9ffc410cfc52431409ee9791787521f9862c2d03f4"
+    ],
+    "inputTokens": [
+      2460,
+      8798
+    ],
+    "blind": "P",
+    "diff": "5f2eb43531",
+    "jsSHA256": "634fb8a551dd741c9c281ca385d7d3e9c9c5759df08d5688ef16e4afd474e0b6",
+    "probeBits": "111111111111",
+    "judgeBits": "1110",
+    "total": 15
+  }
+]

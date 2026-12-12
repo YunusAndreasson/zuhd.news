@@ -252,9 +252,7 @@ export const renderIsnad = (sources, body, framing = null, meta = null) => {
  *    once — `island-loader.js` exists for things that need behaviour, and a
  *    disclosure that the platform already implements is not one of them.
  *  - **The words come from `shared/source-framing.ts`**, passed in rather than
- *    imported, because `loadShared` is async and this is not. A second copy of
- *    "leans favorable" and a second sentiment threshold is exactly the drift
- *    the shared-modules table in CLAUDE.md catalogues.
+ *    imported, because `loadShared` is async and this is not.
  */
 const renderFraming = (sources, framing, meta) => {
   if (!framing) return ''

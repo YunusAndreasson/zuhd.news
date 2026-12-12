@@ -352,3 +352,45 @@ test('the share URL is the map route and the article URL is not', () => {
   // No campaign parameters, ever — the site's claim is that it tracks nobody.
   assert.ok(!SHARE.shareUrl(slug).includes('?'), 'the share URL carries a query string')
 })
+
+test('the generic card URL changes with the renderer on every surface', async t => {
+  if (!samples().homepage) return t.skip('site not built')
+  const { CARD_VERSION } = await import('./card-version.js')
+  const { homepage, entity, static: about } = samples()
+  for (const path of [homepage, entity, about, join(DIST, 'get.html')].filter(Boolean)) {
+    const html = readFileSync(path, 'utf8')
+    for (const url of [og(html, 'og:image'), tw(html, 'twitter:image')]) {
+      assert.equal(url, `https://zuhd.news/og-image.png?v=${CARD_VERSION.og}`, path)
+    }
+  }
+})
+
+test('both stores associate the two story routes with the installed app', () => {
+  const json = file => JSON.parse(readFileSync(join(ROOT, file), 'utf8'))
+  const { android, ios } = json('mobile/app.json').expo
+  const paths = ['/a/', '/s/']
+  const [apple] = json('public/.well-known/apple-app-site-association').applinks.details
+  assert.deepEqual(apple.components, paths.map(prefix => ({ '/': `${prefix}*` })))
+  assert.ok(apple.appIDs.some(id => id.endsWith(`.${ios.bundleIdentifier}`)))
+  assert.ok(ios.associatedDomains.includes('applinks:zuhd.news'))
+  const headers = readFileSync(join(ROOT, 'public/_headers'), 'utf8')
+  assert.match(headers, /^\/\.well-known\/apple-app-site-association\n\s+Content-Type: application\/json$/m)
+  const [link] = json('public/.well-known/assetlinks.json')
+  assert.equal(link.target.package_name, android.package)
+  assert.ok(link.relation.includes('delegate_permission/common.handle_all_urls'))
+  assert.deepEqual(android.intentFilters.filter(f => f.autoVerify).flatMap(f => f.data),
+    paths.map(pathPrefix => ({ scheme: 'https', host: 'zuhd.news', pathPrefix })))
+  assert.equal(json('public/manifest.json').prefer_related_applications, false)
+})
+
+test('shared renderer edits invalidate both card caches, IG-only edits spare OG', async () => {
+  const { cardVersions } = await import('./card-version.js')
+  const version = changed => cardVersions(file => Buffer.from(file === changed ? 'changed' : 'base'))
+  const base = version('')
+  for (const file of ['scripts/lib/og-image.js', 'scripts/lib/share-palette.js', 'scripts/assets/fonts/SourceSans3-Bold.ttf']) {
+    assert.notEqual(version(file).og, base.og, file)
+    assert.notEqual(version(file).ig, base.ig, file)
+  }
+  assert.equal(version('scripts/lib/ig-image.js').og, base.og)
+  assert.notEqual(version('scripts/lib/ig-image.js').ig, base.ig)
+})

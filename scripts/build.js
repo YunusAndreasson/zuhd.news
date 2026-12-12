@@ -7,6 +7,7 @@ import { isThermallyRelevant, nearestStories } from './lib/firms.js'
 import { countryTotals, ISO3_TO_ISO2, PHASE_NAMES, publishable, windowCoveringDay } from './lib/ipc.js'
 import { splitBlocks } from './lib/blocks.js'
 import { SV_WINDOW_MS, eventTime as svEventTime, svFeedItem } from './lib/sv-payload.js'
+import { CARD_VERSION } from './lib/card-version.js'
 import { buildCategoryOgPng, buildOgPng, buildSiteOgPng } from './lib/og-image.js'
 import { buildIgJpeg, IG_FEED, IG_STORY, igCardInputs } from './lib/ig-image.js'
 import { MAPLIBRE_V, buildIslands } from './build/islands.js'
@@ -505,7 +506,7 @@ const cssContent = transformSync(readFileSync(join(ROOT, 'public', 'style.css'),
 const standaloneCss = cssContent.match(/(?:@font-face|:root)\{[^{}]*\}/g).join('')
 for (const page of ['404.html', 'get.html']) {
   const path = join(DIST_DIR, page)
-  const html = readFileSync(path, 'utf-8')
+  const html = readFileSync(path, 'utf-8').replaceAll('{{ogVersion}}', CARD_VERSION.og)
   writeFileSync(path, html.replace('<link rel="stylesheet" href="/style.css">', () => `<style>${standaloneCss}</style>`))
 }
 
@@ -704,6 +705,7 @@ const loadTemplate = (name, head = headCommon, css = pageCss) =>
     .replace('{{archetypeHeader}}', () => ARCHETYPE_HEADER)
     .replace('{{footerNav}}', () => FOOTER_NAV)
     .replaceAll('{{wordmark}}', () => WORDMARK)
+    .replaceAll('{{ogVersion}}', CARD_VERSION.og)
     .replaceAll('{{v}}', () => ISLAND_V)
     .replaceAll('{{basemapV}}', () => BASEMAP_V)
     .replaceAll('{{maplibreV}}', () => MAPLIBRE_V)
@@ -2344,17 +2346,13 @@ if (process.env.SKIP_OG === '1') {
   console.log('  Skipped: api/og/ (SKIP_OG=1)')
 } else {
   const OG_CACHE_DIR = join(ROOT, '.cache', 'og')
-  // v5: rasterizeSvg switched from `fontBuffers` to `fontFiles` (every cached
-  // card was a monospace-metric render), and the title measure was retuned for
-  // the real advances that change exposed.
-  const OG_VERSION = 'v7' // bump when og-image.js rendering changes
   mkdirSync(OG_CACHE_DIR, { recursive: true })
   const ogStart = Date.now()
   let cached = 0
   let rendered = 0
   for (const article of sorted) {
     const inputs = {
-      v: OG_VERSION,
+      v: CARD_VERSION.og,
       title: article.title,
       category: article.meta.category || null,
       date: article.meta.date,
@@ -2399,9 +2397,6 @@ if (process.env.SKIP_OG === '1') {
   console.log('  Skipped: api/ig/ (SKIP_OG=1)')
 } else {
   const IG_CACHE_DIR = join(ROOT, '.cache', 'ig')
-  // v7: measured type — the fitter replaced the character-count wrap, so every
-  // cached card was composed against the old (truncating) layout.
-  const IG_VERSION = 'v7' // bump when ig-image.js rendering changes
   const IG_RECENT = 20 // dev/manual fallback window
   const IG_CACHE_DAYS = 3 // how long a rendered card is kept; see the prune below
   // What the card is drawn from is `igCardInputs`, in lib/ig-image.js beside
@@ -2424,7 +2419,7 @@ if (process.env.SKIP_OG === '1') {
   for (const article of igArticles) {
     // `v` first and the inputs in their own order: the cache key is a hash of
     // this object as it is written out.
-    const inputs = { v: IG_VERSION, ...igCardInputs(article.meta, article.body) }
+    const inputs = { v: CARD_VERSION.ig, ...igCardInputs(article.meta, article.body) }
     /** @type {[string, { width: number, height: number }][]} */
     const igSizes = [
       ['jpg', IG_FEED],

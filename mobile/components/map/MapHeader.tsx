@@ -21,7 +21,7 @@ import { GAUGE_EXTRA, IndicatorStrip } from './IndicatorStrip';
  * shade is the screen's own ground, strongest under the status bar, still
  * holding under the row, and gone a little below it — so the globe runs up
  * into the bar rather than stopping at an edge. It is the web map's HUD scrim,
- * and one of the app's few gradients (DESIGN.md, carve-outs).
+ * and one of the app's few gradients.
  *
  * **The menu is up here on purpose.** Moving through the stories is in the
  * dock under the thumb; the menu is opened a few times a week, and the top
@@ -97,7 +97,7 @@ const SHADE_EASE = [0, 0.25, 0.5, 0.75, 1].map((t) => [t, 1 - t * t * (3 - 2 * t
  *  `textSecondary` (#999) is 6.7:1 on flat `bg`, but the row sits over live
  *  globe content, not `bg` — a city-light cluster or a saturated story mark
  *  under the old 0.62 composited down to as low as 2.7:1, under WCAG AA's
- *  4.5:1 body floor `DESIGN.md` claims for the palette. 0.82 keeps the worst
+ *  4.5:1 body contrast floor. 0.82 keeps the worst
  *  measured case (a bright city-light cluster) at ~4.7:1 while staying
  *  visibly weaker than `SHADE_TOP`, so the fade direction still reads. */
 const SHADE_TOP = 0.88;

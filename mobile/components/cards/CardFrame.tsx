@@ -211,9 +211,8 @@ export const CardFrame = memo(function CardFrame({ card, children, onStoryPress 
               identical weight, and the reader can only tell them apart by
               already knowing which cards the app gates.
 
-              An ink step, not a colour and not opacity — DESIGN.md is
-              explicit that quiet is ink, and the chromatic budget is already
-              spent on the delta chip. Nested rather than a flex row so the
+              The chromatic budget is already spent on the delta chip.
+              Nested rather than a flex row so the
               halves share a baseline and a screen reader gets one phrase.
 
               "New to you" and "Previously viewed" used to be a second line

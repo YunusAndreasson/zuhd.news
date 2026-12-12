@@ -30,8 +30,8 @@ const GRID_FRACTIONS = [0.25, 0.5, 0.75] as const;
  * A reference level under the trajectory — replacement fertility — drawn in
  * secondary ink, dashed, like a card chart's normal. There were gold and rose
  * tones for "soft" and "hard" limits once, and nothing used either: gold is
- * the brand and the globe's economy hue, a baseline in it reads as a verdict
- * (DESIGN.md), and rose is reserved for the most urgent state there is.
+ * the brand and the globe's economy hue, a baseline in it reads as a verdict,
+ * and rose is reserved for the most urgent state there is.
  */
 export interface TrajectoryThreshold {
   /** Y-value where the reference line sits (e.g. 2.1 for replacement). */

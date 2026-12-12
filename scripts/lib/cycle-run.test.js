@@ -219,3 +219,20 @@ test('run.js refuses to run a cycle it was not started for', () => {
   assert.equal(res.stdout, '')
   assert.match(res.stderr, /not started under the cycle lock/)
 })
+
+test('the runner loads stages in child processes so a mid-cycle pull takes effect', async () => {
+  const { build } = await import('esbuild')
+  const { metafile } = await build({
+    absWorkingDir: ROOT, entryPoints: ['scripts/cycle/run.js'], platform: 'node',
+    bundle: true, format: 'esm', packages: 'external', write: false, metafile: true,
+  })
+  const inputs = Object.keys(metafile.inputs)
+  assert.ok(inputs.includes('scripts/cycle/stages.js'))
+  assert.deepEqual(inputs.filter(path => /^scripts\/[^/]+\.[cm]?js$/.test(path)), [])
+  const entries = STAGES.flatMap(stage => Array.isArray(stage.command) && stage.command[0] === 'node' ? [stage.command[1]] : [])
+  assert.ok(entries.length > 0)
+  for (const entry of entries) {
+    assert.ok(existsSync(join(ROOT, entry)), entry)
+    assert.ok(!inputs.includes(entry), entry)
+  }
+})

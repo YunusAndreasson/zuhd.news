@@ -82,7 +82,7 @@ export const StoryChart = memo(function StoryChart({
       accessibilityHint="Opens the chart"
     >
       {/* A contract states its question before its price: a percentage
-          without an outcome has no meaning (DESIGN.md, the card tiers). */}
+          without an outcome has no meaning. */}
       {belief ? (
         <Text variant="labelXs" tone="secondary" numberOfLines={2}>
           {`traders price · ${subject}`}

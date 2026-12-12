@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -114,7 +114,7 @@ test('a row projection failure leaves the other reports in both feeds', t => {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const rows = [{ slug: 'first', starterEligible: true }, { slug: 'second' }]
   for (const file of files) writeJson(join(dir, file), { generated, categories: { economy: rows } })
-  const revisions = { get(category, row) {
+  const revisions = { get(_category, row) {
     if (row.slug === 'first') throw new Error('injected lookup failure')
     return { starterEligible: true, starterEvidence: 'measurement' }
   }, exchange() { return null } }
@@ -122,5 +122,24 @@ test('a row projection failure leaves the other reports in both feeds', t => {
   for (const file of files) {
     const { categories } = JSON.parse(readFileSync(join(dir, file), 'utf8'))
     assert.deepEqual(categories.economy.map(row => [row.slug, row.starterEligible]), [['first', false], ['second', true]])
+  }
+})
+
+test('built mobile feed preserves the full feed article contract', t => {
+  const api = new URL('../../dist/api/', import.meta.url)
+  if (!existsSync(new URL('feed.json', api))) return t.skip('site not built')
+  const [full, lite] = files.map(file => JSON.parse(readFileSync(new URL(file, api), 'utf8')))
+  assert.equal(full.generated, lite.generated)
+  assert.deepEqual(Object.keys(full.categories).sort(), Object.keys(lite.categories).sort())
+  for (const [category, rows] of Object.entries(full.categories)) {
+    assert.ok(['politics', 'economy', 'science', 'tech'].includes(category))
+    const expected = rows.map(({ threadSummary: _summary, ...article }) => {
+      for (const key of ['slug', 'title', 'date']) assert.equal(typeof article[key], 'string', key)
+      assert.ok(Number.isFinite(article.addedAt))
+      assert.ok(Array.isArray(article.sentences) && article.sentences.every(s => typeof s === 'string'))
+      assert.ok(Array.isArray(article.sources))
+      return article
+    })
+    assert.deepEqual(lite.categories[category], expected)
   }
 })

@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { parse } from '@babel/parser';
 
 /**
- * Motion is a token (DESIGN.md Anti-patterns): a duration or a spring written
+ * Motion is a token: a duration or a spring written
  * into a component is a gait of its own, and the app's motion stops reading as
  * one hand. `constants/theme.ts` names every step (`ANIMATION`, `EASING`); a
  * module may still name a constant of its own (the globe's `GROUND_FADE_MS`),

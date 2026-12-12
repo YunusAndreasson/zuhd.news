@@ -675,8 +675,8 @@ export const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
  * Reanimated animation defaults to `ReduceMotion.System`: with the setting on it
  * jumps to its end, so a discrete animation needs no `useReducedMotion()` branch
  * of its own. The exception is motion that carries a finger on — a thrown sheet,
- * a released swipe — which snapping reads as broken, not accessible (DESIGN.md
- * §Accessibility) — and the fade that replaces movement under the setting.
+ * a released swipe — which snapping reads as broken, not accessible — and
+ * the fade that replaces movement under the setting.
  * Spread `KEEP_MOTION` into those, and only those.
  */
 export const ANIMATION = {

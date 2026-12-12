@@ -4,24 +4,30 @@ name: Checks
 # 2026-11-15; releases are `npm run release` in mobile/) only ran there. Nothing checked
 # scripts/, public/, shared/, functions/ or workers/ on push or PR, ever.
 #
-# paths-ignore is load-bearing, not tidiness. The editorial pipeline commits to
+# The paths filter excludes routine publication. The editorial pipeline commits to
 # master five times a day and every one of those commits touches only content/.
 # Without the filter this workflow would run about 1,800 times a year to check
 # nothing, and the failures that matter would be lost in the noise.
 
 on:
   push:
-    paths-ignore:
-      - 'content/**'
-      - 'logs/**'
-      - 'mobile/**'
-      - '**/*.md'
+    paths:
+      - '**'
+      - '!content/**'
+      - '!logs/**'
+      - '!mobile/**'
+      - '!**/*.md'
+      - 'scripts/*-prompt.md'
+      - 'mobile/app.json'
   pull_request:
-    paths-ignore:
-      - 'content/**'
-      - 'logs/**'
-      - 'mobile/**'
-      - '**/*.md'
+    paths:
+      - '**'
+      - '!content/**'
+      - '!logs/**'
+      - '!mobile/**'
+      - '!**/*.md'
+      - 'scripts/*-prompt.md'
+      - 'mobile/app.json'
 
 permissions:
   contents: read
@@ -78,6 +84,9 @@ jobs:
         env:
           SKIP_OG: '1'
         run: node scripts/build.js
+
+      - name: Published web and mobile contracts
+        run: node --test scripts/lib/publisher-feed.test.js scripts/lib/share-surface.test.js
 
       # `npm test` as a whole is deliberately NOT run here, and that is not an
       # oversight. The part left out is `test:live`: ratchets over state that

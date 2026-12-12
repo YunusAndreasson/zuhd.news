@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { largestPolygonCentroid } from '../lib/geo-point.js'
+import { CARD_VERSION } from '../lib/card-version.js'
 import { buildCountryOgPng } from '../lib/og-image.js'
 import { escHtml } from '../lib/html.js'
 import { footerStatusLine } from '../lib/site-chrome.js'
@@ -333,7 +334,6 @@ export const buildCountryPages = async ({
   // Share cards, same content-hash disk cache the article cards use: country
   // data moves about once a year, so after the first build this is a file copy.
   const OG_CACHE_DIR = join(ROOT, '.cache', 'og-country')
-  const OG_VERSION = 'v4' // bump when buildCountryOgSvg or rasterizeSvg changes
   if (!skipOg) {
     mkdirSync(OG_CACHE_DIR, { recursive: true })
     mkdirSync(join(distDir, 'api', 'og', 'country'), { recursive: true })
@@ -423,7 +423,7 @@ export const buildCountryPages = async ({
     if (!skipOg) {
       const anchor = anchors.get(name) || null
       const inputs = {
-        v: OG_VERSION,
+        v: CARD_VERSION.og,
         name: label,
         region: data.region || null,
         metaLine,

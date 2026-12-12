@@ -8,8 +8,7 @@
  * rendered the angle since it shipped (`SourceRow.tsx`); the article page
  * rendered a comma-separated list of outlet names. This module exists so that
  * when the web caught up, it did not do so with a second copy of the thresholds
- * and a second set of words for them — the failure the shared modules table in
- * CLAUDE.md is a list of.
+ * and a second set of words for them.
  *
  * The numbers are the app's, unchanged, so no reader sees the same source
  * described one way in the app and another on the page.

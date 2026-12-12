@@ -71,6 +71,13 @@ describe('seriesRecord', () => {
 });
 
 describe('recordLine', () => {
+  it('keeps the low but omits its caption when the prior label is blank', () => {
+    const labels = ['  ', 'b', 'c', 'd'];
+    const values = [0, 3, 2, 1];
+    expect(seriesRecord(values, labels)).toEqual({ extreme: 'low', since: '  ', run: 2 });
+    expect(recordLine(values, labels, undefined, { min: 2, now: NOW })).toBeUndefined();
+  });
+
   it('names the day the record has stood since, and prints no number', () => {
     const n = RECORD_MIN_RUN + 5;
     const values = flatThen(n, 5.1, 5.31);

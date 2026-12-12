@@ -139,9 +139,8 @@ const COUNTRIES = { source: 'countries', sourceLayer: COUNTRY_TILES.layer }
  * The tone the lit side is lifted with, on the water and along the terminator.
  *
  * One constant because `day-shade` and `twilight` are two drawings of one fact
- * — where the sun is — and a second literal for the second layer is exactly the
- * arrangement the shared-modules table in `CLAUDE.md` exists to stop. It is not
- * in `MAP_COLOURS`: that block is what `colour-system.test.js` reads, and a
+ * — where the sun is. This stays outside `MAP_COLOURS` because
+ * that block is what `colour-system.test.js` reads, and a
  * token there is a claim about a *mark* a reader can see and name. This is a
  * wash at 0.055 and 0.07 that never appears at full strength anywhere.
  */
@@ -3249,9 +3248,7 @@ export function mount(
     /**
      * How far the news reaches.
      *
-     * `CLAUDE.md` says *"Don't reintroduce a density field without a reason the
-     * count doesn't already cover"*, and that prohibition stands. It was written
-     * about four encodings of one number stacked on one coordinate — a gold fill
+     * The old map stacked four encodings of one number on one coordinate — a gold fill
      * ramp, three blurred falloff rings, a kernel-density layer, and a numeral
      * that already stated the count exactly. The field was the fourth telling.
      *

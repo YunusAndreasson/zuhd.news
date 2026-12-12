@@ -9,7 +9,7 @@ interface SheetBackNavigation {
 }
 
 /** Multi-page-sheet back navigation, shared verbatim by MenuSheet and
- *  CountrySheet (DESIGN.md §Sheets): a rightward swipe pops a sub-page, and
+ *  CountrySheet: a rightward swipe pops a sub-page, and
  *  the page follows the finger on its way. Returns the swipe-back pan gesture
  *  to attach via `GestureDetector`, and `drag` to hand to the sheet's
  *  `SheetPager`, which draws it. The thresholds live in `useSwipeBack`, so no

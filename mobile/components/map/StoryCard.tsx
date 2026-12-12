@@ -133,7 +133,7 @@ const VEIL_TOP = 0.5;
  * screen, so it can never lie over the hook; a hook long enough to fill the
  * card simply leaves the veil below the dock.
  *
- * A gradient, and a carve-out (`DESIGN.md`, native chrome): text that is
+ * A gradient, and a carve-out: text that is
  * meant to be read is quiet by an ink step, never by opacity. This text is
  * not meant to be read at rest — it is the edge of what opening reveals.
  */

@@ -133,8 +133,8 @@ npm run verify   # lint, typecheck and test, before every commit
 
 - [Foundation](foundation.md): the philosophy and the design manifesto
 - [DEV.md](DEV.md): hosting, sources, the environment and running the cycle
-- [AGENTS.md](AGENTS.md): working in the repo, its commands and gotchas
-- [The app](mobile/AGENTS.md) and its [design system](mobile/DESIGN.md)
+- [Web commands](package.json) and [app commands](mobile/package.json)
+- [App typography and colours](mobile/constants/theme.ts)
 - [The writer's prompt](scripts/write-prompt.md): the article's shape and every
   budget
 

@@ -17,6 +17,7 @@
 //      canvas and CSS paints the chrome sitting on it — they cannot import
 //      each other, so the only thing keeping the seam invisible is this.
 
+import { themeFor } from './og-image.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -436,4 +437,11 @@ test('a played briefing is quiet by ink, not by alpha', () => {
   const block = css.match(/\n\.audio-briefing\s*\{(?:[^{}]|\{[^{}]*\})*\}/)
   assert.ok(block, '.audio-briefing should exist')
   assert.ok(!/\bopacity\s*:/.test(block[0]), '.audio-briefing is dimmed with opacity, which this suite cannot measure')
+})
+
+test('share card text clears AA on the rendered card background', () => {
+  for (const variant of ['light', 'dark']) {
+    const { fg, dim, bg } = themeFor(variant)
+    for (const ink of [fg, dim]) assert.ok(contrast(ink, bg) >= AA, `${variant} ${ink}`)
+  }
 })

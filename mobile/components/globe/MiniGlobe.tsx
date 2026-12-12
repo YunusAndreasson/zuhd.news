@@ -2577,7 +2577,7 @@ export const MiniGlobe = memo(function MiniGlobe({
   const { colors, resolvedAppearance } = useTheme();
   const light = resolvedAppearance === 'light';
   // Gates the globe's two *discrete* animations (zoom transition, tap pulse
-  // expansion) per DESIGN.md's Reduce Motion rule. The scroll-driven rotation
+  // expansion) for Reduce Motion. The scroll-driven rotation
   // is deliberately NOT gated: it tracks the user's finger, and direct
   // manipulation is exactly what Reduce Motion is not meant to suppress.
   const reduceMotion = useReducedMotion();

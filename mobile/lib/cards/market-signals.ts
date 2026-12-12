@@ -49,8 +49,7 @@ export function marketSignalCards(
        *
        * So the definition takes its place. `commentary` follows it where the
        * window carried coverage the model could ground a cause in, which on an
-       * ordinary day is nowhere — and one paragraph on those days is exactly
-       * what CLAUDE.md's "only one of them is on screen" asks for.
+       * ordinary day is nowhere.
        *
        * `facts` survives as the last rung rather than no rung: a card with no
        * `why` is a card with nothing under its chart, and the two indices that

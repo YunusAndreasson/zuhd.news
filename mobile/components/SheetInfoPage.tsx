@@ -33,7 +33,7 @@ export function SheetInfoPage({ sections, footer }: SheetInfoPageProps) {
             // between About and privacy sees one typographic voice: the opening
             // unheaded paragraph is the page's `lead` (21), every headed section
             // below it is `body` (17). Both were previously `caption` (13) —
-            // the smallest tier in the system, which DESIGN.md reserves for
+            // the smallest tier in the system, reserved for
             // "secondary body, metadata sentences", not pages of policy prose.
             <Text selectable variant={section.heading ? 'body' : 'lead'}>
               {section.body}
