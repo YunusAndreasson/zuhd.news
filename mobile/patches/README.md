@@ -42,3 +42,5 @@ build does not link this package.
 ## expo-widgets 58.0.31 and Daily briefing
 
 The provider supplies per-instance Android bounds, a native launch action, pinning and verified configuration queries. WidgetKit supplies the gallery flag and accessibility size to the initial layout and registers the host’s embedded fonts. Recheck these adapters when upgrading expo-widgets.
+
+The briefing footer uses a non-exported Android activity with no visible UI. It sends a request to the mounted player or opens the dated link on a cold launch. On iOS 17 and later the config plugin adds a WidgetKit button and includes the same AudioPlaybackIntent in both targets. The native module allows one claim of a pending request while the app mounts. The player rechecks the recording before playback. Test both launch states and a replaced recording when updating the widget library.

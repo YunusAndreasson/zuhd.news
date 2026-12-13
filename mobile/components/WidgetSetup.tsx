@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Image, Linking, Platform, StyleSheet, View } from 'react-native';
 import { ANALYTICS_EVENTS } from '../constants/analytics';
 import { SPACING } from '../constants/theme';
 import { useTheme } from '../hooks/useTheme';
@@ -65,15 +65,12 @@ export function WidgetSetup({ done }: { done: () => void }) {
           </View>
         ))
       ) : (
-        <>
-          <MenuRow
-            first
-            title="Latest news"
-            description="By section · optional maps"
-            onPress={() => setGuide(true)}
-          />
-          {face.subject ? <Text variant="sectionHeading">Daily briefing</Text> : null}
-        </>
+        <MenuRow
+          first
+          title="Latest news"
+          description="By section · optional maps"
+          onPress={() => setGuide(true)}
+        />
       )}
       {guide && ios ? (
         <>
@@ -96,37 +93,50 @@ export function WidgetSetup({ done }: { done: () => void }) {
         style={[styles.preview, { backgroundColor: colors.sheetBg, borderColor: colors.rule }]}
       >
         <View style={styles.row}>
-          <Text variant="rowTitle" style={styles.flex}>
-            {face.subject ?? 'Daily briefing'}
-          </Text>
-          <Text variant="caption">{face.date ?? ''}</Text>
-        </View>
-        {face.value ? (
-          <View style={styles.row}>
-            <Text variant="display" style={styles.flex}>
-              {face.value}
-            </Text>
-            {points && baseline ? (
-              <Spark
-                path={{
-                  days: points.map((p) => Date.parse(p.date) / 86400000),
-                  values: points.map((p) => (p.value / baseline - 1) * 100),
-                }}
-              />
+          {face.date && !wallpaper ? (
+            <Image
+              source={require('../assets/widget/briefing-cover.jpg')}
+              style={styles.cover}
+              accessible={false}
+            />
+          ) : null}
+          <View style={styles.flex}>
+            <View style={styles.row}>
+              <Text variant="rowTitle" style={styles.flex}>
+                Daily briefing
+              </Text>
+              <Text variant="caption">{face.shortDate ?? face.date ?? ''}</Text>
+            </View>
+            {face.subject ? <Text variant="caption">{face.subject}</Text> : null}
+            {face.value ? (
+              <View style={styles.row}>
+                <Text variant="sectionHeading" style={styles.flex}>
+                  {face.value}
+                </Text>
+                {points && baseline ? (
+                  <Spark
+                    path={{
+                      days: points.map((p) => Date.parse(p.date) / 86400000),
+                      values: points.map((p) => (p.value / baseline - 1) * 100),
+                    }}
+                  />
+                ) : null}
+              </View>
             ) : null}
+            {face.move ? <Text variant="caption">{face.move}</Text> : null}
           </View>
-        ) : null}
-        {face.move ? <Text variant="caption">{face.move}</Text> : null}
+        </View>
         {face.action ? (
           <View style={[styles.footer, { borderColor: colors.rule }]}>
-            <Icon
-              name={face.action === 'Listened' ? 'check' : face.playable ? 'play' : 'headphones'}
-              size="sm"
-            />
-            <Text variant="rowTitle" style={styles.flex}>
-              {face.action}
+            <Text variant="rowTitle">
+              {face.action === 'Daily briefing' ? 'Listen' : face.action}
             </Text>
-            <Text variant="caption">{face.minutes ?? ''}</Text>
+            <Text variant="caption" style={styles.flex}>
+              {face.minutes ?? ''}
+            </Text>
+            <View style={[styles.play, { backgroundColor: colors.textEmphasis }]}>
+              <Icon name={face.playable ? 'play' : 'headphones'} color={colors.sheetBg} size="sm" />
+            </View>
           </View>
         ) : null}
       </Pressable>
@@ -157,6 +167,8 @@ const styles = StyleSheet.create({
   page: { padding: SPACING.md, gap: SPACING.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   flex: { flex: 1 },
+  cover: { width: 72, height: 82, borderRadius: 10 },
+  play: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   preview: {
     padding: SPACING.md,
     gap: SPACING.xs,

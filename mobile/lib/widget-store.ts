@@ -5,13 +5,21 @@ import { Platform } from 'react-native';
 import { ANALYTICS_EVENTS } from '../constants/analytics';
 import { API_BASE } from '../constants/theme';
 import { analytics } from './analytics';
-import { type Edition, type WidgetFace, widgetEdition, widgetFace } from './daily-widget';
+import {
+  type Edition,
+  type WidgetFace,
+  widgetEdition,
+  widgetFace,
+  widgetRoute,
+  widgetTap,
+} from './daily-widget';
 import { type NewsWidgetProps, newsTimelineTimes, selectNewsWidget } from './news-widget';
 import { createListeners } from './store-plumbing';
 
 type Observation = { home: boolean; accessory: boolean; observed?: number; sequence?: number };
 type Presence = Observation & { history?: Observation[] };
 interface Bridge {
+  claimBriefing?: (token: number) => boolean;
   briefingPresence: () => Presence | Promise<Presence>;
   canPinBriefing?: () => boolean;
   pinBriefing?: () => boolean;
@@ -93,6 +101,41 @@ export function widgetDetail(date: string, revision: string) {
 export function currentWidgetEdition() {
   const s = read();
   return s.editions.find((e) => e.revision === s.current);
+}
+// A widget can outlive an edition or even a corrected recording. The native
+// button sends only its displayed address, never an arbitrary audio URL.
+export function directBriefing(
+  address: string,
+  live: FeedResponse['briefing'] | undefined,
+  offline: boolean,
+) {
+  const route = widgetRoute(address);
+  if (route?.target !== 'briefing') return;
+  const edition = widgetDetail(route.date, route.revision);
+  if (!edition?.audio) return;
+  const current = currentWidgetEdition();
+  const now = Date.now();
+  const localOnly = widgetTap(edition, current, live, offline, false, now) !== 'briefing';
+  if (
+    localOnly &&
+    widgetTap(edition, current, live, offline, savedWidgetAudio(edition), now) !== 'briefing'
+  )
+    return;
+  return { audio: edition.audio, revision: route.revision, close: edition.close, localOnly };
+}
+
+export function listenForBriefing(onRequest: (address: string, claim: () => boolean) => void) {
+  if (!widgetSupported()) return;
+  const native = bridge();
+  const widgets = require('expo-widgets') as typeof import('expo-widgets');
+  const subscription = widgets.addUserInteractionListener(({ source, target, timestamp }) => {
+    if (source !== 'DailyBriefingPlay' || Math.abs(Date.now() - timestamp) > 8000) return;
+    onRequest(
+      target,
+      () => Platform.OS === 'android' || native?.claimBriefing?.(timestamp) === true,
+    );
+  });
+  return () => subscription.remove();
 }
 export function widgetPreview() {
   const s = read(),

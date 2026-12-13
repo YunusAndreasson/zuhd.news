@@ -6,10 +6,12 @@ import {
   background,
   clipped,
   containerBackground,
+  cornerRadius,
   font,
   foregroundStyle,
   frame,
   layoutPriority,
+  lineLimit,
   padding,
   privacySensitive,
   resizable,
@@ -31,10 +33,11 @@ function DailyBriefing(
   const family = env.widgetFamily;
   const dark = env.colorScheme === 'dark';
   const full = !env.widgetRenderingMode || env.widgetRenderingMode === 'fullColor';
-  const photo = full && !env.isLuminanceReduced && env.levelOfDetail !== 'simplified';
+  const simplified = env.levelOfDetail === 'simplified' || env.isLuminanceReduced;
+  const photo = full && !simplified;
   const theme = dark ? d.dark : d.light;
   const { textEmphasis: ink, widgetPaper: paper, textSecondary: quiet, rule } = theme;
-  const wide = family === 'systemMedium' && !!props.subject && !env.largeText;
+  const wide = family === 'systemMedium' && !!props.subject && !env.largeText && !simplified;
   const publicAction = props.publicAction ?? 'Open zuhd.news';
   const arabic = env.language === 'ar';
   const name = props.example
@@ -69,6 +72,7 @@ function DailyBriefing(
     <Text
       modifiers={[
         font({ family: bold ? 'SourceSans3-SemiBold' : 'SourceSans3-Regular', size }),
+        lineLimit(1),
         ...(full ? [foregroundStyle(muted ? quiet : ink)] : []),
       ]}
     >
@@ -138,109 +142,117 @@ function DailyBriefing(
         {txt(title, 14, false, true)}
       </VStack>
     );
+  const displayAction = simplified ? publicAction : props.action;
+  const privateAction = displayAction === 'Listened' || displayAction === 'Audio saved';
   const action = props.example
     ? 'Example'
-    : props.playable && (!props.action || props.action === 'Daily briefing')
+    : props.playable && (!displayAction || displayAction === 'Daily briefing')
       ? 'Listen'
-      : (props.action ?? 'Open edition');
-  const footer = (
-    <VStack alignment="leading" spacing={0} modifiers={[layoutPriority(1)]}>
-      <Spacer
-        modifiers={[frame({ maxWidth: 10000, minHeight: 1, maxHeight: 1 }), background(rule)]}
-      />
-      <HStack
-        spacing={d.space.sm}
-        modifiers={[
-          padding({ horizontal: d.space.md, vertical: d.space.xs }),
-          frame({ minHeight: 40 }),
-        ]}
-      >
-        <Image
-          systemName={
-            props.action === 'Listened'
-              ? 'checkmark.circle.fill'
-              : props.playable
-                ? 'play.circle.fill'
-                : 'book.circle'
-          }
-          size={20}
-          modifiers={inkMods}
-        />
-        <Text
-          modifiers={[
-            font({ family: 'SourceSans3-SemiBold', size: 15, textStyle: 'callout' }),
-            ...inkMods,
-          ]}
-        >
-          {action}
-        </Text>
-        <Spacer minLength={0} />
-        {wide ? txt(props.minutes ?? '', 13, false, true) : null}
-      </HStack>
-    </VStack>
-  );
-  if (wide) {
-    const chart = full ? (dark ? props.chartDark : props.chartLight) : props.chartMono;
-    return (
-      <VStack
-        alignment="leading"
-        spacing={0}
-        modifiers={[
-          ...modifiers,
-          privacySensitive(props.action === 'Listened' || props.action === 'Audio saved'),
-          frame({ maxWidth: 10000, maxHeight: 10000 }),
-        ]}
-      >
-        <VStack alignment="leading" spacing={1} modifiers={[padding({ horizontal: 16, top: 10 })]}>
-          <HStack>
-            {txt(props.subject ?? '', 16, true)}
-            <Spacer />
-            {txt(date, 13, false, true)}
-          </HStack>
-          <HStack spacing={4}>
-            {txt(props.value ?? '', 40, true)}
-            {txt('at close', 13, false, true)}
-            <Spacer />
-            {chart ? (
-              <Image uiImage={chart} modifiers={[resizable(), frame({ width: 93, height: 42 })]} />
-            ) : null}
-          </HStack>
-          {props.move ? txt(props.move, 13, false, true) : null}
-        </VStack>
-        <Spacer minLength={0} />
-        {footer}
-      </VStack>
-    );
-  }
+      : (displayAction ?? 'Open edition');
+  const direct = env.directPlayback && props.playable && props.url && !props.example;
+  const chart = full ? (dark ? props.chartDark : props.chartLight) : props.chartMono;
+  const cover = photo && !env.largeText && props.cover;
+  const compact = family === 'systemSmall';
+  const listen = props.playable && (action === 'Listen' || action === 'Listened');
+  const footerText = listen && props.minutes && compact ? props.minutes : action;
   return (
     <VStack
       alignment="leading"
       spacing={0}
-      modifiers={[...modifiers, frame({ maxWidth: 10000, maxHeight: 10000 })]}
+      modifiers={[
+        ...modifiers,
+        privacySensitive(privateAction),
+        frame({ maxWidth: 10000, maxHeight: 10000 }),
+      ]}
     >
-      <VStack alignment="leading" spacing={0} modifiers={[padding({ horizontal: 16, top: 10 })]}>
-        {txt(date, 13, false, true)}
-        {txt('Daily briefing', 16, true)}
-        {props.minutes ? (
-          <HStack alignment="firstTextBaseline" spacing={4}>
-            {txt(props.minutes.split(' ')[0] ?? '', photo ? 39 : 42, true)}
-            {txt('min', 23, true)}
-          </HStack>
-        ) : null}
-      </VStack>
-      <Spacer minLength={0} />
-      {photo && !env.largeText && props.cover ? (
+      {cover && !wide ? (
         <Image
-          uiImage={props.cover}
+          uiImage={cover}
           modifiers={[
             resizable(),
             aspectRatio({ contentMode: 'fill' }),
-            frame({ maxWidth: 10000, minHeight: 26, maxHeight: 26 }),
+            frame({ maxWidth: 10000, minHeight: 42, maxHeight: 42 }),
             clipped(),
           ]}
         />
       ) : null}
-      {footer}
+      <HStack spacing={12} modifiers={[padding({ horizontal: 14, top: wide ? 10 : 8 })]}>
+        {wide && cover ? (
+          <Image
+            uiImage={cover}
+            modifiers={[
+              resizable(),
+              aspectRatio({ contentMode: 'fill' }),
+              frame({ width: 72, height: 82 }),
+              clipped(),
+              cornerRadius(10),
+            ]}
+          />
+        ) : null}
+        <VStack alignment="leading" spacing={2}>
+          <HStack spacing={4}>
+            {txt('Daily briefing', compact ? 17 : 19, true)}
+            {!compact ? (
+              <>
+                <Spacer minLength={0} />
+                {txt(wide && cover ? (props.shortDate ?? date) : date, 13, false, true)}
+              </>
+            ) : null}
+          </HStack>
+          {compact
+            ? txt(props.example ? 'Example · 22 Nov' : (props.shortDate ?? date), 14, false, true)
+            : null}
+          {wide ? (
+            <HStack spacing={8}>
+              <VStack alignment="leading" spacing={0}>
+                {txt(props.subject ?? '', 13, false, true)}
+                {txt(props.value ?? '', 27, true)}
+                {props.move ? txt(props.move, 12, false, true) : null}
+              </VStack>
+              <Spacer minLength={0} />
+              {chart ? (
+                <Image
+                  uiImage={chart}
+                  modifiers={[resizable(), frame({ width: cover ? 68 : 88, height: 36 })]}
+                />
+              ) : null}
+            </HStack>
+          ) : !cover && props.minutes ? (
+            <HStack alignment="firstTextBaseline" spacing={4}>
+              {txt(props.minutes.split(' ')[0] ?? '', simplified ? 32 : 26, true)}
+              {txt('min', 16, true)}
+            </HStack>
+          ) : null}
+        </VStack>
+      </HStack>
+      <Spacer minLength={0} />
+      <VStack alignment="leading" spacing={0} modifiers={[layoutPriority(1)]}>
+        <Spacer
+          modifiers={[frame({ maxWidth: 10000, minHeight: 1, maxHeight: 1 }), background(rule)]}
+        />
+        <HStack
+          spacing={6}
+          modifiers={[padding({ horizontal: 14 }), frame({ minHeight: 48, maxHeight: 48 })]}
+        >
+          {listen && !compact ? (
+            <Image systemName="waveform" size={16} modifiers={inkMods} />
+          ) : null}
+          {txt(!cover && compact && listen ? action : footerText, 15, true)}
+          {!compact && props.minutes && (wide || cover)
+            ? txt(`· ${props.minutes}`, 14, false, true)
+            : null}
+          <Spacer minLength={0} />
+          {direct ? (
+            <Spacer modifiers={[frame({ width: 32 })]} />
+          ) : (
+            <Image
+              systemName={props.playable ? 'play.circle.fill' : 'book.circle'}
+              size={30}
+              modifiers={inkMods}
+            />
+          )}
+        </HStack>
+      </VStack>
     </VStack>
   );
 }

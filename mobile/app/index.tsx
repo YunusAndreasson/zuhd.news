@@ -12,6 +12,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -167,6 +168,8 @@ import { storyShare } from '../lib/story-share';
 import { countryTap, type TapResult } from '../lib/tap-result';
 import {
   currentWidgetEdition,
+  directBriefing,
+  listenForBriefing,
   savedWidgetAudio,
   widgetDetail,
   widgetEditionChanges,
@@ -1883,6 +1886,13 @@ export default function HomeScreen() {
     cancelBriefingTap();
     cancelArchive();
   }, [cancelBriefingTap, cancelArchive]);
+  const playFromWidget = useEffectEvent((address: string, claim: () => boolean) => {
+    const request = directBriefing(address, briefing, offline);
+    if (!request || !claim()) return;
+    cancelPendingOpen();
+    setPlaybackRequest({ ...request, source: 'widget', serial: ++widgetSerial.current });
+  });
+  useEffect(() => listenForBriefing(playFromWidget), []);
   useEffect(() => {
     if (!widgetIntent) {
       consumedWidget.current = null;

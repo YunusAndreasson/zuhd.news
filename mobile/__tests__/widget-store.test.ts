@@ -4,6 +4,7 @@ import { analytics } from '../lib/analytics';
 import {
   completedWidgetAudio,
   currentWidgetEdition,
+  directBriefing,
   eraseWidget,
   observeWidget,
   refreshWidget,
@@ -252,4 +253,21 @@ it('publishes the headlines when the briefing provider fails and retries only th
   await refreshWidget();
   expect(mockTimeline).toHaveBeenCalledTimes(2);
   expect(mockNewsTimeline).toHaveBeenCalledTimes(1);
+});
+
+it('accepts only a playable widget address that still matches the live recording', async () => {
+  await syncWidget(feed('2026-11-23T15:55Z', candidate));
+  const live = { date: candidate.edition, generated, available: true };
+  const url = widgetPreview().url ?? '';
+  expect(directBriefing(url, live, false)).toMatchObject({
+    audio: { generated },
+    revision: candidate.sourceRevision,
+    localOnly: false,
+  });
+  expect(directBriefing(url.replace('/briefing/', '/edition/'), live, false)).toBeUndefined();
+  expect(directBriefing(url, live, true)).toBeUndefined();
+  expect(directBriefing(url, { ...live, available: false }, false)).toBeUndefined();
+  expect(directBriefing(url, { ...live, generated: 'replacement' }, false)).toBeUndefined();
+  await eraseWidget();
+  expect(directBriefing(url, live, false)).toBeUndefined();
 });

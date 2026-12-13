@@ -8,6 +8,7 @@ export type BriefingEnvironment = WidgetEnvironment & {
   heightDp?: number;
   fontScale?: number;
   largeText?: boolean;
+  directPlayback?: boolean;
   language?: string;
 };
 

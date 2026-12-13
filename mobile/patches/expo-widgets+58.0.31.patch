@@ -41,10 +41,12 @@ index 00c83a5..5431bac 100644
    implementation "androidx.glance:glance:1.2.0"
    // Glance requests work-runtime-ktx 2.7.1, which still bundles the Kotlin extensions WorkManager 2.8+
 diff --git a/node_modules/expo-widgets/android/src/main/AndroidManifest.xml b/node_modules/expo-widgets/android/src/main/AndroidManifest.xml
-index 2fa6c08..b831ec7 100644
 --- a/node_modules/expo-widgets/android/src/main/AndroidManifest.xml
 +++ b/node_modules/expo-widgets/android/src/main/AndroidManifest.xml
-@@ -3,5 +3,17 @@
+@@ -1,7 +1,20 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+   <application>
++    <activity android:name="expo.modules.widgets.BriefingPlayActivity" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true" />
      <receiver
        android:name="expo.modules.widgets.notifications.ExpoWidgetsNotificationReceiver"
        android:exported="false" />
@@ -63,10 +65,9 @@ index 2fa6c08..b831ec7 100644
    </application>
  </manifest>
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
-index 3df9e4a..19856b3 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
-@@ -4,6 +4,13 @@ package expo.modules.widgets
+@@ -4,6 +4,13 @@
  
  import android.annotation.SuppressLint
  import android.content.Context
@@ -80,7 +81,7 @@ index 3df9e4a..19856b3 100644
  import android.graphics.Color as AndroidColor
  import androidx.compose.ui.unit.DpSize
  import androidx.compose.ui.unit.TextUnit
-@@ -59,6 +66,7 @@ import expo.modules.ui.convertibles.HorizontalArrangementDefault
+@@ -59,6 +66,7 @@
  import expo.modules.ui.convertibles.VerticalAlignment
  import expo.modules.ui.convertibles.VerticalArrangementDefault
  import androidx.compose.ui.graphics.Color
@@ -88,7 +89,7 @@ index 3df9e4a..19856b3 100644
  import androidx.glance.Emittable
  import androidx.glance.EmittableButton
  import androidx.glance.EmittableImage
-@@ -77,6 +85,7 @@ import androidx.glance.appwidget.ProgressIndicatorDefaults
+@@ -77,6 +85,7 @@
  import androidx.glance.appwidget.RadioButtonDefaults
  import androidx.glance.appwidget.SwitchDefaults
  import androidx.glance.background
@@ -96,7 +97,7 @@ index 3df9e4a..19856b3 100644
  import androidx.glance.layout.Alignment
  import androidx.glance.layout.ContentScale
  import androidx.glance.layout.EmittableBox
-@@ -213,8 +222,10 @@ private fun ReadableMap.toPeekSpacer(converterContext: ConverterContext): Emitta
+@@ -213,8 +222,10 @@
    }
  }
  
@@ -108,7 +109,7 @@ index 3df9e4a..19856b3 100644
    val typography = props.typography?.toGlanceTypography()
    return EmittableText().also {
      it.text = props.textContent()
-@@ -231,14 +242,36 @@ private fun ReadableMap.toPeekText(converterContext: ConverterContext): Emittabl
+@@ -231,14 +242,36 @@
    }
  }
  
@@ -147,7 +148,7 @@ index 3df9e4a..19856b3 100644
    }
  
    return EmittableImage().also {
-@@ -419,11 +452,47 @@ private fun ModifierType.toPeekModifier(converterContext: ConverterContext): Gla
+@@ -419,11 +452,51 @@
      "background" -> asRecord<BackgroundParams>(converterContext)?.color?.toGlanceColorProvider()
        ?.let { GlanceModifier.background(it) }
      "cornerRadius" -> asRecord<CornerRadiusParams>(converterContext)?.let { GlanceModifier.cornerRadius(it.radius.dp) }
@@ -166,6 +167,10 @@ index 3df9e4a..19856b3 100644
 +    }
 +    "previewLabel" -> this["label"]?.asString()?.let { label ->
 +      GlanceModifier.semantics { contentDescription = label }
++    }
++    "briefingPlay" -> this["url"]?.asString()?.takeIf { it.startsWith("zuhd-news:///widget/briefing/") }?.let { url ->
++      val intent = Intent(converterContext.applicationContext, BriefingPlayActivity::class.java).setData(Uri.parse(url))
++      GlanceModifier.clickable(actionStartActivity(intent)).semantics { contentDescription = "Play daily briefing" }
 +    }
 +    "newsWidgetLink" -> this["url"]?.asString()?.let { url ->
 +      if (url == "zuhd-news:///" || Regex("zuhd-news:///a/[a-zA-Z0-9-]+").matches(url)) {
@@ -919,7 +924,6 @@ index e1caef7..8d8ad03 100644
      }
    }
 diff --git a/node_modules/expo-widgets/ios/Widgets/EntryView.swift b/node_modules/expo-widgets/ios/Widgets/EntryView.swift
-index 638ee48..4a98eaa 100644
 --- a/node_modules/expo-widgets/ios/Widgets/EntryView.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/EntryView.swift
 @@ -1,3 +1,4 @@
@@ -927,7 +931,7 @@ index 638ee48..4a98eaa 100644
  import SwiftUI
  import ExpoModulesCore
  import WidgetKit
-@@ -8,10 +9,20 @@ public struct WidgetsEntryView: View {
+@@ -8,10 +9,21 @@
  
    public init(entry: WidgetsTimelineProvider.Entry) {
      self.entry = entry
@@ -945,6 +949,7 @@ index 638ee48..4a98eaa 100644
    private var widgetEnvironment: [String: Any] {
      var env: [String: Any] = getWidgetEnvironment(environment: environment)
 +    env["largeText"] = environment.dynamicTypeSize.isAccessibilitySize
++    if #available(iOS 17.0, *) { env["directPlayback"] = true }
      env["timestamp"] = Int(entry.date.timeIntervalSince1970 * 1000)
      return env
    }
@@ -969,12 +974,14 @@ index f339d98..d726b58 100644
        Bundle.main.object(forInfoDictionaryKey: "ExpoWidgetsAppGroupIdentifier") as? String
      guard let groupIdentifier else {
 diff --git a/node_modules/expo-widgets/ios/WidgetsModule.swift b/node_modules/expo-widgets/ios/WidgetsModule.swift
-index 285136b..2e77174 100644
 --- a/node_modules/expo-widgets/ios/WidgetsModule.swift
 +++ b/node_modules/expo-widgets/ios/WidgetsModule.swift
-@@ -15,6 +15,18 @@ public final class WidgetsModule: Module {
+@@ -15,5 +15,20 @@
    public func definition() -> ModuleDefinition {
      Name("ExpoWidgets")
++    Function("claimBriefing") { (token: Int) -> Bool in
++      BriefingRequests.shared.cancel(token)
++    }
  
 +    AsyncFunction("briefingPresence") { (promise: Promise) in
 +      WidgetCenter.shared.getCurrentConfigurations { result in
@@ -990,7 +997,42 @@ index 285136b..2e77174 100644
 +
      Events(onPushToStartTokenReceived, onTokenReceived, onUserInteraction)
  
-     OnStartObserving(onUserInteraction) {
+@@ -155,3 +170,35 @@
+     Bundle.main.object(forInfoDictionaryKey: pushNotificationsEnabledKey) as? Bool ?? false
+   }
+ }
++
++// The JS listener can be delayed by a cold launch. Only the most recent
++// request can be claimed, once, before the intent exits.
++public final class BriefingRequests: @unchecked Sendable {
++  public static let shared = BriefingRequests()
++  private let lock = NSLock()
++  private var active: Int?
++  private var sequence = 0
++
++  public func begin() -> Int {
++    lock.lock()
++    defer { lock.unlock() }
++    sequence = max(sequence + 1, Int(Date().timeIntervalSince1970 * 1000))
++    active = sequence
++    return sequence
++  }
++
++  public func pending(_ token: Int) -> Bool {
++    lock.lock()
++    defer { lock.unlock() }
++    return active == token
++  }
++
++  @discardableResult
++  public func cancel(_ token: Int) -> Bool {
++    lock.lock()
++    defer { lock.unlock() }
++    guard active == token else { return false }
++    active = nil
++    return true
++  }
++}
 diff --git a/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js b/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
 index a43f48f..e88dbc6 100644
 --- a/node_modules/expo-widgets/plugin/build/ios/withWidgetSourceFiles.js
@@ -1065,3 +1107,48 @@ index 33a8283..5afb3fc 100644
      env["timestamp"] = Int(entry.date.timeIntervalSince1970 * 1000)
      env["configuration"] = [
    ${Object.entries(configuration?.parameters ?? {})
+diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/BriefingPlayActivity.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/BriefingPlayActivity.kt
+new file mode 100644
+--- /dev/null
++++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/BriefingPlayActivity.kt
+@@ -0,0 +1,22 @@
++package expo.modules.widgets
++
++// A widget user action can start the app if the JS listener is gone.
++// A process with a mounted player handles the same tap without showing UI.
++class BriefingPlayActivity : android.app.Activity() {
++  override fun onCreate(state: android.os.Bundle?) {
++    super.onCreate(state)
++    try {
++      val address = intent.dataString ?: return
++      if (state != null || !address.startsWith("zuhd-news:///widget/briefing/")) return
++      if (!WidgetsEvents.playBriefing(address)) {
++        packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
++          launch.action = android.content.Intent.ACTION_VIEW
++          launch.data = intent.data
++          startActivity(launch)
++        }
++      }
++    } finally {
++      finish()
++    }
++  }
++}
+diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsEvents.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsEvents.kt
+--- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsEvents.kt
++++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsEvents.kt
+@@ -22,6 +22,13 @@
+     userInteractionObserver?.invoke(userInteractionEvent(source, target, notificationId))
+   }
++
++  @Synchronized
++  fun playBriefing(address: String): Boolean {
++    val observer = userInteractionObserver ?: return false
++    observer(userInteractionEvent("DailyBriefingPlay", address, null))
++    return true
++  }
+-
++
+   private fun userInteractionEvent(source: String, target: String, notificationId: String?): Map<String, Any?> {
+     val event = mutableMapOf<String, Any?>(
+       "source" to source,

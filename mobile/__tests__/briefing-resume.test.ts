@@ -16,9 +16,18 @@ import { API_BASE, type BriefingSpeed } from '../constants/theme';
 
 type PlaybackStatus = Pick<
   AudioStatus,
-  'duration' | 'currentTime' | 'playing' | 'isLoaded' | 'didJustFinish' | 'error'
+  | 'duration'
+  | 'currentTime'
+  | 'playing'
+  | 'isLoaded'
+  | 'didJustFinish'
+  | 'error'
+  | 'isBuffering'
+  | 'timeControlStatus'
 >;
 const initialStatus: PlaybackStatus = {
+  isBuffering: false,
+  timeControlStatus: 'paused',
   duration: 120,
   currentTime: 0,
   playing: false,
@@ -183,6 +192,7 @@ it('releases the completed source and keeps its edition available for replay', a
   expect(Storage.multiSet).toHaveBeenCalledWith([
     ['zuhd_briefing_pos', '0'],
     ['zuhd_briefing_date', '2026-09-27'],
+    ['zuhd_briefing_saved_at', expect.any(String)],
   ]);
 });
 
@@ -226,6 +236,7 @@ it('keeps a finished briefing at zero when the app backgrounds or unmounts durin
   expect(Storage.multiSet).toHaveBeenLastCalledWith([
     ['zuhd_briefing_pos', '0'],
     ['zuhd_briefing_date', '2026-09-27'],
+    ['zuhd_briefing_saved_at', expect.any(String)],
   ]);
   expect(afterBackground).toBe('idle');
 });
@@ -362,6 +373,7 @@ it('saves progress when the app backgrounds', async () => {
   expect(Storage.multiSet).toHaveBeenCalledWith([
     ['zuhd_briefing_pos', '45'],
     ['zuhd_briefing_date', '2026-09-27'],
+    ['zuhd_briefing_saved_at', expect.any(String)],
   ]);
 });
 
@@ -400,6 +412,7 @@ it('checkpoints ongoing playback without requiring a pause or foreground return'
   expect(Storage.multiSet).toHaveBeenCalledWith([
     ['zuhd_briefing_pos', '35'],
     ['zuhd_briefing_date', '2026-09-27'],
+    ['zuhd_briefing_saved_at', expect.any(String)],
   ]);
   hook.unmount();
   jest.useRealTimers();
@@ -544,6 +557,7 @@ describe('briefing events', () => {
         expect(Storage.multiSet).toHaveBeenCalledWith([
           ['zuhd_briefing_pos', '15'],
           ['zuhd_briefing_date', '2026-09-27'],
+          ['zuhd_briefing_saved_at', expect.any(String)],
         ]);
       await act(async () => {
         await hook.result.current.toggle();
@@ -829,4 +843,65 @@ it('same-day withdrawal invalidates a downloaded recording on the mounted player
   });
   expect(mockPlayer.playing).toBe(false);
   expect(mockPlayer.replace).toHaveBeenLastCalledWith(null);
+});
+
+it('rewinds only after a long pause and respects a manual seek', async () => {
+  const clock = jest.spyOn(Date, 'now');
+  try {
+    const hook = renderHook(() => useBriefingPlayer('2026-09-27'));
+    const toggle = () =>
+      act(async () => {
+        await hook.result.current.toggle();
+      });
+    await toggle();
+    mockPlayer.currentTime = 31;
+    await status({ playing: true, currentTime: 31 });
+    await toggle();
+    clock.mockReturnValue(Date.now() + 65000);
+    await toggle();
+    expect(mockPlayer.seekTo).toHaveBeenLastCalledWith(27);
+    await status({ playing: true });
+    await toggle();
+    clock.mockReturnValue(Date.now() + 65000);
+    act(() => hook.result.current.seek(15));
+    await toggle();
+    expect(mockPlayer.seekTo).toHaveBeenLastCalledWith(15);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+it.each([true, false])(
+  'keeps pause available during a stall (native playing %s)',
+  async (playing) => {
+    const hook = renderHook(() => useBriefingPlayer('2026-09-27'));
+    await act(async () => {
+      await hook.result.current.toggle();
+    });
+    await status({ playing: true, currentTime: 8 });
+    await status({ playing, isBuffering: true, timeControlStatus: 'waitingToPlayAtSpecifiedRate' });
+    expect(hook.result.current).toMatchObject({ state: 'playing', buffering: true });
+    await act(async () => {
+      await hook.result.current.toggle();
+    });
+    expect(hook.result.current).toMatchObject({ state: 'paused', buffering: false });
+  },
+);
+
+it('restores a long-paused checkpoint from storage with context', async () => {
+  const values: Record<string, string> = {
+    zuhd_briefing_pos: '31',
+    zuhd_briefing_date: '2026-09-27',
+    zuhd_briefing_saved_at: String(Date.now() - 120_000),
+  };
+  jest.mocked(Storage.getItem).mockImplementation(async (key) => values[key] ?? null);
+  try {
+    const hook = renderHook(() => useBriefingPlayer('2026-09-27'));
+    await act(async () => {
+      await hook.result.current.toggle();
+    });
+    expect(mockPlayer.seekTo).toHaveBeenLastCalledWith(27);
+  } finally {
+    jest.mocked(Storage.getItem).mockResolvedValue(null);
+  }
 });

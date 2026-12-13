@@ -22,6 +22,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ANIMATION,
+  BRIEFING_SPEEDS,
   type ColorPalette,
   dissolveIn,
   dissolveOut,
@@ -31,11 +32,11 @@ import {
 } from '../constants/theme';
 import { useLegibility } from '../hooks/useLegibility';
 import { useScrub } from '../hooks/useScrub';
-import { useTheme } from '../hooks/useTheme';
+import { usePreferences, useTheme } from '../hooks/useTheme';
 import { observationDate } from '../lib/data-freshness';
 import { largeContent } from '../lib/large-content';
 import { type PlayerMaterial, playerMaterial, playerMotion } from '../lib/player-material';
-import { Icon, IconButton, Text } from './primitives';
+import { Icon, IconButton, Pressable, Text } from './primitives';
 import { ScrubBar, ScrubTooltip } from './ScrubBar';
 
 const BAR_MARGIN = SPACING.md;
@@ -99,6 +100,7 @@ function formatTime(seconds: number): string {
 
 interface BriefingBarProps {
   state: 'idle' | 'preparing' | 'playing' | 'paused' | 'finished';
+  buffering: boolean;
   offer?: React.ReactNode;
   elapsed: number;
   duration: number;
@@ -114,6 +116,7 @@ interface BriefingBarProps {
 
 export const BriefingBar = memo(function BriefingBar({
   state,
+  buffering,
   offer,
   elapsed,
   duration,
@@ -134,6 +137,10 @@ export const BriefingBar = memo(function BriefingBar({
     reduceTransparency,
   });
   const motion = playerMotion(material, reduceMotion);
+  const { preferences, setBriefingSpeed } = usePreferences();
+  const speed = preferences.briefingSpeed;
+  const nextSpeed =
+    BRIEFING_SPEEDS[(BRIEFING_SPEEDS.indexOf(speed) + 1) % BRIEFING_SPEEDS.length] ?? '1';
   const preparing = state === 'preparing';
   const playing = state === 'playing';
 
@@ -230,14 +237,27 @@ export const BriefingBar = memo(function BriefingBar({
                 numberOfLines={1}
                 accessibilityLiveRegion="polite"
               >
-                {preparing ? 'preparing' : 'briefing'}
-                <Text variant="labelSm">
-                  {' · '}
-                  {dateLabel}
-                </Text>
+                {buffering ? 'buffering' : preparing ? 'preparing' : 'briefing'}
+              </Text>
+              <Text variant="caption" numberOfLines={1}>
+                {dateLabel}
               </Text>
             </View>
 
+            {state !== 'finished' ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Playback speed"
+                accessibilityValue={{ text: `${speed} times` }}
+                accessibilityHint={`Change to ${nextSpeed} times`}
+                style={styles.speed}
+                onPress={() => setBriefingSpeed(nextSpeed)}
+              >
+                <Text variant="tabular" tone="emphasis">
+                  {speed}×
+                </Text>
+              </Pressable>
+            ) : null}
             {/* 13/11 = match `sizeSm` so the readout sits at the same optical
                 size as the `briefing · {date}` label and reads as a peer of the
                 lg icons rather than a tiny caption. */}
@@ -405,9 +425,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.smPlus,
+    gap: SPACING.xs,
     paddingHorizontal: SPACING.md,
   },
+  speed: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   info: {
     flex: 1,
     justifyContent: 'center',

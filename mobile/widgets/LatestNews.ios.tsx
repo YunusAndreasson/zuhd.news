@@ -32,27 +32,25 @@ function LatestNews(
   const large = env.widgetFamily === 'systemLarge' || env.widgetFamily === 'systemExtraLarge';
   const full = !env.widgetRenderingMode || env.widgetRenderingMode === 'fullColor';
   const accessible = !!env.largeText;
+  const simplified = env.levelOfDetail === 'simplified' || env.isLuminanceReduced;
   const first = m.stories[0];
   const summary = first?.summary;
   const detail =
-    !accessible &&
-    !env.isLuminanceReduced &&
-    env.levelOfDetail !== 'simplified' &&
-    summary &&
-    summary.length <= (small ? 46 : 88)
+    !accessible && !simplified && summary && summary.length <= (small ? 46 : 88)
       ? summary
       : undefined;
-  const count = small
-    ? 1
-    : large
-      ? accessible
-        ? 3
-        : detail
-          ? 4
-          : 5
-      : detail || accessible
-        ? 1
-        : 2;
+  const count =
+    small || simplified
+      ? 1
+      : large
+        ? accessible
+          ? 3
+          : detail
+            ? 4
+            : 5
+        : detail || accessible
+          ? 1
+          : 2;
   const { colors, status } = m;
   const head = status || (small ? '' : m.sectionName);
   const txt = (
@@ -140,14 +138,7 @@ function LatestNews(
       {m.stories.length === 0 ? txt(m.empty, d.size.headline, 3, 'title', true) : null}
       {m.stories.slice(0, count).map((story, index) => {
         const lead = index === 0;
-        const map =
-          lead &&
-          !detail &&
-          m.maps &&
-          full &&
-          !accessible &&
-          !env.isLuminanceReduced &&
-          story.image;
+        const map = lead && !detail && m.maps && full && !accessible && !simplified && story.image;
         const side = large ? 80 : 50;
         if (small) {
           return (
@@ -201,7 +192,13 @@ function LatestNews(
                       {txt(detail, d.size.headline, 3, 'title')}
                     </>
                   ) : (
-                    txt(story.title, lead ? d.size.lead : d.size.headline, 2, 'title', lead)
+                    txt(
+                      story.title,
+                      lead ? d.size.lead : d.size.headline,
+                      simplified ? 3 : 2,
+                      'title',
+                      lead,
+                    )
                   )}
                   {txt(story.metadata, d.size.meta, 1, 'accent')}
                 </VStack>

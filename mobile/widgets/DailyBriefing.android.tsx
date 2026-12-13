@@ -1,6 +1,7 @@
 import { Box, Column, getMaterialColors, Image, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
 import {
   background,
+  cornerRadius,
   fillMaxSize,
   fillMaxWidth,
   height,
@@ -132,20 +133,6 @@ function DailyBriefing(
     );
   }
   const chart = palette ? p.chartMono : dark ? p.chartDark : p.chartLight;
-  const icon = (tint: string) => (
-    <Image
-      source={{
-        uri:
-          p.action === 'Listened'
-            ? 'briefing_check'
-            : p.playable
-              ? 'briefing_play'
-              : 'briefing_book',
-      }}
-      tint={tint}
-      modifiers={[width(20), height(20)]}
-    />
-  );
   const cover = palette ? undefined : p.cover;
   const { wide, body, footer, artwork, showHeading, showDuration } = frame(
     w,
@@ -155,47 +142,19 @@ function DailyBriefing(
     !!cover,
   );
   const inner = w - 2 * d.space.md;
-  const chartWidth = wide && w >= 320 && !large && chart ? 82 : 0;
+  const thumbnail = wide && w >= 320 && scale <= 1.1 && cover;
+  const details = inner - (thumbnail ? 84 : 0);
+  const dateWidth = thumbnail ? 56 : 90;
+  const chartWidth = wide && w >= 320 && !large && chart ? (thumbnail ? 66 : 82) : 0;
   const action =
     p.playable && (!p.action || p.action === 'Daily briefing')
       ? 'Listen'
       : (p.action ?? 'Open edition');
+  const direct = p.playable && p.url && !p.example;
+  const label = !wide && p.minutes && !showDuration && p.playable && w < 250 ? p.minutes : action;
+  const showTime = !large && w >= 250 && !!p.minutes && (wide || !showDuration);
   return (
     <Column modifiers={[fillMaxSize(), background(paper)]}>
-      {wide ? (
-        <Column modifiers={[fillMaxWidth(), height(body), padding(d.space.md, 12, d.space.md, 0)]}>
-          <Row verticalAlignment="center">
-            <Box contentAlignment="centerStart" modifiers={[width(inner - 90)]}>
-              {txt(p.subject ?? '', 16, true)}
-            </Box>
-            <Box contentAlignment="centerEnd" modifiers={[width(90)]}>
-              {txt(p.date, 12, false, muted)}
-            </Box>
-          </Row>
-          <Row verticalAlignment="center" modifiers={[height(Math.ceil(48 * scale))]}>
-            <Row verticalAlignment="bottom" modifiers={[width(inner - chartWidth)]}>
-              {txt(p.value ?? '', 37, true)}
-              {w >= 320 && !large ? txt(' at close', 12, false, muted) : null}
-            </Row>
-            {chartWidth && chart ? (
-              <Image source={{ uri: chart }} modifiers={[width(chartWidth), height(42)]} />
-            ) : null}
-          </Row>
-          {p.move && !large ? txt(p.move, 13, false, muted) : null}
-        </Column>
-      ) : (
-        <Column modifiers={[fillMaxWidth(), height(body), padding(d.space.md, 10, d.space.md, 0)]}>
-          {txt(p.date, 13, false, muted)}
-          {showHeading ? txt('Daily briefing', 16, true) : null}
-          {showDuration && p.minutes ? (
-            <Row verticalAlignment="bottom">
-              {txt(p.minutes.split(' ')[0] ?? '', 36, true)}
-              <Spacer modifiers={[width(d.space.xs)]} />
-              {txt('min', 22, true)}
-            </Row>
-          ) : null}
-        </Column>
-      )}
       {cover && artwork ? (
         <Image
           source={{ uri: cover }}
@@ -203,26 +162,67 @@ function DailyBriefing(
           modifiers={[width(w), height(artwork)]}
         />
       ) : null}
-      <Spacer modifiers={[fillMaxWidth(), height(1), background(ink.rule)]} />
+      <Column modifiers={[fillMaxWidth(), height(body), padding(d.space.md, 8, d.space.md, 0)]}>
+        {wide ? (
+          <Row verticalAlignment="center">
+            {thumbnail ? (
+              <>
+                <Image
+                  source={{ uri: thumbnail }}
+                  contentScale="crop"
+                  modifiers={[width(72), height(82), cornerRadius(10)]}
+                />
+                <Spacer modifiers={[width(12)]} />
+              </>
+            ) : null}
+            <Column modifiers={[width(details)]}>
+              <Row verticalAlignment="center">
+                <Box contentAlignment="centerStart" modifiers={[width(details - dateWidth)]}>
+                  {txt('Daily briefing', 18, true)}
+                </Box>
+                <Box contentAlignment="centerEnd" modifiers={[width(dateWidth)]}>
+                  {txt(thumbnail ? (p.shortDate ?? p.date) : p.date, 12, false, muted)}
+                </Box>
+              </Row>
+              <Row verticalAlignment="center">
+                <Column modifiers={[width(details - chartWidth)]}>
+                  {txt(p.subject ?? '', 13, false, muted)}
+                  {txt(p.value ?? '', 26, true)}
+                  {p.move && !large ? txt(p.move, 12, false, muted) : null}
+                </Column>
+                {chartWidth && chart ? (
+                  <Image source={{ uri: chart }} modifiers={[width(chartWidth), height(40)]} />
+                ) : null}
+              </Row>
+            </Column>
+          </Row>
+        ) : (
+          <>
+            {txt('Daily briefing', w < 165 ? 15 : 17, true)}
+            {showHeading ? txt(p.shortDate ?? p.date, 13, false, muted) : null}
+            {showDuration && p.minutes ? txt(p.minutes, 28, true) : null}
+          </>
+        )}
+      </Column>
+      <Spacer modifiers={[fillMaxWidth(), height(1), background(palette?.outline ?? ink.rule)]} />
       <Row
         verticalAlignment="center"
         modifiers={[
           fillMaxWidth(),
           height(footer),
-          background(paper),
           padding(d.space.md, 0, d.space.md, 0),
+          ...(direct ? [{ $type: 'briefingPlay', url: p.url }] : []),
         ]}
       >
-        <Row verticalAlignment="center" modifiers={[width(wide ? inner - 58 : inner)]}>
-          {icon(fg)}
-          <Spacer modifiers={[width(d.space.sm)]} />
-          {txt(action, 15, true)}
+        <Row verticalAlignment="center" modifiers={[width(inner - 34)]}>
+          {txt(label, 15, true)}
+          {showTime ? txt(`  ·  ${p.minutes}`, 14, false, muted) : null}
         </Row>
-        {wide ? (
-          <Box contentAlignment="centerEnd" modifiers={[width(58)]}>
-            {txt(p.minutes ?? '', 13, false, muted)}
-          </Box>
-        ) : null}
+        <Image
+          source={{ uri: p.playable ? 'briefing_play' : 'briefing_book' }}
+          tint={fg}
+          modifiers={[width(32), height(32)]}
+        />
       </Row>
     </Column>
   );

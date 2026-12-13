@@ -183,6 +183,7 @@ export function BriefingChrome({
 
   return (
     <BriefingBar
+      buffering={player.buffering}
       state={player.finished ? 'finished' : player.state}
       offer={
         player.finished ? (

@@ -27,6 +27,7 @@ import {
 import {
   noteBriefingHeard,
   readSavedPlace,
+  resumePosition,
   saveSavedPlace,
   subscribeToBriefingReset,
 } from '../lib/briefing-progress';
@@ -112,6 +113,7 @@ function resolveBriefingSource(
 }
 
 interface BriefingPlayer {
+  buffering: boolean;
   state: 'idle' | 'preparing' | 'playing' | 'paused';
   elapsed: number;
   duration: number;
@@ -224,6 +226,8 @@ export function useBriefingPlayer(
     keepAudioSessionActive: true,
   });
   const [nativeDuration, setNativeDuration] = useState(0);
+  const [buffering, setBuffering] = useState(false);
+  const pausedAt = useRef<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -328,7 +332,7 @@ export function useBriefingPlayer(
       try {
         const pos = player.currentTime;
         if (pos > 0 && savedDate.current) {
-          await saveSavedPlace(pos, savedDate.current);
+          await saveSavedPlace(pos, savedDate.current, pausedAt.current ?? Date.now());
           if (!isCurrent()) return;
           setResumable(true);
         }
@@ -365,6 +369,8 @@ export function useBriefingPlayer(
   // the privacy page now makes in those words.
 
   const teardownPlayer = useCallback(() => {
+    pausedAt.current = null;
+    setBuffering(false);
     if (giveUpTimer.current) {
       clearTimeout(giveUpTimer.current);
       giveUpTimer.current = null;
@@ -452,7 +458,7 @@ export function useBriefingPlayer(
     try {
       const pos = playerRef.current.currentTime;
       if (pos > 0) {
-        void saveSavedPlace(pos, savedDate.current).catch(() => {});
+        void saveSavedPlace(pos, savedDate.current, pausedAt.current ?? Date.now()).catch(() => {});
       }
     } catch {}
   }, []);
@@ -560,6 +566,11 @@ export function useBriefingPlayer(
       return;
     }
     setNativeDuration(status.duration);
+    // Android preserves play intent during a stall. AVPlayer reports waiting instead.
+    const waiting =
+      !!status.isBuffering &&
+      (status.playing || status.timeControlStatus === 'waitingToPlayAtSpecifiedRate');
+    setBuffering(waiting && playingIntentRef.current);
 
     if (status.mediaServicesDidReset && lockScreenActive.current) {
       void refreshLockScreenMetadata(player);
@@ -580,6 +591,7 @@ export function useBriefingPlayer(
         void activateLockScreen(player);
       }
     }
+    if (waiting && playingIntentRef.current && !status.didJustFinish) return;
     if (
       wantsToPlayRef.current &&
       !sourcePreparingRef.current &&
@@ -609,6 +621,12 @@ export function useBriefingPlayer(
     }
 
     if (!wantsToPlayRef.current && !sourcePreparingRef.current) {
+      if (status.playing && pausedAt.current !== null) {
+        // A system media control can resume without going through toggle().
+        const target = resumePosition(status.currentTime, pausedAt.current);
+        pausedAt.current = null;
+        if (target < status.currentTime) void player.seekTo(target).catch(() => {});
+      } else if (!status.playing && playingIntentRef.current) pausedAt.current = Date.now();
       playingIntentRef.current = status.playing;
       setPlaying(status.playing);
     }
@@ -678,6 +696,8 @@ export function useBriefingPlayer(
         // setup from a prior play tap, otherwise a quick second tap cannot undo
         // the first one.
         if (!nextPlaying) {
+          pausedAt.current = Date.now();
+          setBuffering(false);
           sourceAbort.current?.abort();
           if (giveUpTimer.current) {
             clearTimeout(giveUpTimer.current);
@@ -713,6 +733,10 @@ export function useBriefingPlayer(
             playerRef.current !== player
           )
             return;
+          const position = player.currentTime;
+          const target = resumePosition(position, pausedAt.current ?? 0);
+          pausedAt.current = null;
+          if (target < position) void player.seekTo(target).catch(() => {});
           // Heard to the end or closed, and played again: a start, from the
           // top or from the place it was closed at.
           if (source || finishedRef.current || stoppedRef.current) {
@@ -775,11 +799,11 @@ export function useBriefingPlayer(
         // app remains free of audio I/O.
         let resumed = false;
         try {
-          const [savedPos, savedDateStr] = await readSavedPlace();
+          const [savedPos, savedDateStr, , savedAt] = await readSavedPlace();
           if (toggleToken !== toggleTokenRef.current || loadToken !== sourceLoadToken.current)
             return;
           if (isSameRecording(savedDateStr, effectiveDate, recording) && savedPos) {
-            const pos = Number.parseInt(savedPos, 10);
+            const pos = resumePosition(Number.parseInt(savedPos, 10), savedAt);
             if (pos > 0) {
               resumed = true;
               player.seekTo(pos).catch(() => {});
@@ -851,6 +875,7 @@ export function useBriefingPlayer(
   // notches at all now — they stood for nothing in the audio.
   const seek = useCallback((seconds: number) => {
     if (!playerRef.current) return;
+    pausedAt.current = null;
     const clamped = Math.max(0, Math.min(seconds, playerRef.current.duration || Infinity));
     playerRef.current.seekTo(clamped).catch(() => {});
     setElapsed(Math.floor(clamped));
@@ -869,6 +894,8 @@ export function useBriefingPlayer(
     // How far the reader got before closing it, from the player when it has
     // the place, else from what the bar last showed.
     const player = playerRef.current;
+    pausedAt.current ??= Date.now();
+    setBuffering(false);
     const heardAt = player?.isLoaded ? player.currentTime : elapsed;
     void analytics.track(ANALYTICS_EVENTS.BRIEFING_STOPPED, {
       heard_pct: heardPct(heardAt, resolveAudioDuration(player?.duration, feedDuration)),
@@ -916,6 +943,7 @@ export function useBriefingPlayer(
 
   return {
     state,
+    buffering,
     elapsed,
     duration: effectiveDuration,
     date: effectiveDate,
