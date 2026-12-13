@@ -1,37 +1,39 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "metrics": {
-    "articles": { "value": 51, "detail": "5 of 5 cycles completed, avg 10/cycle (48 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.5, "max": 0.9, "target": 1.0, "met": true },
-    "categories": { "politics": 21, "economy": 12, "science": 4, "tech": 14 },
-    "multiSource": { "pct": 31, "target": 30, "met": true },
-    "usDatelines": { "pct": 22, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 8, "target": 5, "met": true },
+    "articles": { "value": 53, "detail": "5 of 5 cycles completed, avg 12/cycle (57 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.9, "target": 1.0, "met": true },
+    "categories": { "politics": 24, "economy": 10, "science": 9, "tech": 10 },
+    "multiSource": { "pct": 30, "target": 30, "met": true },
+    "usDatelines": { "pct": 23, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 2, "target": 5, "met": false },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
     "stateOrAdvocacyOnly": 4,
-    "imageUrlPct": 94,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 15, "EU": 11, "AS": 10, "ME": 8, "AF": 6, "OC": 1 } },
-    "sciTech": { "ratio": 35, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 16, "target": 20, "met": true },
-    "uniqueSources": 53,
+    "imageUrlPct": 92,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 13, "ME": 12, "AS": 10, "AF": 9, "EU": 8, "GL": 1 } },
+    "sciTech": { "ratio": 36, "target": 25, "met": true },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 15, "target": 20, "met": true },
+    "uniqueSources": 49,
     "duplicates": 0,
-    "avgCycleDuration": 957
+    "avgCycleDuration": 940
   },
-  "experiment": "Skipped. No experiments are active or queued, and every target is met except science, at 4 against 5. Under the 2026-09-26 decision, science may fall short rather than be padded, and the four science stories all came from science outlets (Nature, Phys.org, STAT, 404 Media).",
-  "weakestArea": "Science is the only miss, at 4 stories against 5, down from 6 yesterday. The stories (hominin elephant butchery, baboon task choice, Ethiopian manuscript inks, a definition of a myeloma cure) are solid and well sourced. Politics took 21 of 51 slots on a heavy news day (the Serbia blasts, the Iran war, Belgium's government falling), which squeezed science. A one-day dip calls for no floor change; if it persists, widen the science sources.",
+  "experiment": "Skipped. No experiments are active or queued, and the one miss (Latin America at 2%) is a single-day dip after 9% yesterday. The last Latin America lever, GAP_COUNTRIES (2026-09-18), was tried and reverted, so it should not be repeated on one day's data.",
+  "weakestArea": "Latin America datelines fell to 2% (one story, the Haiti evacuation of Carrefour) from 9% yesterday, against a 5% target. The Cuban deportee story is datelined in the Central African Republic and the G20 story in Doral, Florida, so the region's news went under other datelines. Multi-source sits exactly on its 30% target. If Latin America stays under 5% for three or more days, the next step is wider Latin American sources rather than another GAP_COUNTRIES change.",
   "watching": [
-    "Serbia: blasts at the Baric munitions plant killed 11 and injured more than 1,700, and the government has pledged accountability.",
-    "Iran war: the Senate passed an 85–14 stopgap that funds the war without limits, a supertanker hit a mine off southern Hormuz, and the Houthis claim strikes on Jeddah port and Riyadh.",
-    "Saudi strikes on a detention site in Saada killed 55, which widens the Yemen front.",
-    "Belgium: De Wever resigned over a deadlock on budget austerity.",
-    "US–China: the trade truce was extended before the G20 in Miami, and Trump is pressing Zelensky toward talks in Moscow.",
-    "Passport-data breaches spread: Nigeria is the worst hit, the UK, Sri Lanka and India have opened probes, and a payment-vendor breach at Ryanair exposed 500,000 passengers."
+    "Iran war: the Revolutionary Guard reports five tanker blasts near Qeshm, and Eisenkot reportedly rejected a US-approved strike plan.",
+    "Serbia: the death toll from the Baric munitions plant blasts has risen.",
+    "G20 at Doral: Trump has narrowed the agenda, and Kyiv objects to Putin getting a screen at the summit.",
+    "Russia says it has deployed the Sarmat missile, and Transnistria voted for a president.",
+    "Israel: Netanyahu supporters clashed with police, Lapid ruled out a Palestinian state, and Eisenkot plans an October 7 inquiry.",
+    "Pakistan: eight soldiers were killed in a convoy attack in Kalat, Balochistan, and Karachi police officers were arrested over a killing."
   ],
   "coverageGaps": [
-    "The Serbia blasts were published twice (09:24 and 16:45 UTC, the second with the updated toll), yet sameEventDuplicates reported 0. Either the metric missed the pair or an update story was let through as a new article.",
-    "Oceania got one story.",
-    "Four stories rest only on state or advocacy sources (up from 1), three of them on the Iran war and Yemen fronts, where independent outlets are thin."
+    "Latin America got one story (Haiti); Brazil, Mexico, Argentina and the Andean countries had none.",
+    "Oceania had no datelined story.",
+    "Eleven stories carry a country or region dateline (United States ×6, China ×2, Global ×3) instead of a city, which the mobile app's dateline strip expects.",
+    "Four stories rest only on state or advocacy sources, three of them on Israel and Iran (Eisenkot, Lapid) and one on Balochistan.",
+    "Politics took 24 of 53 slots, and economy (10) was the thinnest category."
   ],
-  "context": "All five cycles completed (avg 957s; selector 133s, writer 128s, editor 67s), so yesterday's abort at 18:00 on the Claude weekly limit did not recur. Al Jazeera's share rose slightly to 16%, still under the 20% cap."
+  "context": "All five cycles completed in an average of 940s (selector 128s, writer 137s, editor 49s). Science recovered to 9 stories from 4 yesterday, all from science outlets (Nature, Nature Communications, Phys.org, STAT). Chinese tech press (TMTPost 5, Zhidx 2, Pekingnology 1) supplied most of the tech stories, and Al Jazeera's share eased to 15%."
 }
