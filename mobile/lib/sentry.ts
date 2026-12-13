@@ -42,6 +42,12 @@ if (navigationIntegration) {
     enableUserInteractionTracing: false,
     enableNetworkBreadcrumbs: false,
     enableAutoBreadcrumbTracking: false,
+    enableNetworkEventBreadcrumbs: false,
+    enableActivityLifecycleBreadcrumbs: false,
+    enableAppLifecycleBreadcrumbs: false,
+    enableSystemEventBreadcrumbs: false,
+    enableAppComponentBreadcrumbs: false,
+    enableMemoryIntrospection: false,
     enableCaptureFailedRequests: false,
     tracesSampleRate: 0.1,
     // No trace headers on the news requests: the server is not ours to correlate.
@@ -60,6 +66,10 @@ if (navigationIntegration) {
     // Route changes only: the app has one route, so they name no story.
     beforeBreadcrumb: (breadcrumb) => (breadcrumb.category === 'navigation' ? breadcrumb : null),
     beforeSend: (event) => {
+      // Native breadcrumbs can be merged after beforeBreadcrumb runs.
+      if (event.breadcrumbs) {
+        event.breadcrumbs = event.breadcrumbs.filter((crumb) => crumb.category === 'navigation');
+      }
       delete event.user;
       delete event.request;
       delete event.extra;

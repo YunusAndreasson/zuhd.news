@@ -92,6 +92,12 @@ it('reports crashes in releases without capturing what anyone read', () => {
     enableLogs: false,
     enableNetworkBreadcrumbs: false,
     enableAutoBreadcrumbTracking: false,
+    enableNetworkEventBreadcrumbs: false,
+    enableActivityLifecycleBreadcrumbs: false,
+    enableAppLifecycleBreadcrumbs: false,
+    enableSystemEventBreadcrumbs: false,
+    enableAppComponentBreadcrumbs: false,
+    enableMemoryIntrospection: false,
     tracesSampleRate: 0.1,
     tracePropagationTargets: [],
   });
@@ -108,6 +114,7 @@ it('reports crashes in releases without capturing what anyone read', () => {
     options.beforeSend!(
       {
         type: undefined,
+        breadcrumbs: [{ category: 'touch', message: 'private' }, { category: 'navigation' }],
         user: { id: 'x' },
         request: { url: 'https://zuhd.news/a/some-story' },
         extra: { slug: 'some-story' },
@@ -115,7 +122,11 @@ it('reports crashes in releases without capturing what anyone read', () => {
       },
       {},
     ),
-  ).toEqual({ type: undefined, exception: { values: [{ type: 'Error', value: 'boom' }] } });
+  ).toEqual({
+    type: undefined,
+    breadcrumbs: [{ category: 'navigation' }],
+    exception: { values: [{ type: 'Error', value: 'boom' }] },
+  });
 
   const transaction = options.beforeSendTransaction!(
     {
