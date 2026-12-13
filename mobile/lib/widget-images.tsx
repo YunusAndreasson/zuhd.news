@@ -7,20 +7,34 @@ import { DARK_COLORS, LIGHT_COLORS } from '../constants/theme';
 import { sparkPoints } from './cards/spark';
 import type { Edition, WidgetFace } from './daily-widget';
 
+// Only retain metadata for successfully decoded, app-owned files. The
+// widget queue serializes publication, validation and erasure.
+const validated = new Map<string, { size: number; modified: number }>();
+const MAX_VALIDATED = 32;
+
 export async function validWidgetImage(file: File) {
   try {
-    if (!file.exists || !file.size || file.size > 1_048_576) return false;
+    const { exists, size, modificationTime: modified } = file.info();
+    const known = validated.get(file.uri);
+    if (exists && known && known.size === size && known.modified === modified) return true;
+    validated.delete(file.uri);
+    if (!exists || !size || size > 1_048_576) return false;
     const data = Skia.Data.fromBytes(await file.bytes());
     const encoded = Skia.Image.MakeFromEncoded(data);
     if (!encoded) return false;
     try {
       const raster = await encoded.makeRasterImage();
       if (raster !== encoded) raster.dispose();
+      if (modified && modified > 0) {
+        if (validated.size >= MAX_VALIDATED) validated.clear();
+        validated.set(file.uri, { size, modified });
+      }
       return true;
     } finally {
       encoded.dispose();
     }
   } catch {
+    validated.delete(file.uri);
     return false;
   }
 }
@@ -29,6 +43,7 @@ export function publishWidgetImage(file: File, bytes: Uint8Array) {
   const part = new File(file.parentDirectory, `${file.name}.part`);
   part.writeSync(bytes);
   part.moveSync(file, { overwrite: true });
+  validated.delete(file.uri);
 }
 export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace>> {
   if (!widgetsDirectory) return {};
@@ -48,17 +63,19 @@ export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace
   const assets: Partial<WidgetFace> = hasCover ? { cover: cover.uri } : {};
   const c = edition.close,
     obs = c?.observations;
-  if (!c || !obs?.length) return assets;
-  const first = obs[0]!.value;
-  const points = sparkPoints(
-    {
-      days: obs.map((p) => Date.parse(p.date) / 86400000),
-      values: obs.map((p) => (p.value / first - 1) * 100),
-    },
-    279,
-    126,
-    7,
-  );
+  if (!c || !obs?.[0]) return assets;
+  const first = obs[0].value;
+  let points: ReturnType<typeof sparkPoints> | undefined;
+  const chart = () =>
+    sparkPoints(
+      {
+        days: obs.map((p) => Date.parse(p.date) / 86400000),
+        values: obs.map((p) => (p.value / first - 1) * 100),
+      },
+      279,
+      126,
+      7,
+    );
   const down = c.value < first;
   for (const [key, color] of [
     ['chartLight', down ? LIGHT_COLORS.toneUnfavorableText : LIGHT_COLORS.toneFavorableText],
@@ -67,6 +84,7 @@ export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace
   ] as const) {
     const file = new File(dir, `close-${c.sourceRevision}-${key}.png`);
     if (!(await validWidgetImage(file))) {
+      points ??= chart();
       const last = points.at(-1);
       if (!last) continue;
       const path = points.map((point, i) => `${i ? 'L' : 'M'}${point.x} ${point.y}`).join(' ');
@@ -101,11 +119,14 @@ export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace
       !Object.values(assets).includes(file.uri) &&
       file.lastModified &&
       file.lastModified < Date.now() - 8 * 86400000
-    )
+    ) {
+      validated.delete(file.uri);
       file.delete();
+    }
   return assets;
 }
 export function removeWidgetImages() {
+  validated.clear();
   if (!widgetsDirectory) return;
   const dir = new Directory(widgetsDirectory);
   if (dir.exists)

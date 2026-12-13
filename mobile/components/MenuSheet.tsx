@@ -149,19 +149,19 @@ type PageKey =
   | GroupKey
   | 'world hazards'
   | HazardKey
-  | 'country rankings'
-  /** Whatever a row opens — a card, a disaster, a country — as a page of the
-   *  menu (`MenuDetail`), keyed by the order it was opened in. */
-  | `detail:${number}`;
+  | 'country rankings';
+
+// Keep each detail on its stack entry. Popping releases the payload, while
+// dismissing and reopening the menu still keeps the entire active path.
+type MenuPage = PageKey | { key: string; detail: MenuDetail };
 
 const isHazardKey = (k: PageKey): k is HazardKey => k in HAZARD_TITLES;
 const isGroupKey = (k: PageKey): k is GroupKey => k in GROUP_TITLES;
-const isDetailKey = (k: PageKey): k is `detail:${number}` => k.startsWith('detail:');
 
 /** A page's `Screen Viewed`. A detail page is whatever a row opened — a
  *  country, a card — so it is `detail` and never its name. */
-function trackPage(key: PageKey): void {
-  const page = isDetailKey(key) ? 'detail' : key.replace(/ /g, '-');
+function trackPage(key: PageKey | 'detail'): void {
+  const page = key.replace(/ /g, '-');
   void analytics.track(ANALYTICS_EVENTS.SCREEN_VIEWED, { screen: `/menu/${page}` });
 }
 
@@ -275,11 +275,9 @@ export const MenuSheet = memo(function MenuSheet({
     registration.deliveryChecked &&
     !registration.delivery.briefing &&
     !registration.delivery.breaking;
-  const nav = useSheetNavigation<PageKey>();
-  // Called as functions, not as `nav.push()`: a method call reads as a change
-  // to `nav`, and the compiler could not keep the callbacks below memoized on
-  // `nav.push` alone.
-  const { push, pop, reset } = nav;
+  const { current, stack, depth, move, push, pop, reset } = useSheetNavigation<MenuPage>();
+  const currentKey = typeof current === 'string' ? current : current?.key;
+  const currentDetail = typeof current === 'string' ? null : current?.detail;
   const [canRate, setCanRate] = useState<boolean | null>(null);
   const [notificationPermissionDenied, setNotificationPermissionDenied] = useState(false);
   const onToast = (message: string) => toastRef.current?.show(message);
@@ -287,18 +285,7 @@ export const MenuSheet = memo(function MenuSheet({
     (channelsOff && preferences.notifications) ||
     (notificationPermissionDenied && (!registration.deliveryChecked || channelsOff));
 
-  // The pages a row opened, by key. Kept until the menu closes: a key popped
-  // off the stack is never pushed again, so a stale entry is only memory.
-  const [details, setDetails] = useState<Readonly<Record<string, MenuDetail>>>({});
   const detailSeq = useRef(0);
-  const titleOf = useCallback(
-    (key: PageKey) => {
-      const detail = isDetailKey(key) ? details[key] : undefined;
-      return detail ? menuDetailLabel(detail) : pageTitle(key);
-    },
-    [details],
-  );
-
   const navPush = useCallback(
     (page: PageKey) => {
       push(page);
@@ -319,24 +306,22 @@ export const MenuSheet = memo(function MenuSheet({
   }, [searchQuery]);
   const navPop = useCallback(() => {
     if (!pop()) return;
-    if (nav.current === 'search') setSearchQuery('');
-    const next = nav.stack[nav.stack.length - 2];
-    announce(next ? titleOf(next) : 'menu');
-  }, [pop, nav.current, nav.stack, titleOf]);
+    if (current === 'search') setSearchQuery('');
+    const next = stack.at(-2);
+    announce(
+      !next ? 'menu' : typeof next === 'string' ? pageTitle(next) : menuDetailLabel(next.detail),
+    );
+  }, [pop, current, stack]);
   /** Push whatever a row opened, as a page: back is the list it came from. */
   const openDetail = useCallback(
     (detail: MenuDetail) => {
       detailSeq.current += 1;
-      const key: PageKey = `detail:${detailSeq.current}`;
-      setDetails((all) => ({ ...all, [key]: detail }));
-      push(key);
+      push({ key: `detail:${detailSeq.current}`, detail });
       announce(menuDetailLabel(detail));
-      trackPage(key);
+      trackPage('detail');
     },
     [push],
   );
-  const currentDetail =
-    nav.current && isDetailKey(nav.current) ? (details[nav.current] ?? null) : null;
 
   // Back to the root when the screen asks: a state update during render, the
   // pattern for resetting on a prop change, so the menu never paints the old
@@ -345,7 +330,6 @@ export const MenuSheet = memo(function MenuSheet({
   if (rootKey !== seenRootKey) {
     setSeenRootKey(rootKey);
     reset();
-    setDetails({});
     setSearchQuery('');
   }
 
@@ -365,12 +349,12 @@ export const MenuSheet = memo(function MenuSheet({
       const detail = markDetail(result, hazards);
       if (!detail) return;
       openDetail(
-        detail.kind === 'country' && nav.current === 'famine'
+        detail.kind === 'country' && current === 'famine'
           ? { ...detail, leadingFact: 'hunger' }
           : detail,
       );
     },
-    [hazards, openDetail, nav.current],
+    [hazards, openDetail, current],
   );
   const handleGroup = useCallback(
     (group: CatalogGroup) => {
@@ -382,24 +366,24 @@ export const MenuSheet = memo(function MenuSheet({
   );
 
   useEffect(() => {
-    if (nav.current !== 'settings' || canRate !== null) return;
+    if (current !== 'settings' || canRate !== null) return;
     StoreReview.hasAction()
       .then(setCanRate)
       .catch(() => {});
-  }, [nav.current, canRate]);
+  }, [current, canRate]);
 
   const handle = (
     <SheetHandle
       title={
         currentDetail
           ? menuDetailHandleTitle(currentDetail)
-          : nav.current
-            ? pageTitle(nav.current)
+          : typeof current === 'string'
+            ? pageTitle(current)
             : undefined
       }
-      onBack={nav.depth > 0 ? navPop : undefined}
-      pageKey={nav.current ?? 'root'}
-      move={nav.move}
+      onBack={depth > 0 ? navPop : undefined}
+      pageKey={currentKey ?? 'root'}
+      move={move}
     />
   );
 
@@ -407,7 +391,7 @@ export const MenuSheet = memo(function MenuSheet({
   const handleDismiss = onDismiss;
 
   const { gesture: swipeBack, drag: backDrag } = useSheetBackNavigation({
-    canGoBack: nav.depth > 0,
+    canGoBack: depth > 0,
     onBack: navPop,
   });
 
@@ -421,13 +405,16 @@ export const MenuSheet = memo(function MenuSheet({
 
   // A group key with no group is a list an arrival emptied while it was open:
   // it says so rather than falling through to a blank page.
-  const groupKey = nav.current && isGroupKey(nav.current) ? nav.current : null;
+  const groupKey = typeof current === 'string' && isGroupKey(current) ? current : null;
   const activeGroup = groupKey ? (catalog.find((g) => g.key === groupKey) ?? null) : null;
-  const activeHazard = nav.current && isHazardKey(nav.current) ? nav.current : null;
+  const activeHazard = typeof current === 'string' && isHazardKey(current) ? current : null;
   // A detail covers its originating list without unmounting it. Keeping the
   // native viewport and virtualized window also preserves filters and exact
   // scroll position; rebuilding a deep list clamps to its first batch.
-  const parentListKey = nav.stack.findLast((key) => isGroupKey(key) || isHazardKey(key));
+  const parentListKey = stack.findLast(
+    (key): key is GroupKey | HazardKey =>
+      typeof key === 'string' && (isGroupKey(key) || isHazardKey(key)),
+  );
   const keptGroup =
     parentListKey && isGroupKey(parentListKey)
       ? catalog.find((group) => group.key === parentListKey)
@@ -441,7 +428,6 @@ export const MenuSheet = memo(function MenuSheet({
   // Declared before the return, where React Compiler can read it: hoisted from
   // after it, the whole menu silently skipped the compiler.
   function renderPage() {
-    const current = nav.current;
     if (current === 'home screen widget')
       return <WidgetSetup done={() => sheetRef.current?.dismiss()} />;
     if (current === 'world hazards') {
@@ -646,16 +632,16 @@ export const MenuSheet = memo(function MenuSheet({
       onDismiss={handleDismiss}
       // Android's back pops a page before it closes the menu, as the
       // country sheet's ranking does. It closed the whole menu from any page.
-      onBackPress={nav.depth > 0 ? navPop : undefined}
+      onBackPress={depth > 0 ? navPop : undefined}
       // The search page's field brings the keyboard up.
       avoidKeyboard
       // One height for every page, so only the page moves between them.
       fill
     >
-      <SheetPager pageKey={nav.current ?? 'root'} move={nav.move} drag={backDrag}>
+      <SheetPager pageKey={currentKey ?? 'root'} move={move} drag={backDrag}>
         {/* Back reveals the same menu, including its scroll position. Rebuilding
             these rows also rebuilt every press animation on each return. */}
-        <RetainedListPage hidden={nav.current !== null}>
+        <RetainedListPage hidden={current !== null}>
           <LayoutAnimationConfig skipEntering>
             <SheetScrollView bottomInset={bottomInset} style={styles.listPage}>
               <MenuRootPage
@@ -667,7 +653,7 @@ export const MenuSheet = memo(function MenuSheet({
             </SheetScrollView>
           </LayoutAnimationConfig>
         </RetainedListPage>
-        {nav.current === null ? null : nav.current === 'search' ? (
+        {current === null ? null : current === 'search' ? (
           <SheetSearchPage
             grouped={grouped}
             bottomInset={bottomInset}
@@ -677,7 +663,7 @@ export const MenuSheet = memo(function MenuSheet({
             backGesture={swipeBack}
             onSelectArticle={onSelectArticle}
           />
-        ) : nav.current === 'saved' ? (
+        ) : current === 'saved' ? (
           <GestureDetector gesture={swipeBack}>
             <View style={styles.listPage}>
               <SheetBookmarksPage bottomInset={bottomInset} onSelectArticle={onSelectArticle} />
@@ -715,7 +701,7 @@ export const MenuSheet = memo(function MenuSheet({
               {currentDetail ? (
                 // The page arrives as one (`SheetPager`): a body's own
                 // staggered entrance is its sheet's, not a page's.
-                <LayoutAnimationConfig skipEntering key={nav.current}>
+                <LayoutAnimationConfig skipEntering key={currentKey}>
                   <MenuDetailPage
                     detail={currentDetail}
                     bottomInset={bottomInset}
@@ -737,7 +723,7 @@ export const MenuSheet = memo(function MenuSheet({
                 carried the menu's offset into rankings, settings and prose.
                 What mounts with the page skips its entrance; what mounts
                 later (a story restored to saved) keeps it. */}
-            <LayoutAnimationConfig skipEntering key={nav.current ?? 'root'}>
+            <LayoutAnimationConfig skipEntering key={currentKey ?? 'root'}>
               <SheetScrollView bottomInset={bottomInset} style={styles.listPage}>
                 {renderPage()}
               </SheetScrollView>

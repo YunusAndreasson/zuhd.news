@@ -63,6 +63,25 @@ describe('conflict chooser descriptions', () => {
     expect(rows.get('a')).not.toBe(rows.get('b'));
   });
 
+  it('numbers interleaved reports within their own groups when the menu hides dates', () => {
+    const rows = conflictChooserDetails(
+      ['A', 'B', 'A', 'C', 'B'].map((actor1, i) => ({
+        ...baseEvent,
+        location: 'Here',
+        id: String(i),
+        actor1,
+      })),
+      { date: false },
+    );
+    expect([...rows.values()]).toEqual([
+      'Here · A · report 1 of 2',
+      'Here · B · report 1 of 2',
+      'Here · A · report 2 of 2',
+      'Here · C',
+      'Here · B · report 2 of 2',
+    ]);
+  });
+
   it('distinguishes same-place reports by actors, then report position if necessary', () => {
     const rows = conflictChooserDetails([
       { ...baseEvent, id: 'a' },

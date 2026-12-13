@@ -182,6 +182,33 @@ describe('relatedForTags', () => {
     expect(out.map((r) => r.slug)).toEqual(['strait']);
   });
 
+  it('counts each tag once per article and breaks ties in feed order', () => {
+    const articles = [
+      article('first', ['Oil']),
+      article('second', ['Gulf', 'Gulf of Aden', 'Gulf-stream']),
+      article('third', ['Oil and Gulf']),
+    ];
+    expect(relatedForTags(articles, ['gulf', 'oil']).map((r) => r.slug)).toEqual([
+      'third',
+      'first',
+      'second',
+    ]);
+    expect(relatedForTags(articles, ['gulf', 'gulf', 'oil'], 2).map((r) => r.slug)).toEqual([
+      'third',
+      'second',
+    ]);
+  });
+
+  it('matches exact punctuation and phrases inside a single concept on repeated lookups', () => {
+    const articles = [
+      article('split', ['Red', 'Sea']),
+      article('together', ['Red Sea shipping', 'Red Sea port', 'G-20']),
+    ];
+    for (const tag of ['red se', 'G-20', 'RED SE']) {
+      expect(relatedForTags(articles, [tag]).map((r) => r.slug)).toEqual(['together']);
+    }
+  });
+
   it('ignores tags too short to mean anything', () => {
     expect(relatedForTags([article('a', ['US'])], ['us'])).toEqual([]);
   });

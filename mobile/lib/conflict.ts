@@ -66,23 +66,35 @@ export function conflictChooserDetails(
     [date ? e.eventDate : '', e.location || e.admin1, displayCountryName(e.country) ?? e.country]
       .filter(Boolean)
       .join(' · ');
+  // Only repeated places need actors. Count again after adding them so
+  // report numbers stay local to each group, even for interleaved rows.
+  function frequencies(labels: string[]) {
+    const counts = new Map<string, number>();
+    for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+    return counts;
+  }
   const labels = events.map(base);
+  const places = frequencies(labels);
   const details = events.map((e, i) => {
-    if (labels.filter((label) => label === labels[i]).length < 2) return labels[i] ?? '';
-    return [labels[i], [e.actor1, e.actor2].filter(Boolean).join(' / ')]
-      .filter(Boolean)
-      .join(' · ');
+    const label = labels[i] ?? '';
+    if (places.get(label) === 1) return label;
+    return [label, [e.actor1, e.actor2].filter(Boolean).join(' / ')].filter(Boolean).join(' · ');
   });
-  return new Map(
-    events.map((e, i) => {
-      const label = details[i] ?? '';
-      const peers = details.flatMap((value, index) => (value === label ? [index] : []));
-      return [
-        e.id,
-        peers.length > 1 ? `${label} · report ${peers.indexOf(i) + 1} of ${peers.length}` : label,
-      ];
-    }),
-  );
+  const totals = frequencies(details);
+  const seen = new Map<string, number>();
+  const result = new Map<string, string>();
+  events.forEach((event, i) => {
+    const label = details[i] ?? '';
+    const total = totals.get(label) ?? 1;
+    if (total === 1) {
+      result.set(event.id, label);
+      return;
+    }
+    const number = (seen.get(label) ?? 0) + 1;
+    seen.set(label, number);
+    result.set(event.id, `${label} · report ${number} of ${total}`);
+  });
+  return result;
 }
 
 /** All-caps event-family label that anchors the sheet before the focal

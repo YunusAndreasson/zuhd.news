@@ -23,6 +23,11 @@ describe('plainText', () => {
 });
 
 describe('fold', () => {
+  it('keeps plain text intact and folds decomposed accents and curly quotes', () => {
+    expect(fold(plainText("BREAKING: Oil's $72.10"))).toBe("breaking: oil's $72.10");
+    expect(fold('“CAFE\u0301”')).toBe('"cafe"');
+  });
+
   it('is what a keyboard types: no accents, straight quotes, lowercase', () => {
     expect(fold('São Paulo’s Türkiye')).toBe("sao paulo's turkiye");
   });

@@ -479,46 +479,46 @@ export function nisab(goldPerOunce: number, silverPerOunce: number): Nisab | nul
 // The tie to the news
 // ---------------------------------------------------------------------------
 
-/** A concept as a tag is matched against it: lowercased, and its words. */
-interface ConceptKey {
-  lower: string;
-  words: ReadonlySet<string>;
-}
-
-/**
- * Each article's concepts as `ConceptKey`s, once per river. Every card asks
- * `relatedForTags` about the same articles — some thirty-five builders on each
- * river, forty more when the menu's catalog builds — and each concept was
- * lowercased and split again for every tag of every card.
- */
-const conceptKeys = new WeakMap<readonly Article[], readonly (readonly ConceptKey[])[]>();
-
-function conceptKeysOf(articles: readonly Article[]): readonly (readonly ConceptKey[])[] {
-  let keys = conceptKeys.get(articles);
-  if (!keys) {
-    keys = articles.map((article) =>
-      article.concepts.map((concept) => {
-        const lower = concept.toLowerCase();
-        return { lower, words: new Set(lower.split(/[^a-z0-9]+/)) };
-      }),
-    );
-    conceptKeys.set(articles, keys);
-  }
-  return keys;
-}
-
-/** Article concepts are proper nouns ("Strait of Hormuz"); indicator topic
- *  tags are lowercase keywords ("hormuz"). Match a tag against whole words of
- *  a concept, and against the whole concept for multi-word tags. */
-function conceptMatchesTag(concept: ConceptKey, tag: string): boolean {
-  if (concept.lower === tag) return true;
-  if (tag.includes(' ')) return concept.lower.includes(tag);
-  return concept.words.has(tag);
-}
-
 /** Shortest tag worth matching. Two-letter tags are ISO codes and one-letter
  *  tags do not exist; three is where a keyword starts carrying meaning. */
 const MIN_TAG_LENGTH = 3;
+
+// The cards share one river. Index words once instead of scanning every
+// article for every tag. An article scores only once per tag, even when
+// several concepts contain that word.
+function indexConcepts(articles: readonly Article[]) {
+  const words = new Map<string, number[]>();
+  const phrases: { text: string; order: number }[] = [];
+  function add(word: string, order: number) {
+    if (word.length < MIN_TAG_LENGTH) return;
+    const matches = words.get(word);
+    if (!matches) words.set(word, [order]);
+    else if (matches[matches.length - 1] !== order) matches.push(order);
+  }
+  articles.forEach((article, order) => {
+    for (const concept of article.concepts) {
+      const text = concept.toLowerCase();
+      if (text.includes(' ')) phrases.push({ text, order });
+      else add(text, order); // Exact names can include punctuation or accents.
+      for (const word of text.split(/[^a-z0-9]+/)) add(word, order);
+    }
+  });
+
+  // Multi-word tags match a substring of a single concept, including
+  // partial words. Resolve those lazily and share the answer across cards.
+  return (tag: string) => {
+    const known = words.get(tag);
+    if (known || !tag.includes(' ')) return known;
+    const matches: number[] = [];
+    for (const { text, order } of phrases) {
+      if (matches[matches.length - 1] !== order && text.includes(tag)) matches.push(order);
+    }
+    words.set(tag, matches);
+    return matches;
+  };
+}
+
+const conceptIndex = new WeakMap<readonly Article[], ReturnType<typeof indexConcepts>>();
 
 /**
  * Which of today's stories should affect this reading's rank. These ties are
@@ -533,28 +533,22 @@ export function relatedForTags(
   if (!tags || tags.length === 0) return [];
   const usable = tags.map((t) => t.toLowerCase()).filter((t) => t.length >= MIN_TAG_LENGTH);
   if (usable.length === 0) return [];
-  // Score, don't just filter. One concept brushing one tag is how a fertility
-  // story ends up under a prediction market about an invasion, purely because
-  // both mention Iran. Ranking by how many distinct tags an article touches
-  // puts the story that is actually about the subject first, and the weak
-  // matches fall off the end of `max`.
-  const keys = conceptKeysOf(articles);
-  const scored = articles
-    .map((article, order) => {
-      const concepts = keys[order] ?? [];
-      let score = 0;
-      for (const tag of usable) {
-        if (concepts.some((concept) => conceptMatchesTag(concept, tag))) score += 1;
-      }
-      return { article, score, order };
-    })
-    .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score || a.order - b.order)
-    .slice(0, max);
-
-  return scored.map(({ article }) => ({
-    slug: article.slug,
-    title: article.title,
-    date: article.date,
-  }));
+  let lookup = conceptIndex.get(articles);
+  if (!lookup) {
+    lookup = indexConcepts(articles);
+    conceptIndex.set(articles, lookup);
+  }
+  const scores = new Map<number, number>();
+  for (const tag of usable) {
+    const matches = lookup(tag);
+    if (!matches) continue;
+    for (const order of matches) scores.set(order, (scores.get(order) ?? 0) + 1);
+  }
+  return [...scores]
+    .sort(([a, scoreA], [b, scoreB]) => scoreB - scoreA || a - b)
+    .slice(0, max)
+    .flatMap(([order]) => {
+      const article = articles[order];
+      return article ? [{ slug: article.slug, title: article.title, date: article.date }] : [];
+    });
 }

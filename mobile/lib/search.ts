@@ -26,6 +26,8 @@
 
 /** Lowercase, accents off, quotes straightened: what a keyboard types. */
 export function fold(text: string): string {
+  // ASCII already has straight quotes and nothing to decompose.
+  if (!/[\u0080-\uFFFF]/.test(text)) return text.toLowerCase();
   return text
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -36,6 +38,7 @@ export function fold(text: string): string {
 
 /** A sentence as it is read: link targets and emphasis marks removed. */
 export function plainText(markdown: string): string {
+  if (!markdown.includes('[') && !markdown.includes('*')) return markdown;
   return markdown.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*{1,3}([^*]+)\*{1,3}/g, '$1');
 }
 

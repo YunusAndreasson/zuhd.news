@@ -9,11 +9,12 @@ export interface SheetMove {
 
 /**
  * Stack-based navigation for multi-page bottom sheets. Each page is an
- * opaque string key — the consuming component renders the matching content.
+ * opaque key or page object owned by the consuming component.
  *
- * `reset()` is called on sheet dismiss so the next open starts at the root.
+ * The owner decides when to reset. A sheet can keep its active path
+ * across dismissals and still release each page on Back.
  */
-export interface SheetNavigation<T extends string> {
+export interface SheetNavigation<T extends string | object> {
   /** Top of stack — `null` means root (no page pushed). */
   current: T | null;
   /** Full navigation stack, root-first. */
@@ -27,7 +28,7 @@ export interface SheetNavigation<T extends string> {
   move: SheetMove;
 }
 
-interface State<T extends string> {
+interface State<T extends string | object> {
   stack: T[];
   move: SheetMove;
 }
@@ -36,7 +37,7 @@ const AT_REST: SheetMove = { direction: 0 };
 // Match a rapid press burst even after the parent page has drawn its own Back.
 const BACK_PRESS_BURST_MS = 350;
 
-export function useSheetNavigation<T extends string>(): SheetNavigation<T> {
+export function useSheetNavigation<T extends string | object>(): SheetNavigation<T> {
   const [{ stack, move }, setState] = useState<State<T>>({ stack: [], move: AT_REST });
   const backUntil = useRef(-Infinity);
   const push = useCallback(
