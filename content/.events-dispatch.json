@@ -2,14 +2,15 @@
   "items": {
     "g20-2026-miami": {
       "standingFingerprint": "041eb1ecc79e970b",
-      "recentFingerprint": "37979c9f6a267085",
+      "recentFingerprint": "b85f38d4b60d88b0",
       "prompt": "cc42a1f1",
       "standing": "The annual meeting of leaders of the world's largest economies, hosted by the member holding the rotating presidency. Its members produce about 85% of global output, and its communiqué sets shared lines on trade and debt.",
-      "recent": "The US presidency has narrowed the table. From Africa, only Nigeria and Kenya received Trump's invitations, and Tinubu has accepted. Leaders gather in Florida as Trump extends a trade truce with Xi and North Korea test-fires more ballistic missiles.",
+      "recent": "The host is shrinking the table: only Nigeria and Kenya from Africa got Trump's invitations to Florida, and days earlier Vance told CEOs the 'era of globalism is over'. Ukraine hangs over it as well, since Trump has pressed Zelensky to take peace talks to Moscow. Trump and Xi are set to dine after the G20 while their trade truce is extended.",
       "citations": [
-        "2026-12-08-tinubu-g20-florida-trump-invite-south-africa-excluded"
+        "2026-12-08-tinubu-g20-florida-trump-invite-south-africa-excluded",
+        "2026-12-12-trump-zelensky-moscow-talks-g20-pressure"
       ],
-      "generatedAt": "2026-12-12T05:24:39.356Z"
+      "generatedAt": "2026-12-13T05:22:56.255Z"
     },
     "ecb-2026-12": {
       "standingFingerprint": "644eb225dab9953a",
@@ -58,14 +59,32 @@
     },
     "fred-us-retail-sales-2026-12-16": {
       "standingFingerprint": "88dc24dc4edbc81f",
-      "recentFingerprint": "a973988cc7fa897f",
+      "recentFingerprint": "6bed32c5dc32f64b",
       "prompt": "cc42a1f1",
       "standing": "The Census Bureau's monthly advance estimate of what Americans spent at stores, online sellers and restaurants. Consumer spending drives most of the US economy, so bond yields and rate expectations move on it.",
-      "recent": "The Census Bureau reports a month that takes in the opening of the holiday shopping season, the stretch retailers lean on most for the year. The figure settles how strongly households kept spending into the year's end, the clearest single read on consumer demand before the next quarter's growth numbers.",
+      "recent": "This release settles whether US household spending held up or slipped in the latest month, the first hard read on consumer demand since the previous report.",
       "citations": [],
-      "generatedAt": "2026-12-09T05:25:45.683Z"
+      "generatedAt": "2026-12-13T05:22:52.615Z"
+    },
+    "fred-us-gdp-2026-12-23": {
+      "standingFingerprint": "f941ab836edf2e53",
+      "recentFingerprint": "a2b74ef9f0b2c7dc",
+      "prompt": "cc42a1f1",
+      "standing": "The Bureau of Economic Analysis's measure of everything the US economy produces. It is published quarterly and revised twice after each first estimate, and it sets the baseline the Fed, bond markets and budget forecasters work from.",
+      "recent": "This release follows a November jobs report in which the US economy lost 6,000 jobs, far short of expectations, and it lands after the Fed's December rate call. It shows whether output kept growing while hiring stalled, which is the gap that decides how much slack the economy is really carrying.",
+      "citations": [],
+      "generatedAt": "2026-12-13T05:22:53.927Z"
+    },
+    "fred-us-pce-2026-12-23": {
+      "standingFingerprint": "f7794ed88caf73b9",
+      "recentFingerprint": "275ad74eca4ebf58",
+      "prompt": "cc42a1f1",
+      "standing": "The Bureau of Economic Analysis's monthly report on what Americans earn and spend, carrying the PCE price index, the inflation gauge the Fed targets. It feeds straight into rate expectations, Treasury yields and the dollar.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-13T05:23:03.624Z"
     }
   },
-  "generatedAt": "2026-12-12T05:24:45.762Z",
+  "generatedAt": "2026-12-13T05:23:03.625Z",
   "windowDays": 14
 }
