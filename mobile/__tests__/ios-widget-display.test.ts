@@ -9,7 +9,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));
 function render(source: unknown, props: object, env: object) {
   const jsx = (type: string, attributes: object) => ({ type, ...attributes });
   const modifiers =
-    'font lineLimit cornerRadius foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius colorInvert'.split(
+    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius colorInvert'.split(
       ' ',
     );
   const globals = {
@@ -81,3 +81,51 @@ it('reserves the native play button for a playable edition and retains the title
     'orbit.jpg',
   );
 });
+
+describe.each(['accessoryInline', 'accessoryCircular', 'accessoryRectangular'])(
+  '%s briefing',
+  (widgetFamily) => {
+    const env = { widgetFamily, widgetRenderingMode: 'vibrant' };
+    const url = `zuhd-news:///widget/briefing/2026-12-13/${'a'.repeat(64)}`;
+    const props = {
+      ...briefing,
+      shortDate: '13 Dec',
+      url,
+      publicLabel: 'Daily briefing. Open and play.',
+      privateLabel: 'Listened',
+    };
+    it('identifies news audio and opens the exact edition without exposing listening state', () => {
+      const result = render(DailyBriefing, props, env);
+      expect(result).toContain(url);
+      expect(result.match(/widgetURL/g)).toHaveLength(1);
+      expect(result).toContain('Open and play.');
+      expect(result).not.toMatch(/Listened|Audio saved|chart.png/);
+      if (widgetFamily === 'accessoryCircular') {
+        expect(result).toContain('play.circle.fill');
+        expect(result).toContain('News');
+      } else {
+        expect(result).toContain('Play news briefing');
+        expect(result).toContain('13 Dec · 6 min');
+      }
+    });
+    it('never offers playback for an unavailable edition, loading state or example', () => {
+      const pending = render(
+        DailyBriefing,
+        {
+          ...props,
+          playable: false,
+          publicAction: 'Audio pending',
+          publicLabel: 'Open saved edition.',
+          url: url.replace('/briefing/', '/edition/'),
+        },
+        env,
+      );
+      expect(pending).toContain('/widget/edition/');
+      expect(pending).toContain(widgetFamily === 'accessoryCircular' ? 'clock' : 'Audio pending');
+      const example = render(DailyBriefing, { example: true, playable: true }, env);
+      expect(example).not.toContain('widgetURL');
+      for (const result of [pending, example, render(DailyBriefing, { loading: true }, env)])
+        expect(result).not.toMatch(/play.circle.fill|Play news briefing/);
+    });
+  },
+);

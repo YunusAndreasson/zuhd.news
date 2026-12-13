@@ -2,6 +2,7 @@ import { HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityElement,
   accessibilityLabel,
+  allowsTightening,
   aspectRatio,
   background,
   clipped,
@@ -12,6 +13,7 @@ import {
   frame,
   layoutPriority,
   lineLimit,
+  minimumScaleFactor,
   padding,
   privacySensitive,
   resizable,
@@ -79,45 +81,62 @@ function DailyBriefing(
       {s}
     </Text>
   );
-  if (family === 'accessoryInline')
-    return (
-      <Text modifiers={modifiers}>
-        {[name, props.shortDate, props.minutes].filter(Boolean).join(' · ')}
-      </Text>
-    );
-  if (family === 'accessoryCircular')
-    return (
-      <VStack spacing={0} modifiers={modifiers}>
-        {props.minutes ? (
-          <Text modifiers={[font({ size: 19, weight: 'semibold' })]}>{props.minutes}</Text>
-        ) : (
-          <Image systemName="headphones" size={18} />
-        )}
-        {props.example ? <Text modifiers={[font({ size: 10 })]}>Example</Text> : null}
-        <Text modifiers={[font({ size: 11 })]}>
-          {props.shortDate ??
-            (props.loading
-              ? arabic
-                ? 'جارٍ التحميل'
-                : 'Checking'
-              : arabic
-                ? 'الموجز'
-                : 'Briefing')}
+  if (
+    family === 'accessoryInline' ||
+    family === 'accessoryCircular' ||
+    family === 'accessoryRectangular'
+  ) {
+    // The title and duration are public. Never expose listening or download history here.
+    const play =
+      props.playable && props.url?.startsWith('zuhd-news:///widget/briefing/') && !props.example;
+    const heading = play
+      ? arabic
+        ? 'شغّل موجز الأخبار'
+        : 'Play news briefing'
+      : arabic
+        ? 'موجز الأخبار'
+        : 'News briefing';
+    const day = props.shortDate ?? date;
+    const detail = props.example
+      ? 'Example'
+      : !date
+        ? title
+        : play
+          ? [day, props.minutes].filter(Boolean).join(' · ')
+          : publicAction === 'Audio pending' || publicAction === 'Audio unavailable'
+            ? publicAction
+            : [publicAction, day].filter(Boolean).join(' · ');
+    const symbol = play
+      ? 'play.circle.fill'
+      : props.loading || publicAction === 'Audio pending'
+        ? 'clock'
+        : 'newspaper';
+    const fit = [lineLimit(1), allowsTightening(true), minimumScaleFactor(0.82)];
+    if (family === 'accessoryInline')
+      return (
+        <Text modifiers={[...modifiers, ...fit]}>
+          {[heading, detail].filter(Boolean).join(' · ')}
         </Text>
-      </VStack>
-    );
-  if (family === 'accessoryRectangular')
+      );
+    if (family === 'accessoryCircular')
+      return (
+        <VStack spacing={1} modifiers={modifiers}>
+          <Image systemName={symbol} size={22} />
+          <Text modifiers={[font({ size: 11, weight: 'semibold' }), ...fit]}>
+            {props.example ? 'Example' : arabic ? 'أخبار' : 'News'}
+          </Text>
+        </VStack>
+      );
     return (
-      <VStack alignment="leading" spacing={2} modifiers={modifiers}>
+      <VStack alignment="leading" spacing={3} modifiers={modifiers}>
         <HStack spacing={4}>
-          <Image systemName="headphones" size={13} />
-          <Text>{name}</Text>
+          <Image systemName={symbol} size={15} />
+          <Text modifiers={[font({ size: 15, weight: 'semibold' }), ...fit]}>{heading}</Text>
         </HStack>
-        <Text modifiers={[font({ size: 19, weight: 'semibold' })]}>
-          {[props.shortDate, props.minutes].filter(Boolean).join(' · ') || title}
-        </Text>
+        <Text modifiers={[font({ size: 14 }), ...fit]}>{detail}</Text>
       </VStack>
     );
+  }
   if (!date)
     return (
       <VStack
