@@ -207,8 +207,16 @@ function update(change: (s: State) => void) {
     const after = JSON.stringify(s);
     if (after !== before) storage().setItemSync(STORE, after);
     widgetEditionChanges.emit();
-    await render(s, token);
-    await renderNews(s, token);
+    // Independent native surfaces. An unavailable extension or slow chart
+    // must not delay the other widget or invalidate its successful write.
+    await Promise.all([
+      render(s, token).catch(() => {
+        lastWrite = '';
+      }),
+      renderNews(s, token).catch(() => {
+        lastNewsWrite = '';
+      }),
+    ]);
   }).catch(() => {
     lastWrite = '';
     lastNewsWrite = '';

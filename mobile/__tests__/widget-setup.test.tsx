@@ -38,6 +38,7 @@ it('shows the iPhone guide and checks actual placement on leaving setup', () => 
   const view = render(<WidgetSetup done={done} />);
   fireEvent.click(screen.getByText('Setup instructions'));
   expect(screen.getByText('Add to your Home Screen')).toBeTruthy();
+  expect(screen.getByText('Add to your Lock Screen')).toBeTruthy();
   expect(pinWidget).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('Done'));
   expect(done).toHaveBeenCalledTimes(1);

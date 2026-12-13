@@ -126,10 +126,39 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
   const statusHeight = (small || env.editWidgetId) && status ? meta : 0;
   const body = Math.max(1, h - header - 2 * d.space.sm - statusHeight);
   const bonus = small ? 0 : large ? 30 : 12;
+  // Reserve space for a complete sentence before allocating secondary rows.
+  // Conservative word wrapping leaves room for the launcher's font fallback.
+  const inner = w - 2 * inset;
+  const summary = stories[0]?.summary;
+  const chars = Math.floor(inner / (d.size.headline * scale * 0.59));
+  let used = 0;
+  let summaryLines = 1;
+  for (const word of (summary ?? '').split(' ')) {
+    if (word.length > chars) {
+      summaryLines = Infinity;
+      break;
+    }
+    if (used && used + 1 + word.length > chars) {
+      summaryLines++;
+      used = 0;
+    }
+    used += word.length + (used ? 1 : 0);
+  }
+  const summaryHeight = Math.ceil(summaryLines * 21 * scale) + meta + d.space.sm;
+  const showSummary =
+    !!summary &&
+    summaryLines <= (small ? 6 : 4) &&
+    summaryHeight <= body &&
+    scale <= 1.4 &&
+    !/\p{Script=Arabic}/u.test(summary);
   const capacity = Math.floor((body - bonus) / Math.ceil(41 * scale));
-  const count = small ? 1 : Math.max(1, Math.min(stories.length, large ? 6 : 3, capacity));
-  const row = Math.floor((body - bonus) / count);
-  const lead = row + bonus;
+  const slots = showSummary
+    ? 1 + Math.floor((body - summaryHeight) / Math.ceil(52 * scale))
+    : capacity;
+  const count = small ? 1 : Math.max(1, Math.min(stories.length, large ? 6 : 3, slots));
+  const lead =
+    count === 1 ? body : showSummary ? summaryHeight : Math.floor((body - bonus) / count) + bonus;
+  const row = count === 1 ? lead : Math.floor((body - lead) / (count - 1));
   const splitMetadata = small && scale > 1.4;
   const metadataHeight = splitMetadata ? 2 * meta : meta;
   const compactHeadline = scale <= 1.4 ? d.size.compactLead : d.size.lead;
@@ -144,7 +173,7 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
     small && config.images !== false && stories[0]?.image && scale <= 1.4
       ? Math.min(Math.round((w - 2 * inset) * 0.3), mapRoom, mapBudget - Math.ceil(3 * compactLine))
       : 0;
-  const compactMap = compactMapHeight >= d.space.lg ? compactMapHeight : 0;
+  const compactMap = !showSummary && compactMapHeight >= d.space.lg ? compactMapHeight : 0;
   const hasMetadata = (height: number, size: number, title: string) =>
     height >=
     metadataHeight + Math.ceil(Math.max((d.size.lead + 6) * scale, headlineLine(size, title)));
@@ -170,7 +199,9 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
       small,
       large,
       inset,
-      inner: w - 2 * inset,
+      inner,
+      showSummary,
+      summaryLines,
       header,
       statusHeight,
       count,

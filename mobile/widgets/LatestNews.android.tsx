@@ -52,6 +52,15 @@ function LatestNews(
     available: number,
     strong: boolean,
   ) => {
+    if (story === stories[0] && android.showSummary && story.summary) {
+      return (
+        <>
+          {txt(story.summary, d.size.headline, android.summaryLines, 'title', true)}
+          <Spacer modifiers={[height(d.space.xxs)]} />
+          {txt(story.metadata, d.size.meta, 1, 'accent')}
+        </>
+      );
+    }
     const showMeta = android.hasMetadata(available, size, story.title);
     return (
       <>
@@ -156,7 +165,10 @@ function LatestNews(
           modifiers={[
             fillMaxWidth(),
             height(lead),
-            link(compact.url, `${compact.title}, ${compact.metadata}`),
+            link(
+              compact.url,
+              `${android.showSummary ? compact.summary : compact.title}, ${compact.metadata}`,
+            ),
           ]}
         >
           <Column modifiers={[width(inner)]}>
@@ -182,7 +194,7 @@ function LatestNews(
       {(!small ? stories.slice(0, count) : []).map((story, index) => {
         const first = index === 0;
         const available = first ? lead : row;
-        const showMap = first && m.maps && !!story.image && scale < 1.5;
+        const showMap = first && !android.showSummary && m.maps && !!story.image && scale < 1.5;
         const mapWidth = Math.round(inner * (large ? 0.35 : 0.24));
         return (
           <Column key={story.url}>
@@ -192,7 +204,10 @@ function LatestNews(
               modifiers={[
                 fillMaxWidth(),
                 height(available - (index ? 1 : 0)),
-                link(story.url, `${story.title}, ${story.metadata}`),
+                link(
+                  story.url,
+                  `${first && android.showSummary ? story.summary : story.title}, ${story.metadata}`,
+                ),
               ]}
             >
               <Column modifiers={[width(showMap ? inner - mapWidth - d.space.sm : inner)]}>

@@ -27,7 +27,7 @@ it('shows one dark splash, whatever the phone’s own appearance', () => {
   expect(splash).toBeDefined();
   expect(splash).not.toHaveProperty('dark');
   expect(String(splash?.backgroundColor).toLowerCase()).toBe(DARK_COLORS.bg.toLowerCase());
-  expect(splash?.image).toBe('./assets/splash-icon.png');
+  expect(splash).not.toHaveProperty('image');
 });
 
 it('puts the dark ground behind the splash and white icons over it', () => {

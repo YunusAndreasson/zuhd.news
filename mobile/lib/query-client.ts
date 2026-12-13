@@ -200,7 +200,7 @@ export function getLaunchQueryClient(): QueryClient {
       markLaunch('heat-seeded');
     }
   } catch {
-    // Missing or damaged cache: normal query restore/fetch and splash grace.
+    // Missing or damaged cache: normal query restore/fetch and first-story selection.
   } finally {
     markLaunch('heat-read-end');
   }

@@ -202,6 +202,11 @@ it('keeps media controls cleared across rewind events until the next play', asyn
   });
   await status({ playing: true });
   expect(mockPlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
+  expect(mockPlayer.setActiveForLockScreen).toHaveBeenCalledWith(
+    true,
+    expect.objectContaining({ title: 'Daily Briefing · 27 Sept', artist: 'zuhd.news' }),
+    { showSeekForward: true, showSeekBackward: true },
+  );
 });
 
 it('keeps a finished briefing at zero when the app backgrounds or unmounts during rewind', async () => {

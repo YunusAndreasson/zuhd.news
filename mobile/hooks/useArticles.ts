@@ -290,7 +290,7 @@ export function useArticles(
   }, []);
 
   const categories = query.data?.categories;
-  // Give the initial feed the splash's short paint window. Once the first
+  // Give the live feed a short head start over the bundled story. Once the first
   // card is visible, a late network reply can add neighbours but cannot replace it.
   const [graceEnded, setGraceEnded] = useState(false);
   const waiting =

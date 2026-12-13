@@ -25,7 +25,7 @@ export function useStoryOpener(
     if (active) void queryClient.cancelQueries({ queryKey: storyKey(active.slug), exact: true });
   }, []);
   useEffect(() => cancel, [cancel]);
-  return useCallback(
+  const open = useCallback(
     async (slug: string) => {
       if (request.current?.slug === slug) return;
       cancel();
@@ -78,4 +78,5 @@ export function useStoryOpener(
     },
     [cancel, groupedRef, onOpen, onError],
   );
+  return { open, cancel };
 }

@@ -1,3 +1,5 @@
+jest.mock('../lib/widget-store', () => ({ syncWidget: jest.fn() }));
+import { syncWidget } from '../lib/widget-store';
 jest.mock('../lib/fresh-store', () => ({ noteFeed: jest.fn() }));
 jest.mock('../lib/feed-source', () => ({
   downloadFeed: jest.fn(),
@@ -217,9 +219,11 @@ it('an expired partial transfer cannot advance the feed file past its layers', a
   );
   jest.mocked(saveFeed).mockClear();
   const expiry = new AbortController();
+  jest.mocked(syncWidget).mockClear();
   const pending = fetchArrival(new QueryClient(), 'partial', expiry.signal);
   await Promise.resolve();
   expect(saveFeed).not.toHaveBeenCalled();
+  expect(syncWidget).toHaveBeenCalledWith(feed('partial', []));
   expiry.abort();
   finish();
   await expect(pending).rejects.toThrow('cancelled');

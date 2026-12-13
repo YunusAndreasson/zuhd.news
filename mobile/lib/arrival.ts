@@ -7,6 +7,7 @@ import { downloadFeed, fetchFeed, saveFeed } from './feed-source';
 import { fetchJson } from './fetchJson';
 import { type FeedStory, noteFeed } from './fresh-store';
 import { isMetaResponse } from './validate';
+import { syncWidget } from './widget-store';
 
 /**
  * A new build reaching the app — on a return, a pull, or in the background —
@@ -95,17 +96,25 @@ export function fetchArrival(
   }
   const controller = new AbortController();
   const startedIn = generation;
-  async function downloadBuild(): Promise<Arrival> {
-    const [feed, snapshots] = await Promise.all([
-      downloadFeed({ cache: 'no-store', signal: controller.signal }),
-      fetchAllSnapshots((key) => queryClient.getQueryData(key), false, controller.signal),
-    ]);
+  async function downloadVerifiedFeed() {
+    const feed = await downloadFeed({ cache: 'no-store', signal: controller.signal });
     if (controller.signal.aborted) throw new Error('Arrival cancelled');
     // A meta response can reach the edge before its feed. An older copy
     // cannot settle a dated notification or revoke a widget's recording.
     if (build && Date.parse(feed.generated) < Date.parse(build)) {
       throw new Error('Feed has not reached the advertised build');
     }
+    if (background) await syncWidget(feed);
+    return feed;
+  }
+  async function downloadBuild(): Promise<Arrival> {
+    // Let the widgets finish even when the map layers take
+    // the rest of the background task's budget. UI publication stays atomic.
+    const [feed, snapshots] = await Promise.all([
+      downloadVerifiedFeed(),
+      fetchAllSnapshots((key) => queryClient.getQueryData(key), false, controller.signal),
+    ]);
+    if (controller.signal.aborted) throw new Error('Arrival cancelled');
     await saveFeed(feed);
     return { feed, snapshots, generation: startedIn };
   }

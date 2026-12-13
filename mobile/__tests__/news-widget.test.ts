@@ -197,3 +197,32 @@ it('reserves the taller Arabic fallback lines before adding a compact map', () =
   expect(android.hasMetadata(android.lead, android.compactHeadline, title)).toBe(true);
   expect(android.lines(android.lead, android.compactHeadline, true, title)).toBe(3);
 });
+
+it('uses a complete, plain opening fact only when it fits the selected widget', () => {
+  const opening = 'Berlin — [Germany](country:DE) eased **AI** rules for public services.';
+  const item = { ...article('news', now), sentences: [opening, 'Second sentence.'] };
+  const props = selectNewsWidget(feed({ tech: [item] }));
+  if (!props) throw new Error('Expected news');
+  const layout = (widthDp: number, heightDp: number, fontScale = 1) =>
+    renderNewsModel(
+      props,
+      { configuration: { section: 'tech' }, widthDp, heightDp, fontScale, timestamp: now },
+      newsWidgetDesign,
+    );
+  const roomy = layout(350, 160);
+  expect(roomy.stories[0]?.summary).toBe('Berlin — Germany eased AI rules for public services.');
+  expect(roomy.android.showSummary).toBe(true);
+  expect(layout(112, 110).android.showSummary).toBe(false);
+  expect(layout(350, 160, 2).android.showSummary).toBe(false);
+  expect(roomy.stories[0]?.url).toBe('zuhd-news:///a/news');
+});
+
+it.each(['news', 'x'.repeat(121), '<b>unsafe</b>', ''])(
+  'keeps the headline fallback for %s',
+  (opening) => {
+    const props = selectNewsWidget(
+      feed({ tech: [{ ...article('news', now), sentences: [opening] }] }),
+    );
+    expect(props?.stories?.latest?.[0]?.summary).toBeUndefined();
+  },
+);

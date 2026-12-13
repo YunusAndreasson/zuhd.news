@@ -79,7 +79,6 @@ import { useCompanies } from '../hooks/useCompanies';
 import { useConflictEvents } from '../hooks/useConflictEvents';
 import { useGdacsAlerts } from '../hooks/useGdacsAlerts';
 import { useHeatmap } from '../hooks/useHeatmap';
-import { useLaunchSplash } from '../hooks/useLaunchSplash';
 import { useLinkedStory } from '../hooks/useLinkedStory';
 import { useMapStories } from '../hooks/useMapStories';
 import { useMarketSignals } from '../hooks/useMarketSignals';
@@ -1754,7 +1753,11 @@ export default function HomeScreen() {
       hint: 'Opens the story',
     });
   }, []);
-  const resolveStory = useStoryOpener(groupedRef, openResolvedStory, reportStoryError);
+  const { open: resolveStory, cancel: cancelArchive } = useStoryOpener(
+    groupedRef,
+    openResolvedStory,
+    reportStoryError,
+  );
   const handleCardStoryPress = useCallback(
     (slug: string) => {
       // A notification/link takes precedence over this foreground session's
@@ -1863,22 +1866,30 @@ export default function HomeScreen() {
   // get back down to the globe closed zuhd instead.
   useHardwareBack({ enabled: sheetDetent === 'full', onBack: collapseSheet });
 
-  useLaunchSplash(loading, !!starter || heatmapReady);
-
   // The starter story can paint before SQLite has restored linked stories.
   const restoring = useIsRestoring();
-  usePendingNotification(loading || restoring, grouped, handleNotificationStory, {
-    verify: verifyNotificationFeed,
-    generated,
-    play: handleBriefingPush,
-    unavailable: handleBriefingUnavailable,
-  });
+  const cancelBriefingTap = usePendingNotification(
+    loading || restoring,
+    grouped,
+    handleNotificationStory,
+    {
+      verify: verifyNotificationFeed,
+      generated,
+      play: handleBriefingPush,
+      unavailable: handleBriefingUnavailable,
+    },
+  );
+  const cancelPendingOpen = useCallback(() => {
+    cancelBriefingTap();
+    cancelArchive();
+  }, [cancelBriefingTap, cancelArchive]);
   useEffect(() => {
     if (!widgetIntent) {
       consumedWidget.current = null;
       return;
     }
     if (consumedWidget.current === widgetIntent) return;
+    cancelPendingOpen();
     const route = widgetRoute(widgetIntent);
     const edition = route && widgetDetail(route.date, route.revision);
     if (loading) return;
@@ -1941,8 +1952,25 @@ export default function HomeScreen() {
           'top',
         );
     }
-  }, [widgetIntent, widgetPreview, firstLaunch, explored, loading, briefing, offline, openCard]);
-  useLinkedStory(loading || restoring, grouped, handleLinkedStory);
+  }, [
+    cancelPendingOpen,
+    widgetIntent,
+    widgetPreview,
+    firstLaunch,
+    explored,
+    loading,
+    briefing,
+    offline,
+    openCard,
+  ]);
+  const openLinkedStory = useCallback(
+    (slug: string) => {
+      cancelBriefingTap();
+      handleLinkedStory(slug);
+    },
+    [cancelBriefingTap, handleLinkedStory],
+  );
+  useLinkedStory(loading || restoring, grouped, openLinkedStory);
 
   const storyCount = storyRows.length;
   const frontIndex = Math.min(deckIndex, storyCount);
@@ -2412,7 +2440,10 @@ export default function HomeScreen() {
 
   return (
     <OfferContext value={offerContext}>
-      <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      <View
+        onTouchStart={cancelPendingOpen}
+        style={[styles.screen, { backgroundColor: colors.bg }]}
+      >
         {/* The one earth. Everything below is a layer over it — the open story
           too: the sheet rises over the globe, which slides up with it
           (`globeLiftStyle`) and is never redrawn for it. It used to

@@ -213,3 +213,31 @@ it.each([1, 1000])(
     expect(mockClearResponse).toHaveBeenCalledTimes(1);
   },
 );
+
+it.each(['interaction', 'deadline'])('never autoplays after a newer %s', async (reason) => {
+  jest.useFakeTimers();
+  try {
+    mockClearResponse.mockClear();
+    mockLastResponse = response({ kind: 'briefing', date: '2026-11-21' });
+    const tap = briefingTap(true);
+    let resolve!: (value: Awaited<ReturnType<typeof tap.verify>>) => void;
+    const pending = new Promise<Awaited<ReturnType<typeof tap.verify>>>((done) => {
+      resolve = done;
+    });
+    const hook = renderHook(() =>
+      usePendingNotification(false, emptyGrouped, jest.fn(), { ...tap, verify: () => pending }),
+    );
+    if (reason === 'interaction') act(() => hook.result.current());
+    act(() => {
+      jest.advanceTimersByTime(16000);
+    });
+    await act(async () => {
+      resolve(await tap.verify());
+    });
+    expect(tap.play).not.toHaveBeenCalled();
+    expect(tap.unavailable).toHaveBeenCalledTimes(reason === 'deadline' ? 1 : 0);
+    expect(mockClearResponse).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});

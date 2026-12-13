@@ -13,8 +13,9 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ANALYTICS_EVENTS } from '../constants/analytics';
 import { RUNTIME_FONTS } from '../constants/fonts';
 import { IS_ANDROID } from '../constants/platform';
-import { ANIMATION, DARK_COLORS, STALE_THRESHOLD } from '../constants/theme';
+import { DARK_COLORS, STALE_THRESHOLD } from '../constants/theme';
 import { useAppResume } from '../hooks/useAppResume';
+import { useLaunchSplash } from '../hooks/useLaunchSplash';
 import { ThemeProvider, useTheme } from '../hooks/useTheme';
 import { analytics } from '../lib/analytics';
 import { awayBucket, utcDay } from '../lib/analytics-buckets';
@@ -51,12 +52,10 @@ Notifications.setNotificationHandler({
   }),
 });
 
-SplashScreen.preventAutoHideAsync();
-SplashScreen.setOptions({ fade: true, duration: ANIMATION.normal });
+void SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ fade: false, duration: 0 });
 
-// Fallback: if fonts or the first article load stall, force-hide the splash
-// after 8s so the user sees *something* rather than a frozen launch screen.
-const SPLASH_FALLBACK_MS = 8000;
+const MAINTENANCE_TIMEOUT_MS = 8000;
 
 // Once per JS runtime, not per mount: Android can recreate the activity, and
 // so this layout, while the runtime lives on (`useTheme`'s `latestPrefs`).
@@ -76,6 +75,7 @@ function sendColdOpen(): boolean {
 }
 
 function ThemedShell() {
+  useLaunchSplash();
   const { colors, resolvedAppearance } = useTheme();
   return (
     <>
@@ -184,18 +184,13 @@ function RootLayout() {
         void clearLegacyScheduledNotifications();
         dropRetiredFound();
       },
-      { timeout: SPLASH_FALLBACK_MS },
+      { timeout: MAINTENANCE_TIMEOUT_MS },
     );
     // Unless the reader turned it off (`lib/measurement.ts`).
     startMeasurement();
     // Set up Android channels at startup so they exist before any push, even
     // if the user grants notification permission later via OS settings.
     void setupNotificationChannels().catch(() => {});
-    // Fallback: force-hide the splash if fonts/feed stall so the user sees
-    // something rather than a frozen launch screen. Cleared on unmount.
-    const splashFallback = setTimeout(() => {
-      SplashScreen.hide();
-    }, SPLASH_FALLBACK_MS);
 
     // Notification permission is no longer requested here. The onboarding
     // flow owns the ask: the one-time primer sheet (see lib/onboarding-store.ts
@@ -207,7 +202,6 @@ function RootLayout() {
 
     return () => {
       cancelIdleCallback(maintenance);
-      clearTimeout(splashFallback);
       measurement?.();
     };
   }, []);

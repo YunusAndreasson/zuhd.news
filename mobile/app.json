@@ -13,12 +13,13 @@
       "ios",
       "android"
     ],
-    "runtimeVersion": "2.22.0",
+    "runtimeVersion": "2.23.0",
     "updates": {
       "url": "https://u.expo.dev/14c4589a-a039-41ad-b3f6-23cff746c7a8",
       "excludeFromBackup": true
     },
     "ios": {
+      "icon": "./assets/Zuhd.icon",
       "supportsTablet": false,
       "bundleIdentifier": "zuhd.news",
       "buildNumber": "297",
@@ -45,8 +46,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#0F0F11",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "monochromeImage": "./assets/android-icon-foreground.png"
       },
       "versionCode": 297,
       "intentFilters": [
@@ -120,8 +120,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0F0F11",
-          "image": "./assets/splash-icon.png"
+          "ios": {
+            "image": "./assets/launch-transparent.png",
+            "imageWidth": 1
+          },
+          "backgroundColor": "#0F0F11"
         }
       ],
       [

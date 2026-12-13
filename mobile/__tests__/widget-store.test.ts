@@ -241,3 +241,15 @@ it('publishes the briefing rollover to Android for launcher-side selection', asy
     rn.Platform.OS = before;
   }
 });
+
+it('publishes the headlines when the briefing provider fails and retries only the failed write', async () => {
+  await eraseWidget();
+  mockTimeline.mockImplementationOnce(() => {
+    throw new Error('briefing unavailable');
+  });
+  await syncWidget(feed('2026-11-23T15:59Z', candidate));
+  expect(mockNewsTimeline).toHaveBeenCalledTimes(1);
+  await refreshWidget();
+  expect(mockTimeline).toHaveBeenCalledTimes(2);
+  expect(mockNewsTimeline).toHaveBeenCalledTimes(1);
+});

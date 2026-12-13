@@ -75,6 +75,15 @@ export function WidgetSetup({ done }: { done: () => void }) {
           {face.subject ? <Text variant="sectionHeading">Daily briefing</Text> : null}
         </>
       )}
+      {guide && ios ? (
+        <>
+          <Text variant="sectionHeading">Add to your Lock Screen</Text>
+          <Text variant="body">
+            Touch and hold the Lock Screen, tap Customize, then choose Lock Screen. Tap above or
+            below the clock and find zuhd.news. Choose Latest news or Daily briefing, then tap Done.
+          </Text>
+        </>
+      ) : null}
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={

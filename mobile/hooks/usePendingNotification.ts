@@ -1,6 +1,7 @@
 import type { Category, FeedResponse, GroupedArticles } from '@shared/types';
 import * as Notifications from 'expo-notifications';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
+import { AppState } from 'react-native';
 import { ANALYTICS_EVENTS } from '../constants/analytics';
 import { CATEGORIES } from '../constants/theme';
 import { analytics } from '../lib/analytics';
@@ -21,10 +22,18 @@ export function usePendingNotification(
   grouped: GroupedArticles,
   onSelectArticle: (slug: string, category: Category) => void,
   briefing?: BriefingTap,
-): void {
+): () => void {
   const response = Notifications.useLastNotificationResponse();
   const handled = useRef<typeof response>(null);
   const undated = useRef<{ response: typeof response; day: string | null } | null>(null);
+  const pending = useRef<{ response: typeof response; until: number } | null>(null);
+  const cancelBriefing = useCallback(() => {
+    if (!pending.current || pending.current.response !== response || handled.current === response)
+      return;
+    handled.current = response;
+    pending.current = null;
+    Notifications.clearLastNotificationResponse();
+  }, [response]);
   const verify = briefing?.verify;
   const generated = briefing?.generated;
   const deliver = useEffectEvent((audio: FeedResponse['briefing']) => {
@@ -36,6 +45,11 @@ export function usePendingNotification(
     if (!response || handled.current === response || !verify) return;
     const data = response.notification.request.content.data;
     if (data?.kind !== 'briefing') return;
+    // A verification retry belongs to this interaction only. Re-rendering
+    // with a newer feed must not restart the autoplay deadline.
+    if (pending.current?.response !== response)
+      pending.current = { response, until: Date.now() + 15000 };
+    const until = pending.current.until;
     let day = data.date;
     if (day === undefined) {
       if (undated.current?.response !== response) {
@@ -53,11 +67,21 @@ export function usePendingNotification(
     }
     let current = true;
     let timer: ReturnType<typeof setTimeout>;
+    const expire = () => {
+      if (!current || handled.current === response) return;
+      cancelBriefing();
+      deliver(null);
+    };
+    const deadline = setTimeout(expire, Math.max(0, until - Date.now()));
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') cancelBriefing();
+    });
     let delay = 5000;
     const resolve = async () => {
       try {
         const feed = await verify();
         if (!current || handled.current === response) return;
+        if (Date.now() >= until) return expire();
         if (generated && Date.parse(feed.generated) < Date.parse(generated)) {
           throw new Error('An older feed cannot resolve this notification');
         }
@@ -80,7 +104,7 @@ export function usePendingNotification(
       } catch {
         // Network failure leaves the addressed response pending.
       }
-      if (current) {
+      if (current && handled.current !== response) {
         timer = setTimeout(resolve, delay);
         delay = Math.min(60000, delay * 2);
       }
@@ -89,8 +113,10 @@ export function usePendingNotification(
     return () => {
       current = false;
       clearTimeout(timer);
+      clearTimeout(deadline);
+      subscription.remove();
     };
-  }, [response, verify, generated]);
+  }, [response, verify, generated, cancelBriefing]);
 
   useEffect(() => {
     if (loading || !response || handled.current === response) return;
@@ -110,6 +136,7 @@ export function usePendingNotification(
       Notifications.clearLastNotificationResponse();
     }
   }, [loading, grouped, onSelectArticle, response]);
+  return cancelBriefing;
 }
 
 /** The live feed's category for `slug`, else a saved story's, else null.

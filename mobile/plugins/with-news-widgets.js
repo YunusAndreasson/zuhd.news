@@ -17,7 +17,7 @@ module.exports = function withNewsWidgets(config, props) {
         displayName: 'Latest news',
         description: 'Read the newest headlines from all sections or from a section you choose.',
         ios: {
-          supportedFamilies: ['systemSmall', 'systemMedium', 'systemLarge'],
+          supportedFamilies: ['systemSmall', 'systemMedium', 'systemLarge', 'accessoryRectangular', 'accessoryInline'],
           contentMarginsDisabled: true,
           initialLayout: './widgets/LatestNews.ios.tsx',
           configuration: { title: 'Latest news', parameters },

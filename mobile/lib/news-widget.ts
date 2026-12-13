@@ -3,6 +3,7 @@ import type { AppearanceMode } from '../constants/theme';
 import options from '../widgets/news-options.json';
 import { withoutAmbiguousArticles } from './article-identity';
 import { articleTime } from './article-utils';
+import { plainText } from './search';
 
 export type NewsSection = 'latest' | Category;
 export interface NewsConfiguration {
@@ -12,6 +13,7 @@ export interface NewsConfiguration {
 }
 export interface NewsStory {
   title: string;
+  summary?: string;
   url: string;
   published: number;
   category: Category;
@@ -56,7 +58,14 @@ export function selectNewsWidget(feed: FeedResponse): NewsWidgetProps | undefine
         Math.abs(lat) <= 90
           ? ([lng, lat] as const)
           : undefined;
+      const summary = plainText(article.sentences[0] ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
       all.push({
+        ...(summary &&
+          summary !== title &&
+          summary.length <= 120 &&
+          !/\]\(|<[^>]+>/.test(summary) && { summary }),
         title,
         url: `zuhd-news:///a/${article.slug}`,
         published,

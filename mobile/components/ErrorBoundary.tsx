@@ -1,4 +1,5 @@
 import { reloadAppAsync } from 'expo';
+import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
 import { Component, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -47,6 +48,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error) {
+    // The themed shell may have failed before it could reveal its first frame.
+    SplashScreen.hide();
     if (__DEV__) {
       console.error('[ErrorBoundary]', error);
     }

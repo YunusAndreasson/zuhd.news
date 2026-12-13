@@ -173,6 +173,26 @@ function recordingOf(date: string, recorded: string | undefined): string {
 
 /** The date a recording key is for — the lock screen's album line. */
 const dateOfRecording = (key: string): string => key.split('#')[0] ?? key;
+// Many media surfaces omit the album. Keep the UTC edition in the title.
+async function recordingMetadata(recording: string | null) {
+  const artworkUrl = await getArtworkUrl();
+  const day = recording && dateOfRecording(recording);
+  const date = day && new Date(day);
+  const label =
+    date && Number.isFinite(date.getTime())
+      ? date.toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'UTC',
+        })
+      : null;
+  return {
+    title: label ? `Daily Briefing · ${label}` : 'Daily Briefing',
+    artist: 'zuhd.news',
+    ...(day && { albumTitle: day }),
+    ...(artworkUrl && { artworkUrl }),
+  };
+}
 
 /** Whether a stored place is in this recording. One saved before recordings
  *  were told apart carries the date alone, and still counts for its date. */
@@ -470,7 +490,7 @@ export function useBriefingPlayer(
       const activationToken = ++lockScreenActivationToken.current;
       lockScreenActivationPending.current = true;
       try {
-        const artworkUrl = await getArtworkUrl();
+        const metadata = await recordingMetadata(savedDate.current);
         if (
           activationToken !== lockScreenActivationToken.current ||
           closedRef.current ||
@@ -478,16 +498,10 @@ export function useBriefingPlayer(
           (!allowUnknownDuration && (!Number.isFinite(player.duration) || player.duration <= 0))
         )
           return;
-        player.setActiveForLockScreen(
-          true,
-          {
-            title: 'Daily Briefing',
-            artist: 'zuhd.news',
-            albumTitle: savedDate.current ? dateOfRecording(savedDate.current) : undefined,
-            ...(artworkUrl ? { artworkUrl } : {}),
-          },
-          { showSeekForward: true, showSeekBackward: true },
-        );
+        player.setActiveForLockScreen(true, metadata, {
+          showSeekForward: true,
+          showSeekBackward: true,
+        });
         lockScreenActive.current = true;
         lockScreenDurationKnown.current = Number.isFinite(player.duration) && player.duration > 0;
       } catch {
@@ -507,13 +521,15 @@ export function useBriefingPlayer(
   // updateLockScreenMetadata is a no-op on inactive players, so it's safe.
   const refreshLockScreenMetadata = useCallback(async (player: AudioPlayer) => {
     try {
-      const artworkUrl = await getArtworkUrl();
-      player.updateLockScreenMetadata({
-        title: 'Daily Briefing',
-        artist: 'zuhd.news',
-        albumTitle: savedDate.current ? dateOfRecording(savedDate.current) : undefined,
-        ...(artworkUrl ? { artworkUrl } : {}),
-      });
+      const token = lockScreenActivationToken.current;
+      const metadata = await recordingMetadata(savedDate.current);
+      if (
+        token === lockScreenActivationToken.current &&
+        playerRef.current === player &&
+        lockScreenActive.current
+      ) {
+        player.updateLockScreenMetadata(metadata);
+      }
     } catch {}
   }, []);
 

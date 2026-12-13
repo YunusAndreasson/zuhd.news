@@ -32,7 +32,27 @@ function LatestNews(
   const large = env.widgetFamily === 'systemLarge' || env.widgetFamily === 'systemExtraLarge';
   const full = !env.widgetRenderingMode || env.widgetRenderingMode === 'fullColor';
   const accessible = !!env.largeText;
-  const count = small ? 1 : large ? (accessible ? 3 : 5) : 2;
+  const first = m.stories[0];
+  const summary = first?.summary;
+  const detail =
+    !accessible &&
+    !env.isLuminanceReduced &&
+    env.levelOfDetail !== 'simplified' &&
+    summary &&
+    summary.length <= (small ? 46 : 88)
+      ? summary
+      : undefined;
+  const count = small
+    ? 1
+    : large
+      ? accessible
+        ? 3
+        : detail
+          ? 4
+          : 5
+      : detail || accessible
+        ? 1
+        : 2;
   const { colors, status } = m;
   const head = status || (small ? '' : m.sectionName);
   const txt = (
@@ -56,6 +76,25 @@ function LatestNews(
       {value}
     </Text>
   );
+  if (env.widgetFamily === 'accessoryInline' || env.widgetFamily === 'accessoryRectangular') {
+    const inline = env.widgetFamily === 'accessoryInline';
+    const label = status || first?.ageLabel;
+    const headline = first?.title ?? m.empty;
+    const target = [
+      widgetURL(first?.url ?? d.home),
+      accessibilityLabel([headline, first?.metadata, status].filter(Boolean).join(', ')),
+    ];
+    if (inline)
+      return <Text modifiers={target}>{[label, headline].filter(Boolean).join(' · ')}</Text>;
+    return (
+      <VStack alignment="leading" spacing={1} modifiers={target}>
+        {first ? (
+          <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{status || first.metadata}</Text>
+        ) : null}
+        <Text modifiers={[font({ size: 14, weight: 'semibold' }), lineLimit(2)]}>{headline}</Text>
+      </VStack>
+    );
+  }
   const rule = () => (
     <Spacer
       modifiers={[frame({ maxWidth: 10000, minHeight: 1, maxHeight: 1 }), background(colors.rule)]}
@@ -101,7 +140,14 @@ function LatestNews(
       {m.stories.length === 0 ? txt(m.empty, d.size.headline, 3, 'title', true) : null}
       {m.stories.slice(0, count).map((story, index) => {
         const lead = index === 0;
-        const map = lead && m.maps && full && !accessible && !env.isLuminanceReduced && story.image;
+        const map =
+          lead &&
+          !detail &&
+          m.maps &&
+          full &&
+          !accessible &&
+          !env.isLuminanceReduced &&
+          story.image;
         const side = large ? 80 : 50;
         if (small) {
           return (
@@ -121,8 +167,8 @@ function LatestNews(
                 ) : null}
                 <VStack alignment="leading" spacing={0} modifiers={[layoutPriority(1)]}>
                   {txt(
-                    story.title,
-                    accessible ? d.size.lead : d.size.compactLead,
+                    detail ?? story.title,
+                    detail ? d.size.headline : accessible ? d.size.lead : d.size.compactLead,
                     4,
                     'title',
                     true,
@@ -149,7 +195,14 @@ function LatestNews(
                 modifiers={[frame({ maxWidth: 10000, alignment: 'leading' })]}
               >
                 <VStack alignment="leading" spacing={0}>
-                  {txt(story.title, lead ? d.size.lead : d.size.headline, 2, 'title', lead)}
+                  {lead && detail ? (
+                    <>
+                      {txt(story.title, d.size.lead, 2, 'title', true)}
+                      {txt(detail, d.size.headline, 3, 'title')}
+                    </>
+                  ) : (
+                    txt(story.title, lead ? d.size.lead : d.size.headline, 2, 'title', lead)
+                  )}
                   {txt(story.metadata, d.size.meta, 1, 'accent')}
                 </VStack>
                 <Spacer />
