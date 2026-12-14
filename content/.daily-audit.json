@@ -1,39 +1,38 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "metrics": {
-    "articles": { "value": 53, "detail": "5 of 5 cycles completed, avg 12/cycle (57 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.9, "target": 1.0, "met": true },
-    "categories": { "politics": 24, "economy": 10, "science": 9, "tech": 10 },
-    "multiSource": { "pct": 30, "target": 30, "met": true },
-    "usDatelines": { "pct": 23, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 2, "target": 5, "met": false },
+    "articles": { "value": 63, "detail": "5 of 5 cycles completed, avg 12/cycle (53 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.2, "max": 0.5, "target": 1.0, "met": true },
+    "categories": { "politics": 22, "economy": 16, "science": 9, "tech": 16 },
+    "multiSource": { "pct": 33, "target": 30, "met": true },
+    "usDatelines": { "pct": 27, "target": 25, "met": false },
+    "latAmDatelines": { "pct": 6, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 4,
-    "imageUrlPct": 92,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 13, "ME": 12, "AS": 10, "AF": 9, "EU": 8, "GL": 1 } },
-    "sciTech": { "ratio": 36, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 15, "target": 20, "met": true },
-    "uniqueSources": 49,
+    "stateOrAdvocacyOnly": 2,
+    "imageUrlPct": 95,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 21, "AS": 14, "EU": 13, "ME": 9, "AF": 5, "OC": 1 } },
+    "sciTech": { "ratio": 40, "target": 25, "met": true },
+    "topSourceShare": { "source": "TASS / Bloomberg Business (tied)", "pct": 10, "target": 20, "met": true },
+    "uniqueSources": 65,
     "duplicates": 0,
-    "avgCycleDuration": 940
+    "avgCycleDuration": 1032
   },
-  "experiment": "Skipped. No experiments are active or queued, and the one miss (Latin America at 2%) is a single-day dip after 9% yesterday. The last Latin America lever, GAP_COUNTRIES (2026-09-18), was tried and reverted, so it should not be repeated on one day's data.",
-  "weakestArea": "Latin America datelines fell to 2% (one story, the Haiti evacuation of Carrefour) from 9% yesterday, against a 5% target. The Cuban deportee story is datelined in the Central African Republic and the G20 story in Doral, Florida, so the region's news went under other datelines. Multi-source sits exactly on its 30% target. If Latin America stays under 5% for three or more days, the next step is wider Latin American sources rather than another GAP_COUNTRIES change.",
+  "experiment": "Skipped. No experiments are active or queued, and the one miss (US datelines at 27% against 25%) is a two-point overshoot one day after 23%. A single day does not justify a feed or floor change.",
+  "weakestArea": "US datelines rose to 27% (17 of 63) from 23% yesterday, against a 25% ceiling. Five of the 17 are science stories from US labs and journals (Baltimore, Pittsburgh, Arlington, New Orleans, Riverside), and five carry a state or country dateline (United States ×3, Texas, Utah), so the overshoot comes from science and tech copy, not from US politics. Watch for three consecutive days over 25% before acting.",
   "watching": [
-    "Iran war: the Revolutionary Guard reports five tanker blasts near Qeshm, and Eisenkot reportedly rejected a US-approved strike plan.",
-    "Serbia: the death toll from the Baric munitions plant blasts has risen.",
-    "G20 at Doral: Trump has narrowed the agenda, and Kyiv objects to Putin getting a screen at the summit.",
-    "Russia says it has deployed the Sarmat missile, and Transnistria voted for a president.",
-    "Israel: Netanyahu supporters clashed with police, Lapid ruled out a Palestinian state, and Eisenkot plans an October 7 inquiry.",
-    "Pakistan: eight soldiers were killed in a convoy attack in Kalat, Balochistan, and Karachi police officers were arrested over a killing."
+    "Gansu earthquake in Huining County: the death toll rose from 39 to 62 between the 05:00 and 10:00 cycles.",
+    "Iran war and Hormuz: Iran claims a strike on Kuwait, mine claims conflict, and Iraq has resumed exports through the strait.",
+    "G20 at Doral opened amid Ukraine casualty figures; the EU pressed Xi on trade on the sidelines.",
+    "Russia declared holiday ceasefires while the UK and EU sanctioned Russian spy and hacker units.",
+    "Colombia: attacks killed 19, and Spain holds an Ecuadorian gang leader.",
+    "Saudi Arabia: crude output fell 12% and the economy contracted, while Iraq stays in OPEC."
   ],
   "coverageGaps": [
-    "Latin America got one story (Haiti); Brazil, Mexico, Argentina and the Andean countries had none.",
-    "Oceania had no datelined story.",
-    "Eleven stories carry a country or region dateline (United States ×6, China ×2, Global ×3) instead of a city, which the mobile app's dateline strip expects.",
-    "Four stories rest only on state or advocacy sources, three of them on Israel and Iran (Eisenkot, Lapid) and one on Balochistan.",
-    "Politics took 24 of 53 slots, and economy (10) was the thinnest category."
+    "The Gansu earthquake ran twice (39 dead at 03:08, 62 dead at 10:50) as separate articles; the same-event check did not flag the toll update, so check whether follow-ups should replace rather than add.",
+    "Eighteen stories carry a country, state or region dateline instead of a city (China ×5, United States ×3, India ×2, Kazakhstan ×2, Britain, Spain, Morocco, Saudi Arabia, Cayman Islands, Texas, Utah), which the mobile app's dateline strip expects to be a city.",
+    "Oceania got one story (K'gari, Queensland) and the Pacific appears only through a London-datelined shipping story.",
+    "Two stories rest only on state or advocacy sources (the British Army forum abuse posts and Iran's Sahel summit)."
   ],
-  "context": "All five cycles completed in an average of 940s (selector 128s, writer 137s, editor 49s). Science recovered to 9 stories from 4 yesterday, all from science outlets (Nature, Nature Communications, Phys.org, STAT). Chinese tech press (TMTPost 5, Zhidx 2, Pekingnology 1) supplied most of the tech stories, and Al Jazeera's share eased to 15%."
+  "context": "All five cycles completed in an average of 1032s (selector 149s, writer 152s, editor 104s) and output rose to 63 articles. Latin America recovered to 6% (Bogotá, Brasília, Irapuato, plus the Ecuador gang case) from 2% yesterday, multi-source reached 33%, and no outlet exceeded 10%. Tech doubled to 16 stories, with Chinese tech press (TMTPost, Zhidx) and EU tech policy prominent."
 }
