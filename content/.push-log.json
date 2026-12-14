@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-11-23T22:15:01.632Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-11-23-ukraine-claims-benghazi-strike-merkury-sunk",
-        "title": "Ukraine Sinks Corvette Off Libya",
-        "category": "politics",
-        "eventCoverage": 128,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-arion-kurtaj-gta-hacker-sentenced-released",
-        "title": "GTA Hacker Walks Free",
-        "category": "tech",
-        "eventCoverage": 101,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-gaza-yellow-line-expansion-displacement-ceasefire",
-        "title": "Yellow Line Keeps Displacing Gazans",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-nigeria-delta-ndc-campaign-attack-killed",
-        "title": "Gunmen Hit Delta Campaign",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-yelwata-massacre-trial-abuja-testimony",
-        "title": "Yelwata Survivor Testifies",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-pakistan-pemra-bans-infant-formula-ads",
-        "title": "Pakistan Bans Formula Advertising",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-brazil-cuts-2027-gdp-forecast-raises-inflation",
-        "title": "Brazil Cuts Growth Forecast",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-fda-approves-first-limb-girdle-muscular-dystrophy-drug",
-        "title": "FDA Approves Limb-Girdle Dystrophy Drug",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-bacteria-nuclear-power-mars-habitats-preprint",
-        "title": "Bacteria Could Grow Mars Habitats",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-michigan-regents-approve-nuclear-weapons-data-center-ypsilanti",
-        "title": "Michigan Approves Weapons Data Center",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-23-germany-bundesrat-smart-glasses-digital-violence-law",
-        "title": "Germany Targets Camera Glasses",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-23-ukraine-claims-benghazi-strike-merkury-sunk",
-      "title": "Ukraine Sinks Corvette Off Libya",
-      "category": "politics",
-      "body": "[Ukraine](country:UA) says 7 naval drones sank Russian corvette",
-      "eventCoverage": 128,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Ukraine says naval drones sink Russian corvette off Libya",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 4
-    }
-  },
-  {
     "timestamp": "2026-11-24T05:15:31.338Z",
     "candidateCount": 8,
     "candidates": [
@@ -10140,6 +10040,99 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Democrats win House with 260 seats to Republicans' 175",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-14T05:15:06.037Z",
+    "candidateCount": 10,
+    "candidates": [
+      {
+        "slug": "2026-12-14-gansu-huining-earthquake-39-dead-china",
+        "title": "Gansu Quake Kills 39",
+        "category": "politics",
+        "eventCoverage": 316,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-microsoft-azure-outage-indigo-cancels-flights",
+        "title": "Azure Outage Grounds IndiGo",
+        "category": "economy",
+        "eventCoverage": 158,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-india-supreme-court-psu-bank-pension-update-ruling",
+        "title": "Pension Ruling Hits Bank Shares",
+        "category": "economy",
+        "eventCoverage": 44,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-irgc-strike-us-drone-center-kuwait-ali-al-salem",
+        "title": "Iran Claims Kuwait Strike",
+        "category": "politics",
+        "eventCoverage": 43,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-kgari-fraser-island-rename-butchulla-not-consulted",
+        "title": "Queensland Revives Fraser Island",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-bp-exits-north-sea-serica-3-6bn-deal",
+        "title": "BP Exits North Sea",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-china-co2-fall-coal-to-chemicals-downturn",
+        "title": "China Coal Chemicals Slump",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-trim22-radiotherapy-immunotherapy-human-mouse-gap",
+        "title": "TRIM22 Blunts Radiotherapy Immunity",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-china-second-tier-battery-makers-carmaker-foundries",
+        "title": "Carmakers Squeeze Battery Makers",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-14-nasa-northrop-kick-stage-orion-artemis-lunar-orbit",
+        "title": "NASA Eyes Orion Kick Stage",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-14-gansu-huining-earthquake-39-dead-china",
+      "title": "Gansu Quake Kills 39",
+      "category": "politics",
+      "body": "41 people remain trapped under collapsed",
+      "eventCoverage": 316,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Gansu earthquake kills 39, 41 trapped under rubble, state media say",
     "response": {
       "pushed": 1,
       "skipped": 0,
