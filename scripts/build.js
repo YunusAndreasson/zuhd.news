@@ -1622,6 +1622,13 @@ writeFileSync(join(DIST_DIR, 'api', 'feed-lite.json'), JSON.stringify({
 }))
 console.log(`  Built: api/feed-lite.json (${apiArticles.length} articles, mobile)`)
 
+// Build the same six headlines per section that the app projects locally.
+// This module is pure, so the existing in-memory TypeScript loader needs no mobile dependencies.
+const { selectNewsWidget } = await loadShared('../mobile/lib/news-widget.ts')
+const widgetNews = selectNewsWidget({ generated, categories: liteCategories })
+if (!widgetNews) throw new Error('Invalid news widget edition')
+writeFileSync(join(DIST_DIR, 'api', 'widget-news.json'), JSON.stringify({ version: 1, ...widgetNews }))
+
 // ── The Swedish payload, for islam.se ──────────────────────────────────────
 //
 // islam.se carries a small "Världen just nu" band and a /nyheter/ page, both

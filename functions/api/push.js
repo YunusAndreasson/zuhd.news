@@ -55,6 +55,39 @@ async function sendBatch(batch, env) {
   return result.ok
 }
 
+// Reuse existing consent, token expiry and removal. The deployed asset is
+// authoritative, even if a local build completed but never reached Pages.
+async function refreshNewsWidgets(request, env) {
+  const asset = await env.ASSETS.fetch(new URL('/api/widget-news.json', request.url).href)
+  if (!asset.ok) return Response.json({ error: 'Widget feed unavailable' }, { status: 503 })
+  const { version, generated, stories } = await asset.json()
+  const age = Date.now() - generated
+  if (version !== 1 || !Number.isSafeInteger(generated) || age < 0 || age > 3600000 || !stories?.latest?.length)
+    return Response.json({ skipped: true })
+  const marker = `widget-refresh:${generated}`
+  if (await env.PUSH_DATA.get(marker)) return Response.json({ skipped: true })
+  let cursor
+  let batches = 0
+  let failed = 0
+  do {
+    const page = await env.PUSH_DATA.list({ prefix: 'token:', limit: 1000, cursor })
+    const messages = page.keys.filter(key => key.metadata?.widgetRefresh === 1).map(key => ({
+      to: key.name.slice(6),
+      data: { kind: 'widget-news', generated },
+      _contentAvailable: true,
+      priority: 'normal',
+      ttl: 1800,
+    }))
+    for (let i = 0; i < messages.length; i += BATCH_SIZE) {
+      if (await sendBatch(messages.slice(i, i + BATCH_SIZE), env)) batches++
+      else failed++
+    }
+    cursor = page.list_complete ? null : page.cursor
+  } while (cursor)
+  if (batches) await env.PUSH_DATA.put(marker, '1', { expirationTtl: 86400 })
+  return Response.json({ batches, failed }, { status: failed ? 502 : 200 })
+}
+
 export async function onRequestPost({ request, env }) {
   // Auth check. An unset secret must refuse everyone: the comparison alone would
   // accept the literal `Bearer undefined`.
@@ -66,6 +99,7 @@ export async function onRequestPost({ request, env }) {
   let articles
   try {
     const body = await request.json()
+    if (body?.widgetRefresh === 1) return refreshNewsWidgets(request, env)
     articles = body.articles
     if (!Array.isArray(articles) || articles.length === 0) {
       return Response.json({ error: 'No articles' }, { status: 400 })

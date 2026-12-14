@@ -42,6 +42,23 @@ if (argv.includes('--test')) {
   process.exit(0)
 }
 
+// The systemd post-cycle hook runs after publication, including cycles without
+// a breaking alert. Never send on a manual invocation, dry run or failed unit.
+if (!dryRun && process.env.SERVICE_RESULT === 'success' && process.env.PUSH_SECRET) {
+  try {
+    const response = await fetch('https://zuhd.news/api/push', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.PUSH_SECRET}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ widgetRefresh: 1 }),
+      signal: AbortSignal.timeout(15000),
+      redirect: 'error',
+    })
+    if (!response.ok) console.warn('Widget refresh request failed', response.status)
+  } catch {
+    console.warn('Widget refresh unavailable, scheduled refresh will retry')
+  }
+}
+
 /** The newest cycle log: names are stamped, so the last in order is the latest. */
 function newestLog() {
   const dir = pathOf('cycleLogs')
