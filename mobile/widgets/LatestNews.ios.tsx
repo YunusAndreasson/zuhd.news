@@ -52,7 +52,7 @@ function LatestNews(
           ? 1
           : 2;
   const { colors, status } = m;
-  const head = status || (small ? '' : m.sectionName);
+  const head = status || (small ? m.updated : m.heading);
   const txt = (
     value: string,
     size: number,
@@ -125,9 +125,11 @@ function LatestNews(
               ]}
             />
           ) : null}
-          {!small || !accessible || !env.brandMark
-            ? txt('zuhd.news', d.size.brand, 1, 'title', true)
-            : null}
+          {small && !status && m.updated
+            ? txt(accessible ? m.clock : m.updated, d.size.meta, 1, 'quiet')
+            : !small || !accessible || !env.brandMark
+              ? txt('zuhd.news', d.size.brand, 1, 'title', true)
+              : null}
           <Spacer />
           {!small && head ? txt(head, d.size.meta, 1, status ? 'quiet' : 'accent') : null}
         </HStack>

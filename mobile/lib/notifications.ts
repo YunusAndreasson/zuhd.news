@@ -274,6 +274,7 @@ export function registerPushToken(
           const saved = JSON.parse(receipt);
           if (
             saved?.status === 'accepted' &&
+            saved.widgetRefresh === 1 &&
             saved.token === token &&
             saved.generation === generation &&
             Number.isFinite(saved.at)
@@ -291,7 +292,7 @@ export function registerPushToken(
         const response = await fetchWithTimeout(`${API_BASE}/api/tokens`, 10_000, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token }),
+          body: JSON.stringify({ token, widgetRefresh: 1 }),
         });
         if (!current()) return;
         if (response.status !== 201) {
@@ -302,7 +303,13 @@ export function registerPushToken(
         acceptedAt = Date.now();
         await setItemAsync(
           RECEIPT_KEY,
-          JSON.stringify({ status: 'accepted', generation, token, at: acceptedAt }),
+          JSON.stringify({
+            status: 'accepted',
+            generation,
+            token,
+            widgetRefresh: 1,
+            at: acceptedAt,
+          }),
         );
       }
       if (current()) setRegistration('accepted', reason, acceptedAt);

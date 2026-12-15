@@ -80,12 +80,12 @@ export async function saveFeed(feed: FeedResponse): Promise<void> {
     throw new Error('Feed response is older than cached feed');
   rememberStarter(feed);
   await feedCache.write(feed);
-  await syncWidget(feed);
 }
 
 export async function fetchFeed(opts: FetchJsonOptions = {}): Promise<FeedResponse> {
   const feed = await downloadFeed(opts);
   if (opts.signal?.aborted) throw new Error('Feed fetch cancelled');
   await saveFeed(feed);
+  await syncWidget(feed);
   return feed;
 }

@@ -201,22 +201,25 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
    return runCatching { recordFromMap<T>(this, converterContext) }.getOrNull()
  }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
-index 84c025f..40dc5c6 100644
+index 84c025f..d3b2dd8 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
 @@ -6,7 +6,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
  import io.github.expo.peek.emittables.PeekEmittableAppWidget
- 
+
  open class ExpoWidgetsAppWidgetProvider(
 -  widgetName: String
 +  private val widgetName: String
  ) : GlanceAppWidgetReceiver() {
    override val glanceAppWidget: PeekEmittableAppWidget = ExpoWidgetsPeekWidget(widgetName)
- 
-@@ -19,5 +19,19 @@ open class ExpoWidgetsAppWidgetProvider(
+
+@@ -19,5 +19,22 @@ open class ExpoWidgetsAppWidgetProvider(
      }
- 
+
      super.onReceive(context, intent)
++    if (widgetName == "LatestNews" && intent.action == android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
++      NewsRefresh.request(context)
++    }
 +    if (widgetName == "DailyBriefing") {
 +      observeBriefingWidgets(context)
 +      WidgetClock.schedule(context)
@@ -819,16 +822,25 @@ index 0000000..5376cde
 +  }
 +}
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt
-index 881ad3b..55fd437 100644
+index 881ad3b..4ab1e30 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt
-@@ -24,6 +24,8 @@ internal class WidgetObject(
- 
+@@ -19,11 +19,15 @@ internal class WidgetObject(
+   }
+
+   fun reload() {
++    if (name == "LatestNews") NewsRefresh.request(context)
+     WidgetsUpdater.reload(context, name)
+   }
+
    fun updateSnapshot(props: Map<String, Any?>) {
-     WidgetsStorage.set(context, "__expo_widgets_${name}_props", props)
+-    WidgetsStorage.set(context, "__expo_widgets_${name}_props", props)
+-    reload()
++    if (name == "LatestNews") NewsRefresh.publish(context, props)
++    else WidgetsStorage.set(context, "__expo_widgets_${name}_props", props)
 +    if (name == "LatestNews") WidgetClock.watch(context)
 +    if (name == "DailyBriefing") WidgetClock.schedule(context)
-     reload()
++    WidgetsUpdater.reload(context, name)
    }
  }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetProviderNames.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetProviderNames.kt
@@ -897,17 +909,28 @@ index 05d6a9c..b1a938e 100644
  
      OnStartObserving(ON_USER_INTERACTION) {
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt
-index e1caef7..8d8ad03 100644
+index e1caef7..826558c 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsUpdater.kt
-@@ -27,14 +27,18 @@ internal object WidgetsUpdater {
+@@ -17,6 +17,10 @@ internal object WidgetsUpdater {
+     Dispatchers.Default + SupervisorJob() + CoroutineName("expo.widgets.UpdaterScope")
+   )
+
++  suspend fun reloadNews(context: Context) {
++    updateMutex.withLock { updateWidget(context, "LatestNews") }
++  }
++
+   fun reload(context: Context, name: String) {
+     val appContext = context.applicationContext
+
+@@ -27,14 +31,18 @@ internal object WidgetsUpdater {
      }
    }
- 
+
 -  fun reloadAll(context: Context) {
 +  fun reloadAll(context: Context, onComplete: () -> Unit = {}) {
      val appContext = context.applicationContext
- 
+
      updateScope.launch {
 -      updateMutex.withLock {
 -        widgetNames(appContext).forEach { name ->
@@ -1152,3 +1175,145 @@ diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widget
    private fun userInteractionEvent(source: String, target: String, notificationId: String?): Map<String, Any?> {
      val event = mutableMapOf<String, Any?>(
        "source" to source,
+diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsRefresh.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsRefresh.kt
+new file mode 100644
+index 0000000..8077fdb
+--- /dev/null
++++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/NewsRefresh.kt
+@@ -0,0 +1,116 @@
++package expo.modules.widgets
++
++import android.appwidget.AppWidgetManager
++import android.content.Context
++import androidx.work.Constraints
++import androidx.work.CoroutineWorker
++import androidx.work.ExistingWorkPolicy
++import androidx.work.NetworkType
++import androidx.work.OneTimeWorkRequestBuilder
++import androidx.work.WorkManager
++import androidx.work.WorkerParameters
++import java.io.ByteArrayOutputStream
++import java.net.HttpURLConnection
++import java.net.URL
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++
++// The launcher requests an update every 30 minutes. Use the same unique job
++// for those broadcasts, placement and silent pushes, even with multiple sections.
++class NewsRefresh(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
++  companion object {
++    private const val KEY = "__expo_widgets_LatestNews_props"
++    private const val WORK = "zuhd.latest-news"
++    private const val LIMIT = 96 * 1024
++    private val sections = listOf("latest", "politics", "economy", "science", "tech")
++    private val article = Regex("zuhd-news:///a/[A-Za-z0-9][A-Za-z0-9-]*")
++
++    private fun placed(context: Context) = AppWidgetManager.getInstance(context)
++      .getAppWidgetIds(widgetProviderComponentName(context, "LatestNews")).isNotEmpty()
++
++    fun request(context: Context) {
++      if (!placed(context)) return
++      val job = OneTimeWorkRequestBuilder<NewsRefresh>()
++        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
++        .build()
++      WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, job)
++    }
++
++    private fun stamp(props: Map<String, Any?>?) = (props?.get("generated") as? Number)?.toLong() ?: 0L
++
++    @Synchronized
++    fun publish(context: Context, props: Map<String, Any?>, remote: Boolean = false) {
++      val old = WidgetsStorage.getDictionary(context, KEY)
++      if (props.isEmpty()) {
++        WidgetsStorage.set(context, WORK, java.util.UUID.randomUUID().toString())
++        WorkManager.getInstance(context).cancelUniqueWork(WORK)
++      } else if (stamp(props) < stamp(old)) {
++        return
++      }
++      // Preserve the app's local maps when both paths have the same build.
++      val next = if (remote && old != null && stamp(props) == stamp(old)) old - "offline" - "error" else props
++      if (next != old) WidgetsStorage.set(context, KEY, next)
++    }
++
++    private fun decode(json: String): Map<String, Any?> {
++      val feed = WidgetsJson.parseMap(json)
++      val generated = stamp(feed)
++      require(feed["version"] == 1 && generated in 1..(System.currentTimeMillis() + 300000L))
++      val stories = feed["stories"] as Map<*, *>
++      val clean = sections.associateWith { section ->
++        val list = stories[section] as List<*>
++        require(list.size <= 6 && (section != "latest" || list.isNotEmpty()))
++        list.map {
++          val item = it as Map<*, *>
++          val category = item["category"] as String
++          require(category != "latest" && category in sections && (section == "latest" || category == section))
++          require((item["title"] as String).isNotBlank() && article.matches(item["url"] as String))
++          require(item["published"] is Number)
++          buildMap<String, Any?> {
++            for (field in listOf("category", "title", "url", "published")) put(field, item[field])
++            (item["summary"] as? String)?.let { summary -> put("summary", summary) }
++          }
++        }
++      }
++      return mapOf("generated" to generated, "stories" to clean)
++    }
++
++    private fun fetch(): Map<String, Any?> {
++      val connection = URL("https://zuhd-news.pages.dev/api/widget-news.json").openConnection() as HttpURLConnection
++      try {
++        connection.connectTimeout = 4000
++        connection.readTimeout = 5000
++        connection.instanceFollowRedirects = false
++        connection.useCaches = false
++        require(connection.responseCode == 200)
++        return connection.inputStream.use { input ->
++          val bytes = ByteArrayOutputStream()
++          val buffer = ByteArray(4096)
++          while (true) {
++            val count = input.read(buffer)
++            if (count < 0) break
++            require(bytes.size() + count <= LIMIT)
++            bytes.write(buffer, 0, count)
++          }
++          decode(bytes.toString("UTF-8"))
++        }
++      } finally {
++        connection.disconnect()
++      }
++    }
++  }
++
++  override suspend fun doWork(): Result {
++    val context = applicationContext
++    if (!placed(context)) return Result.success()
++    val epoch = WidgetsStorage.getString(context, WORK)
++    val feed = withContext(Dispatchers.IO) { runCatching { fetch() }.getOrNull() }
++    synchronized(Companion) {
++      if (epoch != WidgetsStorage.getString(context, WORK) || isStopped) return Result.success()
++      if (feed != null) publish(context, feed, remote = true)
++    }
++    WidgetsUpdater.reloadNews(context)
++    // Keep the last edition on failure. The next launcher update retries.
++    return if (feed != null) Result.success() else Result.failure()
++  }
++}
+diff --git a/node_modules/expo-widgets/ios/WidgetObject.swift b/node_modules/expo-widgets/ios/WidgetObject.swift
+index 4150678..56d2e3f 100644
+--- a/node_modules/expo-widgets/ios/WidgetObject.swift
++++ b/node_modules/expo-widgets/ios/WidgetObject.swift
+@@ -1,3 +1,4 @@
++import Foundation
+ import ExpoModulesCore
+ import WidgetKit
+
+@@ -21,6 +22,10 @@ final class WidgetObject: SharedObject {
+     if WidgetsStorage.getString(forKey: "__expo_widgets_\(name)_layout") == nil {
+       throw UpdatedTimelineWithoutLayout(name)
+     }
++    if name == "LatestNews", entries.first?.props.isEmpty == true {
++      WidgetsStorage.set(UUID().uuidString, forKey: "zuhd.latest-news.epoch")
++      WidgetsStorage.removeObject(forKey: "zuhd.latest-news")
++    }
+     WidgetsStorage.set(entries.map { $0.toDictionary() }, forKey: "__expo_widgets_\(name)_timeline")
+
+     self.reload()

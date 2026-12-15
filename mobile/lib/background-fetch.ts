@@ -21,7 +21,7 @@ import {
   queryClient,
 } from './query-client';
 import { getLastSeenAt } from './storage';
-import { refreshWidget } from './widget-store';
+import { refreshWidget, seedWidgetNews } from './widget-store';
 
 const TASK_NAME = 'ZUHD_BACKGROUND_FETCH';
 let unsavedGeneration: number | undefined;
@@ -69,7 +69,12 @@ async function applyNewBuild(controller: AbortController): Promise<boolean> {
   // A feed file alone may have landed before an interrupted layer download.
   // Only a complete query cache can satisfy the probe.
   const build = await probeGenerated(controller.signal);
-  if (build === queryClient.getQueryData(FEED_QUERY_KEY)?.generated) return false;
+  const cached = queryClient.getQueryData(FEED_QUERY_KEY);
+  if (generation !== arrivalGeneration() || controller.signal.aborted) return false;
+  if (cached && build === cached.generated) {
+    await seedWidgetNews(() => cached, cached.generated);
+    return false;
+  }
   const lastSeenAt = await getLastSeenAt();
   if (controller.signal.aborted) throw new Error('Background refresh expired');
   if (generation !== arrivalGeneration()) return false;
@@ -111,11 +116,8 @@ TaskManager.defineTask(TASK_NAME, async () => {
 export async function registerBackgroundTask(): Promise<void> {
   try {
     await BackgroundTask.registerTaskAsync(TASK_NAME, {
-      // An hour, not four: the pipeline publishes five times a day at
-      // irregular hours, and a four-hour interval routinely caught a cycle
-      // hours late. A run with nothing new is one ~0.2KB probe, and the OS
-      // still decides when a run actually happens.
-      minimumInterval: 60,
+      // Probe the small build manifest. The OS decides when to run.
+      minimumInterval: 15,
     });
   } catch {
     // Background task not available (e.g. Expo Go)

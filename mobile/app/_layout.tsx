@@ -44,9 +44,9 @@ import { observeWidget, refreshWidget, seedWidgetNews } from '../lib/widget-stor
 configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false });
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
+  handleNotification: async ({ request }) => ({
+    shouldShowBanner: request.content.data?.kind !== 'widget-news',
+    shouldShowList: request.content.data?.kind !== 'widget-news',
     shouldPlaySound: false,
     shouldSetBadge: false,
   }),

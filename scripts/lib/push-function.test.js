@@ -119,3 +119,33 @@ test('registration takes a token of the real shape and nothing else', async () =
   assert.equal(del.status, 204)
   assert.equal(env.PUSH_DATA.store.size, 0)
 })
+
+test('only capable registrations receive silent refreshes for a newly published edition', async () => {
+  const data = kv([`token:${THEIRS}`])
+  const generated = Date.now()
+  const env = {
+    PUSH_SECRET: SECRET, PUSH_DATA: data,
+    ASSETS: { fetch: async url => {
+      assert.equal(url, 'https://zuhd.news/api/widget-news.json')
+      return Response.json({ version: 1, generated, stories: { latest: [{}] } })
+    } },
+  }
+  const put = data.put
+  const metadata = new Map()
+  data.put = async (key, value, options = undefined) => {
+    metadata.set(key, options?.metadata)
+    await put(key, value)
+  }
+  const list = data.list
+  data.list = async opts => {
+    const page = await list(opts)
+    return { ...page, keys: page.keys.map(k => ({ ...k, metadata: metadata.get(k.name) })) }
+  }
+  const sent = expo(OK)
+  await register({ request: request({ token: OURS, widgetRefresh: 1 }), env })
+  const refresh = () => push({ request: request({ widgetRefresh: 1 }), env })
+  assert.equal((await refresh()).status, 200)
+  assert.deepEqual(sent, [[{ to: OURS, data: { kind: 'widget-news', generated }, _contentAvailable: true, priority: 'normal', ttl: 1800 }]])
+  assert.deepEqual(await (await refresh()).json(), { skipped: true })
+  assert.equal(sent.length, 1)
+})

@@ -10,12 +10,16 @@ function isValidToken(token) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const { token } = await request.json()
+    const { token, widgetRefresh } = await request.json()
     if (!isValidToken(token)) {
       return new Response('Invalid token', { status: 400 })
     }
     // 90-day TTL — stale tokens auto-expire
-    await env.PUSH_DATA.put(`token:${token}`, '1', { expirationTtl: 90 * 86400 })
+    await env.PUSH_DATA.put(`token:${token}`, '1', {
+      expirationTtl: 90 * 86400,
+      // Capability only. Never record whether a widget is placed or what it shows.
+      ...(widgetRefresh === 1 && { metadata: { widgetRefresh: 1 } }),
+    })
     return new Response(null, { status: 201 })
   } catch {
     return new Response('Bad request', { status: 400 })

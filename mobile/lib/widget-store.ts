@@ -271,8 +271,10 @@ export function syncWidget(feed: FeedResponse) {
     if (!Number.isFinite(stamp) || stamp < s.stamp) return;
     const edition = feed.widgetCandidate?.edition ?? new Date(stamp).toISOString().slice(0, 10);
     s.stamp = stamp;
-    s.news = selectNewsWidget(feed);
-    s.newsError = false;
+    if (stamp >= (s.news?.generated ?? 0)) {
+      s.news = selectNewsWidget(feed);
+      s.newsError = false;
+    }
     const e = widgetEdition(feed.widgetCandidate, stamp);
     const previous = s.editions.find((x) => x.revision === s.current);
     if (e) {
@@ -310,15 +312,20 @@ export const widgetFeedError = () =>
     s.newsError = true;
   });
 
-/** Existing installations can paint headlines from their durable app feed.
- *  `load` is asked only when the feed will be used: after the first seed it
- *  never is, and the feed is a whole file read, parsed and validated. */
-export function seedWidgetNews(load: () => FeedResponse | null) {
-  if (!widgetSupported() || read().news) return;
+// Avoid reopening the durable feed when we have headlines. A restored query
+// already in memory can also repair a missed widget write.
+export function seedWidgetNews(load: () => FeedResponse | null, generated?: string) {
+  if (!widgetSupported()) return;
+  const previous = read().news?.generated;
+  if (previous && (!generated || Date.parse(generated) <= previous)) return;
   const feed = load();
   if (!feed) return;
   return update((s) => {
-    if (!s.news) s.news = selectNewsWidget(feed);
+    const stamp = Date.parse(feed.generated);
+    if (stamp > (s.news?.generated ?? 0) && stamp >= s.stamp) {
+      s.news = selectNewsWidget(feed);
+      s.newsError = false;
+    }
   });
 }
 

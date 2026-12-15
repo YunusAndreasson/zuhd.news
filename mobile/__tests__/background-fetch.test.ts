@@ -44,8 +44,8 @@ import { getNetworkStateAsync } from 'expo-network';
 import * as TaskManager from 'expo-task-manager';
 import { FEED_QUERY_KEY, fetchArrival, probeGenerated } from '../lib/arrival';
 import '../lib/background-fetch';
-import { refreshWidget } from '../lib/widget-store';
-jest.mock('../lib/widget-store', () => ({ refreshWidget: jest.fn() }));
+import { refreshWidget, seedWidgetNews } from '../lib/widget-store';
+jest.mock('../lib/widget-store', () => ({ refreshWidget: jest.fn(), seedWidgetNews: jest.fn() }));
 import { flushKnown, noteFeed } from '../lib/fresh-store';
 import { queryClient } from '../lib/query-client';
 
@@ -79,10 +79,11 @@ it('headless: restores the saved cache, applies the whole build, and saves it ba
   expect(flushKnown).toHaveBeenCalled();
 });
 
-it('does nothing past the probe when the build on screen is current', async () => {
+it('repairs the widget from the current build without another download', async () => {
   queryClient.setQueryData(FEED_QUERY_KEY, feed('same'));
   jest.mocked(probeGenerated).mockResolvedValue('same');
   await task();
+  expect(seedWidgetNews).toHaveBeenCalledWith(expect.any(Function), 'same');
   expect(persistQueryClientRestore).not.toHaveBeenCalled();
   expect(fetchArrival).not.toHaveBeenCalled();
   expect(persistQueryClientSave).not.toHaveBeenCalled();

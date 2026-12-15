@@ -96,7 +96,7 @@ describe('push token backend synchronization', () => {
       10_000,
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ token: 'ExponentPushToken[new]' }),
+        body: JSON.stringify({ token: 'ExponentPushToken[new]', widgetRefresh: 1 }),
       }),
     );
     expect(mockSetSecure).toHaveBeenCalledWith('zuhd_pushToken', 'ExponentPushToken[new]');

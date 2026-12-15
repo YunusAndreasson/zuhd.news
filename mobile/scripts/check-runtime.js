@@ -53,6 +53,7 @@ async function main() {
           'constants/paper-colors.json',
           'lib/briefing-widget-layout.ts',
           'plugins/BriefingPlayback.swift',
+          'plugins/NewsRefresh.swift',
           'lib/news-widget.ts',
           'lib/news-widget-layout.ts',
         ].map((filePath) => ({

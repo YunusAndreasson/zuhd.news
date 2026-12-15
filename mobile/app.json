@@ -13,7 +13,7 @@
       "ios",
       "android"
     ],
-    "runtimeVersion": "2.23.3",
+    "runtimeVersion": "2.23.4",
     "updates": {
       "url": "https://u.expo.dev/14c4589a-a039-41ad-b3f6-23cff746c7a8",
       "excludeFromBackup": true
@@ -140,6 +140,8 @@
       [
         "expo-notifications",
         {
+          "enableRemoteNotifications": true,
+          "enableBackgroundRemoteNotifications": true,
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#0F0F11"
         }

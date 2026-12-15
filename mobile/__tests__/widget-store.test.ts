@@ -271,3 +271,13 @@ it('accepts only a playable widget address that still matches the live recording
   await eraseWidget();
   expect(directBriefing(url, live, false)).toBeUndefined();
 });
+
+it('repairs older headlines from a restored feed and rejects a late response', async () => {
+  await eraseWidget();
+  await syncWidget(feed('2026-11-23T15:50Z'));
+  const restored = feed('2026-11-23T15:59Z');
+  await seedWidgetNews(() => restored, restored.generated);
+  await syncWidget(feed('2026-11-23T15:55Z'));
+  const state = JSON.parse(mockData.get('daily-briefing-widget-v1')!);
+  expect(state.news.generated).toBe(Date.parse(restored.generated));
+});

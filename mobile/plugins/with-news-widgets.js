@@ -33,6 +33,24 @@ module.exports = function withNewsWidgets(config, props) {
       },
     ],
   });
+  config = withFinalizedMod(config, [
+    'ios',
+    (mod) => {
+      const file = path.join(mod.modRequest.platformProjectRoot, 'ExpoWidgetsTarget/LatestNews.swift');
+      const source = fs.readFileSync(file, 'utf8');
+      if (source.includes('private actor NewsDownload')) return mod;
+      const snapshot = /    let entries = parseTimeline\(configuration: configuration\)\n    return entries.first [^\n]+/;
+      const timeline = /    let entries = self\.parseTimeline\(configuration: configuration\)\n    let timeline = Timeline<LatestNewsTimelineEntry>[^\n]+\n    return timeline/;
+      if (!snapshot.test(source) || !timeline.test(source)) {
+        throw new Error('Review the LatestNews provider after upgrading expo-widgets');
+      }
+      const provider = source
+        .replace(snapshot, '    return LatestNewsTimelineEntry(date: Date(), name: "LatestNews", props: newsProps(configuration), entryIndex: nil, configuration: configuration)')
+        .replace(timeline, '    return await newsTimeline(configuration)');
+      fs.writeFileSync(file, provider + fs.readFileSync(path.join(__dirname, 'NewsRefresh.swift'), 'utf8'));
+      return mod;
+    },
+  ]);
   config = withAndroidManifest(config, (mod) => {
     const application = AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults);
     application.activity ??= [];

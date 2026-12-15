@@ -40,11 +40,15 @@ function LatestNews(
   const rule = () => <Spacer modifiers={[fillMaxWidth(), height(1), surface('rule')]} />;
   const link = (url: string, label: string) =>
     env.preview ? { $type: 'previewLabel', label } : { $type: 'newsWidgetLink', url, label };
-  const masthead = status || (small ? '' : m.sectionName);
-  const showSection = !!masthead && !small && !env.editWidgetId;
-  const showWordmark = scale <= 1.4 || (!small && !showSection);
   const headerWidth = inner - (env.editWidgetId ? 44 : 0);
   const afterMark = headerWidth - d.size.mark;
+  const compactHeader = afterMark < 180 * scale;
+  const masthead =
+    (small || env.editWidgetId) && status
+      ? ''
+      : status || (small && afterMark < 94 * scale ? m.clock : m.heading);
+  const showSection = !!masthead && afterMark >= 44 * scale;
+  const showWordmark = !compactHeader || (!showSection && afterMark > 66 * scale);
   const wordmarkWidth = showSection ? d.space.xxl + d.space.xl : afterMark - d.space.xxs;
   const headline = (
     story: (typeof stories)[number],

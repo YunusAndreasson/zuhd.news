@@ -21,6 +21,7 @@ import { noteFeed } from '../lib/fresh-store';
 import { subscribeConnectivity } from '../lib/network';
 import { archiveStory, openingStory, type Starter, selectStarter } from '../lib/opening-story';
 import { getLastSeenAt, saveLastSeenAt } from '../lib/storage';
+import { seedWidgetNews } from '../lib/widget-store';
 import { useAppResume } from './useAppResume';
 import { useClockChange } from './useClockChange';
 
@@ -124,6 +125,11 @@ export function useArticles(
   // once, by its `generated` stamp; an arrival notes its own feed in its
   // flush, so this catches the launch's feed and a first install's fetch.
   // `lastSeenAt` only matters to an install that never noted a feed.
+  useEffect(() => {
+    const feed = query.data;
+    if (feed) void seedWidgetNews(() => feed, feed.generated);
+  }, [query.data]);
+
   useEffect(() => {
     if (!query.data || lastSeenAt === null) return;
     noteFeed(query.data.generated, feedStories(query.data), lastSeenAt);

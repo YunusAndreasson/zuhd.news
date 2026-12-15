@@ -226,3 +226,17 @@ it.each(['news', 'x'.repeat(121), '<b>unsafe</b>', ''])(
     expect(props?.stories?.latest?.[0]?.summary).toBeUndefined();
   },
 );
+
+it('labels the edition time separately from the age of the story', () => {
+  const props = selectNewsWidget(feed({ politics: [article('lead', now - 3600_000)] }));
+  const env = { configuration: {}, timestamp: now + 60_000 };
+  const fresh = renderNewsModel(props ?? {}, env, newsWidgetDesign);
+  expect(fresh.heading).toMatch(/^Updated \d\d:\d\d$/);
+  expect(fresh.stories[0]?.ageLabel).toBe('1h');
+  expect(renderNewsModel({ ...props, error: true }, env, newsWidgetDesign).status).toBe(
+    'Saved · 1 min',
+  );
+  expect(
+    renderNewsModel(props ?? {}, { ...env, language: 'ar' }, newsWidgetDesign).heading,
+  ).toContain('تحديث');
+});

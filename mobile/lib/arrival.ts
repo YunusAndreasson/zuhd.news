@@ -104,7 +104,10 @@ export function fetchArrival(
     if (build && Date.parse(feed.generated) < Date.parse(build)) {
       throw new Error('Feed has not reached the advertised build');
     }
-    if (background) await syncWidget(feed);
+    if (isOlderFeed(feed, queryClient.getQueryData(FEED_QUERY_KEY))) {
+      throw new Error('Feed response is older than the current build');
+    }
+    await syncWidget(feed);
     return feed;
   }
   async function downloadBuild(): Promise<Arrival> {

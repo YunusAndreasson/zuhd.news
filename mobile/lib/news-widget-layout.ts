@@ -77,6 +77,12 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
     if (hours < 24) return arabic ? `${hours} س` : `${hours}h`;
     return arabic ? `${days} ي` : `${days}d`;
   };
+  // The edition time is distinct from each headline's publication age.
+  const edition = p.generated ? new Date(p.generated) : null;
+  const clock = edition
+    ? `${String(edition.getHours()).padStart(2, '0')}:${String(edition.getMinutes()).padStart(2, '0')}`
+    : '';
+  const updated = clock ? (arabic ? `تحديث ${clock}` : `Updated ${clock}`) : '';
   const status = p.offline
     ? arabic
       ? 'غير متصل'
@@ -87,8 +93,8 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
           ? 'تعذّر التحديث'
           : 'Couldn’t refresh'
         : arabic
-          ? 'أخبار محفوظة'
-          : 'Saved news'
+          ? `محفوظة · ${age(p.generated)}`
+          : `Saved · ${age(p.generated)}`
       : p.generated !== undefined && now - p.generated >= d.staleAfter
         ? arabic
           ? `آخر تحديث · ${age(p.generated)}`
@@ -191,6 +197,12 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
     edit: arabic ? 'تعديل' : 'Edit',
     colors: d.ink[dark ? 'dark' : 'light'],
     sectionName: names[section],
+    clock,
+    updated,
+    heading:
+      section === 'latest' && updated
+        ? updated
+        : [names[section], clock].filter(Boolean).join(' · '),
     status,
     empty,
     maps: config.images !== false,
