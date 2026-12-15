@@ -2,13 +2,208 @@
   "version": 1,
   "stories": [
     {
+      "id": "qatari-lng-carrier-al-kharsaah-attacked-hormuz",
+      "label": "Qatari LNG carrier attacked in Strait of Hormuz",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-qatari-lng-carrier-al-kharsaah-attacked-hormuz"
+      ],
+      "eventUri": "eng-12282479",
+      "summary": "Nakilat confirms its jointly owned LNG carrier Al Kharsaah was struck and damaged transiting the Strait of Hormuz — the second hit on a Qatari gas carrier since 7 December, which suggests the IRGC has widened its target set from crude tankers to LNG. Lead with the vessel and the damage; explain that Qatar ships a fifth of the world's LNG and has no pipeline bypass the way Saudi and Emirati crude does, so gas buyers in South Asia and East Asia carry the exposure. Name the series: natural gas, and ship traffic through the Strait of Hormuz; note Brent crude sits near a four-month low despite the attacks."
+    },
+    {
+      "id": "iran-araghchi-two-day-plan-reopen-hormuz",
+      "label": "Iran vows to reopen Hormuz 'tomorrow' if US honors its commitments",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-iran-araghchi-two-day-plan-reopen-hormuz"
+      ],
+      "eventUri": null,
+      "summary": "Foreign Minister Abbas Araghchi says Tehran handed Washington a written 'two-day plan': Iran reopens the Strait of Hormuz and resumes talks the next day if the US meets its commitments. Lead with the offer's terms and what Iran demands in return (the naval blockade). Context: Republicans blocked a war-funding restriction on Friday and Democrats take Congress in January. Only Russian state agency TASS carries it — attribute every claim to TASS and Araghchi; do not state it as fact."
+    },
+    {
+      "id": "g20-trump-vietnam-india-interim-trade-deals-boeing",
+      "label": "G20 Leaders' Summit: Trump unveils interim trade agreements with Vietnam, India",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-g20-trump-vietnam-india-interim-trade-deals-boeing"
+      ],
+      "eventUri": "eng-12278590",
+      "summary": "At the Miami G20, Washington set the price of tariff relief: Vietnam and India get lower duties in exchange for buying billions in Boeing jets, US energy and chips. Lead with the purchase commitments and the tariff cut each country got; the mechanism is tariffs used as a sales tool, and the cost falls on Hanoi and New Delhi's trade balances (India's trade deficit is already at a record). Dateline Hanoi."
+    },
+    {
+      "id": "saxony-anhalt-afd-siegmund-remigration-deportations",
+      "label": "German far-right state leader fires salvo in 'remigration offensive'",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-saxony-anhalt-afd-siegmund-remigration-deportations"
+      ],
+      "eventUri": "deu-2211020",
+      "summary": "Ulrich Siegmund, Germany's first AfD state premier, used his first policy statement in Saxony-Anhalt to pledge faster deportations and incentives for 'voluntary departure' under the banner of 'remigration'. Lead with the concrete measures and who they target — refugees from Syria, Afghanistan and other Muslim-majority countries are most of those without residence rights — then the limit: he lacks a majority and needs other parties to pass laws, and deportation is largely federal power."
+    },
+    {
+      "id": "kyrgyzstan-crypto-exchanges-sistema-sanctions-russia",
+      "label": "Почти миллиард в крипте. Как кыргызстанские обменники снабжают валютой российского олигарха",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-kyrgyzstan-crypto-exchanges-sistema-sanctions-russia"
+      ],
+      "eventUri": null,
+      "summary": "Kloop traces how Sistema-Crypto, part of FSB-linked oligarch Vladimir Yevtushenkov's Sistema holding, bought nearly 1 billion som of crypto through Kyrgyz exchange offices in 2025 and resold it to Russian firms, some already under sanctions, others serving state banks and companies. Lead with the sum and the chain; the mechanism is Kyrgyzstan as a crypto conduit around Western sanctions, days after the EU moved to sanction Russian crypto payments — and the secondary-sanctions risk this puts on a small Central Asian economy."
+    },
+    {
+      "id": "bitcoin-below-45000-liquidations-fed-hikes-etf",
+      "label": "Wall Street's Grand Bitcoin Experiment Is Showing Its Cracks",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-bitcoin-below-45000-liquidations-fed-hikes-etf"
+      ],
+      "eventUri": "eng-12276276",
+      "summary": "Bitcoin fell below $45,000 again as about $646 million in leveraged positions, mostly longs, were liquidated; the cause is the Fed's rate-hiking cycle and a dollar index on course for an eighth straight weekly gain, which drains the cheap money that spot ETFs and corporate treasuries were built on. Lead with the liquidation figure and who holds the losses — ETF buyers and leveraged retail. Name the series: bitcoin, and the Fed rate."
+    },
+    {
+      "id": "spicejet-grounded-dec-31-share-suspension-upheld",
+      "label": "SpiceJet Extends Flight Pause Till Dec. 31 Clouding Revival Hope",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-spicejet-grounded-dec-31-share-suspension-upheld"
+      ],
+      "eventUri": "eng-12278072",
+      "summary": "SpiceJet has grounded its whole schedule until 31 December, and India's Securities Appellate Tribunal upheld the BSE's suspension of its shares after SEBI and the exchange cited repeated compliance failures. Lead with the twin blows; explain what it means for passengers holding tickets, staff and lessors, and for an Indian aviation market left as a near-duopoly of IndiGo and Air India."
+    },
+    {
+      "id": "pakistan-bisp-stipend-rise-18000-rupees",
+      "label": "Quarterly BISP payments to rise to Rs18,000 from January, minister tells Senate",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-pakistan-bisp-stipend-rise-18000-rupees"
+      ],
+      "eventUri": "eng-12283603",
+      "summary": "Pakistan's Benazir Income Support Programme will raise quarterly stipends from Rs14,500 to Rs18,000 (24%) from January for 10.2 million families, the poverty minister told the Senate. Lead with the size of the rise against food inflation and what Rs6,000 a month buys; explain how the cash-transfer programme sits inside the IMF-backed budget and the shift to digital wallets."
+    },
+    {
+      "id": "dupixent-lymphoma-ctcl-lawsuits-sanofi-regeneron",
+      "label": "Dupixent is a blockbuster drug. For a relative few, is it also risky?",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-dupixent-lymphoma-ctcl-lawsuits-sanofi-regeneron"
+      ],
+      "eventUri": null,
+      "summary": "Patient lawsuits allege that Sanofi and Regeneron's eczema drug Dupixent unmasked or accelerated cutaneous T-cell lymphoma, a cancer that early on looks like eczema. Lead with what the published studies show about the signal and the misdiagnosis problem; the mechanism is how a drug with tens of billions in sales handles rare harms, and why causation is so hard for patients to prove."
+    },
+    {
+      "id": "data-center-bans-raise-power-bills-emissions-study",
+      "label": "Data center bans can raise power bills and CO2 emissions",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-data-center-bans-raise-power-bills-emissions-study"
+      ],
+      "eventUri": null,
+      "summary": "A new study models where data centres get built and finds that local bans can push them to dirtier grids, raising households' power bills elsewhere and total CO2 emissions. Lead with the study's headline numbers; the counterintuitive mechanism is that siting, not just demand, decides who pays and how much carbon a data centre emits."
+    },
+    {
+      "id": "eu-approves-tesla-assisted-driving-software",
+      "label": "EU greenlights assisted driving software for Musk's Tesla",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-eu-approves-tesla-assisted-driving-software"
+      ],
+      "eventUri": "deu-2210856",
+      "summary": "EU member states on the Commission's motor-vehicle technical committee backed Tesla's supervised assisted-driving software for all 27 countries, building on the Dutch type-approval. Lead with what the system is now allowed to do on European roads and what conditions came attached; the structural point is the EU's one-approval-for-all path letting a single national regulator open the bloc, despite open questions over the system's safety record."
+    },
+    {
+      "id": "china-us-compute-gap-report-tmtpost",
+      "label": "从制造到调用，187页报告，拆解中美算力布局",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-china-us-compute-gap-report-tmtpost"
+      ],
+      "eventUri": null,
+      "summary": "A 187-page report dissected by TMTPost compares Chinese and US computing power from chip manufacture to model usage, headlined by gaps of 73x, 11x and 8x. Lead with what each multiple measures and where China leads or trails; the inside view is how Chinese tech analysts themselves size the compute gap after export controls and the shift to Huawei silicon."
+    },
+    {
+      "id": "kling-4-5-pixverse-v7-chinese-video-models",
+      "label": "超燃45秒末世大片直出！LibTV全球联合首发Kling 4.5 Preview、PixVerse V7",
+      "firstSeen": "2026-12-15T14:06:28.631Z",
+      "lastCovered": "2026-12-15T14:06:28.631Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-15-kling-4-5-pixverse-v7-chinese-video-models"
+      ],
+      "eventUri": null,
+      "summary": "Two Chinese video models launched together: Kuaishou's Kling 4.5 Preview (45-second clips, a cheap 480p draft mode) and PixVerse V7, which topped Artificial Analysis's text-to-video ranking under an anonymous name and generates 30 seconds of video in about 95 seconds. Lead with the benchmark result and the price — under 0.1 yuan per second — the structural point being Chinese labs competing on cost and speed for advertising and short-drama production."
+    },
+    {
       "id": "colombia-severs-ties-cuba-nicaragua",
       "label": "Colombia formally severs diplomatic ties with Cuba and Nicaragua",
       "firstSeen": "2026-12-15T10:03:20.991Z",
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-colombia-severs-ties-cuba-nicaragua"
@@ -23,7 +218,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-russia-ukraine-largest-pow-exchange-belarus"
@@ -38,7 +233,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-west-bank-umm-al-khair-eisenkot-settlers"
@@ -53,7 +248,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-south-africa-blocks-au-xenophobia-debate-nigeria-ghana"
@@ -68,7 +263,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-sao-paulo-nunes-culture-contracts-investigated-firms"
@@ -83,7 +278,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-copper-china-smelter-cuts-india-tariffs"
@@ -98,7 +293,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-china-crude-imports-prewar-stockpiling-brent"
@@ -113,7 +308,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-ningbo-trillion-yuan-exports-china"
@@ -128,7 +323,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-tropical-clouds-shift-to-night-amplifies-warming"
@@ -143,7 +338,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-hygon-dcu-4g-ai-gpu-china"
@@ -158,7 +353,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-cop31-antalya-ai-pledge-climate"
@@ -173,7 +368,7 @@
       "lastCovered": "2026-12-15T10:03:20.991Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-15-philippines-discord-ban-pushback"
@@ -188,7 +383,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-venezuela-rodriguez-amnesty-1000-detainees"
@@ -203,7 +398,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-judge-dismisses-comey-classified-leak-case"
@@ -218,7 +413,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-hezbollah-weapons-protests-lebanon-third-week"
@@ -233,7 +428,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-nigeria-state-police-bill-abuse-safeguards"
@@ -248,7 +443,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-rba-sells-half-gold-reserves-first-since-1997"
@@ -263,7 +458,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-red-sea-shipping-recovers-below-pre-2023-levels"
@@ -278,7 +473,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-ex-fata-health-workers-unpaid-five-months"
@@ -293,7 +488,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-openai-skydive-voice-computer-control"
@@ -308,7 +503,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-deepseek-confirms-training-on-huawei-chips"
@@ -323,7 +518,7 @@
       "lastCovered": "2026-12-15T05:06:47.990Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-15-flock-camera-searches-police-just-because"
@@ -338,7 +533,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-g20-doral-ukraine-civilian-casualties-burnham-putin"
@@ -353,7 +548,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-colombia-attacks-19-killed-de-la-espriella-security"
@@ -368,7 +563,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-mexico-influencer-shot-live-stream-irapuato"
@@ -383,7 +578,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-british-army-forum-soldiers-brag-abusing-children-iraq-afghanistan"
@@ -398,7 +593,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-spain-sanchez-fergie-chambers-extradition-palestine-activist"
@@ -413,7 +608,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-iraq-resumes-hormuz-oil-exports-iran-says-strait-closed"
@@ -428,7 +623,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-kazakhstan-central-bank-slows-gold-sales"
@@ -443,7 +638,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-ecb-new-euro-banknotes-birds-rivers-design"
@@ -458,7 +653,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-relay-zovegalisib-vascular-anomalies-ash-trial"
@@ -473,7 +668,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-mongolia-dinosaur-tiny-arms-vividavenatrix-troodontid"
@@ -488,7 +683,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-kazu-ransomware-suspect-arrested-morocco"
@@ -503,7 +698,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-bytedance-seed3d-3-doubao-2-2-preview-seedance"
@@ -518,7 +713,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-china-ai-coding-tools-consolidate-model-makers"
@@ -533,7 +728,7 @@
       "lastCovered": "2026-12-14T22:06:33.036Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-14-fq-44-cca-drone-fires-aim-120-live-target-f-15ex"
@@ -548,7 +743,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-israel-kills-29-palestinians-gaza-eisenkot-government"
@@ -563,7 +758,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-russia-holiday-ceasefires-ukraine-christmas-new-year"
@@ -578,7 +773,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-supreme-court-ten-commandments-texas-louisiana-schools"
@@ -593,7 +788,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-nigeria-bar-cybercrimes-act-journalists-defamation"
@@ -608,7 +803,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-pipo-extradition-spain-ecuador-villavicencio-murder"
@@ -623,7 +818,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-us-buries-imo-shipping-climate-deal-pacific-sidelined"
@@ -638,7 +833,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-saudi-crude-output-falls-12-percent-tanker-attacks-brent"
@@ -653,7 +848,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-india-food-inflation-9-percent-record-trade-deficit"
@@ -668,7 +863,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-eu-sanctions-russia-crypto-payments-starlink-rival"
@@ -683,7 +878,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-durban-port-delays-transnet-structural-problems"
@@ -698,7 +893,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-meta-project-vellum-destroy-books-ai-training"
@@ -713,7 +908,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-ai-assisted-hackers-microsoft-iis-flaw-80-us-agencies"
@@ -728,7 +923,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-deepseek-v4-1-flash-release"
@@ -743,7 +938,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-monkeys-knapsack-problem-upper-bound-neurons"
@@ -758,7 +953,7 @@
       "lastCovered": "2026-12-14T18:06:43.217Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-14-zombie-planets-false-biosignatures-exoplanet-atmospheres"
@@ -773,7 +968,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-hormuz-mines-centcom-irgc-dispute-brent-crude"
@@ -788,7 +983,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-saudi-economy-contracts-q3-energy-disruptions"
@@ -803,7 +998,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-bitmart-cayman-court-provisional-liquidators"
@@ -818,7 +1013,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-white-house-lisa-cook-fed-removal-hearing"
@@ -833,7 +1028,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-gansu-earthquake-toll-rises-62"
@@ -848,7 +1043,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-iran-sahel-states-niger-foreign-ministers-summit"
@@ -863,7 +1058,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-nigeria-2027-kano-campaign-pledges-donation-limits"
@@ -878,7 +1073,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-eu-sanctions-irgc-cyber-unit-supermarket-fridges"
@@ -893,7 +1088,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-bankruptcy-sales-employee-data-ai-training-spirit-google"
@@ -908,7 +1103,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-berlin-police-protest-sign-photos-unlawful"
@@ -923,7 +1118,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-iphone-makers-india-talent-war-tata-foxconn"
@@ -938,7 +1133,7 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-cabaletta-car-t-autoimmune-trial-death-pause"
@@ -953,178 +1148,13 @@
       "lastCovered": "2026-12-14T14:04:58.363Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-14-kazakhstan-artemis-accords-ilrs-dual-membership"
       ],
       "eventUri": null,
       "summary": "Kazakhstan, host of the Baikonur Cosmodrome and a member of the China–Russia lunar station project (ILRS), signed the US-led Artemis Accords on Sunday. It is the 79th signatory and the fourth nation in both blocs. Lead with the hedge: a Muslim-majority Central Asian state refusing to choose between two rival rule-sets for the Moon. Explain what the Accords actually commit a signatory to, including resource extraction and 'safety zones'."
-    },
-    {
-      "id": "uk-blames-russia-fsb-energy-cyberattack-sanctions",
-      "label": "UK blames Russia for state cyberattack on its energy sector",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-uk-blames-russia-fsb-energy-cyberattack-sanctions"
-      ],
-      "eventUri": "eng-12278848",
-      "summary": "For the first time Britain has formally attributed a cyberattack on its energy sector, from June, to the Kremlin: Prime Minister Andy Burnham named the signals-intelligence arm of Russia's FSB and London imposed sanctions on the unit (The Record). Lead with the attribution and the sanctions; explain what an attack on grid or energy operators' systems can do and why governments usually stay silent on attribution. Note the timing, on the eve of Putin's video appearance at the G20, which Burnham said he would confront. Dateline London."
-    },
-    {
-      "id": "west-bengal-chinakuri-coal-mine-explosion-miners-trapped",
-      "label": "One dead, 50 feared trapped in eastern India coal mine explosion",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-west-bengal-chinakuri-coal-mine-explosion-miners-trapped"
-      ],
-      "eventUri": "eng-12278630",
-      "summary": "An explosion at the Chinakuri No. 3 coal mine in Paschim Bardhaman, West Bengal, run by state-owned Eastern Coalfields, killed one and left about 50 miners feared trapped; on Monday police baton-charged relatives who gathered at the gate demanding information. Lead with the families being beaten back while their men are underground. The structural why: India still leans on coal for most of its power, and the old underground mines of the Raniganj field have a long record of gas explosions and weak safety enforcement. Who runs the mine and who answers for it are the accountability questions. Dateline Asansol."
-    },
-    {
-      "id": "bannu-drone-attack-police-checkpost-mosque",
-      "label": "Constable among 10 injured in suspected drone attack near police checkpost in Bannu: sources",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-bannu-drone-attack-police-checkpost-mosque"
-      ],
-      "eventUri": null,
-      "summary": "A suspected drone struck near the Spin Tangi police checkpost in Bannu's Domel tehsil, injuring ten people including a constable and damaging a nearby mosque. Lead with the weapon: armed groups in Khyber Pakhtunkhwa now hit police posts from the air, and civilians and a place of worship absorb the blast. Set it beside the Kalat convoy attack in Balochistan covered on 12-13 as the widening militant pressure on Pakistan's security forces, without inventing a claim of responsibility. Dateline Bannu."
-    },
-    {
-      "id": "ibaneis-rocha-banco-master-brb-sale-brasilia",
-      "label": "Ibaneis, o discreto: as digitais do ex-governador na venda do Master ao BRB",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-ibaneis-rocha-banco-master-brb-sale-brasilia"
-      ],
-      "eventUri": null,
-      "summary": "Agência Pública traces former Federal District governor Ibaneis Rocha's role in the attempted sale of the collapsed Banco Master to BRB, the state-owned Bank of Brasília: in contact with Master's owner Daniel Vorcaro, he defended the deal and lobbied deputies for it. Lead with a governor steering a public bank toward buying a failing private one, and who would have carried the loss (Brasília's taxpayers and BRB depositors). Explain the Banco Master scandal for a reader outside Brazil; the Senate is hearing people involved this week. Dateline Brasília."
-    },
-    {
-      "id": "eu-china-trade-deficit-xi-g20-miami",
-      "label": "EU urges tangible results in China trade talks",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-eu-china-trade-deficit-xi-g20-miami"
-      ],
-      "eventUri": "eng-12278403",
-      "summary": "With the EU's trade deficit with China above $1 billion a day, von der Leyen and Costa pressed Xi Jinping at the G20 in Miami for tangible results. Xi called Europe's complaints temporary difficulties and warned that 'diversification' must not mean excluding China. Lead with the $1bn-a-day gap and the mechanism behind it: Chinese overcapacity in EVs, steel and batteries diverted toward Europe as US tariffs shut that market, and how little leverage Brussels has. Mention the EU also asked Beijing to help end the Ukraine war. Use the euro and the yuan as the series. Dateline Miami."
-    },
-    {
-      "id": "iraq-stays-in-opec-quota-deadlock-brent",
-      "label": "Iraq Says It Will Remain OPEC Member Despite Oil Quotas Deadlock",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-iraq-stays-in-opec-quota-deadlock-brent"
-      ],
-      "eventUri": "rus-2179245",
-      "summary": "Iraq, OPEC's second-largest producer, says it will stay in the cartel despite a deadlock over production quotas (Bloomberg; TASS carries Secretary-General Haitham Al Ghais's case for OPEC). Lead with why Baghdad has been pushing against its quota: a state budget that runs almost entirely on oil revenue, with Gulf exports squeezed by the Iran war and attacks in the Strait of Hormuz. Explain what an Iraqi exit would have meant for OPEC+ cohesion. Name Brent crude as the series. Dateline Baghdad."
-    },
-    {
-      "id": "ai-chip-backed-debt-232-billion-bitcoin-falls",
-      "label": "AI chip debt reaches $232 billion as bitcoin falls below $47,000",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-ai-chip-backed-debt-232-billion-bitcoin-falls"
-      ],
-      "eventUri": null,
-      "summary": "Loans secured on AI chips have reached $232 billion, almost all of it raised this year (FT figures via CoinDesk), while the Nasdaq 100 is about 17% off its peak, the S&P 500 more than 10%, and bitcoin has slid to about $46,500. Lead with the mechanism: GPUs that lose value within a few years are being used as loan collateral, so a falling AI trade can force sales the way margin calls did in crypto. Who holds the debt and who is exposed if chip values drop. Name bitcoin as the series. Dateline New York."
-    },
-    {
-      "id": "monster-energy-drink-sponsored-studies-heart-lawsuit",
-      "label": "A teen's heart stopped after years of drinking Monster. The company fought the family's lawsuit with studies it sponsored",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-monster-energy-drink-sponsored-studies-heart-lawsuit"
-      ],
-      "eventUri": null,
-      "summary": "STAT and The Examination show that Monster Beverage defended an injury lawsuit (a teenager's cardiac arrest after years of drinking Monster) with research it funded through a shell company, which found the drinks do not endanger the heart, while most independent research links them to QT-interval and heart-rhythm effects. Lead with the shell-company funding. The structural point is industry-sponsored science used as legal armour, the same method once used for tobacco and sugar. Explain the cardiology plainly. Dateline Corona, California, Monster's headquarters."
-    },
-    {
-      "id": "meta-outage-whatsapp-instagram-facebook",
-      "label": "Consumers experience issues accessing Meta platforms",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-meta-outage-whatsapp-instagram-facebook"
-      ],
-      "eventUri": "eng-12278655",
-      "summary": "Instagram, Facebook and WhatsApp went down across Asia, Europe and the US on Monday, leaving tens of thousands unable to post or send messages, a day after a Microsoft Azure outage grounded IndiGo flights. Lead with WhatsApp: across South Asia, the Middle East and Africa it carries payments, business orders and government notices, so an outage at one company stops commerce. The structural point is concentration: a handful of US platforms are single points of failure for billions of people. Dateline Menlo Park."
-    },
-    {
-      "id": "nrw-intelligence-live-camera-access-constitutional-complaint",
-      "label": "„Nahezu lückenlose Überwachung“: NRW-Spione sollen nicht mehr durch jede Linse schauen dürfen",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-nrw-intelligence-live-camera-access-constitutional-complaint"
-      ],
-      "eventUri": null,
-      "summary": "North Rhine-Westphalia's state domestic intelligence service (Verfassungsschutz) may currently tap into every state and private video camera in real time, and the rights group Digitalcourage has filed a constitutional complaint against that power and others in the state's intelligence law. Lead with 'every camera, live, including private ones', and explain how the access works technically and legally. This is a test of how far German spy agencies can turn existing camera networks into one surveillance grid. Dateline Düsseldorf."
-    },
-    {
-      "id": "eu-iris2-arianespace-22-launches-ariane-6",
-      "label": "EU Preparing to Award Arianespace 22-Launch Contract for IRIS2",
-      "firstSeen": "2026-12-14T10:03:53.103Z",
-      "lastCovered": "2026-12-14T10:03:53.103Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-14-eu-iris2-arianespace-22-launches-ariane-6"
-      ],
-      "eventUri": null,
-      "summary": "The European Commission has signed an initial agreement for 22 Ariane 6 launches to deploy IRIS², the EU's secure satellite communications constellation, and will rely on Arianespace alone. Lead with the 22 launches and the 'Arianespace only' choice: Europe is paying a premium for launch sovereignty rather than flying on SpaceX, at the same time Starlink's role in Ukraine shows the leverage one private network holds. Explain what IRIS² is for (government and military communications) and the risk of tying it to Ariane 6's launch rate. Dateline Brussels."
     }
   ]
 }
