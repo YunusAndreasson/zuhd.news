@@ -1,30 +1,15 @@
 {
   "items": {
-    "g20-2026-miami": {
-      "standingFingerprint": "041eb1ecc79e970b",
-      "recentFingerprint": "4e74c956870529dd",
-      "prompt": "cc42a1f1",
-      "standing": "The annual meeting of leaders of the world's largest economies, hosted by the member holding the rotating presidency. Its members produce about 85% of global output, and its communiqué sets shared lines on trade and debt.",
-      "recent": "Trump has cut the agenda at Doral to 3 issues, dropping climate and development, and only Nigeria and Kenya from Africa got invitations. Putin gets a G20 screen while Ukraine gets no seat, and Lavrov has arrived in Miami. Side deals are landing: Greer says Vietnam will scrap duties on US industrial goods, and Trump and Xi dine after the summit.",
-      "citations": [
-        "2026-12-13-g20-miami-back-to-basics-agenda",
-        "2026-12-08-tinubu-g20-florida-trump-invite-south-africa-excluded",
-        "2026-12-13-putin-g20-video-ukraine-excluded",
-        "2026-12-13-vietnam-zero-tariffs-us-industrial-goods-g20-deal"
-      ],
-      "generatedAt": "2026-12-14T05:22:11.574Z"
-    },
     "ecb-2026-12": {
       "standingFingerprint": "644eb225dab9953a",
-      "recentFingerprint": "f5bb47f02da24828",
+      "recentFingerprint": "4364b7a82fd1734c",
       "prompt": "cc42a1f1",
       "standing": "The European Central Bank's Governing Council, which meets eight times a year to set interest rates for the countries sharing the euro. Its deposit rate drives borrowing costs for some 350 million people, and the euro moves with it.",
-      "recent": "The council is weighing whether to make this a third rate hike in 6 months, and de Cos, named as the ECB's next boss, has backed only 'measured' tightening. The bank's own analysis finds corporate default risk can peak a year after an oil shock, so the strain from the last one has not necessarily reached company balance sheets yet.",
+      "recent": "The council meets with a third rate hike in 6 months on the table, and De Cos has argued for measured tightening rather than a faster pace. The meeting settles how quickly borrowing costs keep climbing for the households, firms and governments that use the euro, and whether the ECB holds to small steps.",
       "citations": [
-        "2026-12-07-ecb-de-cos-measured-tightening-rate-hikes",
-        "2026-12-01-ecb-buch-euro-zone-banks-iran-war-oil-shock-lag"
+        "2026-12-07-ecb-de-cos-measured-tightening-rate-hikes"
       ],
-      "generatedAt": "2026-12-14T05:22:13.243Z"
+      "generatedAt": "2026-12-15T05:24:20.077Z"
     },
     "boe-2026-12": {
       "standingFingerprint": "498a0992d302cf13",
@@ -37,44 +22,46 @@
     },
     "boj-2026-12": {
       "standingFingerprint": "b08124a86f654bb7",
-      "recentFingerprint": "4335846d2e52b6fa",
+      "recentFingerprint": "b42e769099795c0b",
       "prompt": "cc42a1f1",
       "standing": "The Bank of Japan's policy board, which meets eight times a year to set the country's short-term interest rate. Its decisions move the yen and the yield on Japanese government debt, and reach borrowers far beyond Japan.",
-      "recent": "Japan's import prices jumped 28.0% in a year and wholesale prices rose 7.7% in November, with the yen past 160 per dollar, beyond Japan's defended line. With the Fed having just raised again, the board weighs how much of that inflation is a weak currency it can reach with rates, as Takaichi pledges coordination with the US on the yen.",
+      "recent": "The yen slid past 160 per dollar, beyond Japan's defended line, and import prices jumped 28.0% in a year as wholesale inflation hit 7.7%. Takaichi has pledged coordination with the US on the yen; the board decides whether a rate move or intervention answers a currency feeding imported inflation.",
       "citations": [
         "2026-12-10-japan-wholesale-prices-7-7-percent-yen",
         "2026-12-02-yen-intervention-risk-dollar-21-month-high-fed-hike-bets",
         "2026-12-07-yen-slide-takaichi-us-coordination-intervention",
-        "2026-12-10-fed-raises-rates-warsh-ai-boom-treasury-yields"
+        "2026-12-02-yen-breaks-160-tokyo-waits-fed-decision"
       ],
-      "generatedAt": "2026-12-11T05:25:24.372Z"
+      "generatedAt": "2026-12-15T05:24:27.935Z"
     },
     "fred-us-ppi-2026-12-15": {
       "standingFingerprint": "2edeeef889391405",
-      "recentFingerprint": "a09634c0464abd09",
+      "recentFingerprint": "f697ce54252834cb",
       "prompt": "cc42a1f1",
       "standing": "The Bureau of Labor Statistics' monthly Producer Price Index, which tracks what US businesses receive for goods and services before they reach shoppers. It often signals consumer inflation ahead of time and feeds Fed rate thinking.",
-      "recent": "This US PPI release from the Bureau of Labor Statistics settles how fast prices at the producer level moved over the latest month. That is the earliest gauge of the pipeline pressure that later reaches what households pay.",
-      "citations": [],
-      "generatedAt": "2026-12-14T05:22:06.664Z"
+      "recent": "Gold drifted higher into the release with US inflation data on traders' radar. It reports what US producers are charging, a week after China's factory-gate prices rose 5.3%, off October's 5.7% peak. The release settles whether upstream price pressure in the US is building or easing.",
+      "citations": [
+        "2026-12-09-china-november-ppi-cpi-factory-gate-inflation-slows"
+      ],
+      "generatedAt": "2026-12-15T05:24:15.615Z"
     },
     "fred-us-retail-sales-2026-12-16": {
       "standingFingerprint": "88dc24dc4edbc81f",
-      "recentFingerprint": "6bed32c5dc32f64b",
+      "recentFingerprint": "0ae69d5354b4bc69",
       "prompt": "cc42a1f1",
       "standing": "The Census Bureau's monthly advance estimate of what Americans spent at stores, online sellers and restaurants. Consumer spending drives most of the US economy, so bond yields and rate expectations move on it.",
-      "recent": "This release settles whether US household spending held up or slipped in the latest month, the first hard read on consumer demand since the previous report.",
+      "recent": "The Census Bureau publishes its advance US retail sales estimate, which settles how much shoppers spent across stores, restaurants and online sellers last month, and whether that spending held up or slipped.",
       "citations": [],
-      "generatedAt": "2026-12-13T05:22:52.615Z"
+      "generatedAt": "2026-12-15T05:24:14.815Z"
     },
     "fred-us-gdp-2026-12-23": {
       "standingFingerprint": "f941ab836edf2e53",
-      "recentFingerprint": "a2b74ef9f0b2c7dc",
+      "recentFingerprint": "26dfe00d7fade32a",
       "prompt": "cc42a1f1",
       "standing": "The Bureau of Economic Analysis's measure of everything the US economy produces. It is published quarterly and revised twice after each first estimate, and it sets the baseline the Fed, bond markets and budget forecasters work from.",
-      "recent": "This release follows a November jobs report in which the US economy lost 6,000 jobs, far short of expectations, and it lands after the Fed's December rate call. It shows whether output kept growing while hiring stalled, which is the gap that decides how much slack the economy is really carrying.",
+      "recent": "The release lands after the US economy lost 6,000 jobs in November, far short of expectations, a payroll figure that has put the question of a slowdown on the table. The output numbers settle whether that weakness reaches spending and production too, or so far shows up only in hiring.",
       "citations": [],
-      "generatedAt": "2026-12-13T05:22:53.927Z"
+      "generatedAt": "2026-12-15T05:24:23.191Z"
     },
     "fred-us-pce-2026-12-23": {
       "standingFingerprint": "f7794ed88caf73b9",
@@ -86,6 +73,6 @@
       "generatedAt": "2026-12-13T05:23:03.624Z"
     }
   },
-  "generatedAt": "2026-12-14T05:22:16.486Z",
+  "generatedAt": "2026-12-15T05:24:27.936Z",
   "windowDays": 14
 }
