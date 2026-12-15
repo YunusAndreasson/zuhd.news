@@ -1,112 +1,5 @@
 [
   {
-    "timestamp": "2026-11-25T10:18:40.711Z",
-    "candidateCount": 12,
-    "candidates": [
-      {
-        "slug": "2026-11-25-trump-expedite-federal-executions-newsom-commutations",
-        "title": "Trump Orders Faster Federal Executions",
-        "category": "politics",
-        "eventCoverage": 236,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-abrego-garcia-self-deports-spain",
-        "title": "Abrego Garcia Leaves for Spain",
-        "category": "politics",
-        "eventCoverage": 138,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-uk-energy-price-cap-26-percent-iran-war-gas",
-        "title": "Ofgem Raises Price Cap 26%",
-        "category": "economy",
-        "eventCoverage": 104,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-asia-chip-stocks-sell-off-ai-doubts",
-        "title": "Asian Chip Stocks Plunge",
-        "category": "economy",
-        "eventCoverage": 84,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-israel-iran-chemical-weapons-claim-liberman-eisenkot",
-        "title": "Liberman Doubts Iran Chemical Claim",
-        "category": "politics",
-        "eventCoverage": 73,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-hormuz-two-tankers-mines-irgc",
-        "title": "Guard Says Mines Hit Tankers",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-czech-central-bank-bitcoin-disclosure",
-        "title": "Czech Bank Withholds Bitcoin Figures",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-ramaphosa-phala-phala-impeachment-report-set-aside",
-        "title": "Court Quashes Impeachment Report",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-primordial-black-hole-star-explosion",
-        "title": "Tiny Black Holes Could Detonate Stars",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-sea-watch-spokesperson-spyware-phone",
-        "title": "Spyware Found on Sea-Watch Phone",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-sand-ai-magi-2-video-model-price",
-        "title": "MAGI-2 Tops Video Ranking",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-starlink-musk-lobbying-south-africa-bee-law",
-        "title": "Starlink Lobbied Over Ownership Rule",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-25-asia-chip-stocks-sell-off-ai-doubts",
-      "title": "Asian Chip Stocks Plunge",
-      "category": "economy",
-      "body": "The benchmark Taiex fell as much as 7.9%",
-      "eventCoverage": 84,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Taiwan's Taiex plunges 7.9% as Asian chip stocks crash",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-25T14:19:33.257Z",
     "candidateCount": 12,
     "candidates": [
@@ -10175,6 +10068,120 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Russia and Ukraine begin largest prisoner swap, 1,702 each",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-15T14:17:53.306Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-15-g20-trump-vietnam-india-interim-trade-deals-boeing",
+        "title": "Vietnam, India Buy Tariff Relief",
+        "category": "politics",
+        "eventCoverage": 311,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-saxony-anhalt-afd-siegmund-remigration-deportations",
+        "title": "Saxony-Anhalt Opens Remigration Office",
+        "category": "politics",
+        "eventCoverage": 155,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-bitcoin-below-45000-liquidations-fed-hikes-etf",
+        "title": "Leverage Amplifies Bitcoin Slide",
+        "category": "economy",
+        "eventCoverage": 155,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-eu-approves-tesla-assisted-driving-software",
+        "title": "EU Backs Tesla Assisted Driving",
+        "category": "tech",
+        "eventCoverage": 155,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-spicejet-grounded-dec-31-share-suspension-upheld",
+        "title": "SpiceJet Grounded, Shares Frozen",
+        "category": "economy",
+        "eventCoverage": 149,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-qatari-lng-carrier-al-kharsaah-attacked-hormuz",
+        "title": "Qatari LNG Carrier Struck",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-iran-araghchi-two-day-plan-reopen-hormuz",
+        "title": "Araghchi Sets Hormuz Condition",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-kyrgyzstan-crypto-exchanges-sistema-sanctions-russia",
+        "title": "Kyrgyz Crypto Feeds Sistema",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-pakistan-bisp-stipend-rise-18000-rupees",
+        "title": "Pakistan Raises Cash Transfers",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-dupixent-lymphoma-ctcl-lawsuits-sanofi-regeneron",
+        "title": "Dupixent Lawsuits Test Causation",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-data-center-bans-raise-power-bills-emissions-study",
+        "title": "Data Center Bans Backfire",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-china-us-compute-gap-report-tmtpost",
+        "title": "Report Sizes Compute Gap",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-kling-4-5-pixverse-v7-chinese-video-models",
+        "title": "Chinese Video Models Launch",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-15-saxony-anhalt-afd-siegmund-remigration-deportations",
+      "title": "Saxony-Anhalt Opens Remigration Office",
+      "category": "politics",
+      "body": "[Germany](country:DE)'s first far-right state premier will open a deportation",
+      "eventCoverage": 155,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Germany's Saxony-Anhalt premier Siegmund opens state remigration office",
     "response": {
       "pushed": 1,
       "skipped": 0,
