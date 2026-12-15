@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-11-25T05:17:29.580Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-11-25-huawei-convicted-trade-secrets-bank-fraud-brooklyn",
-        "title": "Huawei Convicted of Theft, Fraud",
-        "category": "politics",
-        "eventCoverage": 318,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-cia-odni-breach-unclassified-data",
-        "title": "Hackers Breach Spy Agencies",
-        "category": "tech",
-        "eventCoverage": 208,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-putin-retaliation-ukraine-refinery-strikes-energy-ceasefire",
-        "title": "Putin Vows Refinery Retaliation",
-        "category": "politics",
-        "eventCoverage": 104,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-landmine-casualties-five-year-high-myanmar-syria",
-        "title": "Landmine Casualties Hit Five-Year High",
-        "category": "politics",
-        "eventCoverage": 69,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-iran-hormuz-tugboats-non-compliance-list",
-        "title": "Iran Blacklists Hormuz Tugboats",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-australia-core-inflation-two-year-high-rba",
-        "title": "Australian Inflation Defies Rate Hikes",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-india-food-inflation-8-94-percent-households",
-        "title": "Food Prices Squeeze India",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-yemen-houthis-encircle-aden-residents-evacuate",
-        "title": "Houthis Close on Aden",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-dry-corridor-drought-honduras-guatemala-food-security",
-        "title": "Drought Wrecks Central American Harvests",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-mycolorado-app-cyberattack-150000-digital-id",
-        "title": "myColorado App Offline After Attack",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-byd-tang-ev-steer-by-wire-850km",
-        "title": "BYD Tang Offers Steer-by-Wire",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-25-huawei-convicted-trade-secrets-bank-fraud-brooklyn",
-      "title": "Huawei Convicted of Theft, Fraud",
-      "category": "politics",
-      "body": "Jurors found Huawei guilty on 10 of 12",
-      "eventCoverage": 318,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "US jury convicts Huawei on 10 of 12 counts in trade secrets case",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-25T10:18:40.711Z",
     "candidateCount": 12,
     "candidates": [
@@ -10168,6 +10068,113 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Judge dismisses classified-leak case against James Comey over statute of limitations",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-15T10:13:17.699Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-15-colombia-severs-ties-cuba-nicaragua",
+        "title": "Colombia Expels Cuban Diplomats",
+        "category": "politics",
+        "eventCoverage": 169,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-russia-ukraine-largest-pow-exchange-belarus",
+        "title": "Largest Prisoner Swap Begins",
+        "category": "politics",
+        "eventCoverage": 134,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-west-bank-umm-al-khair-eisenkot-settlers",
+        "title": "Settlers Encircle Umm al-Khair",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-south-africa-blocks-au-xenophobia-debate-nigeria-ghana",
+        "title": "South Africa Blocks Xenophobia Debate",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-sao-paulo-nunes-culture-contracts-investigated-firms",
+        "title": "São Paulo Paid Investigated Firms",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-copper-china-smelter-cuts-india-tariffs",
+        "title": "Copper Smelters Plan Cuts",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-china-crude-imports-prewar-stockpiling-brent",
+        "title": "China Crude Imports Surge",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-ningbo-trillion-yuan-exports-china",
+        "title": "Ningbo Passes Trillion-Yuan Exports",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-tropical-clouds-shift-to-night-amplifies-warming",
+        "title": "Tropical Clouds Shift to Night",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-hygon-dcu-4g-ai-gpu-china",
+        "title": "Hygon Launches DCU-4G Accelerator",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-cop31-antalya-ai-pledge-climate",
+        "title": "Antalya AI Pledge Lacks Penalties",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-15-philippines-discord-ban-pushback",
+        "title": "Philippines Blocks Discord Briefly",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-15-russia-ukraine-largest-pow-exchange-belarus",
+      "title": "Largest Prisoner Swap Begins",
+      "category": "politics",
+      "body": "1,702 prisoners per side are due",
+      "eventCoverage": 134,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Russia and Ukraine begin largest prisoner swap, 1,702 each",
     "response": {
       "pushed": 1,
       "skipped": 0,
