@@ -248,10 +248,19 @@ export function registerPushToken(
         setRegistration('failed', reason);
         return;
       }
-      const { data: token } = await within(
-        Notifications.getExpoPushTokenAsync({ projectId, devicePushToken }),
-        TOKEN_FETCH_TIMEOUT_MS,
-      );
+      let token: string;
+      try {
+        ({ data: token } = await within(
+          Notifications.getExpoPushTokenAsync({ projectId, devicePushToken }),
+          TOKEN_FETCH_TIMEOUT_MS,
+        ));
+      } catch {
+        // No token from the device (FCM/APNs unavailable or timed out) is a
+        // failure the reader can see and retry; staying "pending" read as
+        // "Turning on alerts…" forever. The backoff retry still runs.
+        if (current()) setRegistration('failed', reason);
+        return;
+      }
       if (!current()) return;
       const previous = await getItemAsync(TOKEN_KEY);
       if (previous && previous !== token) {

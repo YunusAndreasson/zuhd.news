@@ -427,3 +427,10 @@ it('distinguishes an observable Android dismissal from an ambiguous denial', asy
     await expect(enableNotifications()).resolves.toMatchObject({ outcome });
   }
 });
+
+it('reports a device that yields no push token as failed, so the reader can retry', async () => {
+  mockGetExpoPushToken.mockRejectedValueOnce(new Error('FIS_UNAVAILABLE'));
+  await registerPushToken(undefined, 'enable', 1);
+  expect(publisherSnapshot().status).toBe('failed');
+  expect(mockFetch).not.toHaveBeenCalled();
+});

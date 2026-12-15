@@ -94,9 +94,11 @@ export const CountryRankingView = memo(function CountryRankingView({
   const renderItem = useCallback(
     ({ item, index }: { item: RankingEntry; index: number }) => {
       const name = displayCountryName(item.name) ?? item.name;
+      // Rows are one fixed-height line; a long official name ended in an ellipsis.
+      const shown = ROW_SHORT_NAMES[name] ?? name;
       return (
         <ListRow
-          title={name}
+          title={shown}
           titleLines={1}
           first={index === 0}
           current={item.name === currentCountryName}
@@ -176,6 +178,11 @@ export const CountryRankingView = memo(function CountryRankingView({
 const RANK_WIDTH = 28;
 /** A rank and a flag, as one mark before the name. */
 const RANK_LEADING = RANK_WIDTH + SPACING.sm + ROW_LEADING;
+
+/** Row-only short forms for names too long for one line beside a rank, flag and value. */
+const ROW_SHORT_NAMES: Record<string, string> = {
+  'Democratic Republic of the Congo': 'DR Congo',
+};
 
 const styles = StyleSheet.create({
   rank: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
