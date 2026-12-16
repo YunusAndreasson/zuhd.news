@@ -1,37 +1,37 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "metrics": {
-    "articles": { "value": 63, "detail": "5 of 5 cycles completed, avg 12/cycle (63 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.2, "max": 0.4, "target": 1.0, "met": true },
-    "categories": { "politics": 21, "economy": 20, "science": 7, "tech": 15 },
-    "multiSource": { "pct": 32, "target": 30, "met": true },
-    "usDatelines": { "pct": 22, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 6, "target": 5, "met": true },
+    "articles": { "value": 62, "detail": "5 of 5 cycles completed, avg 12/cycle (63 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.4, "target": 1.0, "met": true },
+    "categories": { "politics": 22, "economy": 18, "science": 6, "tech": 16 },
+    "multiSource": { "pct": 29, "target": 30, "met": false },
+    "usDatelines": { "pct": 21, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 8, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 5,
-    "imageUrlPct": 98,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 19, "ME": 16, "AS": 12, "EU": 11, "AF": 4, "OC": 1 } },
+    "stateOrAdvocacyOnly": 2,
+    "imageUrlPct": 100,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 18, "EU": 11, "AS": 11, "ME": 11, "AF": 10, "OC": 1 } },
     "sciTech": { "ratio": 35, "target": 25, "met": true },
-    "topSourceShare": { "source": "Bloomberg Business", "pct": 13, "target": 20, "met": true },
-    "uniqueSources": 47,
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 21, "target": 20, "met": false },
+    "uniqueSources": 53,
     "duplicates": 0,
-    "avgCycleDuration": 999
+    "avgCycleDuration": 983
   },
-  "experiment": "Skipped. Every target is met: US datelines fell back to 22% from 27% yesterday, so there is no streak to act on. No experiments are active, queued or paused.",
-  "weakestArea": "Science is the thinnest margin at 7 against a floor of 5, down from 9, with Ars Technica, Carbon Brief, Phys.org, STAT and European Spaceflight as its only sources. Unique sources also fell from 65 to 47 while Bloomberg rose to 8 stories (13%), so the feed is narrower than yesterday even though no outlet is near the 20% cap.",
+  "experiment": "Skipped. Two targets missed by about one point each: multi-source at 29% (32% yesterday, ≥30% on the four days before) and Al Jazeera at 13 of 62 stories (20.97%). Neither is a streak, and no experiments are active, queued or paused.",
+  "weakestArea": "Top-source share is furthest from target: Al Jazeera carried 13 of 62 stories (21%), its first breach since 2026-12-05 after a week at 14–16%. Ten of the 13 cite two or more sources, so this is Al Jazeera being the main source on stories that have several, not single-outlet dependence. A per-source cap would also cut those multi-source stories, so no change is warranted unless it stays above 20% for three days.",
   "watching": [
-    "Hormuz: the IRGC seized a third US drone boat, a Qatari LNG carrier was attacked, and Araghchi floated a two-day plan to reopen the strait.",
-    "Saudi Arabia put OPEC quotas on hold over Hormuz export threats while China stockpiled crude at pre-war rates.",
-    "Russia and Ukraine carried out their largest prisoner exchange via Belarus, while a leaked UK ambassador memo on Trump and Putin circulated.",
-    "Chinese AI compute: DeepSeek confirmed training on Huawei chips, Hygon launched the DCU 4G, and Oracle reported $26B in backlog tied to US remote chip-access rules.",
-    "Latin America: Colombia severed ties with Cuba and Nicaragua, and Venezuela's Rodríguez announced an amnesty for 1,000 detainees.",
-    "Saxony-Anhalt AfD drew two stories (media treaties and remigration); watch whether the state election campaign keeps producing separate pieces."
+    "Hormuz: another tanker struck a mine, Iran ordered ships to break the blockade, drones hit tankers at Basra, and Oman's Khasab port is serving as a sanctions backdoor.",
+    "Ukraine: Zelenskyy offered to step down in exchange for ceasefires while Kyiv strikes killed seven on day two of the prisoner swap.",
+    "G20 Miami: the declaration dropped climate and Ukraine language, and Brazil, Canada and Mexico formed a critical-minerals pact on the sidelines.",
+    "Nvidia: the company halted China chip shipments, New York's attorney general is probing its board over Huang, and Xinhua reports Trump offering more chips.",
+    "Caribbean: the Pentagon is building up troops at Guantanamo, Cuba pardoned 709 prisoners, and Salvadoran soldiers died in the Haiti offensive.",
+    "Sahel: Algerian troops entered northern Niger while Iran courts Sahel states."
   ],
   "coverageGaps": [
-    "Nineteen stories carry a country, state or region dateline instead of a city (United States ×5, China ×4, India, Nigeria, Philippines, Australia, Armenia, Belarus, Alaska, New Hampshire, Saxony-Anhalt, Haut-Katanga, Wall Street), up from 18 yesterday; the mobile app's dateline strip expects a city, and no tunable parameter covers this.",
-    "Five stories rest only on state or advocacy sources (three Iran/Hormuz items, the Kazakhstan wheat imports and the Zaporizhzhia convoy claim), up from 2, driven by Tehran and Moscow claims on the Hormuz and Ukraine fronts.",
-    "Oceania got one story (the Reserve Bank of Australia gold sale) and Africa four, the two smallest regions again."
+    "Ten stories carry a country or region dateline instead of a city (United States ×3, China ×3, Pakistan, South Korea, South Kivu, KwaZulu-Natal), down from 19 yesterday; the app's dateline strip expects a city, and no tunable parameter covers this.",
+    "Science leans on four outlets (Phys.org ×3, STAT, Quanta, Dawn) and met the floor of 5 with one to spare.",
+    "Oceania has 1 story, the NeurIPS piece datelined Sydney."
   ],
-  "context": "All five cycles completed in an average of 999s (selector 128s, writer 153s, editor 58s), producing 63 articles for the second day running. Freshness held at a 0.1-day median, multi-source stayed above target at 32%, and image URLs reached 98%. Tech stayed strong at 15, with Chinese tech press (TMTPost, Zhidx, TechNode) prominent."
+  "context": "Freshness, US and Latin American datelines, duplicates and sci-tech share are all within target. Unique sources rose from 47 to 53, and only two stories rest on state or advocacy sources alone (both Iran/Hormuz), down from five. Cycles averaged 983s with all five completing."
 }
