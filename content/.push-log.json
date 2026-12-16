@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-26T05:14:57.665Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-26-brazil-rejects-us-tariffs-embraer-aircraft-sugar",
-        "title": "Brazil Rejects US Tariffs",
-        "category": "economy",
-        "eventCoverage": 287,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-gold-14-month-low-fed-hike-real-yields",
-        "title": "Gold Breaks Below $3,500",
-        "category": "economy",
-        "eventCoverage": 203,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-hera-first-images-dimorphos-dart-crater",
-        "title": "Hera Photographs Dimorphos Crater",
-        "category": "science",
-        "eventCoverage": 199,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-ukraine-strikes-savasleyka-airbase-five-aircraft",
-        "title": "Ukraine Hits Savasleyka Airbase",
-        "category": "politics",
-        "eventCoverage": 91,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-rupee-eight-month-high-foreign-stock-inflows",
-        "title": "Rupee Hits Eight-Month High",
-        "category": "economy",
-        "eventCoverage": 64,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-nigeria-us-health-deal-biological-specimens-data",
-        "title": "Nigeria Pays in Pathogens",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-nigeria-appeal-court-convicts-omokore-823m-oil-fraud",
-        "title": "Appeal Court Convicts Omokore",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-honduras-219-missing-women-girls-femicide-impunity",
-        "title": "Honduras Women Vanish",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-25-1password-security-incident-breach",
-        "title": "1Password Discloses Breach",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-catl-production-cut-battery-demand-market-value",
-        "title": "CATL Value Falls Below Trillion",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-26-gold-14-month-low-fed-hike-real-yields",
-      "title": "Gold Breaks Below $3,500",
-      "category": "economy",
-      "body": "Gold fell below $3,500 for the first time since September",
-      "eventCoverage": 203,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Gold falls below $3,500 for first time in 14 months",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-26T10:14:15.002Z",
     "candidateCount": 11,
     "candidates": [
@@ -10154,6 +10061,113 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Nvidia halts China shipments of several AI chips, sources say",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-16T10:14:19.237Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-16-jensen-huang-congress-testimony-foreign-nationals-spy-probe",
+        "title": "Huang Admits More Foreign Affairs",
+        "category": "tech",
+        "eventCoverage": 478,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-kyiv-strikes-kill-seven-prisoner-swap-day-two",
+        "title": "Kyiv Strikes Cloud Prisoner Swap",
+        "category": "politics",
+        "eventCoverage": 374,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-bbc-licence-fee-150-household-levy-burnham",
+        "title": "Burnham Replaces BBC Licence Fee",
+        "category": "politics",
+        "eventCoverage": 152,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-jammu-kashmir-lg-nominates-five-assembly-members",
+        "title": "Kashmir Assembly Gains Five Nominees",
+        "category": "politics",
+        "eventCoverage": 91,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-ai-labs-disrupt-russian-army-recruitment-network",
+        "title": "Russia's AI Recruitment Network Busted",
+        "category": "tech",
+        "eventCoverage": 87,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-yen-slide-162-intervention-fed-hikes",
+        "title": "Yen Nears Intervention Line",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-oman-khasab-iran-sanctions-loophole-hormuz",
+        "title": "Oman Port Becomes Iran Backdoor",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-india-crude-imports-november-lowest-since-august",
+        "title": "India Crude Imports Fall 16%",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-stmicroelectronics-amazon-silicon-photonics-deal",
+        "title": "STMicro Wins Amazon Chip Deal",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-northern-niger-algeria-haftar-regional-rivalries",
+        "title": "Algerian Troops Enter Northern Niger",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-pneumococcus-shared-weak-spots-antibiotic-resistance",
+        "title": "Pneumococcus Weak Spots Found",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-16-neurips-researchers-ai-limits-biology",
+        "title": "NeurIPS Tempers AI Biology Hype",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-16-kyiv-strikes-kill-seven-prisoner-swap-day-two",
+      "title": "Kyiv Strikes Cloud Prisoner Swap",
+      "category": "politics",
+      "body": "Russian missiles killed at least 7 as the prisoner swap",
+      "eventCoverage": 374,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Russian missiles kill at least 7 in Kyiv as prisoner swap begins",
     "response": {
       "pushed": 1,
       "skipped": 0,
