@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-26T22:14:46.128Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-26-nvidia-halts-ai-chip-shipments-southeast-asia-licence-rule",
-        "title": "Nvidia Freezes Southeast Asia Orders",
-        "category": "tech",
-        "eventCoverage": 216,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-bardella-antisemitic-remarks-recordings-national-rally",
-        "title": "Bardella Recordings Surface",
-        "category": "politics",
-        "eventCoverage": 192,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-uk-military-cannot-find-half-veteran-reserves-russia",
-        "title": "UK Reserve Half Missing",
-        "category": "politics",
-        "eventCoverage": 180,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-emefiele-naira-redesign-colour-swap-trial-testimony",
-        "title": "Investigator Disputes Emefiele Naira",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-dubai-islamic-bank-emirates-islamic-merger-largest-lender",
-        "title": "Dubai Islamic Buys Emirates Islamic",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-pakistan-petrol-diesel-price-cut-brent-levy",
-        "title": "Pakistan Trims Fuel Prices",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-pakistan-opposition-achakzai-national-government-crisis",
-        "title": "Opposition Alliance Proposes National Government",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-ajk-removes-rawalakot-mayor-anti-state-jaac",
-        "title": "Kashmir Removes Rawalakot Mayor",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-agunloye-mambilla-6bn-trial-efcc-no-case",
-        "title": "Agunloye Mambilla Case Closes",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-26-uk-national-cyber-action-plan-delayed-december",
-        "title": "UK Delays Cyber Action Plan",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-26-nvidia-halts-ai-chip-shipments-southeast-asia-licence-rule",
-      "title": "Nvidia Freezes Southeast Asia Orders",
-      "category": "tech",
-      "body": "Nvidia stopped server shipments to [Malaysia](country:MY),",
-      "eventCoverage": 216,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Nvidia halts server shipments to Malaysia, Singapore, Thailand, Indonesia",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-27T05:14:15.748Z",
     "candidateCount": 10,
     "candidates": [
@@ -10203,6 +10110,106 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Zelenskyy offers to step down if it ends war with Russia",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-17T05:16:38.141Z",
+    "candidateCount": 11,
+    "candidates": [
+      {
+        "slug": "2026-12-17-un-secretary-general-11th-straw-poll-deadlock-caretaker",
+        "title": "UN Deadlocks on Successor",
+        "category": "politics",
+        "eventCoverage": 198,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-trump-vetoes-epstein-files-bill-override",
+        "title": "Trump Vetoes Epstein Bill",
+        "category": "politics",
+        "eventCoverage": 110,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-samsung-133-billion-texas-chip-fabs-taylor",
+        "title": "Samsung Triples Texas Investment",
+        "category": "tech",
+        "eventCoverage": 61,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-sheinbaum-mexico-demilitarize-public-security-2028",
+        "title": "Mexico Pledges Army Withdrawal",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-west-bank-raids-killings-continue-new-israeli-government",
+        "title": "West Bank Raids Continue",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee",
+        "title": "Gold Steadies Amid Hike Bets",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-japan-fy2027-budget-40-trillion-yen-new-debt",
+        "title": "Japan Borrows 40 Trillion Yen",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-delta-force-gold-farming-african-gamers-kenya",
+        "title": "Chinese Gamers Hire Africans",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-annas-archive-shadow-library-shuts-down",
+        "title": "Anna's Archive Goes Dark",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-pentagon-drone-dominance-elite-8-expansion",
+        "title": "Pentagon Expands Drone Program",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-17-mass-coral-bleaching-forecast-next-six-months",
+        "title": "Mass Coral Bleaching Forecast",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-17-trump-vetoes-epstein-files-bill-override",
+      "title": "Trump Vetoes Epstein Bill",
+      "category": "politics",
+      "body": "Trump vetoed a bill the House passed",
+      "eventCoverage": 110,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Trump vetoes Epstein files bill passed 419-4 by House",
     "response": {
       "pushed": 1,
       "skipped": 0,
