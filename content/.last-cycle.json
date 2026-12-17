@@ -1,81 +1,90 @@
 {
-  "timestamp": "2026-12-17T10:11:11.339Z",
+  "timestamp": "2026-12-17T14:11:41.707Z",
   "articles": [
     {
-      "slug": "2026-12-17-sara-duterte-convicted-senate-removed-office",
-      "title": "Philippine Senate votes to impeach VP Sarah Duterte",
+      "slug": "2026-12-17-eu-fines-tiktok-addictive-design-dsa-record",
+      "title": "EU Fines TikTok €1.91 Billion Over 'Addictive' Design",
+      "category": "tech",
+      "source": "Deutsche Welle"
+    },
+    {
+      "slug": "2026-12-17-eppo-raids-vox-madrid-hq-eu-funds-fraud",
+      "title": "Police search Spain's Vox party offices as part of EU probe into fraud",
       "category": "politics",
-      "source": "Rappler"
+      "source": "The Guardian"
     },
     {
-      "slug": "2026-12-17-india-asansol-coal-mine-blast-toll-33",
-      "title": "India coal mine blast toll rises to 33, dozens trapped",
+      "slug": "2026-12-17-burnham-abolish-house-of-lords-elected-senate",
+      "title": "Burnham Plans to Replace House of Lords With Elected Senate",
       "category": "politics",
-      "source": "Dawn"
+      "source": "Aol"
     },
     {
-      "slug": "2026-12-17-raskin-probe-fbi-nvidia-huang-cover-up",
-      "title": "Raskin launches probe into FBI handling of Huang affair",
+      "slug": "2026-12-17-maduro-head-of-state-immunity-hearing-new-york",
+      "title": "Where does Maduro's trial stand, and is he immune from US prosecution?",
+      "category": "politics",
+      "source": "Al Jazeera Online"
+    },
+    {
+      "slug": "2026-12-17-china-10-year-yield-record-low-below-1-5",
+      "title": "China's bond yields plummet as economic cooldown fears grow",
       "category": "economy",
-      "source": "Financial Times News"
+      "source": "semafor.com"
     },
     {
-      "slug": "2026-12-17-poundland-rescued-salim-patel-10500-jobs",
-      "title": "Poundland bought out of administration in rescue deal",
+      "slug": "2026-12-17-egypt-fertilizer-subsidy-shift-factories-energy-bill",
+      "title": "To cut spending on energy, govt negotiates trial change in fertilizer subsidy system with factories",
       "category": "economy",
-      "source": "Financial Times News"
+      "source": "Mada Masr"
     },
     {
-      "slug": "2026-12-17-nigeria-inflation-13-92-single-digit-target-2027",
-      "title": "FG targets single-digit inflation in 2027 as November rate falls to 13.92%",
+      "slug": "2026-12-17-ruble-share-russia-trade-settlements-67-percent",
+      "title": "Share of ruble in Russia's foreign trade settlements up to 67% -- minister",
       "category": "economy",
-      "source": "Premium Times Nigeria"
+      "source": "TASS"
     },
     {
-      "slug": "2026-12-17-brazil-wealthy-rural-producers-escape-fiscal-adjustment",
-      "title": "Como é o perfil dos produtores rurais que escaparam do ajuste fiscal no Brasil",
-      "category": "economy",
-      "source": "Agência Pública"
-    },
-    {
-      "slug": "2026-12-17-china-national-standard-robot-digital-ids",
-      "title": "China introduces digital IDs for robots starting in February",
+      "slug": "2026-12-17-germany-bsi-hijacks-preinstalled-android-malware-warn-owners",
+      "title": "Germany commandeers Android malware to alert victims to device infections",
       "category": "tech",
-      "source": "TechNode"
+      "source": "The Record"
     },
     {
-      "slug": "2026-12-17-xiaomi-gan-6g-amplifier-record-efficiency",
-      "title": "Xiaomi develops 6G smartphone amplifier with record 57% power-added efficiency",
+      "slug": "2026-12-17-eu-quality-jobs-act-weak-workplace-surveillance-limits",
+      "title": "Vorschlag der EU-Kommission: Wenig Schutz für Beschäftigte bei digitaler Leistungskontrolle",
       "category": "tech",
-      "source": "TechNode"
+      "source": "netzpolitik.org"
     },
     {
-      "slug": "2026-12-17-tencent-hunyuan-hy-image-3-5-price",
-      "title": "价格击穿地板！混元新图像模型来了，设计师的天又要塌了",
-      "category": "tech",
-      "source": "Zhidx"
-    },
-    {
-      "slug": "2026-12-17-mammals-axolotl-limb-regeneration-molecular-instructions",
-      "title": "Mammals share some molecular instructions with axolotls that regrow limbs",
+      "slug": "2026-12-17-science-corp-living-neuron-brain-implant-parkinsons",
+      "title": "Science Corp. is making a \"living\" brain implant",
       "category": "science",
-      "source": "Phys.org"
+      "source": "Ars Technica"
+    },
+    {
+      "slug": "2026-12-17-tamiflu-oseltamivir-hospital-patients-no-benefit-study",
+      "title": "When is Tamiflu actually effective? New research puts antiviral to test",
+      "category": "science",
+      "source": "STAT"
     }
   ],
   "categories": [
+    "tech",
     "politics",
     "economy",
-    "tech",
     "science"
   ],
   "sources": [
-    "Rappler",
-    "Dawn",
-    "Financial Times News",
-    "Premium Times Nigeria",
-    "Agência Pública",
-    "TechNode",
-    "Zhidx",
-    "Phys.org"
+    "Deutsche Welle",
+    "The Guardian",
+    "Aol",
+    "Al Jazeera Online",
+    "semafor.com",
+    "Mada Masr",
+    "TASS",
+    "The Record",
+    "netzpolitik.org",
+    "Ars Technica",
+    "STAT"
   ]
 }
