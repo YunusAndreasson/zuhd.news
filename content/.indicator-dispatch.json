@@ -1850,8 +1850,63 @@
         "2026-12-18-germany-elbit-5bn-missile-contracts-gaza"
       ],
       "generatedAt": "2026-12-18T18:08:49.255Z"
+    },
+    "stocks:UNH": {
+      "standingFingerprint": "675218adb2b4c7dd",
+      "recentFingerprint": "dbca8e32cd28a4b3",
+      "standing": "The largest US health insurer by revenue, running UnitedHealthcare's insurance plans and Optum's clinics, pharmacy-benefit and data businesses. Its shares move on Medicare payment rates and how much its members' care costs.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-18T22:08:41.534Z"
+    },
+    "stocks:UBER": {
+      "standingFingerprint": "8b0a19af867abf88",
+      "recentFingerprint": "5e42b68f3052d779",
+      "standing": "The San Francisco company behind the largest ride-hailing app outside China, plus Uber Eats delivery and a freight arm. Its shares move on how regulators classify its drivers and on the threat and promise of driverless cars.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-18T22:08:44.828Z"
+    },
+    "stocks:NVO": {
+      "standingFingerprint": "f0c8da89e0a60ef1",
+      "recentFingerprint": "bd608193def495c9",
+      "standing": "The US-listed shares of Novo Nordisk, the Danish drugmaker behind Ozempic and Wegovy. Its diabetes and weight-loss drugs made it one of Europe's most valuable companies, and its results move Denmark's whole economy.",
+      "recent": "The FDA approved Glemway, Novo's combination of semaglutide and cagrilintide, after trial patients lost 23% of their body weight over 68 weeks. It is the company's next-generation weight-loss drug. The approval came on the most recent trading day, and nothing earlier in the input is about Novo's own business.",
+      "citations": [
+        "2026-12-18-fda-approves-glemway-semaglutide-cagrilintide"
+      ],
+      "generatedAt": "2026-12-18T22:08:46.173Z"
+    },
+    "stocks:MRK": {
+      "standingFingerprint": "fc1937f2a6af0892",
+      "recentFingerprint": "bfd64447b03015d3",
+      "standing": "Merck & Co., the New Jersey drugmaker known as MSD outside North America. Its immunotherapy Keytruda is its largest product by far, so the share trades on what can replace it as its core patents expire from 2028.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-18T22:08:52.128Z"
+    },
+    "stocks:000063.SZ": {
+      "standingFingerprint": "d103fe37f77c8f89",
+      "recentFingerprint": "95a214c7c5e84beb",
+      "standing": "A Shenzhen-based maker of telecom network equipment, chiefly mobile base stations, plus phones and servers. A 2018 US export ban made it the first test of how far Washington could cut a Chinese tech firm off from American parts.",
+      "recent": "This month ZTE moved its ZTE, Nubia and RedMagic phone brands into an independently run Shanghai subsidiary built around AI devices, keeping enterprise mobile with the parent. A week earlier it unveiled the R6910 G4 server on its own ZF200 RISC-V chip. Neither falls on the days the share turned, and neither accounts for the price.",
+      "citations": [
+        "2026-12-18-zte-smartphone-subsidiary-ai-devices",
+        "2026-12-11-zte-risc-v-ai-server-zf200-chip"
+      ],
+      "generatedAt": "2026-12-18T22:08:54.537Z"
+    },
+    "stocks:MRNA": {
+      "standingFingerprint": "6a9b8508967d43cf",
+      "recentFingerprint": "ee1d21ca96fdeddc",
+      "standing": "Moderna, the Massachusetts biotech behind one of the first mRNA Covid vaccines. With pandemic sales gone, its share price now rides on what comes next, chiefly personalised cancer vaccines built on the same technology.",
+      "recent": "A personalised cancer vaccine passed a trial in bladder cancer, taking the approach beyond melanoma. Moderna shares rose 40% before the open and held 9.6% by the close. Nothing reported about the company's own business accounts for the earlier climb.",
+      "citations": [
+        "2026-12-18-personalised-cancer-vaccines-melanoma-bladder-cancer"
+      ],
+      "generatedAt": "2026-12-18T22:08:54.577Z"
     }
   },
-  "generatedAt": "2026-12-18T18:08:49.256Z",
+  "generatedAt": "2026-12-18T22:08:54.578Z",
   "windowDays": 14
 }
