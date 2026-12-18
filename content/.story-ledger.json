@@ -2,13 +2,193 @@
   "version": 1,
   "stories": [
     {
+      "id": "crimean-bridge-attack-rail-suspended-kerch",
+      "label": "Ukrainian forces attack Crimean Bridge again. Train service across it suspended. -- Meduza",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-crimean-bridge-attack-rail-suspended-kerch"
+      ],
+      "eventUri": "eng-12294030",
+      "summary": "Ukraine struck the Kerch (Crimean) Bridge again, a month after its last attack, and Russian-installed head Sergei Aksyonov says traffic and rail service are suspended — days after the holiday ceasefire was extended to the Black Sea. Lead with what was hit and what stopped moving; the mechanism is the bridge as the main land-and-rail supply line into occupied Crimea, and what a strike now says about how far the ceasefire actually reaches. Attribute Russian damage claims to TASS/Aksyonov; dateline Kerch."
+    },
+    {
+      "id": "pro-netanyahu-protests-violent-arab-victims-jerusalem",
+      "label": "Israel arrests 11 as right-wing pro-Netanyahu protests turn violent",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-pro-netanyahu-protests-violent-arab-victims-jerusalem"
+      ],
+      "eventUri": "eng-12290981",
+      "summary": "New development since the 12-13 protest coverage: Netanyahu's call to bring down Gadi Eisenkot's week-old government turned violent — police used water cannon and stun grenades at Jerusalem's Chords Bridge and made 11 arrests, and Arab citizens were attacked. Lead with the violence and who it targeted; Netanyahu condemned it only after the fact and, per Times of Israel, without mentioning the Arab victims. Mechanism: a deposed leader mobilising the street against a minority government. Dateline Jerusalem."
+    },
+    {
+      "id": "sara-duterte-accepts-conviction-dynasty-feud-poor",
+      "label": "Clash of Clans in the Philippines Leaves People Divided and Poor",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-sara-duterte-accepts-conviction-dynasty-feud-poor"
+      ],
+      "eventUri": "eng-12290094",
+      "summary": "Follow-up to the 12-17 conviction: Sara Duterte has now accepted the Senate verdict that removed her as vice president, closing off a challenge. Lead with that decision, then the cost Bloomberg documents — a months-long Marcos-Duterte dynastic feud that consumed the state while millions of Filipinos struggle with prices and wages. Mechanism: who fills the vice presidency and what her disqualification does to 2028, with Rodrigo Duterte still before the ICC. Dateline Manila."
+    },
+    {
+      "id": "romania-foils-russian-sabotage-nato-airbase-drone-makers",
+      "label": "Romania says it foiled multiple Russian-linked sabotage attempts",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-romania-foils-russian-sabotage-nato-airbase-drone-makers"
+      ],
+      "eventUri": "eng-12292765",
+      "summary": "Romania's Defence Ministry says it has stopped several Russian-coordinated sabotage attempts since late November, targeting a key NATO airbase, drone and explosives makers, and energy sites. Lead with the targets and the timeframe; the mechanism is the shift of the war onto NATO's eastern-flank arms supply chain via proxies. Attribute all claims to the ministry and note what evidence it has released. Dateline Bucharest."
+    },
+    {
+      "id": "global-tightening-14-of-20-central-banks-bitcoin-gold",
+      "label": "Global tightening cycle, led by BOJ and Fed, poses risk to bitcoin (BTC) and gold",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold"
+      ],
+      "eventUri": null,
+      "summary": "Fourteen of the 20 major central banks raised rates in 2026 — the BOJ's hike to a 31-year high is one data point in a global tightening, not a Japanese quirk. Lead with the 14-of-20 count; the mechanism is the war-driven energy shock forcing synchronized hikes, and what dearer money does to non-yielding assets. Name the series: bitcoin, gold, and the yen. Do not re-report the BOJ decision itself (covered); treat it as context. Dateline Tokyo."
+    },
+    {
+      "id": "uk-forest-finance-pledge-170m-short-claimed-exceeded",
+      "label": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-uk-forest-finance-pledge-170m-short-claimed-exceeded"
+      ],
+      "eventUri": null,
+      "summary": "Carbon Brief's data analysis shows the UK fell nearly £170m short of its pledge to fund forest protection in developing countries — while publicly claiming the target was exceeded. Lead with the gap between the claim and the numbers; the accountability angle is who loses: forest nations in the Amazon, Congo Basin and Southeast Asia that budgeted on the promise. Explain how the accounting made the claim possible. Dateline London."
+    },
+    {
+      "id": "data-center-gas-engines-methane-off-grid-ai",
+      "label": "The shocking methane math of the data center development boom",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-data-center-gas-engines-methane-off-grid-ai"
+      ],
+      "eventUri": "eng-12292646",
+      "summary": "Dozens of US data center proposals plan to run off-grid on reciprocating gas engines that leak unburned methane, a far stronger short-term warming gas than CO2. Lead with the count of proposals and the methane figure; the mechanism is AI firms bypassing slow grid connections and the emissions accounting that hides the cost. Name who builds them and who lives beside them."
+    },
+    {
+      "id": "bitcoin-waystone-quantum-proposal-wuille",
+      "label": "Bitcoin (BTC) news: Developers pitch 'Waystone' to guard against quantum computers",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-bitcoin-waystone-quantum-proposal-wuille"
+      ],
+      "eventUri": "eng-12293992",
+      "summary": "Bitcoin developers including Pieter Wuille proposed 'Waystone', a protocol change to protect coins against future quantum computers, after dropping an earlier emergency 'tripwire' shutoff under pushback. Lead with the threat — exposed public keys that a quantum machine could break, the 'harvest now, decrypt later' logic — and how Waystone marks a migration path. Explain why a decentralised network struggles to agree on a defence before the attack exists."
+    },
+    {
+      "id": "thinking-machines-inkling-interaction-realtime-model",
+      "label": "穆拉蒂发新模型：能听出空气里的“尴尬”，边聊边生成网页",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-thinking-machines-inkling-interaction-realtime-model"
+      ],
+      "eventUri": null,
+      "summary": "Mira Murati's Thinking Machines Lab opened a public preview of Inkling Interaction, a real-time voice-and-video model (410B-parameter MoE, 11.6B active) that decides for itself when to interrupt or stay silent and forks background agent tasks mid-conversation. Lead with the latency numbers — 0.55s to first speech, under 3s live interpretation versus 25s+ for Gemini 4 Live and Grok Voice 3 — and the 'forked parallel decoding' mechanism; include the lab's own admitted weaknesses (1 fps video, guessing at blurry text). Dateline San Francisco."
+    },
+    {
+      "id": "volcano-engine-seedance-industry-xcmg-unitree-xpeng",
+      "label": "小鹏、宇树、徐工都在用，火山引擎大模型开始深入实体业了",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-volcano-engine-seedance-industry-xcmg-unitree-xpeng"
+      ],
+      "eventUri": null,
+      "summary": "ByteDance's Volcano Engine showed its GenMedia models (Seedance video, Seedream images, Seed3D 3.0, Seed-World) moving into Chinese industry: XCMG cut after-sales video production from 5 days to 4 hours, Unitree generates robot training data, XPeng validates car designs, and NPC asset output rose from 1 per 11 person-days to 10 per person-day. Lead with those production numbers — the China view of generative AI as factory tooling, not chatbots — plus PICC's AI portrait-rights insurance. Dateline Beijing."
+    },
+    {
+      "id": "esa-cancels-gateway-refuelling-module-lunar-surface",
+      "label": "ESA Cancels One Gateway Module and Explores Lunar Surface Role for Another",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-esa-cancels-gateway-refuelling-module-lunar-surface"
+      ],
+      "eventUri": null,
+      "summary": "After its 17 December council, ESA closed the contract for its refuelling module for NASA's Lunar Gateway and is studying moving its habitation module to the lunar surface — a concrete retreat from dependence on a NASA station. Lead with the cancellation; the mechanism is US Moon-plan shifts stranding partner hardware, and ESA's stated path to independence (Payload). Builds on the 12-15 ministerial coverage. Dateline Paris."
+    },
+    {
+      "id": "sniffer-dogs-detect-invasive-carpet-sea-squirt-uk",
+      "label": "Sniffer dogs trained to hunt down invasive species ravaging UK coasts | New Scientist",
+      "firstSeen": "2026-12-18T10:07:32.114Z",
+      "lastCovered": "2026-12-18T10:07:32.114Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-18-sniffer-dogs-detect-invasive-carpet-sea-squirt-uk"
+      ],
+      "eventUri": null,
+      "summary": "Labradors learned to detect two invasive marine animals, including the carpet sea squirt, that are damaging UK ecosystems and fisheries — reportedly faster and more accurately than current survey methods. Lead with the detection accuracy from the study; the mechanism is scent detection of species that hide on hulls and aquaculture gear, and what earlier detection saves fisheries. Name the journal and team."
+    },
+    {
       "id": "us-net-migration-negative-first-since-1930s",
       "label": "US Population Growth Slows Amid Trump's Immigration Crackdown",
       "firstSeen": "2026-12-18T05:05:00.969Z",
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-17-us-net-migration-negative-first-since-1930s"
@@ -23,7 +203,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-18-modi-zelenskyy-black-sea-india-turkey-egypt"
@@ -38,7 +218,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-18-australia-antisemitism-royal-commission-report"
@@ -53,7 +233,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-18-boj-raises-rates-1-5-yen-weak"
@@ -68,7 +248,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-17-china-yuan-internationalisation-hkma-liquidity"
@@ -83,7 +263,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-17-egypt-central-bank-holds-20-percent-inflation"
@@ -98,7 +278,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-18-anthropic-100m-grants-ai-generated-biology"
@@ -113,7 +293,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-18-germany-mobile-patriot-launchers-sambush"
@@ -128,7 +308,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-17-arianegroup-replaces-maiaspace-ceo"
@@ -143,7 +323,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-18-edna-sample-north-pole-arctic"
@@ -158,7 +338,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-un-envoys-demand-israel-leave-syria-buffer-zone-four-peacekeepers"
@@ -173,7 +353,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-china-houthis-red-sea-safe-passage-arms-parts"
@@ -188,7 +368,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-blair-files-shield-israeli-general-almog-war-crimes-arrest"
@@ -203,7 +383,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-black-sea-lost-drones-overtake-mines-unexploded-ordnance"
@@ -218,7 +398,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-trump-restricts-340b-drug-discounts-std-tuberculosis-clinics"
@@ -233,7 +413,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-vorcaro-phone-banco-master-misogyny-brazil-elite"
@@ -248,7 +428,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-russia-grain-harvest-145-million-tonnes-wheat-exports"
@@ -263,7 +443,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-pakistan-ogra-cuts-rlng-price-8-percent-brent"
@@ -278,7 +458,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-africa-cdc-directly-managed-funds-463-million-health-sovereignty"
@@ -293,7 +473,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-eu-defence-fund-1-billion-railgun-lasers-drone-swarms-2027"
@@ -308,7 +488,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-candiru-spyware-zero-click-wechat-exploit-yemen"
@@ -323,7 +503,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-gencarelli-appointed-eu-data-protection-supervisor-independence"
@@ -338,7 +518,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-china-ai-agent-conference-ascend-deepseek-inference-on-device"
@@ -353,7 +533,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-chalmers-cryogenic-link-networked-quantum-computers"
@@ -368,7 +548,7 @@
       "lastCovered": "2026-12-17T22:06:48.026Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-17-marathon-fusion-actinium-225-cancer-isotope-pivot"
@@ -383,7 +563,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-ecb-third-rate-hike-iran-war-energy-shock"
@@ -398,7 +578,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-bank-of-england-holds-5-4-split-hike-looms"
@@ -413,7 +593,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-iran-hormuz-new-phase-management-two-tankers-mines"
@@ -428,7 +608,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-us-house-bans-chinese-cars-until-2042"
@@ -443,7 +623,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-lutnick-trade-team-blocked-deepseek-cxmt-blacklist"
@@ -458,7 +638,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-icc-arrest-warrants-venezuelan-officials-torture"
@@ -473,7 +653,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-russia-ukraine-holiday-ceasefire-black-sea"
@@ -488,7 +668,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-pti-proof-of-life-detained-kp-leaders-afridi"
@@ -503,7 +683,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-nigeria-civicus-repressed-eighth-year-cybercrime-law"
@@ -518,7 +698,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-iea-record-coal-demand-gulf-gas-shortage"
@@ -533,7 +713,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-eu-sanctions-kyrgyzstan-mbank-crypto-russia-transfers"
@@ -548,7 +728,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-colombia-el-alacran-copper-mine-400-families-relocation"
@@ -563,7 +743,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-ai-forensics-sues-zalando-dsa-researcher-data-access"
@@ -578,7 +758,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-sf-express-tests-morphi-warehouse-robot-embodied-ai"
@@ -593,7 +773,7 @@
       "lastCovered": "2026-12-17T18:03:36.020Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-17-car-dashboard-typeface-18-percent-more-driver-errors"
@@ -608,7 +788,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-eu-fines-tiktok-addictive-design-dsa-record"
@@ -623,7 +803,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-eppo-raids-vox-madrid-hq-eu-funds-fraud"
@@ -638,7 +818,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-burnham-abolish-house-of-lords-elected-senate"
@@ -653,7 +833,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-maduro-head-of-state-immunity-hearing-new-york"
@@ -668,7 +848,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-china-10-year-yield-record-low-below-1-5"
@@ -683,7 +863,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-egypt-fertilizer-subsidy-shift-factories-energy-bill"
@@ -698,7 +878,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-ruble-share-russia-trade-settlements-67-percent"
@@ -713,7 +893,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-germany-bsi-hijacks-preinstalled-android-malware-warn-owners"
@@ -728,7 +908,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-eu-quality-jobs-act-weak-workplace-surveillance-limits"
@@ -743,7 +923,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-science-corp-living-neuron-brain-implant-parkinsons"
@@ -758,7 +938,7 @@
       "lastCovered": "2026-12-17T14:05:21.948Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-17-tamiflu-oseltamivir-hospital-patients-no-benefit-study"
@@ -773,7 +953,7 @@
       "lastCovered": "2026-12-18T05:05:00.969Z",
       "coverageCount": 2,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "developing",
       "articles": [
         "2026-12-17-trump-vetoes-epstein-files-bill-override",
@@ -789,7 +969,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-sara-duterte-convicted-senate-removed-office"
@@ -804,7 +984,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-india-asansol-coal-mine-blast-toll-33"
@@ -819,7 +999,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-raskin-probe-fbi-nvidia-huang-cover-up"
@@ -834,7 +1014,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-poundland-rescued-salim-patel-10500-jobs"
@@ -849,7 +1029,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-nigeria-inflation-13-92-single-digit-target-2027"
@@ -864,7 +1044,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-brazil-wealthy-rural-producers-escape-fiscal-adjustment"
@@ -879,7 +1059,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-china-national-standard-robot-digital-ids"
@@ -894,7 +1074,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-xiaomi-gan-6g-amplifier-record-efficiency"
@@ -909,7 +1089,7 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-tencent-hunyuan-hy-image-3-5-price"
@@ -924,163 +1104,13 @@
       "lastCovered": "2026-12-17T10:04:55.407Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-17-mammals-axolotl-limb-regeneration-molecular-instructions"
       ],
       "eventUri": null,
       "summary": "Researchers found that mammals carry some of the same molecular instructions axolotls use to regrow whole limbs. Lead with what is shared and what is missing in mammals; the why is that regeneration may be a switched-off programme rather than an absent one, which reframes the medical question."
-    },
-    {
-      "id": "un-secretary-general-11th-straw-poll-deadlock-caretaker",
-      "label": "UN fails to agree on successor to Antonio Guterres for the 11th time",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-un-secretary-general-11th-straw-poll-deadlock-caretaker"
-      ],
-      "eventUri": "spa-4461292",
-      "summary": "The Security Council's 11th straw poll again failed to produce a Secretary-General, with Rebeca Grynspan leading and the UAE's Lana Nusseibeh still in the race; Guterres now openly says a caretaker chosen by the Council and General Assembly is likely. Lead with the prospect of the UN entering 2027 leaderless, explain the veto mechanism in the straw polls and which permanent members are blocking whom. New development on the Nusseibeh arc from 12-16: the deadlock itself and the caretaker scenario."
-    },
-    {
-      "id": "sheinbaum-mexico-demilitarize-public-security-2028",
-      "label": "President Sheinbaum announces “demilitarization” of public security by 2028",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-sheinbaum-mexico-demilitarize-public-security-2028"
-      ],
-      "eventUri": null,
-      "summary": "Sheinbaum says the military will withdraw from public-security tasks by 2028, ending a 20-year policy that began with Calderón's drug war. Lead with the reversal and its tension: her own government expanded the National Guard under army control. Mechanism: who replaces the troops, and the record of militarized policing on disappearances and killings. Context: RSF just named Mexico the deadliest country for journalists outside war zones."
-    },
-    {
-      "id": "west-bank-raids-killings-continue-new-israeli-government",
-      "label": "Mortes, prisões e incursões militares na Palestina seguem mesmo com novo governo em Israel",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-west-bank-raids-killings-continue-new-israeli-government"
-      ],
-      "eventUri": null,
-      "summary": "A ground report from the occupied West Bank: killings, arrests and military raids continue unchanged under Israel's new prime minister, told through a Palestinian lawyer living there. Lead with the concrete toll and raids since the government change; the structural point is that occupation policy did not move with the change of government. Continuation of the occupation is the development."
-    },
-    {
-      "id": "gold-fed-rate-hikes-dollar-rally-rupee",
-      "label": "Gold rebounds from two-week low as markets assess Fed rate outlook",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee"
-      ],
-      "eventUri": "eng-12281956",
-      "summary": "Gold, around $3,676 an ounce, bounced off a two-week low, but the story is the Fed: officials including Michelle Bowman are signalling more rate hikes, pushing the dollar to a multi-month high. Lead with the hiking cycle and who pays — the Indian rupee near 92 per dollar and importers of oil priced in dollars. Name the series: gold and the Fed funds rate."
-    },
-    {
-      "id": "japan-fy2027-budget-40-trillion-yen-new-debt",
-      "label": "Japan's FY 2027 new debt issuance seen around 40 trillion yen, Bloomberg reports",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-japan-fy2027-budget-40-trillion-yen-new-debt"
-      ],
-      "eventUri": "eng-12278872",
-      "summary": "Takaichi's government is set to issue about 40 trillion yen ($247bn) of new debt for FY2027 even as tax revenue hits a record above 90 trillion yen. Lead with the contradiction: record revenue, still borrowing, while the yen sits near 162 and the BOJ weighs intervention. Mechanism: debt service costs rising with yields, and what that does to the yen. Name the series: the yen."
-    },
-    {
-      "id": "delta-force-gold-farming-african-gamers-kenya",
-      "label": "China's Delta Force players seek young African gamers to 'farm gold' on the cheap",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-delta-force-gold-farming-african-gamers-kenya"
-      ],
-      "eventUri": null,
-      "summary": "Chinese players of the shooter Delta Force are paying young Kenyans and other Africans to grind in-game currency for them — digital piecework priced at African wages. Lead with what a Nairobi student earns per hour versus what the gold resells for; the structural point is gig labour moving into games, with no contract, platform protection or recourse when accounts are banned."
-    },
-    {
-      "id": "annas-archive-shadow-library-shuts-down",
-      "label": "The end of Anna's Archive",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-annas-archive-shadow-library-shuts-down"
-      ],
-      "eventUri": null,
-      "summary": "Anna's Archive, the largest shadow library search engine (built on Z-Library, LibGen and Sci-Hub mirrors), has announced its end — 2,673 points on Hacker News and 175k Wikipedia views yesterday. Lead with what disappears: millions of books and papers relied on by readers and researchers in the Global South who cannot pay paywalls. Mechanism: the legal pressure (publishers, domain seizures) and the AI-training data deals that made it a target. Report what the operators' statement actually says."
-    },
-    {
-      "id": "samsung-133-billion-texas-chip-fabs-taylor",
-      "label": "Samsung triples planned US investment to $133 billion, to build three more chip plants in Texas",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-samsung-133-billion-texas-chip-fabs-taylor"
-      ],
-      "eventUri": "eng-12288231",
-      "summary": "Samsung will more than triple its Texas chipmaking investment to over $130bn and build three more fabs at Taylor, riding AI-driven memory profits. Lead with the scale jump; the structural why is US tariff and export-control pressure pulling Korean capacity onshore. What it means for Korea's own chip base and for whether Taylor, long delayed, can find customers."
-    },
-    {
-      "id": "pentagon-drone-dominance-elite-8-expansion",
-      "label": "Hegseth’s ‘Elite 8’ to expand Pentagon ‘Drone Dominance’ program",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-pentagon-drone-dominance-elite-8-expansion"
-      ],
-      "eventUri": null,
-      "summary": "The Pentagon's Drone Dominance program is expanding beyond small attack drones into eight categories Hegseth calls the 'Elite 8'. Lead with what the eight categories are and the money behind them; the structural point is the US copying the cheap-drone mass production learned from Ukraine and Yemen, and which contractors stand to win."
-    },
-    {
-      "id": "mass-coral-bleaching-forecast-next-six-months",
-      "label": "Climate change will drive ‘catastrophic’ mass coral bleaching over next six months",
-      "firstSeen": "2026-12-17T05:06:51.305Z",
-      "lastCovered": "2026-12-17T05:06:51.305Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-17-mass-coral-bleaching-forecast-next-six-months"
-      ],
-      "eventUri": null,
-      "summary": "A new forecast says the world's reefs face a mass bleaching event over the next six months with 'catastrophic' damage. Lead with the forecast's reach — which reefs and what share of them — and the mechanism of heat-stress accumulation. Who bears it: fishing communities in Indonesia, the Red Sea, East Africa and the Pacific that depend on reef fisheries."
     }
   ]
 }
