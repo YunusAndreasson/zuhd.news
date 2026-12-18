@@ -1,77 +1,5 @@
 [
   {
-    "timestamp": "2026-11-28T18:14:53.767Z",
-    "candidateCount": 7,
-    "candidates": [
-      {
-        "slug": "2026-11-28-nigeria-inec-mock-accreditation-2027-election-turnout",
-        "title": "Low Turnout Mars Nigeria Test",
-        "category": "politics",
-        "eventCoverage": 166,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-spain-capsized-diesel-tanker-towed-cartagena-murcia",
-        "title": "Spain Tows Capsized Tanker",
-        "category": "politics",
-        "eventCoverage": 161,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-albania-tirana-protests-rama-resignation-clashes",
-        "title": "Tirana Protest Turns Violent",
-        "category": "politics",
-        "eventCoverage": 124,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-united-fidelity-bank-seized-fdic-largest-failure",
-        "title": "United Fidelity Bank Fails",
-        "category": "economy",
-        "eventCoverage": 77,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-kinahan-cartel-pilot-cocaine-australia-kit-plane",
-        "title": "Hobby Plane Carried Cocaine",
-        "category": "politics",
-        "eventCoverage": 20,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-iran-land-border-lorry-traffic-blockade-trade",
-        "title": "Iran Reports Rising Border Traffic",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-plant-inspired-adhesive-blood-vessels-microsurgery",
-        "title": "Root-Inspired Adhesive Joins Vessels",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-28-united-fidelity-bank-seized-fdic-largest-failure",
-      "title": "United Fidelity Bank Fails",
-      "category": "economy",
-      "body": "United Fidelity Bank failed with $5.9 billion in",
-      "eventCoverage": 77,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "US regulators seize United Fidelity Bank with $5.9 billion in assets",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-28T22:11:55.463Z",
     "candidateCount": 11,
     "candidates": [
@@ -10315,6 +10243,127 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "US publishes name of Epstein survivor who sought to keep it hidden",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-18T22:12:29.491Z",
+    "candidateCount": 14,
+    "candidates": [
+      {
+        "slug": "2026-12-18-mangione-sentenced-35-years-thompson-killing",
+        "title": "Mangione Sentenced Over Thompson",
+        "category": "politics",
+        "eventCoverage": 436,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-fda-approves-glemway-semaglutide-cagrilintide",
+        "title": "Glemway Wins Approval",
+        "category": "science",
+        "eventCoverage": 132,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-atlanta-fed-candidate-withdraws-2027-rate-vote",
+        "title": "Atlanta Fed Candidate Withdraws",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-bitcoin-worst-year-46-percent-2026",
+        "title": "Bitcoin Suffers Worst Year",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-houthis-strike-jizan-power-station-saudi",
+        "title": "Houthis Hit Jizan Power Station",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-memri-israel-contract-hasbara-translations",
+        "title": "Israel Pays MEMRI",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-ondo-governor-aiyedatiwa-supreme-court-term-limit",
+        "title": "Court Bars Ondo Governor",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-amnesty-us-aid-cuts-global-domino-effect",
+        "title": "Aid Cuts Cascade Worldwide",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-nigeria-wheat-import-bill-jigawa-wheat-ness",
+        "title": "Nigeria Wheat Bill Soars",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-flock-delete-police-search-audit-records",
+        "title": "Flock Deletes Police Search Logs",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-zte-smartphone-subsidiary-ai-devices",
+        "title": "ZTE Spins Off Phones",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-italy-social-media-ban-children-13",
+        "title": "Italy Bans Under-13 Accounts",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-lebanon-uber-drivers-algorithm-glitches-smex",
+        "title": "Beirut Uber Drivers Prepay",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-personalised-cancer-vaccines-melanoma-bladder-cancer",
+        "title": "Cancer Vaccine Passes Bladder Test",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-18-mangione-sentenced-35-years-thompson-killing",
+      "title": "Mangione Sentenced Over Thompson",
+      "category": "politics",
+      "body": "Luigi Mangione received 425 months in federal",
+      "eventCoverage": 436,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Luigi Mangione sentenced to 425 months in federal prison over UnitedHealthcare CEO killing",
     "response": {
       "pushed": 1,
       "skipped": 0,
