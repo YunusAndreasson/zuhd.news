@@ -1,91 +1,5 @@
 [
   {
-    "timestamp": "2026-11-28T10:13:05.086Z",
-    "candidateCount": 9,
-    "candidates": [
-      {
-        "slug": "2026-11-28-meloni-zelensky-benghazi-strike-aid-italy",
-        "title": "Meloni Warns Zelensky",
-        "category": "politics",
-        "eventCoverage": 295,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-kunar-school-blast-students-killed-afghanistan",
-        "title": "Kunar School Explosion Kills Seven",
-        "category": "politics",
-        "eventCoverage": 62,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-raf-lakenheath-drones-repelled-iran-suspected",
-        "title": "Drones Repelled at Lakenheath",
-        "category": "politics",
-        "eventCoverage": 55,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-palantir-poland-300-million-military-ai-deal",
-        "title": "Palantir Wins Polish Military Deal",
-        "category": "economy",
-        "eventCoverage": 53,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-centcom-denies-iran-tanker-seizure-hormuz-toll",
-        "title": "CENTCOM Denies Hormuz Toll",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-nvidia-halts-ai-servers-malaysia-indonesia-export-rules",
-        "title": "Nvidia Freezes Southeast Asia Shipments",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-pakistan-smw5-submarine-cable-repaired-internet",
-        "title": "Pakistan Submarine Cable Repaired",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-robam-robot-chef-knife-skills-cucumber-dagger",
-        "title": "Robot Masters Chef's Knife Cut",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-28-crispr-epigenome-editing-trials-hepatitis-b",
-        "title": "Epigenome Editing Silences Hepatitis B",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-28-kunar-school-blast-students-killed-afghanistan",
-      "title": "Kunar School Explosion Kills Seven",
-      "category": "politics",
-      "body": "7 dead, more than 90 wounded in a school",
-      "eventCoverage": 62,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "School explosion in Afghanistan's Kunar kills 7, wounds more than 90",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-11-28T14:15:14.200Z",
     "candidateCount": 11,
     "candidates": [
@@ -10273,6 +10187,120 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Russia halts trains on Crimean Bridge after overnight Ukrainian strikes, ministry says",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 5
+    }
+  },
+  {
+    "timestamp": "2026-12-18T14:16:15.973Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-18-israel-inadvertent-peacekeepers-75-countries-1974-agreement",
+        "title": "Israel Calls Peacekeeper Strike Inadvertent",
+        "category": "politics",
+        "eventCoverage": 1154,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-eu-opens-all-clusters-ukraine-moldova-accession",
+        "title": "EU Opens Final Accession Clusters",
+        "category": "politics",
+        "eventCoverage": 167,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-cuba-air-strike-plans-us-military-pressure",
+        "title": "Cuba Prepares for US Strikes",
+        "category": "politics",
+        "eventCoverage": 144,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-iran-breaks-blockade-hormuz-brent-weekly-gain",
+        "title": "Iran Escalates Hormuz Attacks",
+        "category": "economy",
+        "eventCoverage": 123,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-pakistan-ordinance-kp-speaker-immunity-arrest-pti",
+        "title": "Pakistan Strips Speaker Immunity",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-kyrgyzstan-prosecutor-15-years-activist-kurenov",
+        "title": "Kyrgyz Activist Faces Prison",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-ecb-projections-assume-more-hikes-wunsch-split",
+        "title": "Central Bank Forecasts Assume Hikes",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-nigeria-airfares-naira-dollar-leasing-costs",
+        "title": "Nigeria Blames Naira for Fares",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-bundestag-ip-address-data-retention-three-months",
+        "title": "Bundestag Mandates Internet Address Logging",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-tcl-industrial-ai-agents-hbm-square-wafers",
+        "title": "TCL Reports AI Factory Gains",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-uk-christmas-breach-wave-22-brands-shared-suppliers",
+        "title": "UK Breach Wave Spreads",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-adhd-trigeminal-nerve-stimulator-no-benefit-trial",
+        "title": "ADHD Nerve Stimulator Fails Trial",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-18-drc-2035-climate-pledge-congo-basin-forests",
+        "title": "Congo Pledges Forest-Led Cuts",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-18-israel-inadvertent-peacekeepers-75-countries-1974-agreement",
+      "title": "Israel Calls Peacekeeper Strike Inadvertent",
+      "category": "politics",
+      "body": "[Israel](country:IL)'s army blames a stray shell for 4 peacekeeper",
+      "eventCoverage": 1154,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Israel says stray shell killed 4 UN peacekeepers in Syria",
     "response": {
       "pushed": 1,
       "skipped": 0,
