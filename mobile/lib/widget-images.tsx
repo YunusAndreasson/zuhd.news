@@ -1,4 +1,3 @@
-import { Asset } from 'expo-asset';
 import { Directory, File } from 'expo-file-system';
 import { widgetsDirectory } from 'expo-widgets';
 import { Circle, Group, Path, Skia } from 'react-native-skia';
@@ -49,18 +48,7 @@ export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace
   if (!widgetsDirectory) return {};
   const dir = new Directory(widgetsDirectory);
   dir.create({ idempotent: true, intermediates: true });
-  const cover = new File(dir, 'briefing-orbit-v1.jpg');
-  let hasCover = await validWidgetImage(cover);
-  if (!hasCover) {
-    const asset = await Asset.fromModule(
-      require('../assets/widget/briefing-cover.jpg'),
-    ).downloadAsync();
-    if (asset.localUri) {
-      publishWidgetImage(cover, await new File(asset.localUri).bytes());
-      hasCover = true;
-    }
-  }
-  const assets: Partial<WidgetFace> = hasCover ? { cover: cover.uri } : {};
+  const assets: Partial<WidgetFace> = {};
   const c = edition.close,
     obs = c?.observations;
   if (!c || !obs?.[0]) return assets;
@@ -131,5 +119,9 @@ export function removeWidgetImages() {
   const dir = new Directory(widgetsDirectory);
   if (dir.exists)
     for (const f of dir.list())
-      if (f instanceof File && /^(close-|briefing-orbit-|news-map-)/.test(f.name)) f.delete();
+      if (
+        f instanceof File &&
+        /^(close-|briefing-orbit-|briefing-globe-|news-map-|news-seal-)/.test(f.name)
+      )
+        f.delete();
 }

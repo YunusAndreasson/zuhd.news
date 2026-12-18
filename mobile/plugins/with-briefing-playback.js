@@ -20,15 +20,18 @@ private struct BriefingPlayButton: View {
   let address: String
 
   var body: some View {
-    if family == .systemSmall || family == .systemMedium {
+    // The layout leaves this row free: its height and its trailing inset
+    // match the footer in widgets/DailyBriefing.ios.tsx.
+    if family == .systemSmall || family == .systemMedium || family == .systemLarge {
       Button(intent: PlayZuhdBriefing(address: address)) {
         Image(systemName: "play.circle.fill")
-          .font(.system(size: 32))
+          .font(.system(size: 30))
+          .widgetAccentable()
           .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48, alignment: .trailing)
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      .padding(.trailing, 14)
+      .padding(.trailing, family == .systemSmall ? 14 : 16)
       .accessibilityLabel("Play daily briefing")
     }
   }

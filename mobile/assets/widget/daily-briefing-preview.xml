@@ -1,0 +1,118 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:orientation="vertical"
+  android:background="@color/zuhd_widget_paper">
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="16dp"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
+    <ImageView
+      android:layout_width="104dp"
+      android:layout_height="104dp"
+      android:importantForAccessibility="no"
+      android:scaleType="fitCenter"
+      android:src="@drawable/daily_briefing_globe"
+      android:tint="@color/zuhd_widget_title" />
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="12dp"
+      android:orientation="vertical">
+      <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <ImageView
+          android:layout_width="15dp"
+          android:layout_height="15dp"
+          android:importantForAccessibility="no"
+          android:src="@drawable/zuhd_widget_mark"
+          android:tint="@color/zuhd_widget_title" />
+        <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="6dp"
+          android:fontFamily="@font/widget_source_sans_sc"
+          android:includeFontPadding="false"
+          android:letterSpacing="0.035"
+          android:maxLines="1"
+          android:text="@string/daily_briefing_display_name"
+          android:textColor="@color/zuhd_widget_quiet"
+          android:textFontWeight="600"
+          android:textSize="11.5sp"
+          android:textStyle="bold" />
+      </LinearLayout>
+      <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/widget_source_sans_bold"
+        android:includeFontPadding="false"
+        android:letterSpacing="-0.01"
+        android:maxLines="1"
+        android:text="Every morning"
+        android:textColor="@color/zuhd_widget_title"
+        android:textFontWeight="600"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+      <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/widget_source_sans_regular"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="The news in ten minutes"
+        android:textColor="@color/zuhd_widget_accent"
+        android:textSize="15sp" />
+    </LinearLayout>
+  </LinearLayout>
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginStart="16dp"
+    android:background="@color/zuhd_widget_rule" />
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="16dp"
+    android:paddingStart="16dp">
+    <TextView
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:fontFamily="@font/widget_source_sans_bold"
+      android:includeFontPadding="false"
+      android:text="Listen"
+      android:textColor="@color/zuhd_widget_title"
+      android:textFontWeight="600"
+      android:textSize="15sp"
+      android:textStyle="bold" />
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginEnd="10dp"
+      android:fontFamily="@font/widget_source_sans_regular"
+      android:includeFontPadding="false"
+      android:text="10 min"
+      android:textColor="@color/zuhd_widget_quiet"
+      android:textSize="12sp" />
+    <ImageView
+      android:layout_width="32dp"
+      android:layout_height="32dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/briefing_play"
+      android:tint="@color/zuhd_widget_title" />
+  </LinearLayout>
+</LinearLayout>

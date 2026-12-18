@@ -176,6 +176,14 @@ async function render(s: State, token: number) {
         e,
       );
     } catch {}
+    try {
+      const { briefingGlobe } =
+        require('./news-widget-images') as typeof import('./news-widget-images');
+      const globe = await briefingGlobe(s.news);
+      if (globe) assets.globe = globe;
+    } catch {
+      // The briefing reads without its globe.
+    }
   }
   if (token !== generation) return;
   const times = [now];

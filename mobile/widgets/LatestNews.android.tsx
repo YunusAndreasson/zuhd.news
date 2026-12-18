@@ -1,7 +1,6 @@
-import { Column, Image, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { Box, Column, Image, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
 import {
   background,
-  cornerRadius,
   fillMaxSize,
   fillMaxWidth,
   height,
@@ -20,19 +19,40 @@ function LatestNews(
   m: ReturnType<typeof newsLayoutModel>,
 ) {
   'widget';
-  const { colors, stories, status, android } = m;
-  const { small, large, inset, inner, header, count, row, lead, scale } = android;
+  const { colors, stories, frame: f } = m;
   type Ink = 'title' | 'accent' | 'quiet';
+  type Role = 'kicker' | 'headline' | 'body';
+  // A widget that follows the system is drawn once for both themes: the
+  // launcher picks the colour, so a theme change needs no new render.
   const tone = (role: Ink | 'paper' | 'rule') =>
     m.followsSystem ? { light: d.ink.light[role], dark: d.ink.dark[role] } : {};
   const surface = (role: 'paper' | 'rule') =>
     m.followsSystem ? { $type: 'newsWidgetBackground', ...tone(role) } : background(colors[role]);
-  const txt = (value: string, size: number, lines: number, ink: Ink, strong = false) => (
+  const tint = (role: Ink) => (m.followsSystem ? [{ $type: 'newsWidgetTint', ...tone(role) }] : []);
+  // A launcher sets a TextView in its own face. A text that states its width
+  // is typeset by the provider in Source Sans instead.
+  const txt = (
+    value: string,
+    size: number,
+    lines: number,
+    ink: Ink,
+    role: Role,
+    measure: number,
+  ) => (
     <Text
       color={colors[ink]}
       maxLines={lines}
-      modifiers={[fillMaxWidth(), { $type: 'newsWidgetText', strong, ...tone(ink) }]}
-      style={{ fontSize: size, fontWeight: strong ? 'bold' : 'normal' }}
+      modifiers={[
+        fillMaxWidth(),
+        {
+          $type: 'newsWidgetText',
+          role,
+          strong: role !== 'body',
+          width: Math.floor(measure),
+          ...tone(ink),
+        },
+      ]}
+      style={{ fontSize: size, fontWeight: role === 'body' ? 'normal' : 'bold' }}
     >
       {value}
     </Text>
@@ -40,201 +60,153 @@ function LatestNews(
   const rule = () => <Spacer modifiers={[fillMaxWidth(), height(1), surface('rule')]} />;
   const link = (url: string, label: string) =>
     env.preview ? { $type: 'previewLabel', label } : { $type: 'newsWidgetLink', url, label };
-  const headerWidth = inner - (env.editWidgetId ? 44 : 0);
-  const afterMark = headerWidth - d.size.mark;
-  const compactHeader = afterMark < 180 * scale;
-  const masthead =
-    (small || env.editWidgetId) && status
-      ? ''
-      : status || (small && afterMark < 94 * scale ? m.clock : m.heading);
-  const showSection = !!masthead && afterMark >= 44 * scale;
-  const showWordmark = !compactHeader || (!showSection && afterMark > 66 * scale);
-  const wordmarkWidth = showSection ? d.space.xxl + d.space.xl : afterMark - d.space.xxs;
-  const headline = (
-    story: (typeof stories)[number],
-    size: number,
-    available: number,
-    strong: boolean,
-  ) => {
-    if (story === stories[0] && android.showSummary && story.summary) {
-      return (
-        <>
-          {txt(story.summary, d.size.headline, android.summaryLines, 'title', true)}
-          <Spacer modifiers={[height(d.space.xxs)]} />
-          {txt(story.metadata, d.size.meta, 1, 'accent')}
-        </>
-      );
-    }
-    const showMeta = android.hasMetadata(available, size, story.title);
-    return (
-      <>
-        {txt(
-          story.title,
-          size,
-          android.lines(available, size, showMeta, story.title),
-          'title',
-          strong,
-        )}
-        {showMeta ? (
-          <>
-            <Spacer modifiers={[height(d.space.xxs)]} />
-            {android.splitMetadata ? (
-              <>
-                {txt(story.sectionLabel, d.size.meta, 1, 'accent')}
-                {txt(story.ageLabel, d.size.meta, 1, 'quiet')}
-              </>
-            ) : (
-              txt(story.metadata, d.size.meta, 1, 'accent')
-            )}
-          </>
-        ) : null}
-      </>
-    );
-  };
-  const compact = small ? stories[0] : undefined;
-  return (
-    <Column
-      modifiers={[fillMaxSize(), surface('paper'), padding(inset, d.space.sm, inset, d.space.sm)]}
-    >
-      <Row verticalAlignment="center" modifiers={[fillMaxWidth(), height(header - 1)]}>
-        <Row
-          verticalAlignment="center"
+  const spoken = (story: (typeof stories)[number]) => `${story.title}, ${story.metadata}`;
+  const mark = Math.round(d.type.mark * Math.min(f.scale, 1.3));
+  const kickerLine = (label: string, room: number) => (
+    <Row verticalAlignment="center" modifiers={[fillMaxWidth(), height(f.kickerHeight)]}>
+      <Row
+        verticalAlignment="center"
+        modifiers={[
+          width(room - f.editWidth),
+          height(f.kickerHeight),
+          link(d.home, ['zuhd.news', m.sectionName].join(', ')),
+        ]}
+      >
+        <Image
+          source={{ uri: 'zuhd_widget_mark' }}
+          tint={colors.title}
+          modifiers={[width(mark), height(mark), ...tint('title')]}
+        />
+        <Spacer modifiers={[width(6)]} />
+        <Column modifiers={[width(room - f.editWidth - mark - 6)]}>
+          {txt(label, d.type.kicker, 1, 'quiet', 'kicker', room - f.editWidth - mark - 6)}
+        </Column>
+      </Row>
+      {env.editWidgetId ? (
+        <Column
+          verticalArrangement="center"
           modifiers={[
-            width(headerWidth),
-            height(header - 1),
-            link(d.home, ['zuhd.news', masthead].filter(Boolean).join(', ')),
+            width(f.editWidth),
+            height(f.kickerHeight),
+            { $type: 'newsWidgetEdit', label: m.edit, id: String(env.editWidgetId) },
           ]}
         >
-          <Image
-            source={{ uri: 'zuhd_widget_mark' }}
-            tint={colors.title}
-            modifiers={[width(d.size.mark), height(d.size.mark)]}
-          />
-          {showWordmark ? (
-            <>
-              <Spacer modifiers={[width(d.space.xxs)]} />
-              <Column modifiers={[width(wordmarkWidth)]}>
-                {txt('zuhd.news', d.size.brand, 1, 'title', true)}
-              </Column>
-            </>
-          ) : null}
-          {showSection ? (
-            <>
-              <Spacer modifiers={[width(d.space.sm)]} />
-              <Column
-                modifiers={[
-                  width(afterMark - d.space.sm - (showWordmark ? wordmarkWidth + d.space.xxs : 0)),
-                ]}
-              >
-                {txt(masthead, d.size.meta, 1, status ? 'quiet' : 'accent')}
-              </Column>
-            </>
-          ) : null}
-        </Row>
-        {env.editWidgetId ? (
-          <Column
-            verticalArrangement="center"
-            modifiers={[
-              width(44),
-              height(header - 1),
-              { $type: 'newsWidgetEdit', label: m.edit, id: String(env.editWidgetId) },
-            ]}
-          >
-            {txt(m.edit, d.size.meta, 1, 'accent')}
-          </Column>
-        ) : null}
-      </Row>
-      {rule()}
-      {android.statusHeight ? (
-        <Row verticalAlignment="center" modifiers={[fillMaxWidth(), height(android.statusHeight)]}>
-          {txt(status, d.size.meta, 1, 'quiet')}
-        </Row>
-      ) : null}
-      {small && !compact ? (
-        <Row
-          verticalAlignment="center"
-          modifiers={[fillMaxWidth(), height(lead), link(d.home, m.empty)]}
-        >
-          {txt(m.empty, d.size.headline, 3, 'title', true)}
-        </Row>
-      ) : null}
-      {!small && stories.length === 0 ? (
-        <Column modifiers={[fillMaxWidth(), padding(0, d.space.md, 0, 0), link(d.home, m.empty)]}>
-          {txt(m.empty, d.size.headline, 3, 'title', true)}
+          {txt(m.edit, d.type.kicker, 1, 'accent', 'kicker', f.editWidth)}
         </Column>
       ) : null}
-      {compact ? (
-        <Row
-          verticalAlignment="center"
+    </Row>
+  );
+  const root = [fillMaxSize(), surface('paper'), padding(f.inset, f.inset, f.inset, f.inset)];
+  const first = stories[0];
+  if (!first)
+    return (
+      <Column modifiers={root}>
+        {kickerLine(m.sectionName, f.column)}
+        <Spacer modifiers={[height(d.space.sm)]} />
+        <Column modifiers={[fillMaxWidth(), link(d.home, m.empty)]}>
+          {txt(m.empty, d.type.row, 4, 'title', 'headline', f.column)}
+        </Column>
+      </Column>
+    );
+  const headline = (
+    <>
+      {txt(first.title, f.leadSize, first.lines, 'title', 'headline', f.leadWidth)}
+      {f.dekLines && first.summary ? (
+        <>
+          <Spacer modifiers={[height(f.gap.dek)]} />
+          {txt(first.summary, f.dekSize, f.dekLines, 'accent', 'body', f.leadWidth)}
+        </>
+      ) : null}
+    </>
+  );
+  const seal =
+    f.seal && first.art ? (
+      <Image
+        source={{ uri: first.art }}
+        tint={colors.title}
+        contentScale="fit"
+        modifiers={[width(f.seal), height(f.seal), ...tint('title')]}
+      />
+    ) : null;
+  if (f.compact) {
+    const above = f.showKicker ? f.kickerHeight : 0;
+    const globe = seal ? 10 + f.seal : 0;
+    return (
+      <Column modifiers={root}>
+        {f.showKicker ? kickerLine(first.kicker, f.column) : null}
+        {seal ? <Spacer modifiers={[height(10)]} /> : null}
+        {seal}
+        <Box
+          contentAlignment="bottomStart"
           modifiers={[
             fillMaxWidth(),
-            height(lead),
-            link(
-              compact.url,
-              `${android.showSummary ? compact.summary : compact.title}, ${compact.metadata}`,
-            ),
+            height(f.avail - above - globe),
+            link(first.url, spoken(first)),
           ]}
         >
-          <Column modifiers={[width(inner)]}>
-            {android.compactMap && compact.image ? (
-              <>
-                <Image
-                  source={{ uri: compact.image }}
-                  contentScale="crop"
-                  modifiers={[width(inner), height(android.compactMap), cornerRadius(d.space.xs)]}
-                />
-                <Spacer modifiers={[height(d.space.sm)]} />
-              </>
-            ) : null}
-            {headline(
-              compact,
-              android.compactHeadline,
-              lead - (android.compactMap ? android.compactMap + d.space.sm : 0),
-              true,
-            )}
+          <Column modifiers={[width(f.column)]}>{headline}</Column>
+        </Box>
+      </Column>
+    );
+  }
+  const lead = (
+    <Column modifiers={[width(f.leadWidth)]}>
+      {kickerLine(first.kicker, f.leadWidth)}
+      <Spacer modifiers={[height(f.gap.kicker)]} />
+      <Column modifiers={[width(f.leadWidth), link(first.url, spoken(first))]}>{headline}</Column>
+    </Column>
+  );
+  const rows = stories.slice(1).map((story, index) => (
+    <Column key={story.url} modifiers={[width(f.column)]}>
+      {f.columns === 2 && !index ? null : (
+        <>
+          <Spacer modifiers={[height(f.rowPad)]} />
+          {rule()}
+          <Spacer modifiers={[height(f.rowPad)]} />
+        </>
+      )}
+      {f.rowStyle === 'gutter' ? (
+        <Row
+          verticalAlignment="bottom"
+          modifiers={[width(f.column), height(story.height), link(story.url, spoken(story))]}
+        >
+          {/* The smaller figures sit on the headline's baseline. */}
+          <Column modifiers={[width(f.gutter), padding(0, 0, 0, 1)]}>
+            {txt(story.ageLabel, d.type.meta, 1, 'quiet', 'body', f.gutter)}
+          </Column>
+          <Column modifiers={[width(f.rowWidth)]}>
+            {txt(story.title, d.type.row, 1, 'title', 'headline', f.rowWidth)}
           </Column>
         </Row>
-      ) : null}
-      {(!small ? stories.slice(0, count) : []).map((story, index) => {
-        const first = index === 0;
-        const available = first ? lead : row;
-        const showMap = first && !android.showSummary && m.maps && !!story.image && scale < 1.5;
-        const mapWidth = Math.round(inner * (large ? 0.35 : 0.24));
-        return (
-          <Column key={story.url}>
-            {index ? rule() : null}
-            <Row
-              verticalAlignment="center"
-              modifiers={[
-                fillMaxWidth(),
-                height(available - (index ? 1 : 0)),
-                link(
-                  story.url,
-                  `${first && android.showSummary ? story.summary : story.title}, ${story.metadata}`,
-                ),
-              ]}
-            >
-              <Column modifiers={[width(showMap ? inner - mapWidth - d.space.sm : inner)]}>
-                {headline(story, first ? d.size.lead : d.size.headline, available, first)}
-              </Column>
-              {showMap && story.image ? (
-                <>
-                  <Spacer modifiers={[width(d.space.sm)]} />
-                  <Image
-                    source={{ uri: story.image }}
-                    contentScale="crop"
-                    modifiers={[
-                      width(mapWidth),
-                      height(Math.min(available - d.space.sm, mapWidth)),
-                      cornerRadius(d.space.xs),
-                    ]}
-                  />
-                </>
-              ) : null}
-            </Row>
-          </Column>
-        );
-      })}
+      ) : (
+        <Column modifiers={[width(f.column), height(story.height), link(story.url, spoken(story))]}>
+          {txt(story.kicker, d.type.kicker, 1, 'quiet', 'kicker', f.column)}
+          <Spacer modifiers={[height(f.gap.kicker)]} />
+          {txt(story.title, d.type.row, story.lines, 'title', 'headline', f.rowWidth)}
+        </Column>
+      )}
+    </Column>
+  ));
+  if (f.columns === 2)
+    return (
+      <Row modifiers={root}>
+        <Column modifiers={[width(f.column)]}>
+          {seal}
+          {seal ? <Spacer modifiers={[height(f.gap.seal)]} /> : null}
+          {lead}
+        </Column>
+        <Spacer modifiers={[width(f.gap.column)]} />
+        <Column modifiers={[width(f.column)]}>{rows}</Column>
+      </Row>
+    );
+  return (
+    <Column modifiers={root}>
+      <Row modifiers={[fillMaxWidth(), height(first.height)]}>
+        {lead}
+        {seal ? <Spacer modifiers={[width(f.gap.seal)]} /> : null}
+        {seal}
+      </Row>
+      {rows}
     </Column>
   );
 }

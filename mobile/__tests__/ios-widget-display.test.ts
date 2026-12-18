@@ -9,7 +9,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));
 function render(source: unknown, props: object, env: object) {
   const jsx = (type: string, attributes: object) => ({ type, ...attributes });
   const modifiers =
-    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius colorInvert'.split(
+    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius kerning monospacedDigit renderingMode'.split(
       ' ',
     );
   const globals = {
@@ -35,7 +35,7 @@ const news = {
       url: `app://${title}`,
       category: 'science',
       published: 0,
-      image: 'map.png',
+      art: 'seal.png',
     })),
   },
 };
@@ -51,6 +51,29 @@ const briefing = {
 
 it('retains the normal news list and market chart and protects compact listening state', () => {
   expect(render(LatestNews, news, {})).toContain('Second story');
+  expect(render(LatestNews, news, {})).toContain('seal.png');
+  // Tinted and clear Home Screens take the accent group from the kicker and the globe.
+  expect(render(LatestNews, news, { widgetRenderingMode: 'accented' })).toContain(
+    'widgetAccentable',
+  );
+  expect(render(LatestNews, news, {})).not.toContain('widgetAccentable');
+  for (const widgetFamily of ['systemSmall', 'systemLarge', 'systemExtraLarge'])
+    expect(render(LatestNews, news, { widgetFamily })).toContain('app://Lead');
+  const large = render(
+    DailyBriefing,
+    { ...briefing, weekday: 'Sunday', longDate: '13 December' },
+    {
+      widgetFamily: 'systemLarge',
+      heightDp: 354,
+      widthDp: 338,
+      timestamp: 1000,
+      headlines: {
+        generated: 0,
+        stories: ['One', 'Two'].map((title) => ({ title, url: `app://${title}`, published: 0 })),
+      },
+    },
+  );
+  expect(large).toMatch(/Sunday.*13 December.*Market close.*app:\/\/One.*app:\/\/Two/);
   expect(render(DailyBriefing, briefing, {})).toContain('chart.png');
   expect(render(DailyBriefing, briefing, { widgetFamily: 'systemSmall' })).toContain(
     '"name":"privacySensitive","value":true',
@@ -61,9 +84,9 @@ it.each([{ levelOfDetail: 'simplified' }, { isLuminanceReduced: true }])(
   (env) => {
     const headlines = render(LatestNews, news, env);
     expect(headlines).toContain('app://Lead');
-    expect(headlines).not.toMatch(/Second story|map.png/);
+    expect(headlines).not.toMatch(/Second story|seal.png/);
     const edition = render(DailyBriefing, briefing, env);
-    expect(edition).toContain('"6"');
+    expect(edition).toContain('6 min');
     expect(edition).toContain('"Listen"');
     expect(edition).not.toMatch(/chart.png|Market close|Listened|checkmark/);
   },
@@ -71,15 +94,20 @@ it.each([{ levelOfDetail: 'simplified' }, { isLuminanceReduced: true }])(
 
 it('reserves the native play button for a playable edition and retains the title link', () => {
   const url = 'zuhd-news:///widget/briefing/2026-12-13/test';
-  const props = { ...briefing, action: 'Daily briefing', cover: 'orbit.jpg', url };
+  const props = { ...briefing, action: 'Daily briefing', globe: 'globe.png', url };
   const home = render(DailyBriefing, props, { directPlayback: true });
   expect(home).toContain(url);
-  expect(home).toContain('orbit.jpg');
+  // The day's news on a globe, as a mask the widget inks: never a photograph.
+  expect(home).toMatch(
+    /"uiImage":"globe\.png","modifiers":\[\{"name":"resizable"\},\{"name":"renderingMode","value":"template"\}/,
+  );
   expect(home).not.toContain('play.circle.fill');
   expect(render(DailyBriefing, props, {})).toContain('play.circle.fill');
-  expect(render(DailyBriefing, props, { widgetRenderingMode: 'vibrant' })).not.toContain(
-    'orbit.jpg',
+  // A tinted Home Screen takes the globe into its accent group.
+  expect(render(DailyBriefing, props, { widgetRenderingMode: 'accented' })).toMatch(
+    /globe\.png.*widgetAccentable/,
   );
+  expect(render(DailyBriefing, props, { levelOfDetail: 'simplified' })).not.toContain('globe.png');
 });
 
 describe.each(['accessoryInline', 'accessoryCircular', 'accessoryRectangular'])(

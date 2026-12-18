@@ -47,7 +47,6 @@ jest.mock('expo-file-system', () => ({
   },
 }));
 jest.mock('expo-widgets', () => ({ widgetsDirectory: 'file:///cache' }));
-jest.mock('expo-asset', () => ({}));
 jest.mock('../components/globe/sprite-bake', () => ({}));
 jest.mock('react-native-skia', () => ({
   Skia: {
@@ -81,13 +80,13 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-it('checks the cover and three charts once across ten unchanged refreshes', async () => {
+it('checks the three charts once across ten unchanged refreshes', async () => {
   const assets = await widgetImages(edition);
-  expect(Object.keys(assets)).toHaveLength(4);
-  expect(mockRead).toHaveBeenCalledTimes(4);
+  expect(Object.keys(assets)).toHaveLength(3);
+  expect(mockRead).toHaveBeenCalledTimes(3);
   for (let i = 1; i < 10; i++) expect(await widgetImages(edition)).toEqual(assets);
-  expect(mockRead).toHaveBeenCalledTimes(4);
-  expect(mockRaster).toHaveBeenCalledTimes(4);
+  expect(mockRead).toHaveBeenCalledTimes(3);
+  expect(mockRaster).toHaveBeenCalledTimes(3);
 });
 
 it('rechecks changed, missing, republished and erased images even at the same path', async () => {

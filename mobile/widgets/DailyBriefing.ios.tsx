@@ -1,24 +1,26 @@
-import { HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityElement,
   accessibilityLabel,
   allowsTightening,
   aspectRatio,
   background,
-  clipped,
   containerBackground,
-  cornerRadius,
   font,
   foregroundStyle,
   frame,
+  kerning,
   layoutPriority,
   lineLimit,
   minimumScaleFactor,
+  monospacedDigit,
   padding,
   privacySensitive,
+  renderingMode,
   resizable,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
+import type { briefingFrame } from '../lib/briefing-widget-layout';
 import type { WidgetFace } from '../lib/daily-widget';
 import {
   type BriefingEnvironment,
@@ -30,24 +32,20 @@ function DailyBriefing(
   props: WidgetFace,
   env: BriefingEnvironment,
   d: typeof briefingWidgetDesign,
+  frameFor: typeof briefingFrame,
 ) {
   'widget';
   const family = env.widgetFamily;
   const dark = env.colorScheme === 'dark';
   const full = !env.widgetRenderingMode || env.widgetRenderingMode === 'fullColor';
   const simplified = env.levelOfDetail === 'simplified' || env.isLuminanceReduced;
-  const photo = full && !simplified;
   const theme = dark ? d.dark : d.light;
-  const { textEmphasis: ink, widgetPaper: paper, textSecondary: quiet, rule } = theme;
-  const wide = family === 'systemMedium' && !!props.subject && !env.largeText && !simplified;
+  const compact = family === 'systemSmall';
+  const market = !compact && !!props.subject && !env.largeText && !simplified;
   const publicAction = props.publicAction ?? 'Open zuhd.news';
   const arabic = env.language === 'ar';
-  const name = props.example
-    ? 'Example'
-    : arabic && !props.date
-      ? 'الموجز اليومي'
-      : 'Daily briefing';
-  const date = props.example && !wide ? 'Example · 22 Nov 2026' : props.date;
+  const name = arabic && !props.date ? 'الموجز اليومي' : 'Daily briefing';
+  const date = props.example && !market ? 'Example · 22 Nov 2026' : props.date;
   const title = props.loading
     ? arabic
       ? 'جارٍ البحث عن الموجز'
@@ -56,11 +54,11 @@ function DailyBriefing(
       ? 'لا يوجد موجز بعد'
       : 'No edition yet';
   const modifiers = [
-    containerBackground(paper, 'widget'),
+    containerBackground(theme.widgetPaper, 'widget'),
     ...(!props.example ? [widgetURL(props.url ?? 'zuhd-news:///widget/open')] : []),
     accessibilityElement('ignore'),
     accessibilityLabel(
-      (wide
+      (market
         ? (props.closeLabel ?? '') +
           ' ' +
           (publicAction === 'Daily briefing' && props.action !== publicAction
@@ -69,18 +67,6 @@ function DailyBriefing(
         : props.publicLabel) || `${name}, ${title}`,
     ),
   ];
-  const inkMods = full ? [foregroundStyle(ink)] : [];
-  const txt = (s: string, size: number, bold = false, muted = false) => (
-    <Text
-      modifiers={[
-        font({ family: bold ? 'SourceSans3-SemiBold' : 'SourceSans3-Regular', size }),
-        lineLimit(1),
-        ...(full ? [foregroundStyle(muted ? quiet : ink)] : []),
-      ]}
-    >
-      {s}
-    </Text>
-  );
   if (
     family === 'accessoryInline' ||
     family === 'accessoryCircular' ||
@@ -137,28 +123,66 @@ function DailyBriefing(
       </VStack>
     );
   }
+  type Ink = 'textEmphasis' | 'accent' | 'textSecondary';
+  type Face = 'regular' | 'strong' | 'kicker';
+  const accent = full ? [] : [{ $type: 'widgetAccentable' }];
+  const ink = (role: Ink) => (full ? [foregroundStyle(theme[role])] : []);
+  const txt = (value: string, size: number, face: Face, role: Ink = 'textEmphasis', lines = 1) => (
+    <Text
+      modifiers={[
+        font({ family: d.type.faces[face], size }),
+        lineLimit(lines),
+        ...(face === 'kicker' ? [kerning(0.4), ...accent] : size >= 18 ? [kerning(-0.2)] : []),
+        ...ink(role),
+      ]}
+    >
+      {value}
+    </Text>
+  );
+  const scale = Math.max(0.8, Math.min(env.fontScale ?? 1, 1.6));
+  const inset = compact ? 14 : d.space.md;
+  const mark = d.type.mark * Math.min(scale, 1.3);
+  const rule = () => (
+    <Spacer
+      modifiers={[
+        frame({ maxWidth: 10000, minHeight: 0.5, maxHeight: 0.5 }),
+        background(theme.rule),
+      ]}
+    />
+  );
+  const kickerLine = (label: string, trailing?: string, showMark = true) => (
+    <HStack spacing={6}>
+      {showMark && env.brandMark ? (
+        <Image
+          uiImage={env.brandMark}
+          modifiers={[
+            resizable(),
+            renderingMode('template'),
+            aspectRatio({ contentMode: 'fit' }),
+            frame({ width: mark, height: mark }),
+            ...ink('textEmphasis'),
+            ...accent,
+          ]}
+        />
+      ) : null}
+      {txt(label, d.type.kicker, 'kicker', 'textSecondary')}
+      <Spacer minLength={0} />
+      {trailing ? txt(trailing, d.type.meta, 'regular', 'textSecondary') : null}
+    </HStack>
+  );
   if (!date)
     return (
       <VStack
         alignment="leading"
-        spacing={d.space.xs}
+        spacing={d.space.sm}
         modifiers={[
           ...modifiers,
-          padding({ all: d.space.lg }),
+          padding({ all: inset }),
           frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }),
         ]}
       >
-        <HStack spacing={d.space.xs}>
-          {!env.largeText ? <Image systemName="headphones" size={16} modifiers={inkMods} /> : null}
-          {txt(name, 14, true)}
-        </HStack>
-        <Spacer
-          modifiers={[
-            frame({ maxWidth: 10000, minHeight: 1, maxHeight: 1 }),
-            background(dark ? d.dark.rule : d.light.rule),
-          ]}
-        />
-        {txt(title, 14, false, true)}
+        {kickerLine(name)}
+        {txt(title, d.type.row, 'strong', 'textEmphasis', 3)}
       </VStack>
     );
   const displayAction = simplified ? publicAction : props.action;
@@ -170,10 +194,147 @@ function DailyBriefing(
       : (displayAction ?? 'Open edition');
   const direct = env.directPlayback && props.playable && props.url && !props.example;
   const chart = full ? (dark ? props.chartDark : props.chartLight) : props.chartMono;
-  const cover = photo && !env.largeText && props.cover;
-  const compact = family === 'systemSmall';
+  const cover = !simplified && !env.largeText ? props.globe : undefined;
   const listen = props.playable && (action === 'Listen' || action === 'Listened');
-  const footerText = listen && props.minutes && compact ? props.minutes : action;
+  const day = props.example ? 'Example' : (props.shortDate ?? date);
+  const dated = props.example ? 'Example' : [props.weekdayShort, day].filter(Boolean).join(' ');
+  const now = env.timestamp ?? Date.now();
+  const stories =
+    !simplified &&
+    !env.largeText &&
+    typeof env.headlines?.generated === 'number' &&
+    now - env.headlines.generated < 86_400_000
+      ? (env.headlines.stories ?? [])
+          .filter((story) => story?.title && story.url)
+          .slice(0, 3)
+          // The feed types a straight apostrophe. Print sets a curved one.
+          .map((story) => ({
+            ...story,
+            title: story.title.replace(/(\p{L})'(?=\p{L}|\s|$)/gu, '$1’'),
+          }))
+      : [];
+  const f = frameFor(
+    env.widthDp ?? (compact ? 148 : 321),
+    env.heightDp ?? (family === 'systemLarge' ? 324 : 148),
+    env.fontScale ?? 1,
+    market,
+    !!cover,
+    stories.length,
+  );
+  const footerHeight = 48;
+  const gap = (size: number) => (
+    <Spacer modifiers={[frame({ minHeight: size, maxHeight: size })]} />
+  );
+  // The native play button is laid over this row: keep its height and its
+  // trailing inset in step with plugins/with-briefing-playback.js.
+  const footer = (
+    <VStack alignment="leading" spacing={0} modifiers={[layoutPriority(1)]}>
+      <HStack spacing={0} modifiers={[padding({ horizontal: inset })]}>
+        {rule()}
+      </HStack>
+      <HStack
+        spacing={8}
+        modifiers={[
+          padding({ horizontal: inset }),
+          frame({ minHeight: footerHeight, maxHeight: footerHeight }),
+        ]}
+      >
+        {txt(compact && listen && props.minutes ? props.minutes : action, 15, 'strong')}
+        <Spacer minLength={0} />
+        {!compact && props.minutes ? (
+          <Text
+            modifiers={[
+              font({ family: d.type.faces.regular, size: d.type.meta }),
+              lineLimit(1),
+              monospacedDigit(),
+              ...ink('textSecondary'),
+            ]}
+          >
+            {props.minutes}
+          </Text>
+        ) : null}
+        {direct ? (
+          <Spacer modifiers={[frame({ width: 32 })]} />
+        ) : (
+          <Image
+            systemName={props.playable ? 'play.circle.fill' : 'book.circle'}
+            size={30}
+            modifiers={ink('textEmphasis')}
+          />
+        )}
+      </HStack>
+    </VStack>
+  );
+  // The edition at the size the frame found room for.
+  const edition = (showMark = true) => (
+    <VStack alignment="leading" spacing={0}>
+      {f.level < 2 ? kickerLine(name, undefined, showMark) : null}
+      {f.level < 2 ? gap(f.gap) : null}
+      {f.level === 0 ? (
+        <>
+          {txt(props.weekday ?? dated, f.heroSize, 'strong')}
+          {props.weekday ? txt(props.longDate ?? day ?? '', 15, 'regular', 'accent') : null}
+        </>
+      ) : f.level === 1 ? (
+        txt(dated, 20, 'strong')
+      ) : (
+        <>
+          {txt(name, 15, 'strong')}
+          {f.level === 2 ? txt(day ?? '', 13, 'regular', 'textSecondary') : null}
+        </>
+      )}
+    </VStack>
+  );
+  const close = () => (
+    <HStack alignment="bottom" spacing={d.space.sm}>
+      <VStack alignment="leading" spacing={0}>
+        {txt(props.subject ?? '', d.type.meta, 'regular', 'textSecondary')}
+        <Text
+          modifiers={[
+            font({ family: d.type.faces.strong, size: 26 }),
+            lineLimit(1),
+            monospacedDigit(),
+            kerning(-0.3),
+            minimumScaleFactor(0.8),
+            ...ink('textEmphasis'),
+          ]}
+        >
+          {props.value ?? ''}
+        </Text>
+      </VStack>
+      <Spacer minLength={0} />
+      <VStack alignment="trailing" spacing={2}>
+        {chart ? (
+          <Image uiImage={chart} modifiers={[resizable(), frame({ width: 66, height: 30 })]} />
+        ) : null}
+        {props.move ? txt(props.move, d.type.meta, 'regular', 'textSecondary') : null}
+      </VStack>
+    </HStack>
+  );
+  const age = (published: number) => {
+    const minutes = Math.max(0, Math.floor((now - published) / 60_000));
+    const hours = Math.floor(minutes / 60);
+    if (minutes < 1) return 'Now';
+    if (minutes < 60) return `${minutes}m`;
+    return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
+  };
+  // The day's news on a globe, inked like the text beside it.
+  const sleeve =
+    cover && f.thumb ? (
+      <Image
+        uiImage={cover}
+        modifiers={[
+          resizable(),
+          renderingMode('template'),
+          aspectRatio({ contentMode: 'fit' }),
+          frame({ width: f.thumb, height: f.thumb }),
+          ...ink('textEmphasis'),
+          ...accent,
+        ]}
+      />
+    ) : null;
+  const section = (category?: string) =>
+    category ? category.charAt(0).toUpperCase() + category.slice(1) : '';
   return (
     <VStack
       alignment="leading"
@@ -184,94 +345,105 @@ function DailyBriefing(
         frame({ maxWidth: 10000, maxHeight: 10000 }),
       ]}
     >
-      {cover && !wide ? (
-        <Image
-          uiImage={cover}
-          modifiers={[
-            resizable(),
-            aspectRatio({ contentMode: 'fill' }),
-            frame({ maxWidth: 10000, minHeight: 42, maxHeight: 42 }),
-            clipped(),
-          ]}
-        />
-      ) : null}
-      <HStack spacing={12} modifiers={[padding({ horizontal: 14, top: wide ? 10 : 8 })]}>
-        {wide && cover ? (
-          <Image
-            uiImage={cover}
-            modifiers={[
-              resizable(),
-              aspectRatio({ contentMode: 'fill' }),
-              frame({ width: 72, height: 82 }),
-              clipped(),
-              cornerRadius(10),
-            ]}
-          />
-        ) : null}
-        <VStack alignment="leading" spacing={2}>
-          <HStack spacing={4}>
-            {txt('Daily briefing', compact ? 17 : 19, true)}
-            {!compact ? (
+      <VStack
+        alignment="leading"
+        spacing={0}
+        modifiers={[padding({ horizontal: inset, top: f.top })]}
+      >
+        {f.compact && sleeve ? (
+          sleeve
+        ) : f.compact ? (
+          edition()
+        ) : f.stacked ? (
+          <>
+            <HStack alignment="center" spacing={12}>
+              {sleeve}
+              {edition()}
+            </HStack>
+            {f.market ? gap(12) : null}
+            {f.market ? close() : null}
+            {f.rows ? (
               <>
-                <Spacer minLength={0} />
-                {txt(wide && cover ? (props.shortDate ?? date) : date, 13, false, true)}
+                {gap(12)}
+                {rule()}
+                {gap(f.rich ? 8 : 12)}
+                {f.rich ? null : txt('Latest', d.type.kicker, 'kicker', 'textSecondary')}
+                {stories.slice(0, f.rows).map((story) => (
+                  <Link key={story.url} destination={story.url}>
+                    {f.rich ? (
+                      <VStack
+                        alignment="leading"
+                        spacing={2}
+                        modifiers={[
+                          frame({
+                            maxWidth: 10000,
+                            minHeight: f.row,
+                            maxHeight: f.row,
+                            alignment: 'leading',
+                          }),
+                        ]}
+                      >
+                        {txt(
+                          [section(story.category), age(story.published)]
+                            .filter(Boolean)
+                            .join(' · '),
+                          d.type.kicker,
+                          'kicker',
+                          'textSecondary',
+                        )}
+                        {txt(story.title, d.type.row, 'strong')}
+                      </VStack>
+                    ) : (
+                      <HStack
+                        alignment="firstTextBaseline"
+                        spacing={0}
+                        modifiers={[frame({ minHeight: f.row, maxHeight: f.row })]}
+                      >
+                        <Text
+                          modifiers={[
+                            font({ family: d.type.faces.regular, size: d.type.meta }),
+                            lineLimit(1),
+                            monospacedDigit(),
+                            frame({ width: 30 * scale, alignment: 'leading' }),
+                            ...ink('textSecondary'),
+                          ]}
+                        >
+                          {age(story.published)}
+                        </Text>
+                        {txt(story.title, d.type.row, 'strong')}
+                        <Spacer minLength={0} />
+                      </HStack>
+                    )}
+                  </Link>
+                ))}
               </>
             ) : null}
-          </HStack>
-          {compact
-            ? txt(props.example ? 'Example · 22 Nov' : (props.shortDate ?? date), 14, false, true)
-            : null}
-          {wide ? (
-            <HStack spacing={8}>
-              <VStack alignment="leading" spacing={0}>
-                {txt(props.subject ?? '', 13, false, true)}
-                {txt(props.value ?? '', 27, true)}
-                {props.move ? txt(props.move, 12, false, true) : null}
+          </>
+        ) : (
+          <HStack alignment="center" spacing={12}>
+            {sleeve}
+            {f.market ? (
+              <VStack alignment="leading" spacing={f.gap}>
+                {kickerLine(name, dated)}
+                {close()}
               </VStack>
-              <Spacer minLength={0} />
-              {chart ? (
-                <Image
-                  uiImage={chart}
-                  modifiers={[resizable(), frame({ width: cover ? 68 : 88, height: 36 })]}
-                />
-              ) : null}
-            </HStack>
-          ) : !cover && props.minutes ? (
-            <HStack alignment="firstTextBaseline" spacing={4}>
-              {txt(props.minutes.split(' ')[0] ?? '', simplified ? 32 : 26, true)}
-              {txt('min', 16, true)}
-            </HStack>
-          ) : null}
-        </VStack>
-      </HStack>
-      <Spacer minLength={0} />
-      <VStack alignment="leading" spacing={0} modifiers={[layoutPriority(1)]}>
-        <Spacer
-          modifiers={[frame({ maxWidth: 10000, minHeight: 1, maxHeight: 1 }), background(rule)]}
-        />
-        <HStack
-          spacing={6}
-          modifiers={[padding({ horizontal: 14 }), frame({ minHeight: 48, maxHeight: 48 })]}
-        >
-          {listen && !compact ? (
-            <Image systemName="waveform" size={16} modifiers={inkMods} />
-          ) : null}
-          {txt(!cover && compact && listen ? action : footerText, 15, true)}
-          {!compact && props.minutes && (wide || cover)
-            ? txt(`· ${props.minutes}`, 14, false, true)
-            : null}
-          <Spacer minLength={0} />
-          {direct ? (
-            <Spacer modifiers={[frame({ width: 32 })]} />
-          ) : (
-            <Image
-              systemName={props.playable ? 'play.circle.fill' : 'book.circle'}
-              size={30}
-              modifiers={inkMods}
-            />
-          )}
-        </HStack>
+            ) : (
+              edition()
+            )}
+          </HStack>
+        )}
       </VStack>
+      <Spacer minLength={0} />
+      {f.compact && sleeve ? (
+        <VStack
+          alignment="leading"
+          spacing={0}
+          modifiers={[padding({ horizontal: inset, bottom: 10 })]}
+        >
+          {edition(false)}
+        </VStack>
+      ) : null}
+      {footer}
     </VStack>
   );
 }

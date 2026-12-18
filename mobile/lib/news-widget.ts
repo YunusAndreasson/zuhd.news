@@ -18,7 +18,12 @@ export interface NewsStory {
   published: number;
   category: Category;
   place?: readonly [number, number];
-  image?: string;
+  /** The dateline city. Plain letters only: it reaches a Lock Screen. */
+  location?: string;
+  /** How long a story has run, only when the ledger holds a real thread. */
+  day?: number;
+  /** A locator globe the app baked for `place`, as an alpha mask. */
+  art?: string;
 }
 export interface NewsWidgetProps {
   generated?: number;
@@ -37,6 +42,8 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 export const NEWS_STALE_AFTER = 8 * HOUR;
 export const NEWS_HOME = 'zuhd-news:///';
+/** The native decoders hold a dateline to the same shape. */
+export const NEWS_LOCATION = /^\p{L}[\p{L} .'’-]{0,31}$/u;
 
 export function selectNewsWidget(feed: FeedResponse): NewsWidgetProps | undefined {
   const generated = Date.parse(feed.generated);
@@ -61,6 +68,15 @@ export function selectNewsWidget(feed: FeedResponse): NewsWidgetProps | undefine
       const summary = plainText(article.sentences[0] ?? '')
         .replace(/\s+/g, ' ')
         .trim();
+      const location = article.location?.trim();
+      const threadDay = article.threadDay ?? 0;
+      const day =
+        (article.threadArticleCount ?? 0) >= 2 &&
+        Number.isSafeInteger(threadDay) &&
+        threadDay > 1 &&
+        threadDay < 1000
+          ? threadDay
+          : undefined;
       all.push({
         ...(summary &&
           summary !== title &&
@@ -71,6 +87,8 @@ export function selectNewsWidget(feed: FeedResponse): NewsWidgetProps | undefine
         published,
         category: value,
         ...(place && { place }),
+        ...(location && NEWS_LOCATION.test(location) && { location }),
+        ...(day && { day }),
       });
     }
   }
@@ -107,4 +125,20 @@ export function newsTimelineTimes(now: number, generated?: number): number[] {
   for (const t of [now + 12 * HOUR, now + 24 * HOUR, now + 48 * HOUR])
     if (generated !== undefined && t > times.at(-1)!) times.push(t);
   return times;
+}
+
+/** Where the day's stories are, newest first, each place once. */
+export function globePlaces(news?: NewsWidgetProps) {
+  const places: (readonly [number, number])[] = [];
+  const seen = new Set<string>();
+  const sections = news?.stories ?? {};
+  for (const rows of [sections.latest, ...Object.values(sections)])
+    for (const story of rows ?? []) {
+      if (!story.place || places.length >= 16) continue;
+      const place = [Math.round(story.place[0]), Math.round(story.place[1])] as const;
+      if (!place.every(Number.isFinite) || seen.has(place.join())) continue;
+      seen.add(place.join());
+      places.push(place);
+    }
+  return places;
 }

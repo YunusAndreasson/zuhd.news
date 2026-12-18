@@ -8,8 +8,10 @@ module.exports = function withBriefingGallery(config) {
     IOSConfig.XcodeUtils.ensureGroupRecursively(project, 'Resources');
     for (const name of [
       'widget/example-chart.png',
-      'widget/briefing-cover.jpg',
+      'widget/sample-globe.png',
       'android-icon-monochrome.png',
+      'widget/zuhd-widget-mark.png',
+      'widget/sample-seal.png',
     ]) {
       IOSConfig.XcodeUtils.addResourceFileToGroup({
         filepath: '../assets/' + name,
@@ -31,6 +33,17 @@ module.exports = function withBriefingGallery(config) {
         path.join(assets, 'daily_briefing_preview.png'),
         path.join(dir, 'daily_briefing_preview.png'),
       );
+      // Android 12 and later draw the picker preview from a layout, in the
+      // system theme. The image is what an older launcher shows.
+      fs.copyFileSync(
+        path.join(assets, 'sample-globe.png'),
+        path.join(dir, 'daily_briefing_globe.png'),
+      );
+      fs.mkdirSync(path.join(res, 'layout'), { recursive: true });
+      fs.copyFileSync(
+        path.join(assets, 'daily-briefing-preview.xml'),
+        path.join(res, 'layout/daily_briefing_preview_layout.xml'),
+      );
       const xml = path.join(res, 'xml/daily_briefing_info.xml');
       const provider = fs.readFileSync(xml, 'utf8');
       if (!provider.includes('android:previewImage')) {
@@ -38,7 +51,7 @@ module.exports = function withBriefingGallery(config) {
           xml,
           provider.replace(
             'android:initialLayout=',
-            'android:previewImage="@drawable/daily_briefing_preview"\n  android:initialLayout=',
+            'android:previewImage="@drawable/daily_briefing_preview"\n  android:previewLayout="@layout/daily_briefing_preview_layout"\n  android:initialLayout=',
           ),
         );
       }

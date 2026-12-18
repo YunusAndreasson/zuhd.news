@@ -3,16 +3,16 @@ import {
   accessibilityLabel,
   aspectRatio,
   background,
-  clipped,
-  colorInvert,
   containerBackground,
-  cornerRadius,
   font,
   foregroundStyle,
   frame,
+  kerning,
   layoutPriority,
   lineLimit,
+  monospacedDigit,
   padding,
+  renderingMode,
   resizable,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
@@ -28,200 +28,217 @@ function LatestNews(
   m: ReturnType<typeof newsLayoutModel>,
 ) {
   'widget';
-  const small = env.widgetFamily === 'systemSmall';
-  const large = env.widgetFamily === 'systemLarge' || env.widgetFamily === 'systemExtraLarge';
+  const { colors, status, frame: f } = m;
   const full = !env.widgetRenderingMode || env.widgetRenderingMode === 'fullColor';
-  const accessible = !!env.largeText;
-  const simplified = env.levelOfDetail === 'simplified' || env.isLuminanceReduced;
   const first = m.stories[0];
-  const summary = first?.summary;
-  const detail =
-    !accessible && !simplified && summary && summary.length <= (small ? 46 : 88)
-      ? summary
-      : undefined;
-  const count =
-    small || simplified
-      ? 1
-      : large
-        ? accessible
-          ? 3
-          : detail
-            ? 4
-            : 5
-        : detail || accessible
-          ? 1
-          : 2;
-  const { colors, status } = m;
-  const head = status || (small ? m.updated : m.heading);
-  const txt = (
-    value: string,
-    size: number,
-    lines: number,
-    ink: 'title' | 'accent' | 'quiet',
-    strong = false,
-  ) => (
+  type Ink = 'title' | 'accent' | 'quiet';
+  type Face = 'regular' | 'strong' | 'kicker';
+  // Tinted and clear Home Screens draw every view in one colour. The accent
+  // group keeps the kicker and the mark apart from the headlines there.
+  const accent = full ? [] : [{ $type: 'widgetAccentable' }];
+  const ink = (role: Ink) => (full ? [foregroundStyle(colors[role])] : []);
+  const txt = (value: string, size: number, lines: number, role: Ink, face: Face) => (
     <Text
       modifiers={[
-        font({
-          family: strong ? 'SourceSans3-SemiBold' : 'SourceSans3-Regular',
-          size,
-          textStyle: strong ? 'headline' : 'caption',
-        }),
+        font({ family: d.type.faces[face], size }),
         lineLimit(lines),
-        ...(full ? [foregroundStyle(colors[ink])] : []),
+        ...(face === 'kicker' ? [kerning(0.4), ...accent] : size >= 18 ? [kerning(-0.2)] : []),
+        ...ink(role),
       ]}
     >
       {value}
     </Text>
   );
   if (env.widgetFamily === 'accessoryInline' || env.widgetFamily === 'accessoryRectangular') {
-    const inline = env.widgetFamily === 'accessoryInline';
-    const label = status || first?.ageLabel;
     const headline = first?.title ?? m.empty;
     const target = [
       widgetURL(first?.url ?? d.home),
       accessibilityLabel([headline, first?.metadata, status].filter(Boolean).join(', ')),
     ];
-    if (inline)
-      return <Text modifiers={target}>{[label, headline].filter(Boolean).join(' · ')}</Text>;
+    if (env.widgetFamily === 'accessoryInline')
+      return (
+        <Text modifiers={target}>
+          {[status || first?.ageLabel, headline].filter(Boolean).join(' · ')}
+        </Text>
+      );
     return (
       <VStack alignment="leading" spacing={1} modifiers={target}>
         {first ? (
-          <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{status || first.metadata}</Text>
+          <Text
+            modifiers={[
+              font({ size: 12, weight: 'semibold' }),
+              lineLimit(1),
+              kerning(0.3),
+              ...accent,
+            ]}
+          >
+            {status || first.metadata}
+          </Text>
         ) : null}
-        <Text modifiers={[font({ size: 14, weight: 'semibold' }), lineLimit(2)]}>{headline}</Text>
+        <Text modifiers={[font({ size: 14, weight: 'semibold' }), lineLimit(first ? 2 : 3)]}>
+          {headline}
+        </Text>
       </VStack>
     );
   }
   const rule = () => (
     <Spacer
-      modifiers={[frame({ maxWidth: 10000, minHeight: 1, maxHeight: 1 }), background(colors.rule)]}
+      modifiers={[
+        frame({ maxWidth: 10000, minHeight: 0.5, maxHeight: 0.5 }),
+        background(colors.rule),
+      ]}
     />
   );
-  return (
-    <VStack
-      alignment="leading"
-      spacing={small ? d.space.xs : d.space.sm}
-      modifiers={[
-        containerBackground(colors.paper, 'widget'),
-        widgetURL(small ? (m.stories[0]?.url ?? d.home) : d.home),
-        padding({ horizontal: small ? d.space.smPlus : d.space.md, vertical: d.space.sm }),
-        frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }),
-      ]}
-    >
-      <Link
-        destination={d.home}
-        modifiers={[accessibilityLabel(['zuhd.news', head].filter(Boolean).join(', '))]}
-      >
-        <HStack spacing={d.space.xs}>
-          {env.brandMark ? (
-            <Image
-              uiImage={env.brandMark}
+  const space = (height: number) => (
+    <Spacer modifiers={[frame({ minHeight: height, maxHeight: height })]} />
+  );
+  const mark = d.type.mark * Math.min(f.scale, 1.3);
+  const kickerLine = (label: string) => (
+    <HStack spacing={6}>
+      {env.brandMark ? (
+        <Image
+          uiImage={env.brandMark}
+          modifiers={[
+            resizable(),
+            renderingMode('template'),
+            aspectRatio({ contentMode: 'fit' }),
+            frame({ width: mark, height: mark }),
+            ...ink('title'),
+            ...accent,
+          ]}
+        />
+      ) : null}
+      {txt(label, d.type.kicker, 1, 'quiet', 'kicker')}
+      <Spacer minLength={0} />
+    </HStack>
+  );
+  const root = [
+    containerBackground(colors.paper, 'widget'),
+    widgetURL(f.compact ? (first?.url ?? d.home) : d.home),
+    padding({ all: f.inset }),
+    frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }),
+  ];
+  if (!first)
+    return (
+      <VStack alignment="leading" spacing={d.space.sm} modifiers={root}>
+        {kickerLine(m.sectionName)}
+        {txt(m.empty, d.type.row, 4, 'title', 'strong')}
+        <Spacer minLength={0} />
+      </VStack>
+    );
+  const headline = (
+    <>
+      {txt(first.title, f.leadSize, first.lines, 'title', 'strong')}
+      {f.dekLines && first.summary
+        ? txt(first.summary, f.dekSize, f.dekLines, 'accent', 'regular')
+        : null}
+    </>
+  );
+  const label = (story: (typeof m.stories)[number]) =>
+    accessibilityLabel(`${story.title}, ${story.metadata}`);
+  const seal =
+    f.seal && first.art ? (
+      <Image
+        uiImage={first.art}
+        modifiers={[
+          resizable(),
+          renderingMode('template'),
+          aspectRatio({ contentMode: 'fit' }),
+          frame({ width: f.seal, height: f.seal }),
+          ...ink('title'),
+          ...accent,
+        ]}
+      />
+    ) : null;
+  if (f.compact)
+    return (
+      <VStack alignment="leading" spacing={f.gap.kicker} modifiers={[...root, label(first)]}>
+        {f.showKicker ? kickerLine(first.kicker) : null}
+        {seal ? space(7) : null}
+        {seal}
+        <Spacer minLength={0} />
+        {headline}
+      </VStack>
+    );
+  const lead = (
+    <VStack alignment="leading" spacing={f.gap.kicker} modifiers={[layoutPriority(1)]}>
+      {kickerLine(first.kicker)}
+      {headline}
+    </VStack>
+  );
+  const rows = m.stories.slice(1).map((story, index) => (
+    <VStack key={story.url} alignment="leading" spacing={0}>
+      {f.columns === 2 && !index ? null : (
+        <>
+          {space(f.rowPad)}
+          {rule()}
+          {space(f.rowPad)}
+        </>
+      )}
+      <Link destination={story.url} modifiers={[label(story)]}>
+        {f.rowStyle === 'gutter' ? (
+          <HStack alignment="firstTextBaseline" spacing={0}>
+            <Text
               modifiers={[
-                resizable(),
-                aspectRatio({ contentMode: 'fit' }),
-                frame({ width: d.size.mark, height: d.size.mark }),
-                ...(full && !m.dark ? [colorInvert()] : []),
+                font({ family: d.type.faces.regular, size: d.type.meta }),
+                lineLimit(1),
+                monospacedDigit(),
+                frame({ width: f.gutter, alignment: 'leading' }),
+                ...ink('quiet'),
+                ...accent,
               ]}
-            />
-          ) : null}
-          {small && !status && m.updated
-            ? txt(accessible ? m.clock : m.updated, d.size.meta, 1, 'quiet')
-            : !small || !accessible || !env.brandMark
-              ? txt('zuhd.news', d.size.brand, 1, 'title', true)
-              : null}
-          <Spacer />
-          {!small && head ? txt(head, d.size.meta, 1, status ? 'quiet' : 'accent') : null}
+            >
+              {story.ageLabel}
+            </Text>
+            {txt(story.title, d.type.row, 1, 'title', 'strong')}
+            <Spacer minLength={0} />
+          </HStack>
+        ) : (
+          <VStack alignment="leading" spacing={f.gap.kicker}>
+            {txt(story.kicker, d.type.kicker, 1, 'quiet', 'kicker')}
+            <HStack spacing={0}>
+              {txt(story.title, d.type.row, story.lines, 'title', 'strong')}
+              <Spacer minLength={0} />
+            </HStack>
+          </VStack>
+        )}
+      </Link>
+    </VStack>
+  ));
+  if (f.columns === 2)
+    return (
+      <HStack alignment="top" spacing={f.gap.column} modifiers={root}>
+        <Link destination={first.url} modifiers={[label(first)]}>
+          <VStack
+            alignment="leading"
+            spacing={f.gap.seal}
+            modifiers={[frame({ width: f.column, alignment: 'topLeading' })]}
+          >
+            {seal}
+            {lead}
+            <Spacer minLength={0} />
+          </VStack>
+        </Link>
+        <VStack
+          alignment="leading"
+          spacing={0}
+          modifiers={[frame({ width: f.column, alignment: 'topLeading' })]}
+        >
+          {rows}
+          <Spacer minLength={0} />
+        </VStack>
+      </HStack>
+    );
+  return (
+    <VStack alignment="leading" spacing={0} modifiers={root}>
+      <Link destination={first.url} modifiers={[label(first)]}>
+        <HStack alignment="top" spacing={f.gap.seal}>
+          {lead}
+          {seal ? <Spacer minLength={0} /> : null}
+          {seal}
         </HStack>
       </Link>
-      {rule()}
-      {small && status ? txt(status, d.size.meta, 1, 'quiet') : null}
-      {small ? <Spacer minLength={0} /> : null}
-      {m.stories.length === 0 ? txt(m.empty, d.size.headline, 3, 'title', true) : null}
-      {m.stories.slice(0, count).map((story, index) => {
-        const lead = index === 0;
-        const map = lead && !detail && m.maps && full && !accessible && !simplified && story.image;
-        const side = large ? 80 : 50;
-        if (small) {
-          return (
-            <Link key={story.url} destination={story.url}>
-              <VStack alignment="leading" spacing={d.space.xxs}>
-                {map && !status ? (
-                  <Image
-                    uiImage={map}
-                    modifiers={[
-                      resizable(),
-                      aspectRatio({ contentMode: 'fill' }),
-                      frame({ maxWidth: 10000, minHeight: d.size.mark, maxHeight: d.size.mark }),
-                      clipped(),
-                      cornerRadius(d.space.xs),
-                    ]}
-                  />
-                ) : null}
-                <VStack alignment="leading" spacing={0} modifiers={[layoutPriority(1)]}>
-                  {txt(
-                    detail ?? story.title,
-                    detail ? d.size.headline : accessible ? d.size.lead : d.size.compactLead,
-                    4,
-                    'title',
-                    true,
-                  )}
-                  {accessible ? (
-                    <>
-                      {txt(story.sectionLabel, d.size.meta, 1, 'accent')}
-                      {txt(story.ageLabel, d.size.meta, 1, 'quiet')}
-                    </>
-                  ) : (
-                    txt(story.metadata, d.size.meta, 1, 'accent')
-                  )}
-                </VStack>
-              </VStack>
-            </Link>
-          );
-        }
-        return (
-          <VStack key={story.url} spacing={large ? d.space.xs : d.space.xxs}>
-            {index ? rule() : null}
-            <Link destination={story.url}>
-              <HStack
-                spacing={d.space.sm}
-                modifiers={[frame({ maxWidth: 10000, alignment: 'leading' })]}
-              >
-                <VStack alignment="leading" spacing={0}>
-                  {lead && detail ? (
-                    <>
-                      {txt(story.title, d.size.lead, 2, 'title', true)}
-                      {txt(detail, d.size.headline, 3, 'title')}
-                    </>
-                  ) : (
-                    txt(
-                      story.title,
-                      lead ? d.size.lead : d.size.headline,
-                      simplified ? 3 : 2,
-                      'title',
-                      lead,
-                    )
-                  )}
-                  {txt(story.metadata, d.size.meta, 1, 'accent')}
-                </VStack>
-                <Spacer />
-                {map ? (
-                  <Image
-                    uiImage={map}
-                    modifiers={[
-                      resizable(),
-                      aspectRatio({ contentMode: 'fill' }),
-                      frame({ width: side, height: side }),
-                      clipped(),
-                      cornerRadius(d.space.xs),
-                    ]}
-                  />
-                ) : null}
-              </HStack>
-            </Link>
-          </VStack>
-        );
-      })}
+      {rows}
       <Spacer minLength={0} />
     </VStack>
   );

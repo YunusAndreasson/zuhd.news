@@ -8,6 +8,9 @@ private struct PublishedNews: Codable, Sendable {
     let url: String
     let category: String
     let published: Int64
+    let location: String?
+    let day: Int?
+    let place: [Double]?
   }
 
   let version: Int
@@ -33,6 +36,64 @@ private struct PublishedNews: Codable, Sendable {
       }
     }
     return feed
+  }
+
+  // What a layout draws. Optional fields never fail an edition: an unexpected
+  // value is dropped. The app bakes a locator globe per place, so a story this
+  // extension fetched shows one only when that place has been drawn before.
+  var props: [String: Any]? {
+    guard let data = try? JSONEncoder().encode(self),
+          var props = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let sections = props["stories"] as? [String: [[String: Any]]] else { return nil }
+    let directory = WidgetsStorage.appGroupIdentifier
+      .flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }?
+      .appendingPathComponent("ExpoWidgets", isDirectory: true)
+    props["stories"] = sections.mapValues { rows in
+      rows.map { story -> [String: Any] in
+        var row = story
+        if let location = row["location"] as? String,
+           location.range(of: #"^\p{L}[\p{L} .'’-]{0,31}\z"#, options: .regularExpression) == nil {
+          row["location"] = nil
+        }
+        if let day = row["day"] as? Int, !(2...999).contains(day) { row["day"] = nil }
+        if let place = row["place"] as? [Double], place.count == 2,
+           abs(place[0]) <= 180, abs(place[1]) <= 90, let directory {
+          let longitude = Int((place[0] + 0.5).rounded(.down))
+          let latitude = Int((place[1] + 0.5).rounded(.down))
+          let file = directory.appendingPathComponent("news-seal-v1-\(longitude)-\(latitude).png")
+          if FileManager.default.fileExists(atPath: file.path) { row["art"] = file.absoluteString }
+        } else {
+          row["place"] = nil
+        }
+        return row
+      }
+    }
+    return props
+  }
+
+  // The gallery shows what the widget is for before the app has an edition.
+  // The lines describe the widget: no invented news reaches a preview.
+  static func sample(_ now: Date) -> [String: Any] {
+    let time = Int64(now.timeIntervalSince1970 * 1000)
+    let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+    let rows: [[String: Any]] = [
+      ["title": "The day’s news at a glance", "category": "science", "published": time - 12 * 60000,
+       "summary": "Headlines from every section, refreshed through the day.",
+       "url": "zuhd-news:///", "art": app.appendingPathComponent("sample-seal.png").absoluteString],
+      ["title": "Follow one section, or all of them", "category": "politics", "published": time - 48 * 60000, "url": "zuhd-news:///"],
+      ["title": "Tap a headline to read the story", "category": "economy", "published": time - 2 * 3600000, "url": "zuhd-news:///"],
+      ["title": "A globe marks where it happened", "category": "tech", "published": time - 3 * 3600000, "url": "zuhd-news:///"],
+      ["title": "In light or dark, at any size", "category": "science", "published": time - 5 * 3600000, "url": "zuhd-news:///"]
+    ]
+    var stories: [String: Any] = ["latest": rows]
+    for section in ["politics", "economy", "science", "tech"] {
+      stories[section] = rows.map { row -> [String: Any] in
+        var row = row
+        row["category"] = section
+        return row
+      }
+    }
+    return ["generated": time, "stories": stories]
   }
 }
 
@@ -61,7 +122,7 @@ private actor NewsDownload {
 
 private extension LatestNewsTimelineProvider {
   func newsProps(_ configuration: LatestNewsConfigurationAppIntent,
-                 download: PublishedNews? = nil) -> [String: Any] {
+                 download: PublishedNews? = nil, sample: Bool = false) -> [String: Any] {
     var props = parseTimeline(configuration: configuration).first?.props ?? [:]
     let stamp = (props["generated"] as? NSNumber)?.int64Value ?? 0
     let defaults = UserDefaults(suiteName: WidgetsStorage.appGroupIdentifier)
@@ -72,15 +133,14 @@ private extension LatestNewsTimelineProvider {
       defaults?.set(data, forKey: key)
       saved = download
     }
-    if let saved, saved.generated > stamp,
-       let data = try? JSONEncoder().encode(saved),
-       let fresh = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+    if let saved, saved.generated > stamp, let fresh = saved.props {
       props = fresh
     }
     if let download, download.generated >= stamp {
       props["offline"] = false
       props["error"] = false
     }
+    if sample && props["stories"] == nil { return PublishedNews.sample(Date()) }
     return props
   }
 
@@ -91,7 +151,8 @@ private extension LatestNewsTimelineProvider {
     // Re-read the app timeline after the await in case a foreground write won.
     let current = epoch == defaults?.string(forKey: "zuhd.latest-news.epoch")
     var props = newsProps(configuration, download: current ? download : nil)
-    if download == nil && current { props["error"] = true }
+    // A failed fetch over a saved edition is not worth a reader's attention.
+    if download == nil && current && props["generated"] == nil { props["error"] = true }
     let now = Date()
     // Keep advancing the displayed age even if WidgetKit defers the next fetch.
     let entries = [0, 15, 30, 45, 60, 120, 180, 240, 300, 360, 420, 480, 720, 1440, 2880].map { minutes in

@@ -3,6 +3,7 @@ import {
   closeMove,
   datedCard,
   widgetDate,
+  widgetWeekday,
   widgetEdition,
   widgetFace,
   widgetRoute,
@@ -167,4 +168,10 @@ it('prints a date as toLocaleDateString did, in every shape', () => {
     }
   }
   expect(widgetDate('never')).toBe(new Date('never').toLocaleDateString('en-GB'));
+});
+
+it('names the edition’s day in the edition’s own calendar, never the reader’s', () => {
+  expect(widgetWeekday('2026-12-18')).toBe('Friday');
+  expect(widgetWeekday('2026-12-18', true)).toBe('Fri');
+  expect(widgetWeekday('never')).toBe('');
 });

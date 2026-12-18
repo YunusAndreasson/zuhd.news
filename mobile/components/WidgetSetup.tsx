@@ -68,7 +68,7 @@ export function WidgetSetup({ done }: { done: () => void }) {
         <MenuRow
           first
           title="Latest news"
-          description="By section · optional maps"
+          description="By section · optional locator globe"
           onPress={() => setGuide(true)}
         />
       )}
@@ -93,21 +93,28 @@ export function WidgetSetup({ done }: { done: () => void }) {
         style={[styles.preview, { backgroundColor: colors.sheetBg, borderColor: colors.rule }]}
       >
         <View style={styles.row}>
-          {face.date && !wallpaper ? (
+          {face.date ? (
             <Image
-              source={require('../assets/widget/briefing-cover.jpg')}
+              source={require('../assets/widget/sample-globe.png')}
               style={styles.cover}
+              tintColor={colors.textEmphasis}
               accessible={false}
             />
           ) : null}
           <View style={styles.flex}>
             <View style={styles.row}>
-              <Text variant="rowTitle" style={styles.flex}>
+              <Text variant="caption" style={styles.flex}>
                 Daily briefing
               </Text>
-              <Text variant="caption">{face.shortDate ?? face.date ?? ''}</Text>
+              <Text variant="caption">
+                {[face.weekdayShort, face.shortDate ?? face.date].filter(Boolean).join(' ')}
+              </Text>
             </View>
-            {face.subject ? <Text variant="caption">{face.subject}</Text> : null}
+            {face.subject ? (
+              <Text variant="caption">{face.subject}</Text>
+            ) : face.weekday ? (
+              <Text variant="sectionHeading">{face.weekday}</Text>
+            ) : null}
             {face.value ? (
               <View style={styles.row}>
                 <Text variant="sectionHeading" style={styles.flex}>
@@ -128,12 +135,10 @@ export function WidgetSetup({ done }: { done: () => void }) {
         </View>
         {face.action ? (
           <View style={[styles.footer, { borderColor: colors.rule }]}>
-            <Text variant="rowTitle">
+            <Text variant="rowTitle" style={styles.flex}>
               {face.action === 'Daily briefing' ? 'Listen' : face.action}
             </Text>
-            <Text variant="caption" style={styles.flex}>
-              {face.minutes ?? ''}
-            </Text>
+            <Text variant="caption">{face.minutes ?? ''}</Text>
             <View style={[styles.play, { backgroundColor: colors.textEmphasis }]}>
               <Icon name={face.playable ? 'play' : 'headphones'} color={colors.sheetBg} size="sm" />
             </View>
@@ -167,7 +172,7 @@ const styles = StyleSheet.create({
   page: { padding: SPACING.md, gap: SPACING.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   flex: { flex: 1 },
-  cover: { width: 72, height: 82, borderRadius: 10 },
+  cover: { width: 72, height: 72 },
   play: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   preview: {
     padding: SPACING.md,

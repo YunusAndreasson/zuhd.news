@@ -127,6 +127,20 @@ export function widgetDate(date: string, year = true, spoken = false) {
   // `format` throws on a date that is none, where `toLocaleDateString` said so.
   return Number.isNaN(day.getTime()) ? 'Invalid Date' : format.format(day);
 }
+const widgetWeekdayFormats = new Map<boolean, Intl.DateTimeFormat>();
+/** The edition's day of the week: the briefing widget leads with it. */
+export function widgetWeekday(date: string, short = false) {
+  let format = widgetWeekdayFormats.get(short);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'UTC',
+      weekday: short ? 'short' : 'long',
+    });
+    widgetWeekdayFormats.set(short, format);
+  }
+  const day = new Date(date);
+  return Number.isNaN(day.getTime()) ? '' : format.format(day);
+}
 export function closeMove(c: Close) {
   const first = c.observations?.[0];
   if (!first) return '';
@@ -158,6 +172,10 @@ export interface WidgetFace {
   timeline?: { timestamp: number; face: WidgetFace; offlineFace: WidgetFace }[];
   date?: string;
   shortDate?: string;
+  /** `18 December`: the date as a line of its own under the weekday. */
+  longDate?: string;
+  weekday?: string;
+  weekdayShort?: string;
   subject?: string;
   value?: string;
   move?: string;
@@ -169,7 +187,8 @@ export interface WidgetFace {
   closeLabel?: string;
   url?: string;
   playable?: boolean;
-  cover?: string;
+  /** The day's news as dots on a globe, as an alpha mask. */
+  globe?: string;
   chartLight?: string;
   chartDark?: string;
   chartMono?: string;
@@ -213,6 +232,9 @@ export function widgetFace(
   return {
     date: widgetDate(e.edition),
     shortDate: widgetDate(e.edition, e.edition.slice(0, 4) !== today.slice(0, 4)),
+    longDate: widgetDate(e.edition, e.edition.slice(0, 4) !== today.slice(0, 4), true),
+    weekday: widgetWeekday(e.edition),
+    weekdayShort: widgetWeekday(e.edition, true),
     action,
     publicAction,
     url,
