@@ -1,5 +1,6 @@
 import { articleTime } from './article-utils';
 import type { LocatedStory } from './map-feed';
+import type { TapResult } from './tap-result';
 
 /**
  * The river's stories, grouped into the places the globe draws them at.
@@ -14,7 +15,7 @@ import type { LocatedStory } from './map-feed';
  * Grouping is what makes the globe's marks tappable at all. The old story
  * layer deduped marks in screen space, so a capital with six datelines was one
  * glow standing for six stories and a tap on it could not say which. A place
- * knows its stories, so a tap resolves to the newest one not yet read and the
+ * knows its stories, so a tap can offer the whole stack while the
  * mark stays, one lighter, until the stack is empty.
  *
  * Runs once per river, not per frame. At the river's size (tens of stories) a
@@ -122,4 +123,19 @@ export function topUnread(place: StoryPlace, read: ReadonlySet<string>): string 
 
 export function unreadSlugs(place: StoryPlace, read: ReadonlySet<string>): string[] {
   return place.slugs.filter((slug) => !read.has(slug));
+}
+
+/** Preserve the projected mark's direct tap for a single story. */
+export function storyPlaceTap(hit: TapResult, places?: readonly StoryPlace[]): TapResult {
+  const slug = hit.storySlug;
+  if (!slug) return hit;
+  const place = places?.find((p) => p.slugs.includes(slug));
+  if (!place || place.slugs.length < 2) return hit;
+  return {
+    countryName: '',
+    location: null,
+    localTime: null,
+    data: null,
+    candidates: place.slugs.map((storySlug) => ({ ...hit, storySlug })),
+  };
 }

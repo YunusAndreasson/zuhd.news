@@ -2,6 +2,7 @@ import type { Chokepoint, ConflictEvent, GdacsAlert } from '@shared/types';
 import { memo, useMemo } from 'react';
 import Animated from 'react-native-reanimated';
 import { ANIMATION } from '../constants/theme';
+import { useTheme } from '../hooks/useTheme';
 import { markMove } from '../lib/cards/format';
 import type { SwipeCard } from '../lib/cards/rank';
 import type { CardDelta } from '../lib/cards/types';
@@ -9,6 +10,7 @@ import { gaugeMove } from '../lib/cards/week-move';
 import { chooserTitle } from '../lib/chooser-title';
 import { conflictChooserDetails } from '../lib/conflict';
 import { observationDate } from '../lib/data-freshness';
+import type { StoryRow } from '../lib/map-feed';
 import {
   conflictMarkRow,
   famineMarkRow,
@@ -18,10 +20,12 @@ import {
   thermalMarkRow,
 } from '../lib/mark-rows';
 import type { FamineArea, GenocideSituation, ThermalEvent } from '../lib/overlays';
-import { displayCountryName } from '../lib/place-names';
+import { displayCountryName, displayLocation } from '../lib/place-names';
+import { useReadSlugs } from '../lib/read-store';
 import { staggerEnter } from '../lib/stagger';
 import { straitChange, straitStateFor } from '../lib/strait-map';
 import type { TapResult } from '../lib/tap-result';
+import { ListRow } from './ListRow';
 import { MarkRow } from './MarkRow';
 import { Text } from './primitives';
 import { SheetScrollView } from './SheetContent';
@@ -32,6 +36,8 @@ interface DisambiguationSheetProps extends BaseSheetProps {
    *  whenever the sheet is opened — single hits resolve directly, never
    *  through this chooser. */
   candidates: TapResult[];
+  storyRows: readonly StoryRow[];
+  currentSlug?: string;
   /** Resolution context: same data the parent already holds for opening
    *  individual sheets. Used here to derive readable labels per row. */
   chokepoints: Chokepoint[];
@@ -164,6 +170,8 @@ function CandidateRow({
 export const DisambiguationSheet = memo(function DisambiguationSheet({
   sheetRef,
   candidates,
+  storyRows,
+  currentSlug,
   chokepoints,
   straitMoves,
   alerts,
@@ -225,20 +233,85 @@ export const DisambiguationSheet = memo(function DisambiguationSheet({
     genocideSituations,
   ]);
 
+  // Keep the modal mounted across present() and the candidate state update.
+  const stories = candidates.length > 0 && candidates.every((c) => c.storySlug);
+  const items = candidates.flatMap((candidate) => {
+    const row = storyRows.find((r) => r.slug === candidate.storySlug);
+    return row ? [{ row, candidate }] : [];
+  });
+  const location = displayLocation(items[0]?.row.article.location ?? null);
+  const count = items.length === 1 ? '1 story' : `${items.length} stories`;
   return (
     <SheetLayout
       sheetRef={sheetRef}
       onDismiss={onDismiss}
-      handleTitle={chooserTitle(rows.map((row) => row.kind))}
+      handleTitle={
+        stories
+          ? location
+            ? `${location} · ${count}`
+            : count
+          : chooserTitle(rows.map((row) => row.kind))
+      }
     >
-      <SheetScrollView bottomInset={bottomInset}>
-        {rows.length === 0 ? (
-          <Text variant="body">These map items are no longer available.</Text>
-        ) : null}
-        {rows.map((row, i) => (
-          <CandidateRow key={row.key} row={row} index={i} onPress={onSelect} />
-        ))}
-      </SheetScrollView>
+      {stories ? (
+        <StoryChoices
+          items={items}
+          bottomInset={bottomInset}
+          currentSlug={currentSlug}
+          onSelect={onSelect}
+        />
+      ) : (
+        <SheetScrollView bottomInset={bottomInset}>
+          {rows.length === 0 ? (
+            <Text variant="body">These map items are no longer available.</Text>
+          ) : null}
+          {rows.map((row, i) => (
+            <CandidateRow key={row.key} row={row} index={i} onPress={onSelect} />
+          ))}
+        </SheetScrollView>
+      )}
     </SheetLayout>
   );
 });
+
+function StoryChoices({
+  items,
+  bottomInset,
+  currentSlug,
+  onSelect,
+}: Pick<DisambiguationSheetProps, 'bottomInset' | 'currentSlug' | 'onSelect'> & {
+  items: { row: StoryRow; candidate: TapResult }[];
+}) {
+  const read = useReadSlugs();
+  const { textVariants } = useTheme();
+  const height =
+    24 + 2 * (textVariants.rowTitle.lineHeight ?? 22) + (textVariants.caption.lineHeight ?? 18);
+  return (
+    <SheetScrollView bottomInset={bottomInset} style={{ maxHeight: height * 4 + bottomInset }}>
+      {!items.length && <Text variant="body">These stories are no longer available.</Text>}
+      {items.map(({ row, candidate }, i) => {
+        const current = row.slug === currentSlug;
+        const unread = !read.has(row.slug);
+        const detail = current ? `Current · ${row.meta}` : row.meta;
+        return (
+          <ListRow
+            key={row.slug}
+            current={current}
+            first={i === 0}
+            title={row.title}
+            titleLines={2}
+            height={height}
+            titleTone={current || unread ? 'emphasis' : 'secondary'}
+            accessibilityState={{ selected: current }}
+            accessibilityLabel={[row.title, detail, unread && 'Unread'].filter(Boolean).join(', ')}
+            onPress={() => onSelect(candidate)}
+          >
+            <Text variant="caption" numberOfLines={1} tone={current ? 'accent' : 'secondary'}>
+              {detail}
+            </Text>
+          </ListRow>
+        );
+      })}
+    </SheetScrollView>
+  );
+}

@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { mixHex, SPACING } from '../../constants/theme';
+import { mixHex, SPACING, withAlpha } from '../../constants/theme';
 import { useScrub } from '../../hooks/useScrub';
 import { useStoryArrivals } from '../../hooks/useStoryArrivals';
 import { useTheme } from '../../hooks/useTheme';
@@ -403,6 +403,21 @@ export const StoryDock = memo(function StoryDock({
           },
         ]}
       >
+        {/* Fade clipped chart and text edges without changing card measurements. */}
+        {!open && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: -24,
+              left: 0,
+              right: 0,
+              height: 24,
+              backgroundImage: `linear-gradient(to bottom, ${withAlpha(colors.sheetBg, 0)}, ${colors.sheetBg} 90%)`,
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
+        )}
         {status ? (
           <View accessibilityLiveRegion="polite" style={styles.status}>
             <Text variant="caption" tone="secondary" numberOfLines={2}>

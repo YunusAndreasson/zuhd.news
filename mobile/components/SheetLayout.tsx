@@ -131,6 +131,7 @@ export const SheetLayout = memo(function SheetLayout({
         collapsable={false}
         onAccessibilityEscape={onBackPress ?? dismiss}
         style={[
+          sheetStyles.bg,
           fitToContents ? capStyle : styles.fill,
           IS_ANDROID && fitToContents && styles.androidFittedColumn,
           { paddingLeft: left, paddingRight: right },

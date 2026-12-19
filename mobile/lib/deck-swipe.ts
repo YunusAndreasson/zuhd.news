@@ -88,3 +88,10 @@ export function swipeBackCommits(drag: number, velocity: number, distance: numbe
   'worklet';
   return drag + projectedTravel(velocity) > distance;
 }
+
+/** Keep the mounted card on screen while a distant scrub waits for React.
+ * Adjacent destinations already have a slot and follow the finger directly. */
+export function deckDisplayPosition(progress: number, mounted: number) {
+  'worklet';
+  return Math.abs(progress - mounted) > 1 ? mounted : progress;
+}

@@ -10,8 +10,9 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { AppState, Platform, StyleSheet, type ViewStyle } from 'react-native';
 import Animated, {
   type DerivedValue,
   Easing,
@@ -28,6 +29,7 @@ import {
   BlurMask,
   BlurStyle,
   Canvas,
+  type CanvasRef,
   Circle,
   ClipOp,
   createPicture,
@@ -68,6 +70,7 @@ import {
   type ColorPalette,
   categoryMarkColor,
   KEEP_MOTION,
+  mixHex,
   straitMarkColor,
   WHITE,
 } from '../../constants/theme';
@@ -83,6 +86,7 @@ import {
 import { alertAgeDays, gdacsGlyphScale } from '../../lib/gdacs';
 import {
   arcDegrees,
+  arrivalOpacity,
   type FlyCurve,
   flyCurve,
   flyPosition,
@@ -94,6 +98,7 @@ import {
 } from '../../lib/globe-camera';
 import {
   atmosphereCutout,
+  coverRaster,
   GlobeFrameHistory,
   type GlobeTapFrame,
   globeTransform,
@@ -134,7 +139,7 @@ import {
 } from '../../lib/overlays';
 import { displayCountryName, displayLocation, wrapCountryLabel } from '../../lib/place-names';
 import { useReadSlugs } from '../../lib/read-store';
-import { type StoryPlace, topUnread, unreadSlugs } from '../../lib/story-places';
+import { type StoryPlace, storyPlaceTap, topUnread, unreadSlugs } from '../../lib/story-places';
 import {
   STRAIT_SIGN_R,
   type StraitState,
@@ -171,6 +176,7 @@ import {
   chooseMarkLabel,
   createLabelPlacement,
   type LabelBox,
+  labelFits,
   MARK_LABEL_ASCENT,
   MARK_LABEL_DESCENT,
   MARK_LABEL_GAP,
@@ -178,6 +184,7 @@ import {
   markLabelAt,
 } from './label-placement';
 import { NIGHT_DEPTHS, nightStep } from './night';
+import { OpeningGlobe } from './OpeningGlobe';
 import { createOrthoLayer, type OrthoLayer } from './ortho-stream';
 import {
   FAMINE_FRAME_PATH,
@@ -748,7 +755,7 @@ function storyCountBox(
  *  alone, a country name centred on the story's place passed as clear and
  *  printed through the dot — `IT●Y` over Rome (2026-09-23). */
 function dotLabelBox(
-  dl: { text: string; sub?: string; x: number; y: number },
+  dl: { left?: number; text: string; sub?: string; x: number; y: number },
   label: SkFont | null,
   sub: SkFont | null,
 ): LabelBox {
@@ -756,8 +763,8 @@ function dotLabelBox(
   const sw = dl.sub ? (sub ? textWidth(sub, dl.sub) : dl.sub.length * 5) : 0;
   const ring = ACTIVE_DOT_R + 4;
   return {
-    x0: dl.x - ring,
-    x1: dl.x + DOT_LABEL_DX + Math.max(dw, sw),
+    x0: dl.left ?? dl.x - ring,
+    x1: dl.left == null ? dl.x + DOT_LABEL_DX + Math.max(dw, sw) : dl.x + ring,
     y0: Math.min(dl.y + 4 - DOT_LABEL_ASCENT, dl.y - ring),
     y1: Math.max(dl.y + (dl.sub ? DOT_SUB_DY : 4) + 4, dl.y + ring),
   };
@@ -885,6 +892,7 @@ export interface MiniGlobeRef {
 
 interface MiniGlobeProps {
   tapFrame: SharedValue<GlobeTapFrame>;
+  obscured?: boolean;
   requestEpoch: SharedValue<number>;
   articles: Article[];
   heatmapPoints?: HeatmapPoint[];
@@ -1075,7 +1083,14 @@ interface GlobeState {
      *  right edge of the whole-planet view. */
     labelX: number | null;
   }[];
-  dotLabel: { text: string; sub?: string; x: number; y: number; opacity: number } | null;
+  dotLabel: {
+    left?: number;
+    text: string;
+    sub?: string;
+    x: number;
+    y: number;
+    opacity: number;
+  } | null;
   /** Country name anchored near the highlighted country's centroid. Rendered
    *  at every zoom level (including fully zoomed-out) so the reader always
    *  has geographic context for the article. `lines` is normally length 1,
@@ -1373,6 +1388,40 @@ function recordEmptyPicture(): SkPicture {
   return frameRecorder.finishRecordingAsPicture();
 }
 const EMPTY_PICTURE = recordEmptyPicture();
+
+// With software Vulkan, replaying thousands of paths on each warp can
+// leave the compositor several gestures behind. Rasterize the geography
+// once per projection and keep the labels and touch feedback independent.
+const softwareGraphics =
+  Platform.OS === 'android' &&
+  (/^(sdk_|Android SDK built for)/i.test(Platform.constants.Model) ||
+    /swiftshader|llvmpipe/i.test(Skia.gpu?.description ?? ''));
+
+const RASTER_PAD = 48;
+
+function rasterGround(ground: SkPicture, width: number, height: number, settled: boolean) {
+  const scale = settled ? 2 : 1;
+  const pad = RASTER_PAD;
+  const w = Math.ceil(width + 2 * pad);
+  const h = Math.ceil(height + 2 * pad);
+  const surface = Skia.Surface.MakeRaster(w * scale, h * scale);
+  try {
+    const canvas = surface.getCanvas();
+    canvas.scale(scale, scale);
+    canvas.translate(pad, pad);
+    canvas.drawPicture(ground);
+    const image = surface.makeImageSnapshot();
+    return createPicture(
+      (c) => {
+        c.scale(1 / scale, 1 / scale);
+        c.drawImage(image, -pad * scale, -pad * scale);
+      },
+      Skia.XYWHRect(-pad, -pad, w, h),
+    );
+  } finally {
+    surface.dispose();
+  }
+}
 
 /**
  * The zone at a place: its dateline's city, then its longitude where the
@@ -1782,6 +1831,9 @@ interface FramePictures {
 /** What the canvas reads per projection: the pictures, and where the settled
  *  dot was drawn. */
 interface FrameOut extends FramePictures {
+  story: number;
+  focusOpacity: number;
+  settled: boolean;
   revision: number;
   /** The ground a settling frame replaces, and the camera it was drawn from:
    *  drawn under the new ground while that fades in (`groundFade`). */
@@ -1861,6 +1913,9 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
 
   // ── Ground: between the ocean disc and the limb glaze ──────────────────
   let c = frameRecorder.beginRecording(bounds);
+  // Cover the Android preview only when actual terrain is ready. Filling the
+  // empty initial canvas would obscure it while the GPU is starting.
+  if (Platform.OS === 'android' && f.discRadius > 0) c.drawRect(bounds, fillPaint(colors.bg));
   // The limb the projection drew to. The rim and both discs follow it, so a
   // zoomed globe keeps its real horizon — or loses it past the screen's edge —
   // rather than having one painted around a magnified patch. `dither` on each
@@ -2083,13 +2138,14 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
   // Separate 48dp targets with a solid backing: the direction reads on land
   // and sea alike. A cluster names its size instead of pretending to be one index.
   const marketFont = fonts.sub;
+  // De-emphasize the outline, keeping the direction and value legible.
+  const marketInk = {
+    up: mixHex(colors.markMarketUp, colors.text, 0.18),
+    down: mixHex(colors.markMarketDown, colors.text, 0.18),
+    flat: colors.toneNeutralText,
+  };
   for (const m of f.marketMarks) {
-    const color =
-      m.direction === 'up'
-        ? colors.markMarketUp
-        : m.direction === 'down'
-          ? colors.markMarketDown
-          : colors.toneNeutralText;
+    const color = marketInk[m.direction ?? 'flat'];
     // A leader only for a single market. A cluster's origin is the mean of
     // its members, which is no place: the line ended on the story's label or
     // in the sea between cities, and its count and chooser already say where.
@@ -2097,8 +2153,8 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
       c.drawLine(m.originX, m.originY, m.x, m.y, strokePaint(colors.textSecondary, 0.65, 1));
       c.drawCircle(m.originX, m.originY, 2, fillPaint(color));
     }
-    c.drawCircle(m.x, m.y, 13, fillPaint(colors.bg, 0.98));
-    c.drawCircle(m.x, m.y, 13, strokePaint(color, 0.95, 1.5));
+    c.drawCircle(m.x, m.y, 12, fillPaint(colors.bg, 0.92));
+    c.drawCircle(m.x, m.y, 12, strokePaint(color, 0.72, 1.2));
     if (m.ids.length > 1 && marketFont) {
       const count = String(m.ids.length);
       drawHaloText(
@@ -2140,7 +2196,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
         marketLabelText(m, fonts),
         m.labelX,
         m.labelY,
-        { name: colors.text, move: color, basis: colors.textSecondary, halo: colors.bg },
+        { name: colors.textSecondary, move: color, basis: colors.textSecondary, halo: colors.bg },
         haloOpacity,
       );
     }
@@ -2448,7 +2504,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
     drawHaloText(
       c,
       dl.text,
-      dl.x + DOT_LABEL_DX,
+      dl.left ?? dl.x + DOT_LABEL_DX,
       dl.y + 4,
       fonts.label,
       colors.textEmphasis,
@@ -2460,7 +2516,7 @@ function recordGlobeFrame(f: GlobeState, s: FrameStyle): FramePictures {
       drawHaloText(
         c,
         dl.sub,
-        dl.x + DOT_LABEL_DX,
+        dl.left ?? dl.x + DOT_LABEL_DX,
         dl.y + DOT_SUB_DY,
         sub,
         colors.textEmphasis,
@@ -2579,6 +2635,7 @@ function createGlobePaths() {
 export const MiniGlobe = memo(function MiniGlobe({
   tapFrame,
   requestEpoch,
+  obscured,
   articles,
   heatmapPoints,
   chokepoints,
@@ -2835,9 +2892,18 @@ export const MiniGlobe = memo(function MiniGlobe({
       dotGeo: (typeof articleGeo)[number];
     }>(),
   );
+  const canvasRef = useRef<CanvasRef>(null);
+  const [preview, setPreview] = useState('');
+  const openingCamera = useRef<RecordedCamera | null>(null);
+  // A mapper acknowledgement precedes native presentation. Request one more
+  // presentation on the next beat, even if the camera never moves again.
+  const present = useSpriteRedraw(useCallback(() => canvasRef.current?.redraw(), []));
   const acknowledgeFrame = useCallback(
-    (revision: number) => hitFrames.current.acknowledge(revision),
-    [],
+    (revision: number, settled: boolean) => {
+      hitFrames.current.acknowledge(revision);
+      if (settled) present();
+    },
+    [present],
   );
   // The moving layers, recorded once per projection and published as ONE
   // shared value — see "Frame recording" above. Skia's canvas re-records its
@@ -2847,6 +2913,9 @@ export const MiniGlobe = memo(function MiniGlobe({
   // projection: 60 of 64 drag frames flagged a slow UI thread. The derived
   // values below are flushed before that mapper, which then runs once.
   const framePictures = useSharedValue<FrameOut>({
+    story: -1,
+    focusOpacity: 0,
+    settled: false,
     revision: 0,
     ground: EMPTY_PICTURE,
     prevGround: EMPTY_PICTURE,
@@ -2860,7 +2929,7 @@ export const MiniGlobe = memo(function MiniGlobe({
   useAnimatedReaction(
     () => framePictures.value.revision,
     (revision) => {
-      scheduleOnRN(acknowledgeFrame, revision);
+      scheduleOnRN(acknowledgeFrame, revision, framePictures.value.settled);
     },
   );
   // The camera the last projection was made from (`callReproject`), and the
@@ -2890,10 +2959,19 @@ export const MiniGlobe = memo(function MiniGlobe({
   const groundFade = useSharedValue(1);
   const display = useDerivedValue(() => {
     const frame = framePictures.value;
-    return {
-      ...globeTransform(frame.cam, liveCamera.value, cx, cy, width, height, globeRadius),
-      revision: frame.revision,
-    };
+    const transform = globeTransform(
+      frame.cam,
+      liveCamera.value,
+      cx,
+      cy,
+      width,
+      height,
+      globeRadius,
+    );
+    const visible = softwareGraphics
+      ? coverRaster(transform, width, canvasHeight, RASTER_PAD)
+      : transform;
+    return { ...visible, revision: frame.revision };
   });
   useAnimatedReaction(
     () => display.value,
@@ -2962,7 +3040,15 @@ export const MiniGlobe = memo(function MiniGlobe({
   // value: no mapper of their own, and the canvas subscribes to it once.
   // Memoized, so `GlobeCanvas` keeps its props between renders.
   const marksPicture = useMemo(() => select(framePictures, 'marks'), [framePictures]);
-  const labelsPicture = useMemo(() => select(framePictures, 'labels'), [framePictures]);
+  const lastStory = articles.length - 1;
+  const frameMatches = useDerivedValue(
+    () =>
+      framePictures.value.story ===
+      Math.min(lastStory, Math.max(0, Math.round(storyProgress.value))),
+  );
+  const labelsPicture = useDerivedValue(() =>
+    frameMatches.value ? framePictures.value.labels : EMPTY_PICTURE,
+  );
   // The current story's dot holds still. It breathed for three cycles each time
   // a story landed, and the user asked for it to go (2026-09-19): the location
   // label beside it is larger instead, and says which place is being read.
@@ -2973,12 +3059,12 @@ export const MiniGlobe = memo(function MiniGlobe({
   const beaconStyle = useAnimatedStyle(() => {
     const frame = framePictures.value;
     const dot = frame.activeDot;
-    if (!dot) return { opacity: 0 };
+    if (!dot || !frameMatches.value) return { opacity: 0 };
     const warp = display.value;
     const x = dot.x * warp.scale + warp.x;
     const y = dot.y * warp.scale + warp.y;
     return {
-      opacity: 1,
+      opacity: frame.focusOpacity,
       backgroundColor: frame.activeColor,
       borderColor: colors.bg,
       transform: [{ translateX: x - 9 }, { translateY: y - 9 }, { scale: (ACTIVE_DOT_R + 2) / 9 }],
@@ -3017,9 +3103,23 @@ export const MiniGlobe = memo(function MiniGlobe({
       },
       textures: texturesRef.current,
     });
+    if (softwareGraphics) {
+      pictures.ground = rasterGround(pictures.ground, width, canvasHeight, frame.settled);
+    }
+    const start = openingCamera.current;
+    const camera = recordedCamRef.current;
+    if (
+      start &&
+      camera &&
+      (start.lat !== camera.lat || start.lng !== camera.lng || start.k !== camera.k)
+    ) {
+      openingCamera.current = null;
+      setPreview('');
+    }
     const last = lastPublishedRef.current;
     // Moving → settled: the one frame whose ground changes tier.
-    const sharpen = frame.settled && !last.settled && last.ground !== EMPTY_PICTURE;
+    const sharpen =
+      !softwareGraphics && frame.settled && !last.settled && last.ground !== EMPTY_PICTURE;
     lastPublishedRef.current = {
       settled: frame.settled,
       ground: pictures.ground,
@@ -3063,6 +3163,9 @@ export const MiniGlobe = memo(function MiniGlobe({
     });
     framePictures.value = {
       revision,
+      story: lastSettled.current,
+      focusOpacity: frame.arcOpacity,
+      settled: frame.settled,
       ...pictures,
       prevGround: sharpen ? last.ground : EMPTY_PICTURE,
       prevCam: sharpen ? last.cam : null,
@@ -3081,10 +3184,16 @@ export const MiniGlobe = memo(function MiniGlobe({
     }
     if (sharpen) {
       groundFade.value = 0;
-      groundFade.value = withTiming(1, {
-        duration: GROUND_FADE_MS,
-        easing: Easing.out(Easing.quad),
-      });
+      groundFade.value = withTiming(
+        1,
+        {
+          duration: GROUND_FADE_MS,
+          easing: Easing.out(Easing.quad),
+        },
+        (finished) => {
+          if (finished) scheduleOnRN(present);
+        },
+      );
     } else if (!frame.settled) {
       // Moving again: a fade still running would show a ground that is gone.
       groundFade.value = 1;
@@ -3436,6 +3545,7 @@ export const MiniGlobe = memo(function MiniGlobe({
     oA: number;
     oG: number;
     moving: boolean;
+    arrival: number;
   } | null>(null);
   // The settled redraw the rivers and lakes ask for once decoded
   // (`warmDetailGeo`): `replayProjection`, read at the time it fires.
@@ -3454,6 +3564,7 @@ export const MiniGlobe = memo(function MiniGlobe({
       // Something other than the list is moving the camera — a finger or a
       // flight. Forces the in-motion detail tier; see `nearSettled`.
       cameraMoving = false,
+      arrival = 1,
     ) => {
       paths.current ??= createGlobePaths();
       const builders = paths.current;
@@ -3563,6 +3674,7 @@ export const MiniGlobe = memo(function MiniGlobe({
         oA: overrideActiveVal,
         oG: overrideAngleVal,
         moving: !nearSettled,
+        arrival,
       };
 
       // A moving frame reaches past the canvas (`MOTION_REACH`), so the warp
@@ -3650,7 +3762,8 @@ export const MiniGlobe = memo(function MiniGlobe({
       // direct projection ignores `.clipAngle` (see clipRad above): the dot
       // and its "London · 20:17" label floated in the sky beside the globe.
       let dot: { x: number; y: number } | null = null;
-      if (geo && seen(geo.unit)) dot = { x: SCREEN_POINT[0], y: SCREEN_POINT[1] };
+      if (!selectedRef.current && geo && seen(geo.unit))
+        dot = { x: SCREEN_POINT[0], y: SCREEN_POINT[1] };
 
       // Story marks — one per place with a story the reader has not read.
       // Everything but position was decided in `placeMarks`; this culls against
@@ -3857,6 +3970,7 @@ export const MiniGlobe = memo(function MiniGlobe({
         arcOpacity = 0;
       }
 
+      arcOpacity *= arrival;
       // Dot label — the place being read, and the most prominent text on the
       // globe. It used to be gated on `nearSettled`, so it appeared and
       // vanished on a single frame; it rides the fade above instead. The
@@ -3868,7 +3982,7 @@ export const MiniGlobe = memo(function MiniGlobe({
       let dotLabel: GlobeState['dotLabel'] = null;
       if (arcOpacity > 0) {
         const settledCountry = cachedCountryRef.current?.properties?.name ?? null;
-        if (dot && settledCountry) {
+        if (dot) {
           const article = articlesRef.current[settledIndex];
           const loc = displayLocation(article?.location ?? null);
           if (loc) {
@@ -3992,6 +4106,15 @@ export const MiniGlobe = memo(function MiniGlobe({
         top: layoutRef.current.marketViewport?.top ?? 0,
         bottom: layoutRef.current.marketViewport?.bottom ?? canvasH,
       };
+      const fits = (box: LabelBox) => labelFits(box, marketViewport, centerX, centerY, projScale);
+      if (dotLabel) {
+        const box = dotLabelBox(dotLabel, labelFontRef.current, subFontRef.current);
+        if (!fits(box)) {
+          dotLabel.left = dotLabel.x - (box.x1 - dotLabel.x);
+          if (!fits(dotLabelBox(dotLabel, labelFontRef.current, subFontRef.current)))
+            dotLabel = null;
+        }
+      }
       const marketPoints: MarketPoint[] = [];
       for (const m of marketMarksRef.current) {
         if (!seen(m.unit)) continue;
@@ -4288,6 +4411,9 @@ export const MiniGlobe = memo(function MiniGlobe({
         }
       }
 
+      if (countryLabel && !fits(countryLabelBox(countryLabel, countryFontRef.current)))
+        countryLabel = null;
+
       // What a strait's or an exchange's name has to fit around, fixed before
       // any is placed: the markets' layout keeps room for their names against
       // it, and the packer below places them against it.
@@ -4391,8 +4517,8 @@ export const MiniGlobe = memo(function MiniGlobe({
       // Gibraltar". The story's location and its country go down first; then
       // each name tries under its mark and then over it, and with neither free
       // it is dropped — the mark stays, tappable, and its sheet names it.
-      // Exchange targets first,
-      // then the straits whose traffic has moved, then the rest.
+      // Urgent straits first, then market readings and routine straits.
+      // Keep every mark tappable at the opening scale.
       const markLabelBoxes: LabelBox[] = [];
       {
         const taken: LabelBox[] = [...marketProjected.map(marketTargetBox), ...fixedText];
@@ -4419,7 +4545,7 @@ export const MiniGlobe = memo(function MiniGlobe({
             priority,
             kept,
           );
-          if (!label) return null;
+          if (!label || !fits(label.box)) return null;
           if (priority) {
             countBoxes.forEach((b, i) => {
               if (boxesMeet(label.box, b, MARK_LABEL_GAP)) countHide[i]?.();
@@ -4429,18 +4555,6 @@ export const MiniGlobe = memo(function MiniGlobe({
           markLabelBoxes.push(label.box);
           return label;
         };
-        for (const m of marketProjected) {
-          if (planetView && m.ids.length > 1) {
-            m.labelY = null;
-            m.labelBounds = null;
-            continue;
-          }
-          const t = marketLabelText(m, markFonts);
-          m.labelX = markLabelX(m.x, t);
-          const placed = place(m.labelX, m, t, false, m.labelDy);
-          m.labelY = placed?.baseline ?? null;
-          m.labelBounds = placed?.box ?? null;
-        }
         for (const cp of chokepointMarks) {
           const t = straitLabelText(cp, markFonts);
           cp.labelX = markLabelX(cp.x, t);
@@ -4449,6 +4563,16 @@ export const MiniGlobe = memo(function MiniGlobe({
           // at the whole-planet zoom a "3" beside it left Hormuz unnamed.
           if (cp.x >= 0 && cp.x <= canvasW && (cp.disrupted || cp.surge))
             cp.labelY = place(cp.labelX, cp, t, true)?.baseline ?? null;
+        }
+        for (const m of marketProjected) {
+          // Clusters already carry a count. Keep individual names even at
+          // world scale whenever their complete reading has room.
+          if (planetView && m.ids.length > 1) continue;
+          const t = marketLabelText(m, markFonts);
+          m.labelX = markLabelX(m.x, t);
+          const placed = place(m.labelX, m, t, false, m.labelDy);
+          m.labelY = placed?.baseline ?? null;
+          m.labelBounds = placed?.box ?? null;
         }
         for (const cp of chokepointMarks) {
           if (!planetView && cp.x >= 0 && cp.x <= canvasW && !cp.disrupted && !cp.surge)
@@ -4525,13 +4649,15 @@ export const MiniGlobe = memo(function MiniGlobe({
           occupied.push({ x0: b.x0 - pad, x1: b.x1 + pad, y0: b.y0 - pad, y1: b.y1 + pad });
         }
 
-        const reserve = createLabelPlacement(
+        const placeLabel = createLabelPlacement(
           occupied,
           neighborLabels.length +
             capitalLabels.length +
             waterLabels.length +
             prayerCandidates.length,
         );
+        const reserve = (x0: number, y0: number, x1: number, y1: number) =>
+          fits({ x0, y0, x1, y1 }) && placeLabel(x0, y0, x1, y1);
         const nkept: GlobeState['neighborLabels'] = [];
         for (const n of neighborLabels) {
           const w = measureLines(n.lines, nfont, 5);
@@ -4837,6 +4963,7 @@ export const MiniGlobe = memo(function MiniGlobe({
       overrideActiveVal: number,
       overrideAngleVal: number,
       cameraMoving: boolean,
+      arrival = 1,
     ) => {
       const start = cameraMoving ? performance.now() : 0;
       try {
@@ -4850,6 +4977,7 @@ export const MiniGlobe = memo(function MiniGlobe({
           overrideActiveVal,
           overrideAngleVal,
           cameraMoving,
+          arrival,
         );
         if (cameraMoving) {
           const previous = streak.current;
@@ -4904,6 +5032,15 @@ export const MiniGlobe = memo(function MiniGlobe({
   useEffect(() => {
     redrawLast();
   }, [colors, light, redrawLast]);
+
+  useEffect(() => {
+    if (obscured) return;
+    present();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') present();
+    });
+    return () => subscription.remove();
+  }, [obscured, present]);
 
   const redrawSprites = useSpriteRedraw(redrawLast);
   const receiveTextures = useCallback(
@@ -4981,6 +5118,8 @@ export const MiniGlobe = memo(function MiniGlobe({
   // nearly there its settled frame is projected *at the destination*, and the
   // warp carries that picture over the last few pixels. The landing itself is
   // then that same frame: the reaction's no-op check finds nothing to do.
+  const projectedEpoch = useSharedValue(-1);
+  const projectedFraming = useSharedValue(-1);
   const landingDrawn = useSharedValue(-1);
   const drawLanding = (story: number, lat: number, lng: number, oA = 0, oG = 0) => {
     'worklet';
@@ -5006,6 +5145,8 @@ export const MiniGlobe = memo(function MiniGlobe({
       oA: overrideActive.value,
       oG: overrideAngle.value,
       len: coordsSV.value.length,
+      target: landingAt?.value ?? null,
+      epoch: requestEpoch.value,
       framingVersion: framingsVer.value,
       busy: reprojectBusy.value,
       // Reading a possibly-absent shared value has to happen here, in the
@@ -5017,7 +5158,10 @@ export const MiniGlobe = memo(function MiniGlobe({
       // Read so that a write to it re-runs this (`retick`); its value is not used.
       retick: retick.value,
     }),
-    ({ sy, oA, oG, len, busy, owner, dragLat, dragLng }, previous) => {
+    (
+      { sy, oA, oG, len, busy, owner, dragLat, dragLng, epoch, framingVersion, target },
+      previous,
+    ) => {
       if (len === 0) return;
 
       const rawStory = Math.max(0, sy);
@@ -5114,7 +5258,14 @@ export const MiniGlobe = memo(function MiniGlobe({
       // and publish the latest position. This is latest-only backpressure,
       // not a frame drop that can strand the globe between articles.
       if (busy) return;
-      const selectionChanged = settled !== lastReactSettled.value;
+      const invalidated =
+        epoch !== projectedEpoch.value || framingVersion !== projectedFraming.value;
+      if (invalidated) {
+        landingDrawn.value = -1;
+        projectedEpoch.value = epoch;
+        projectedFraming.value = framingVersion;
+      }
+      const selectionChanged = invalidated || settled !== lastReactSettled.value;
       // Compare to the last published frame, not the previous reaction tick:
       // updates while busy must not consume the final detail restoration.
       const detailChanged =
@@ -5128,7 +5279,6 @@ export const MiniGlobe = memo(function MiniGlobe({
       // story's pin/highlight even if a pinch cancelled its flight offscreen.
       if (owner === 1) {
         // A story flight in its last half degree: draw where it lands.
-        const target = landingAt ? landingAt.value : null;
         const framing = target ? framingsSV.value[target.story] : undefined;
         if (
           target &&
@@ -5146,6 +5296,10 @@ export const MiniGlobe = memo(function MiniGlobe({
           drawLanding(target.story, target.lat, target.lng, 0, framing);
           return;
         }
+        const arrival =
+          target && framing && target.story === settled
+            ? arrivalOpacity(arcDegrees(dragLat, dragLng, target.lat, target.lng), framing)
+            : 1;
         const cameraMoved =
           Math.abs(dragLng - lastReactLng.value) >= 0.01 ||
           Math.abs(dragLat - lastReactLat.value) >= 0.01 ||
@@ -5186,6 +5340,7 @@ export const MiniGlobe = memo(function MiniGlobe({
             oA,
             oG,
             false,
+            arrival,
           );
           return;
         }
@@ -5212,6 +5367,7 @@ export const MiniGlobe = memo(function MiniGlobe({
           oA,
           oG,
           lastReactMoving.value,
+          arrival,
         );
         return;
       }
@@ -5251,7 +5407,7 @@ export const MiniGlobe = memo(function MiniGlobe({
       // (drives country highlight + label swap).
       if (
         !detailChanged &&
-        settled === lastReactSettled.value &&
+        !selectionChanged &&
         // In stories, not pixels: 0.002 of a story is well under a point of
         // any surface's travel.
         Math.abs(sy - lastReactSy.value) < 0.002 &&
@@ -5299,6 +5455,7 @@ export const MiniGlobe = memo(function MiniGlobe({
       last.oA,
       last.oG,
       last.moving,
+      last.arrival,
     );
   }, [callReproject]);
   detailRedrawRef.current = replayProjection;
@@ -5341,6 +5498,41 @@ export const MiniGlobe = memo(function MiniGlobe({
       replayProjection();
     },
   );
+
+  // Android can show the native story before the first TextureView buffer.
+  // Show the actual opening geography underneath it, without waiting on the
+  // GPU. The first canvas fill covers it, even where the ocean is translucent.
+  // Never let a late encode put old geography behind a different camera.
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const { cam, ground } = lastPublishedRef.current;
+    if (!cam || ground === EMPTY_PICTURE || width <= 0 || canvasHeight <= 0) return;
+    openingCamera.current = cam;
+    try {
+      const surface = Skia.Surface.MakeRaster(Math.ceil(width), Math.ceil(canvasHeight));
+      try {
+        surface.getCanvas().drawPicture(ground);
+        const image = surface.makeImageSnapshot();
+        void image
+          .encodeToBase64()
+          .then((data) => {
+            if (openingCamera.current === cam) setPreview(`data:image/png;base64,${data}`);
+          })
+          .catch(() => {
+            // The live canvas is independent of the optional preview.
+          })
+          .finally(() => image.dispose());
+      } finally {
+        surface.dispose();
+      }
+    } catch {
+      // A low-memory device can decline the extra raster surface.
+      openingCamera.current = null;
+    }
+    return () => {
+      openingCamera.current = null;
+    };
+  }, [width, canvasHeight]);
 
   // Tap pulse — radial ring that expands and fades on globe tap
   const pulseX = useSharedValue(0);
@@ -5488,7 +5680,7 @@ export const MiniGlobe = memo(function MiniGlobe({
           };
         },
       });
-      if (mark) return mark;
+      if (mark) return storyPlaceTap(mark, places);
 
       // Full-globe fallback — tap any visible land mass to identify the country
       const hitCx = captured?.cx ?? layoutRef.current.cx;
@@ -5520,28 +5712,41 @@ export const MiniGlobe = memo(function MiniGlobe({
   }));
 
   return (
-    <GlobeCanvas
-      width={width}
-      height={canvasHeight}
-      prevWarp={prevWarp}
-      warp={warp}
-      prevGroundPicture={prevGroundPicture}
-      groundPicture={groundPicture}
-      marksPicture={marksPicture}
-      labelsPicture={labelsPicture}
-      pulseColor={colors.textEmphasis}
-      pulseX={pulseX}
-      pulseY={pulseY}
-      pulseR={pulseR}
-      pulseOpacity={pulseOpacity}
-      collectX={collectX}
-      collectY={collectY}
-      collectDiscR={collectDiscR}
-      collectRingR={collectRingR}
-      collectOpacity={collectOpacity}
-      collectColor={collectColor}
-      beaconStyle={beaconStyle}
-    />
+    <>
+      {Platform.OS === 'android' && (
+        <OpeningGlobe
+          width={width}
+          height={canvasHeight}
+          radius={globeRadius}
+          cy={cy}
+          preview={preview}
+          location={articles.length === 1 ? displayLocation(articles[0]?.location ?? null) : null}
+        />
+      )}
+      <GlobeCanvas
+        canvasRef={canvasRef}
+        width={width}
+        height={canvasHeight}
+        prevWarp={prevWarp}
+        warp={warp}
+        prevGroundPicture={prevGroundPicture}
+        groundPicture={groundPicture}
+        marksPicture={marksPicture}
+        labelsPicture={labelsPicture}
+        pulseColor={colors.textEmphasis}
+        pulseX={pulseX}
+        pulseY={pulseY}
+        pulseR={pulseR}
+        pulseOpacity={pulseOpacity}
+        collectX={collectX}
+        collectY={collectY}
+        collectDiscR={collectDiscR}
+        collectRingR={collectRingR}
+        collectOpacity={collectOpacity}
+        collectColor={collectColor}
+        beaconStyle={beaconStyle}
+      />
+    </>
   );
 });
 
@@ -5561,6 +5766,7 @@ type Value<T> = SharedValue<T> | DerivedValue<T>;
  * `MiniGlobe` is not compiled, so nothing else keeps the element stable.
  */
 const GlobeCanvas = memo(function GlobeCanvas({
+  canvasRef,
   width,
   height,
   prevWarp,
@@ -5589,7 +5795,8 @@ const GlobeCanvas = memo(function GlobeCanvas({
   prevGroundPicture: Value<SkPicture>;
   groundPicture: Value<SkPicture>;
   marksPicture: SharedValueSelector<SkPicture>;
-  labelsPicture: SharedValueSelector<SkPicture>;
+  canvasRef: React.RefObject<CanvasRef | null>;
+  labelsPicture: Value<SkPicture>;
   pulseColor: string;
   pulseX: SharedValue<number>;
   pulseY: SharedValue<number>;
@@ -5605,7 +5812,7 @@ const GlobeCanvas = memo(function GlobeCanvas({
 }) {
   return (
     <>
-      <Canvas style={[styles.canvas, { width, height }]} pointerEvents="none">
+      <Canvas ref={canvasRef} style={[styles.canvas, { width, height }]} pointerEvents="none">
         {/* Ground — the atmospheric rim, the ocean, the subsolar glint,
         daylight, the graticule, land, ice, borders, night, city lights and
         the inner-limb glaze. Recorded per projection; see

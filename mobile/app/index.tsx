@@ -30,11 +30,13 @@ import {
 } from 'react-native';
 import {
   type SharedValue,
+  useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import {
   BriefingChrome,
   type BriefingChromeRef,
@@ -55,7 +57,7 @@ import { MenuSheet } from '../components/MenuSheet';
 import { ALERT_ROW, AlertPill } from '../components/map/AlertPill';
 import { GlobeGestureLayer } from '../components/map/GlobeGestureLayer';
 import { GlobeLayer } from '../components/map/GlobeLayer';
-import { MapHeader } from '../components/map/MapHeader';
+import { MapHeader, mapHeaderHeight } from '../components/map/MapHeader';
 import { MapSheet, type MapSheetDetent, type MapSheetRef } from '../components/map/MapSheet';
 import { EndCard, StoryCard, StoryFooter } from '../components/map/StoryCard';
 import { StoryDeck, type StoryDeckRef } from '../components/map/StoryDeck';
@@ -157,6 +159,7 @@ import { firstRun, markHintDone, recordArticleSnap } from '../lib/onboarding-sto
 import { openExternal } from '../lib/open-link';
 import { hasOpeningReading, type Starter } from '../lib/opening-story';
 import type { OverlaySelection } from '../lib/overlays';
+import { displayLocation } from '../lib/place-names';
 import { oddsByStory, oddsLabels, type StoryOdds } from '../lib/predictions';
 import { getSnapshot as getReadSlugs, markRead, pruneRead } from '../lib/read-store';
 import { refreshFailedToast } from '../lib/refresh-toast';
@@ -482,7 +485,10 @@ export default function HomeScreen() {
   // ---------------------------------------------------------------------
   // Layout
   // ---------------------------------------------------------------------
-  const [topChromeHeight, setTopChromeHeight] = useState(0);
+  // Position the first map before the native header reports its layout.
+  const [topChromeHeight, setTopChromeHeight] = useState(
+    () => insets.top + mapHeaderHeight(textVariants, fontScale),
+  );
   const onTopChromeLayout = useCallback((e: LayoutChangeEvent) => {
     setTopChromeHeight(e.nativeEvent.layout.height);
   }, []);
@@ -538,6 +544,16 @@ export default function HomeScreen() {
   const layout = useMemo(
     () => computeDeckLayout({ ...deckInput, storyContent: measuredStory?.height }),
     [deckInput, measuredStory?.height],
+  );
+  // Reserve the ordinary reading viewport from the first draw. Switching
+  // from the taller opening card must not resize the Android texture halfway
+  // through the first flight and discard the buffer under the moving marker.
+  const canvasPeek = useMemo(
+    () =>
+      opening
+        ? Math.min(layout.peek, computeDeckLayout({ ...deckInput, opening: false }).peek)
+        : layout.peek,
+    [opening, layout.peek, deckInput],
   );
   // The briefing's player hangs under the top bar while it is up (it sat on
   // the dock until 2026-09-22), so the cards end above the dock alone, and a
@@ -1032,7 +1048,7 @@ export default function HomeScreen() {
 
   // Keep the selected slug across feed reordering. Only remap indices: a
   // refresh is not a camera action, and must preserve the reader's exploration.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const slug = currentSlugRef.current;
     let index = slug ? storyRows.findIndex((r) => r.slug === slug) : -1;
     const sameStory = index >= 0;
@@ -1804,8 +1820,13 @@ export default function HomeScreen() {
   );
   const handleChooserSelect = useCallback(
     (candidate: TapResult) =>
-      handOffSheet(disambiguationSheetRef, () => handleCountryPress(candidate)),
-    [handOffSheet, handleCountryPress],
+      handOffSheet(disambiguationSheetRef, () => {
+        const slug = candidate.storySlug;
+        if (!slug) return handleCountryPress(candidate);
+        if (storyRowsRef.current.some((row) => row.slug === slug)) focusStory(slug, { read: true });
+        else toastRef.current?.show('This story is no longer available');
+      }),
+    [handOffSheet, handleCountryPress, focusStory],
   );
   const handleOverlayArticlePress = useCallback(
     (slug: string, category: Category) => {
@@ -1983,10 +2004,33 @@ export default function HomeScreen() {
   useLinkedStory(loading || restoring, grouped, openLinkedStory);
 
   const storyCount = storyRows.length;
-  const frontIndex = Math.min(deckIndex, storyCount);
+  // While the opening report is pinned, the live feed may insert a whole
+  // day ahead of it. Render the same slug in that commit, before effects run.
+  const openingIndex = opening ? storyRows.findIndex((row) => row.slug === starter?.slug) : -1;
+  const frontIndex = openingIndex >= 0 ? openingIndex : Math.min(deckIndex, storyCount);
   // Whatever story is in front has been had, however it got there — a swipe,
   // a jump, a mark on the globe, or the deck opening on it.
   const frontSlug = storyRows[frontIndex]?.slug;
+  const [detached, setDetached] = useState(false);
+  useAnimatedReaction(
+    () => {
+      if (cameraOwner.value !== 1 || landingAt.value) return false;
+      const target = destinations.value[Math.round(storyProgress.value)];
+      if (!target) return false;
+      const distance = arcDegrees(viewLat.value, viewLng.value, target.lat, target.lng);
+      return (
+        distance > globeClip.value * 0.18 ||
+        Math.abs(target.framing - globeClip.value) > target.framing * 0.2
+      );
+    },
+    (away, previous) => {
+      if (away !== previous) scheduleOnRN(setDetached, away);
+    },
+  );
+  const handleReturnToStory = useCallback(() => {
+    if (frontSlug && currentSlugRef.current === frontSlug) focusStory(frontSlug);
+  }, [frontSlug, focusStory]);
+  const returnLocation = displayLocation(storyRows[frontIndex]?.article.location ?? null);
   const leftSlugRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     // A feed insertion remaps the held slug in the effect above. This render
@@ -2465,6 +2509,7 @@ export default function HomeScreen() {
           opaque, so now the globe draws nothing while it moves. */}
         <GlobeLayer style={[styles.globeLayer, globeLiftStyle]}>
           <MiniGlobe
+            obscured={sheetOpen}
             ref={globeRef}
             tapFrame={globeTapFrame}
             requestEpoch={requestEpoch}
@@ -2483,13 +2528,13 @@ export default function HomeScreen() {
             thermalEvents={opening ? undefined : thermalEvents}
             genocideSituations={opening ? undefined : genocideSituations}
             storyProgress={storyProgress}
-            cameraTrack={cameraTrack}
+            cameraTrack={opening ? undefined : cameraTrack}
             cameraOwner={cameraOwner}
             cameraLat={cameraLat}
             cameraLng={cameraLng}
             width={screenWidth}
             height={screenHeight}
-            canvasHeight={globeCanvasHeight(screenHeight, layout.peek)}
+            canvasHeight={globeCanvasHeight(screenHeight, canvasPeek)}
             radius={layout.radius}
             centerY={layout.centerY}
             zoomActive={zoomActive}
@@ -2534,6 +2579,35 @@ export default function HomeScreen() {
           onCollapse={collapseSheet}
         />
 
+        {detached &&
+        frontSlug &&
+        !opening &&
+        !sheetOpen &&
+        !storyOpen &&
+        !briefingVisible &&
+        !activeHint ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleReturnToStory}
+            style={{
+              position: 'absolute',
+              alignSelf: 'center',
+              bottom: layout.peek + 12,
+              maxWidth: '80%',
+              minHeight: 44,
+              justifyContent: 'center',
+              paddingHorizontal: 18,
+              backgroundColor: colors.sheetBg,
+              borderRadius: 24,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: colors.rule,
+            }}
+          >
+            <Text variant="captionEmphasis" tone="emphasis" numberOfLines={1}>
+              Back to {returnLocation || 'story'}
+            </Text>
+          </Pressable>
+        ) : null}
         <View style={styles.topChrome} onLayout={onTopChromeLayout} pointerEvents="box-none">
           <MapHeader
             onMenuPress={handleMenuPress}
@@ -2674,6 +2748,8 @@ export default function HomeScreen() {
         <DisambiguationSheet
           sheetRef={disambiguationSheetRef}
           candidates={chooserCandidates}
+          storyRows={storyRows}
+          currentSlug={frontSlug}
           chokepoints={chokepoints}
           straitMoves={straitMoves}
           alerts={gdacsAlerts}

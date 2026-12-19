@@ -2,6 +2,8 @@ import { geoDistance, geoInterpolate, geoOrthographic } from 'd3-geo';
 import {
   anchorZoom,
   arcDegrees,
+  arrivalOpacity,
+  selectionFlightMs,
   dragDelta,
   FLIGHT_MAX_MS,
   FLIGHT_MIN_MS,
@@ -594,4 +596,21 @@ describe('takeCamera', () => {
     takeCamera(owner, lat, lng, v(12), v(34));
     expect([owner.value, lat.value, lng.value]).toEqual([1, -5, 170]);
   });
+});
+
+it('skips identical selections, eases short hops and preserves long flight timing', () => {
+  const ms = (travel: number) => selectionFlightMs(flyCurve(21, 21, travel));
+  expect(ms(0)).toBe(0);
+  expect(ms(1)).toBeLessThan(ms(10));
+  expect(ms(10)).toBeLessThan(FLIGHT_MIN_MS);
+  expect(ms(90)).toBe(flyMs(flyCurve(21, 21, 90)));
+  expect(selectionFlightMs(flyCurve(18, 30, 0))).toBeGreaterThan(0);
+});
+
+it('brings the destination label and beacon in together near the story', () => {
+  expect(arrivalOpacity(55, 20)).toBe(0);
+  expect(arrivalOpacity(10, 20)).toBe(0);
+  expect(arrivalOpacity(6, 20)).toBeCloseTo(0.5);
+  expect(arrivalOpacity(2, 20)).toBe(1);
+  expect(arrivalOpacity(0, 20)).toBe(1);
 });

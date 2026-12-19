@@ -1,6 +1,7 @@
 import { globeCanvasHeight } from '../lib/deck-layout';
 import {
   atmosphereCutout,
+  coverRaster,
   GlobeFrameHistory,
   globeTransform,
   IDENTITY_GLOBE_TRANSFORM,
@@ -161,6 +162,26 @@ it.each([
   for (const x of [rect.x, rect.x + rect.width]) {
     for (const y of [rect.y, rect.y + rect.height]) {
       expect(Math.hypot(x - cx, y - cy)).toBeLessThan(disc * 0.9);
+    }
+  }
+});
+
+it('keeps the previous raster beneath the whole viewport while the next frame is pending', () => {
+  const local = { x: 18, y: -27, scale: 1 };
+  expect(coverRaster(local, 400, 700, 48)).toEqual(local);
+  for (const scale of [0.35, 1, 1.8]) {
+    for (const sign of [-1, 1]) {
+      const t = coverRaster({ x: sign * 800, y: -sign * 900, scale }, 400, 700, 48);
+      for (const [x, y] of [
+        [0, 0],
+        [400, 700],
+      ] as const) {
+        const point = inverseGlobePoint(x, y, t);
+        expect(point.x).toBeGreaterThanOrEqual(-48.001);
+        expect(point.x).toBeLessThanOrEqual(448.001);
+        expect(point.y).toBeGreaterThanOrEqual(-48.001);
+        expect(point.y).toBeLessThanOrEqual(748.001);
+      }
     }
   }
 });

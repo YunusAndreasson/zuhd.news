@@ -1,4 +1,5 @@
 import {
+  deckDisplayPosition,
   deckTarget,
   projectedTravel,
   rubberBand,
@@ -101,4 +102,12 @@ describe('swipeBackCommits', () => {
     expect(swipeBackCommits(40, 100, 80)).toBe(false);
     expect(swipeBackCommits(200, -700, 80)).toBe(false);
   });
+});
+
+it('keeps distant timeline jumps covered until the destination window mounts', () => {
+  expect(deckDisplayPosition(16, 2)).toBe(2);
+  expect(deckDisplayPosition(0, 2)).toBe(2);
+  expect(deckDisplayPosition(16, 16)).toBe(16);
+  expect(deckDisplayPosition(15.3, 16)).toBe(15.3);
+  expect(deckDisplayPosition(17, 16)).toBe(17);
 });

@@ -118,3 +118,22 @@ export function atmosphereCutout(
   const y = (dy * clear) / reach;
   return { x: cx - x, y: cy - y, width: 2 * x, height: 2 * y };
 }
+
+/** Software-rendered frames have a finite margin. During a long crossing
+ * keep the viewport inside that image until the next projection arrives.
+ * Use the same bounded transform for the marks, the beacon and hit testing. */
+export function coverRaster(
+  t: GlobeTransform,
+  width: number,
+  height: number,
+  pad: number,
+): GlobeTransform {
+  'worklet';
+  const scale = Math.max(t.scale, width / (width + 2 * pad), height / (height + 2 * pad));
+  const edge = scale * pad;
+  return {
+    x: Math.min(edge, Math.max(width - (width + pad) * scale, t.x)),
+    y: Math.min(edge, Math.max(height - (height + pad) * scale, t.y)),
+    scale,
+  };
+}

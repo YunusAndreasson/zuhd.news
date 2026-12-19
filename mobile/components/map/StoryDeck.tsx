@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -34,7 +35,7 @@ import { ANIMATION, KEEP_MOTION } from '../../constants/theme';
 import { useTheme } from '../../hooks/useTheme';
 import { sameItems } from '../../lib/arrays';
 import { assignSlots } from '../../lib/deck-slots';
-import { deckTarget, rubberBand } from '../../lib/deck-swipe';
+import { deckDisplayPosition, deckTarget, rubberBand } from '../../lib/deck-swipe';
 
 /**
  * The river, one story at a time, swiped sideways.
@@ -173,6 +174,7 @@ interface StoryDeckProps {
 const DeckSlot = memo(function DeckSlot({
   position,
   restOffset,
+  mounted,
   storyKey,
   progress,
   committed,
@@ -194,6 +196,7 @@ const DeckSlot = memo(function DeckSlot({
   storyKey: string;
   /** Where this slot rests relative to the committed story, for its first style. */
   restOffset: number;
+  mounted: SharedValue<number>;
   progress: SharedValue<number>;
   /** The story the deck is on or heading for, on the UI thread: what a touch
    *  goes by. `current` is React's, which hears of a swipe only as it lands. */
@@ -238,7 +241,11 @@ const DeckSlot = memo(function DeckSlot({
     if (globalThis.__RUNTIME_KIND === 1) {
       return { transform: [{ translateX: firstOffset * pitch }] };
     }
-    return { transform: [{ translateX: (position - progress.value) * pitch }] };
+    const visible = deckDisplayPosition(progress.value, mounted.value);
+    return {
+      pointerEvents: visible === progress.value ? ('auto' as const) : ('none' as const),
+      transform: [{ translateX: (position - visible) * pitch }],
+    };
   });
   // **A neighbour is dimmed by a veil of the sheet's ground, not by its own
   // opacity** (2026-10-03). On iOS a translucent view with sublayers is drawn
@@ -256,7 +263,10 @@ const DeckSlot = memo(function DeckSlot({
     if (globalThis.__RUNTIME_KIND === 1) {
       return { opacity: (1 - PEEK_OPACITY) * Math.min(1, Math.abs(firstOffset)) };
     }
-    const away = Math.min(1, Math.abs(position - progress.value));
+    const away = Math.min(
+      1,
+      Math.abs(position - deckDisplayPosition(progress.value, mounted.value)),
+    );
     const fade = peekFade && peekFade.value > 0.5 ? 1 : 0;
     return { opacity: 1 - (1 - (1 - PEEK_OPACITY) * away) * (1 - fade * away) };
   });
@@ -440,6 +450,10 @@ export const StoryDeck = memo(function StoryDeck({
   const start = useSharedValue(0);
   const startX = useSharedValue(0);
   /** The story last handed to `onSettle`, so a caught card is not re-committed. */
+  const mounted = useSharedValue(index);
+  useLayoutEffect(() => {
+    mounted.value = index;
+  }, [index, mounted]);
   const localCommitted = useSharedValue(index);
   const committed = committedPosition ?? localCommitted;
   /** The story the screen holds or has been sent. `committed` leads it by a
@@ -622,6 +636,7 @@ export const StoryDeck = memo(function StoryDeck({
             storyKey={windowKeys[j] ?? ''}
             position={i}
             restOffset={i - index}
+            mounted={mounted}
             progress={progress}
             committed={committed}
             peekFade={peekFade}

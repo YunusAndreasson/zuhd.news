@@ -41,7 +41,7 @@ const STORIES: readonly KeyEntry[] = [
   {
     label: 'coverage',
     meaning:
-      'A glow where reporting is concentrated. Tap it for the newest story there you have not read, or the newest when you have read them all. Older coverage opens the country when no current story matches.',
+      'A glow where reporting is concentrated. Tap a place to open its story or choose from several stories, newest first. Older coverage opens the country when no current story matches.',
     draw: (colors) => (
       <>
         <Circle cx={C} cy={C} r={11} color={colors.textEmphasis} opacity={0.08} />

@@ -463,3 +463,11 @@ it('defers a missing or unframed destination to the existing release path', () =
   for (const to of [0, 1, 2]) expect(flight.commitForDeck(1, to)).toBe(false);
   expect(inputs.cameraOwner.value).toBe(0);
 });
+
+it('releases the camera immediately for another story at the same place and framing', () => {
+  const { inputs, flight } = setup({ clip: 20, progress: 3 });
+  act(() => flight.toStory([10, 20], 3, 20));
+  expect(inputs.cameraOwner.value).toBe(0);
+  expect(inputs.zoomActive.value).toBe(0);
+  expect(flight.landingAt.value).toBeNull();
+});

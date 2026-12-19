@@ -1,6 +1,15 @@
 import { NavigationBar } from 'expo-navigation-bar';
 import * as SystemUI from 'expo-system-ui';
-import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Appearance, AppState, useColorScheme, useWindowDimensions } from 'react-native';
 import {
   ANALYTICS_EVENTS,
@@ -351,7 +360,7 @@ export function ThemeProvider({
   // stayed dark over a light app. `auto` hands it back to the system,
   // which is also what `useColorScheme` above then reports again.
   const appearancePref = prefs.appearance;
-  useEffect(() => {
+  useLayoutEffect(() => {
     Appearance.setColorScheme(appearancePref === 'system' ? 'auto' : appearancePref);
   }, [appearancePref]);
 

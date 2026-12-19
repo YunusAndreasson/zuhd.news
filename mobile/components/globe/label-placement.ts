@@ -157,3 +157,18 @@ export function chooseMarkLabel(
   }
   return overCount ?? overGlyph;
 }
+
+/** The farthest corner must clear the horizon as well as both chrome edges. */
+export function labelFits(
+  box: LabelBox,
+  view: { width: number; top: number; bottom: number },
+  cx: number,
+  cy: number,
+  radius: number,
+) {
+  if (box.x0 < 4 || box.x1 > view.width - 4 || box.y0 < view.top + 4 || box.y1 > view.bottom - 4)
+    return false;
+  const dx = Math.max(Math.abs(box.x0 - cx), Math.abs(box.x1 - cx));
+  const dy = Math.max(Math.abs(box.y0 - cy), Math.abs(box.y1 - cy));
+  return dx * dx + dy * dy <= radius * radius;
+}

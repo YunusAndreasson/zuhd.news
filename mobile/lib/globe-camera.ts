@@ -620,3 +620,23 @@ export function takeCamera(
   lng.value = viewLng.value;
   owner.value = 1;
 }
+
+/** Direct selections have no card spring to keep pace with. At the same
+ * framing a second story in the same city needs no camera animation. */
+export function selectionFlightMs(curve: FlyCurve): number {
+  'worklet';
+  const travel = (1000 * curve.S) / FLY_SPEED;
+  if (travel < 1) return 0;
+  if (travel >= FLIGHT_MIN_MS) return flyMs(curve);
+  return Math.round(180 + ((FLIGHT_MIN_MS - 180) * travel) / FLIGHT_MIN_MS);
+}
+
+/** Ease the destination in as it comes within the central half of the
+ * visible radius. Measure against its final framing, so zooming out on a
+ * long flight cannot reveal the destination prematurely. */
+export function arrivalOpacity(distance: number, framing: number): number {
+  'worklet';
+  if (!(framing > 0)) return 1;
+  const t = Math.max(0, Math.min(1, (0.5 - distance / framing) / 0.4));
+  return t * t * (3 - 2 * t);
+}

@@ -14,9 +14,9 @@ import {
   arcDegrees,
   type FlyCurve,
   flyCurve,
-  flyMs,
   flyPosition,
   flySpanClip,
+  selectionFlightMs,
   slerpLatLng,
   takeCamera,
 } from '../lib/globe-camera';
@@ -37,7 +37,7 @@ import type { LatLng } from '../lib/now';
  * reader next swiped.
  *
  * A flight here is one progress value, `flightT`, eased 0 → 1 over a time the
- * crossing sets for itself (`flyMs`). A reaction on the UI thread turns it into
+ * crossing sets for itself (`selectionFlightMs`). A reaction on the UI thread turns it into
  * a point on the great circle and a clip through the zoom override the pinch
  * already uses — out, across and down, the swipe's shape, because a swipe and
  * a flight now read the same curve. A flight to a story lands on that story's
@@ -265,19 +265,21 @@ export function useCameraFlight({
       // the story moves nothing on the first frame.
       zoomAngle.value = fromClip;
       zoomActive.value = 1;
+      const duration = selectionFlightMs(curve);
+      if (duration === 0) {
+        applyFlight(1);
+        flightT.value = 1;
+        return;
+      }
       flightT.value = 0;
       // Under Reduce Motion Reanimated finishes this inside the assignment, so
       // `flightT` is 1 again before the reaction below ever sees the 0 — it
       // compares 1 with 1 and returns, and the camera stayed held where the
       // finger left it, with the flight's zoom override on, for every story
       // after. The completion lands the flight whenever the reaction has not.
-      flightT.value = withTiming(
-        1,
-        { duration: flyMs(curve), easing: EASING.camera },
-        (finished) => {
-          if (finished && plan.value?.id === id) applyFlight(1);
-        },
-      );
+      flightT.value = withTiming(1, { duration, easing: EASING.camera }, (finished) => {
+        if (finished && plan.value?.id === id) applyFlight(1);
+      });
     },
     [
       applyFlight,

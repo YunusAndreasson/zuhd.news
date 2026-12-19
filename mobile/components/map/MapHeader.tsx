@@ -3,7 +3,7 @@ import { type LayoutChangeEvent, StyleSheet, useWindowDimensions, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Canvas, LinearGradient, Path, Rect, Skia, vec } from 'react-native-skia';
 import { MAX_FONT_SCALE, SPACING } from '../../constants/theme';
-import { useTheme } from '../../hooks/useTheme';
+import { type Theme, useTheme } from '../../hooks/useTheme';
 import { formatAudioDurationMinutes } from '../../lib/audio-duration';
 import { CONTROL_ROW } from '../../lib/deck-layout';
 import { largeContent } from '../../lib/large-content';
@@ -201,6 +201,21 @@ function HeaderControl({
   );
 }
 
+export function mapHeaderHeight(textVariants: Theme['textVariants'], fontScale: number) {
+  // The row is as tall as a gauge whether or not the gauges have arrived, so
+  // their arrival does not move the globe, whose centre is measured from here.
+  // A gauge is two lines, its name over its move (`IndicatorStrip`).
+  return Math.max(
+    CONTROL_ROW,
+    Math.ceil(
+      (textVariants.labelXsTight.lineHeight ?? 0) * Math.min(fontScale, MAX_FONT_SCALE.chrome) +
+        (textVariants.tabularEmphasis.lineHeight ?? 0) *
+          Math.min(fontScale, MAX_FONT_SCALE.tabular) +
+        GAUGE_EXTRA,
+    ),
+  );
+}
+
 export const MapHeader = memo(function MapHeader({
   items,
   onSelect,
@@ -241,18 +256,7 @@ export const MapHeader = memo(function MapHeader({
     setRowHeight((prev) => (prev === next ? prev : next));
   }, []);
 
-  // The row is as tall as a gauge whether or not the gauges have arrived, so
-  // their arrival does not move the globe, whose centre is measured from here.
-  // A gauge is two lines, its name over its move (`IndicatorStrip`).
-  const gaugeHeight = Math.max(
-    CONTROL_ROW,
-    Math.ceil(
-      (textVariants.labelXsTight.lineHeight ?? 0) * Math.min(fontScale, MAX_FONT_SCALE.chrome) +
-        (textVariants.tabularEmphasis.lineHeight ?? 0) *
-          Math.min(fontScale, MAX_FONT_SCALE.tabular) +
-        GAUGE_EXTRA,
-    ),
-  );
+  const gaugeHeight = mapHeaderHeight(textVariants, fontScale);
   const leftInset = Math.max(SPACING.articlePadding, insets.left);
   // The two controls and the row's gap before each.
   const stripViewport =

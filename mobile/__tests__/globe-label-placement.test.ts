@@ -1,6 +1,7 @@
 import {
   chooseMarkLabel,
   createLabelPlacement,
+  labelFits,
   type LabelBox,
 } from '../components/globe/label-placement';
 
@@ -68,4 +69,13 @@ describe('market and strait names', () => {
     const room = { ...empty, glyphs: [{ ...glyph, ox: self.x, oy: self.y }] };
     expect(chooseMarkLabel(room, 115, self, 60, 0, false)?.baseline).toBe(132);
   });
+});
+
+it('keeps the whole label clear of the header, story sheet, sides and limb', () => {
+  const view = { width: 200, top: 40, bottom: 160 };
+  const fits = (bounds: Partial<LabelBox>) =>
+    labelFits({ x0: 90, x1: 110, y0: 90, y1: 110, ...bounds }, view, 100, 100, 100);
+  expect(fits({})).toBe(true);
+  for (const edge of [{ x0: 2 }, { x1: 198 }, { y0: 40 }, { y1: 159 }, { x0: 10, y0: 45 }])
+    expect(fits(edge)).toBe(false);
 });

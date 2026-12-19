@@ -1,6 +1,6 @@
 import type { StoryRow } from '../lib/map-feed';
 import type { RiverArticle } from '../lib/news-order';
-import { buildStoryPlaces, topUnread, unreadSlugs } from '../lib/story-places';
+import { buildStoryPlaces, storyPlaceTap, topUnread, unreadSlugs } from '../lib/story-places';
 
 function row(
   slug: string,
@@ -96,4 +96,16 @@ describe('read helpers', () => {
     expect(topUnread(place, new Set(['a', 'b', 'c']))).toBeNull();
     expect(unreadSlugs(place, new Set(['b']))).toEqual(['a', 'c']);
   });
+});
+
+it('opens a whole stack from any member without triggering a single-story burst', () => {
+  const hit = { countryName: '', location: null, localTime: null, data: null, storySlug: 'older' };
+  const single = buildStoryPlaces([row('older', [38, -77])]);
+  expect(storyPlaceTap(hit, single)).toBe(hit);
+  const stack = buildStoryPlaces([row('latest', [38, -77]), row('older', [38, -77])]);
+  const result = storyPlaceTap(hit, stack);
+  expect(result.storySlug).toBeUndefined();
+  expect(result.candidates?.map((item) => item.storySlug)).toEqual(['latest', 'older']);
+  const overlay = { ...hit, storySlug: undefined, chokepointId: 'strait' };
+  expect(storyPlaceTap(overlay, stack)).toBe(overlay);
 });
