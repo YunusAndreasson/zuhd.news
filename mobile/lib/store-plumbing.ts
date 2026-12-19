@@ -24,6 +24,14 @@ export function orderStorageWork<T>(operation: () => Promise<T>): Promise<T> {
   return result;
 }
 
+/** Erasure must finish every independent cleanup before reporting a failure,
+ * even when a native method throws synchronously. */
+export async function finishCleanup(steps: (() => unknown)[]): Promise<void> {
+  const results = await Promise.allSettled(steps.map(async (step) => step()));
+  const failure = results.find((result) => result.status === 'rejected');
+  if (failure) throw failure.reason;
+}
+
 /** Listeners for `useSyncExternalStore`: `subscribe` is its first argument. */
 export function createListeners() {
   const listeners = new Set<() => void>();

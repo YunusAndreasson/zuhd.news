@@ -332,6 +332,17 @@ describe('a briefing recorded again under the same date', () => {
     expect(hook.result.current.resumable).toBe(false);
   });
 
+  it.each(['90bad', '502', '9999', '-1', 'Infinity'])(
+    'ignores a damaged or out-of-range position %s',
+    async (value) => {
+      stored('2026-09-26', value);
+      const hook = renderHook(() => useBriefingPlayer('2026-09-26', 502));
+      await settle();
+      expect(hook.result.current.resumable).toBe(false);
+      expect(hook.result.current.resumeAt).toBe(0);
+    },
+  );
+
   it('resumes a place saved in the same recording', async () => {
     stored('2026-09-26#2026-09-26T17:32:41.210Z');
     const hook = renderHook(() => useBriefingPlayer('2026-09-26', 502, '2026-09-26T17:32:41.210Z'));
@@ -738,7 +749,16 @@ it('opens the fallback if a widget archive file disappeared after the tap', asyn
   expect(hook.result.current.failureCount).toBeGreaterThan(0);
 });
 
-jest.mock('../components/BriefingBar', () => ({ BriefingBar: () => null }));
+const mockImpact = jest.fn();
+const mockSwipe = jest.fn();
+jest.mock('../lib/haptics', () => ({
+  hapticImpact: () => mockImpact(),
+  hapticSwipe: () => mockSwipe(),
+}));
+const mockBar = jest.fn((_props: { onDismiss: () => void }) => null);
+jest.mock('../components/BriefingBar', () => ({
+  BriefingBar: (props: { onDismiss: () => void }) => mockBar(props),
+}));
 jest.mock('../components/PublisherOffer', () => ({ PublisherOffer: () => null }));
 jest.mock('../hooks/useTheme', () => ({
   usePreferences: () => ({ preferences: { briefingSpeed: '1' } }),
@@ -904,4 +924,40 @@ it('restores a long-paused checkpoint from storage with context', async () => {
   } finally {
     jest.mocked(Storage.getItem).mockResolvedValue(null);
   }
+});
+
+it('only gives briefing feedback on manual open and close', async () => {
+  await paused();
+  expect(mockImpact).not.toHaveBeenCalled();
+  act(() => chrome.current?.dismiss());
+  expect(mockSwipe).not.toHaveBeenCalled();
+  await act(async () => {
+    chrome.current?.toggle();
+  });
+  expect(mockImpact).toHaveBeenCalledTimes(1);
+  status({ playing: true, currentTime: 31 });
+  await act(async () => {
+    chrome.current?.toggle();
+  });
+  expect(mockImpact).toHaveBeenCalledTimes(1);
+  act(() => mockBar.mock.lastCall?.[0].onDismiss());
+  expect(mockSwipe).toHaveBeenCalledTimes(1);
+});
+
+it('dismiss removes lock screen playback until explicitly reopened', async () => {
+  const hook = renderHook(() => useBriefingPlayer('2026-09-27'));
+  await act(async () => {
+    await hook.result.current.toggle();
+  });
+  await status({ playing: true, currentTime: 20 });
+  mockPlayer.clearLockScreenControls.mockClear();
+  mockPlayer.setActiveForLockScreen.mockClear();
+  act(() => hook.result.current.dismiss());
+  expect(mockPlayer.clearLockScreenControls).toHaveBeenCalledTimes(1);
+  await status({ playing: false, currentTime: 20 });
+  expect(mockPlayer.setActiveForLockScreen).not.toHaveBeenCalled();
+  await act(async () => {
+    await hook.result.current.toggle();
+  });
+  expect(mockPlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
 });

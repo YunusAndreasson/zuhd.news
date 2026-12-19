@@ -11,7 +11,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 import { IS_ANDROID } from '../constants/platform';
 import { ANIMATION, KEEP_MOTION } from '../constants/theme';
-import { swipeBackCommits } from '../lib/deck-swipe';
+import { DECELERATION_RATE, swipeBackCommits } from '../lib/deck-swipe';
 
 /**
  * Going back, as one gesture and one set of numbers.
@@ -35,9 +35,6 @@ const FAIL_OFFSET_Y: [number, number] = [-10, 10];
 /** How far out the page must be heading to rest for a release to go back
  *  (`swipeBackCommits`): a deliberate drag, or a flick from a short one. */
 const COMMIT_DISTANCE = 80;
-/** How a page let go on its way back coasts until the page before it arrives:
- *  the deck's own rate (`lib/deck-swipe.ts`). */
-const COAST_DECELERATION = 0.997;
 
 export function useSwipeBackGesture({
   enabled,
@@ -77,7 +74,7 @@ export function useSwipeBackGesture({
       onUpdate: (e) => {
         'worklet';
         const next = start.value + e.translationX - startX.value;
-        drag.value = next < 0 ? 0 : next;
+        drag.value = Math.max(next, 0);
       },
       onDeactivate: (e) => {
         'worklet';
@@ -87,8 +84,8 @@ export function useSwipeBackGesture({
           // On its way out until the page before it arrives and the pager
           // puts it home: a page that stopped dead at the lift read as a stall.
           drag.value = withDecay({
-            velocity: e.velocityX < 0 ? 0 : e.velocityX,
-            deceleration: COAST_DECELERATION,
+            velocity: Math.max(e.velocityX, 0),
+            deceleration: DECELERATION_RATE,
             ...KEEP_MOTION,
           });
           scheduleOnRN(onBack);

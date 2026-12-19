@@ -18,7 +18,7 @@ import { useAppResume } from '../hooks/useAppResume';
 import { useLaunchSplash } from '../hooks/useLaunchSplash';
 import { ThemeProvider, useTheme } from '../hooks/useTheme';
 import { analytics } from '../lib/analytics';
-import { awayBucket, utcDay } from '../lib/analytics-buckets';
+import { awayBucket } from '../lib/analytics-buckets';
 import { registerBackgroundTask } from '../lib/background-fetch';
 import { feedCache } from '../lib/feed-source';
 import { startFirsts } from '../lib/firsts';
@@ -39,6 +39,7 @@ import {
 } from '../lib/query-client';
 import { dropRetiredFound, startReadingVisit } from '../lib/read-store';
 import { navigationIntegration, sentryEnabled } from '../lib/sentry';
+import { utcDay } from '../lib/time';
 import { observeWidget, refreshWidget, seedWidgetNews } from '../lib/widget-store';
 
 configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false });

@@ -2,6 +2,7 @@ import * as Network from 'expo-network';
 
 type Listener = (online: boolean, initial: boolean) => void;
 const listeners = new Set<Listener>();
+let revision = 0;
 let lastKnown: boolean | undefined;
 let stop: (() => void) | undefined;
 
@@ -14,9 +15,9 @@ const onlineState = (state: Network.NetworkState) => state.isInternetReachable ?
 
 /** A scheduled job also runs without a mounted connectivity subscription. */
 export async function readConnectivity(): Promise<boolean | undefined> {
-  const before = lastKnown;
+  const before = revision;
   const state = await Network.getNetworkStateAsync().catch(() => undefined);
-  if (lastKnown !== before) return lastKnown;
+  if (revision !== before) return lastKnown;
   return (state && onlineState(state)) ?? lastKnown;
 }
 
@@ -31,7 +32,10 @@ export function subscribeConnectivity(listener: Listener) {
     const publish = (state: Network.NetworkState, initial: boolean) => {
       if (!active || (initial && lastKnown !== undefined)) return;
       const online = onlineState(state);
-      if (online === undefined || online === lastKnown) return;
+      if (online === undefined) return;
+      // Even a repeated native reading supersedes an older in-flight probe.
+      revision++;
+      if (online === lastKnown) return;
       lastKnown = online;
       for (const notify of listeners) notify(online, initial);
     };

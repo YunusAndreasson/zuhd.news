@@ -112,7 +112,7 @@ export async function publisherDelivery(): Promise<PublisherDelivery> {
     if (!permission.granted) return noDelivery;
     if (IS_ANDROID) {
       const enabled = async (id: string) => {
-        const channel = await Notifications.getNotificationChannelAsync(id);
+        const channel = await Notifications.getNotificationChannelAsync(id).catch(() => null);
         return !!channel && channel.importance > Notifications.AndroidImportance.NONE;
       };
       const [briefing, breaking] = await Promise.all([enabled(CHANNEL_ID), enabled('breaking')]);

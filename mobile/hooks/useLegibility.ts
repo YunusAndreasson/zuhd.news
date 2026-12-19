@@ -33,12 +33,15 @@ function set(key: keyof Legibility, on: boolean): void {
   for (const listener of listeners) listener();
 }
 
+let generation = 0;
 async function readSetting({ key, read }: LegibilitySetting): Promise<void> {
-  let on = false;
+  const started = generation;
   try {
-    on = await AccessibilityInfo[read]();
-  } catch {}
-  if (!reported.has(key)) set(key, on);
+    const on = await AccessibilityInfo[read]();
+    if (started === generation && !reported.has(key)) set(key, on);
+  } catch {
+    // Keep the last known setting when native access temporarily fails.
+  }
 }
 
 const readAll = () => Promise.all(settings().map(readSetting)).then(() => {});
@@ -71,6 +74,7 @@ function subscribe(listener: () => void): () => void {
     if (listeners.size > 0) return;
     for (const subscription of subscriptions) subscription.remove();
     subscriptions = [];
+    generation++;
     reported.clear();
   };
 }

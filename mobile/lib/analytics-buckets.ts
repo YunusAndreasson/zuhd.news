@@ -29,12 +29,6 @@ export function heardPct(heardSeconds: number, totalSeconds: number): HeardPct {
   return 0;
 }
 
-/** The calendar day of a timestamp, `YYYY-MM-DD` in UTC: the install-date
- *  super property, the same day wherever the reader is. */
-export function utcDay(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
-}
-
 const READ_COUNTS: readonly number[] = [1, 3, 10];
 
 /** Whether the n-th story newly read in a visit is one worth an event. */

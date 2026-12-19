@@ -29,6 +29,7 @@ jest.mock('expo-file-system', () => {
       mockFiles.set(this.path, value);
     }
     delete() {
+      if (this.path === '/cache/briefing-locked.mp3') throw new Error('locked');
       mockFiles.delete(this.path);
     }
   }
@@ -149,14 +150,16 @@ describe('eraseLocalData', () => {
       finish = resolve;
     });
     jest.mocked(Storage.multiRemove).mockImplementationOnce(() => transaction);
-    jest.mocked(Storage.removeItem).mockClear();
+    jest.mocked(Storage.multiRemove).mockClear();
     const erase = eraseLocalData();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const overlappingDeletes = jest.mocked(Storage.removeItem).mock.calls.length;
+    const overlappingDeletes = jest
+      .mocked(Storage.multiRemove)
+      .mock.calls.filter(([keys]) => keys.includes('zuhd_review_count')).length;
     finish();
     await erase;
     expect(overlappingDeletes).toBe(0);
-    expect(Storage.removeItem).toHaveBeenCalledWith('zuhd_review_count');
+    expect(Storage.multiRemove).toHaveBeenCalledWith(expect.arrayContaining(['zuhd_review_count']));
   });
 
   it.each([
@@ -303,7 +306,7 @@ describe('eraseLocalData', () => {
 });
 
 it('rejects when a required asynchronous deletion fails', async () => {
-  jest.mocked(Storage.removeItem).mockRejectedValueOnce(new Error('disk unavailable'));
+  jest.mocked(Storage.multiRemove).mockRejectedValueOnce(new Error('disk unavailable'));
   await expect(eraseLocalData()).rejects.toThrow('disk unavailable');
 });
 
@@ -394,4 +397,13 @@ it('closes the erase boundary before the old first session can follow the rotate
     checkpoint(true, true, 400000);
     expect(mockAnalyticsCalls).toEqual([]);
   });
+});
+
+it('reports failed audio erasure after completing the other deletions', async () => {
+  mockFiles.set('/cache/briefing-locked.mp3', '');
+  mockFiles.set('/cache/briefing-other.mp3', '');
+  mockKv.set('zuhd_review_count', '3');
+  await expect(eraseLocalData()).rejects.toThrow('Could not erase all briefing audio');
+  expect(mockFiles.has('/cache/briefing-other.mp3')).toBe(false);
+  expect(mockKv.has('zuhd_review_count')).toBe(false);
 });

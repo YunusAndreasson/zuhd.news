@@ -128,8 +128,8 @@ export function pinchClip(clip: number, scaleChange: number): number {
   if (!(scaleChange > 0)) return clip;
   const s = Math.sin(clip * DEG2RAD) / scaleChange;
   const lo = Math.sin(MIN_CLIP * DEG2RAD);
-  const next = Math.asin(s >= 1 ? 1 : s <= lo ? lo : s) * RAD2DEG;
-  return next < MIN_CLIP ? MIN_CLIP : next > MAX_CLIP ? MAX_CLIP : next;
+  const next = Math.asin(Math.min(1, Math.max(s, lo))) * RAD2DEG;
+  return Math.max(MIN_CLIP, Math.min(next, MAX_CLIP));
 }
 
 /** How far past the story's own framing, as a factor on the disc's scale, a
@@ -458,8 +458,8 @@ function flyBuild(w0: number, w1: number, u1: number, rho: number): FlyCurve {
 export function flyPeak(c: FlyCurve): number {
   'worklet';
   const top = -c.r0 / c.rho;
-  const s = top < 0 ? 0 : top > c.S ? c.S : top;
-  return flySpanAt(c, s) / (c.w0 > c.w1 ? c.w0 : c.w1);
+  const s = Math.max(0, Math.min(top, c.S));
+  return flySpanAt(c, s) / Math.max(c.w0, c.w1);
 }
 
 /**
@@ -501,9 +501,9 @@ export function flyCurve(fromClip: number, toClip: number, travelDeg: number): F
  *  at the one landed on, and both ends come back exact. */
 export function flySpanClip(c: FlyCurve, t: number): number {
   'worklet';
-  const k = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  const k = Math.max(0, Math.min(t, 1));
   const clip = flySpanAt(c, k * c.S);
-  return clip >= MAX_CLIP ? MAX_CLIP : clip;
+  return Math.min(clip, MAX_CLIP);
 }
 
 /**
@@ -515,14 +515,14 @@ export function flySpanClip(c: FlyCurve, t: number): number {
  */
 export function flyPosition(c: FlyCurve, t: number): number {
   'worklet';
-  const k = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  const k = Math.max(0, Math.min(t, 1));
   if (c.u1 === 0) return k;
   const s = k * c.S;
   const u =
     (c.w0 * (Math.cosh(c.r0) * Math.tanh(c.r0 + c.rho * s) - Math.sinh(c.r0))) /
     (c.rho * c.rho) /
     c.u1;
-  return u <= 0 ? 0 : u >= 1 ? 1 : u;
+  return Math.max(0, Math.min(u, 1));
 }
 
 /** How long a flight along this crossing takes: its own length over a speed,
@@ -530,7 +530,7 @@ export function flyPosition(c: FlyCurve, t: number): number {
 export function flyMs(c: FlyCurve): number {
   'worklet';
   const ms = (1000 * c.S) / FLY_SPEED;
-  return Math.round(ms < FLIGHT_MIN_MS ? FLIGHT_MIN_MS : ms > FLIGHT_MAX_MS ? FLIGHT_MAX_MS : ms);
+  return Math.round(Math.max(FLIGHT_MIN_MS, Math.min(ms, FLIGHT_MAX_MS)));
 }
 
 /**
@@ -541,6 +541,39 @@ export function flyMs(c: FlyCurve): number {
  */
 export function crossingFlies(fromClip: number, toClip: number, travelDeg: number): boolean {
   return flyMs(flyCurve(fromClip, toClip, travelDeg)) > DECK_SETTLE_MS;
+}
+
+// At opposite ends of the earth, dividing by sin(π) makes the camera
+// and the source arc jump. Use an orthogonal tangent for that case only.
+// For exact opposites there is no unique route. Project a fixed axis onto
+// the tangent plane so the return trip follows the same path backwards.
+export const OPPOSITE_DOT = -0.99999999;
+export function oppositeArcPoint(
+  from: readonly [number, number, number],
+  to: readonly [number, number, number],
+  dot: number,
+  t: number,
+): readonly [number, number, number] {
+  'worklet';
+  if (t === 0) return from;
+  if (t === 1) return to;
+  const [x, y, z] = from;
+  let dx = to[0] - dot * x;
+  let dy = to[1] - dot * y;
+  let dz = to[2] - dot * z;
+  let length = Math.hypot(dx, dy, dz);
+  const angle = t * Math.atan2(length, dot);
+  if (length < 1e-12) {
+    const axisX = Math.abs(x) < 0.8;
+    const projection = axisX ? x : y;
+    dx = (axisX ? 1 : 0) - projection * x;
+    dy = (axisX ? 0 : 1) - projection * y;
+    dz = -projection * z;
+    length = Math.hypot(dx, dy, dz);
+  }
+  const a = Math.cos(angle);
+  const b = Math.sin(angle) / length;
+  return [a * x + b * dx, a * y + b * dy, a * z + b * dz];
 }
 
 /**
@@ -574,7 +607,11 @@ export function slerpLatLng(
   const y1 = c1 * Math.sin(l1);
   const z1 = Math.sin(p1);
   const dot = x0 * x1 + y0 * y1 + z0 * z1;
-  const omega = Math.acos(dot > 1 ? 1 : dot < -1 ? -1 : dot);
+  if (dot < OPPOSITE_DOT) {
+    const [x, y, z] = oppositeArcPoint([x0, y0, z0], [x1, y1, z1], dot, t);
+    return [Math.atan2(z, Math.hypot(x, y)) * RAD2DEG, Math.atan2(y, x) * RAD2DEG];
+  }
+  const omega = Math.acos(Math.min(1, dot));
   if (omega > 0.001) {
     const sinO = Math.sin(omega);
     const a = Math.sin((1 - t) * omega) / sinO;
@@ -582,7 +619,7 @@ export function slerpLatLng(
     const rx = a * x0 + b * x1;
     const ry = a * y0 + b * y1;
     const rz = a * z0 + b * z1;
-    return [Math.asin(rz > 1 ? 1 : rz < -1 ? -1 : rz) * RAD2DEG, Math.atan2(ry, rx) * RAD2DEG];
+    return [Math.asin(Math.min(1, Math.max(rz, -1))) * RAD2DEG, Math.atan2(ry, rx) * RAD2DEG];
   }
   let dLng = lng1 - lng0;
   if (dLng > 180) dLng -= 360;
@@ -597,7 +634,7 @@ export function arcDegrees(lat0: number, lng0: number, lat1: number, lng1: numbe
   const p1 = lat1 * DEG2RAD;
   const dLng = (lng1 - lng0) * DEG2RAD;
   const cos = Math.sin(p0) * Math.sin(p1) + Math.cos(p0) * Math.cos(p1) * Math.cos(dLng);
-  return Math.acos(cos > 1 ? 1 : cos < -1 ? -1 : cos) * RAD2DEG;
+  return Math.acos(Math.min(1, Math.max(cos, -1))) * RAD2DEG;
 }
 
 /**

@@ -372,3 +372,8 @@ describe('magnitude formatters', () => {
     expect(formatMagnitudePoints(0.4)).toBeNull();
   });
 });
+
+it('never publishes infinite changes from finite inputs', () => {
+  expect(windowChange(series([Number.MIN_VALUE, 1]), 1)).toBeNull();
+  expect(windowPointChange(series([-Number.MAX_VALUE, Number.MAX_VALUE]), 1)).toBeNull();
+});

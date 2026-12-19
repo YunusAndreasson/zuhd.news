@@ -43,20 +43,7 @@ export function windowChange(
   indicator: Pick<Indicator, 'values' | 'periods'>,
   points: number,
 ): WindowChange | null {
-  const { values, periods } = indicator;
-  const n = values.length;
-  if (n < 2) return null;
-  const span = Math.max(1, Math.min(points, n - 1));
-  const latest = values[n - 1];
-  const earlier = values[n - 1 - span];
-  if (typeof latest !== 'number' || typeof earlier !== 'number' || earlier === 0) return null;
-  if (!Number.isFinite(latest) || !Number.isFinite(earlier)) return null;
-  return {
-    pct: ((latest - earlier) / Math.abs(earlier)) * 100,
-    from: periods[n - 1 - span] ?? '',
-    to: periods[n - 1] ?? '',
-    points: span,
-  };
+  return measureWindow(indicator, points, 'relative');
 }
 
 /**
@@ -71,9 +58,14 @@ export function windowPointChange(
   indicator: Pick<Indicator, 'values' | 'periods'>,
   points: number,
 ): WindowChange | null {
-  // Not built on `windowChange`: its zero guard is a relative change's, and a
-  // difference is defined from zero — a rate cut to 0% and raised to 0.25%
-  // moved a quarter of a point, and a contract from 0% to 5% moved five.
+  return measureWindow(indicator, points, 'points');
+}
+
+function measureWindow(
+  indicator: Pick<Indicator, 'values' | 'periods'>,
+  points: number,
+  unit: 'relative' | 'points',
+): WindowChange | null {
   const { values, periods } = indicator;
   const n = values.length;
   if (n < 2) return null;
@@ -82,8 +74,13 @@ export function windowPointChange(
   const earlier = values[n - 1 - span];
   if (typeof latest !== 'number' || typeof earlier !== 'number') return null;
   if (!Number.isFinite(latest) || !Number.isFinite(earlier)) return null;
+  // Point changes can start at zero. Relative changes need a denominator.
+  if (unit === 'relative' && earlier === 0) return null;
+  const difference = latest - earlier;
+  const pct = unit === 'points' ? difference : (difference / Math.abs(earlier)) * 100;
+  if (!Number.isFinite(pct)) return null;
   return {
-    pct: latest - earlier,
+    pct,
     from: periods[n - 1 - span] ?? '',
     to: periods[n - 1] ?? '',
     points: span,

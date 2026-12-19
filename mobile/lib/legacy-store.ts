@@ -1,7 +1,7 @@
 import type { File } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import Storage from 'expo-sqlite/kv-store';
-import { deleteLegacyFile } from './store-plumbing';
+import { deleteLegacyFile, finishCleanup } from './store-plumbing';
 
 /**
  * Where builds before the SQLite kv store kept a value: a document file, the
@@ -54,12 +54,15 @@ export async function readMigrated(
 
 /** Migration cleanup is best effort; explicit erasure passes strict to report failures. */
 export async function deleteLegacy({ file, secureKey }: LegacyCopy, strict = false): Promise<void> {
-  if (file) deleteLegacyFile(file, strict);
-  if (secureKey) {
-    try {
-      await SecureStore.deleteItemAsync(secureKey);
-    } catch (error) {
-      if (strict) throw error;
-    }
-  }
+  await finishCleanup([
+    () => file && deleteLegacyFile(file, strict),
+    async () => {
+      if (!secureKey) return;
+      try {
+        await SecureStore.deleteItemAsync(secureKey);
+      } catch (error) {
+        if (strict) throw error;
+      }
+    },
+  ]);
 }

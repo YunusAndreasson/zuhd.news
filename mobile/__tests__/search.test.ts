@@ -121,3 +121,19 @@ describe('search', () => {
     expect(search('   ')).toEqual([]);
   });
 });
+
+it.each(['—', ' ', '。', '🚢'])('recognizes %s as a word boundary in highlights', (separator) => {
+  const index = buildSearchIndex([
+    doc('story', 'Trade', 1, [`Exports${separator}Oil${separator}prices`]),
+  ]);
+  expect(index.search('oil')[0]?.note?.match).toBe('Oil');
+});
+it('maps accent-insensitive hits back to the original text', () => {
+  const index = buildSearchIndex([doc('story', 'Trade', 1, ['Cafe\u0301 oil surged'])]);
+  expect(index.search('oil')[0]?.note).toEqual({
+    before: 'Cafe\u0301 ',
+    match: 'oil',
+    after: ' surged',
+  });
+  expect(index.search('cafe')[0]?.note?.match).toBe('Cafe\u0301');
+});

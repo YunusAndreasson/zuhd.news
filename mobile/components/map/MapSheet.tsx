@@ -330,7 +330,7 @@ export function MapSheet({
           offset.value = travel + pull.value * PULL_RESISTANCE;
         } else {
           pull.value = 0;
-          offset.value = next < 0 ? 0 : next;
+          offset.value = Math.max(next, 0);
         }
       },
       onDeactivate: (e) => {

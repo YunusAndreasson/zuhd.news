@@ -57,16 +57,10 @@ import { GAUGE_EXTRA, IndicatorStrip } from './IndicatorStrip';
  * about them was on screen.
  */
 
-/** Keep the full touch target while letting it meet the safe right edge. */
-const CONTROL_WIDTH = CONTROL_ROW - SPACING.sm;
-/**
- * `▶`'s box, narrower than the menu's: it gave the gauges 8pt back, and it
- * takes the difference back as touch slop into the dead gap on either side,
- * so it is still the menu's 40×48 target (2026-09-26, the user's report that
- * it took too much room). Its glyph is the small icon size: a filled triangle
- * at the menu's 20pt read larger than three thin lines beside it.
- */
-const PLAY_WIDTH = CONTROL_WIDTH - 2 * SPACING.xs;
+// Give the menu more room on the thumb side. Keep the briefing's 32pt
+// slot and its 4pt hit slop in each gap clear of the menu.
+const CONTROL_WIDTH = CONTROL_ROW + SPACING.sm;
+const PLAY_WIDTH = CONTROL_ROW - 2 * SPACING.sm;
 const PLAY_SLOP = { top: 0, bottom: 0, left: SPACING.xs, right: SPACING.xs };
 /** The square each control's glyph is centred in — one size for both, so
  *  their centres share a line whatever size each glyph is. */
@@ -344,7 +338,8 @@ const styles = StyleSheet.create({
   },
   control: {
     width: CONTROL_WIDTH,
-    height: CONTROL_ROW,
+    minHeight: CONTROL_ROW,
+    alignSelf: 'stretch',
     // Optical alignment with the gauges' text, which sits above their
     // selection bar, at the visible middle of its two lines (`TEXT_LIFT`).
     // Padding under a centred glyph lifts it by half as much.

@@ -16,13 +16,22 @@ const resets = createListeners();
 
 export const subscribeToBriefingReset = resets.subscribe;
 
-export function readSavedPlace(): Promise<[string | null, string | null, string | null, number]> {
-  return orderStorageWork(async () => [
-    await readMigrated(POSITION_KEY, { secureKey: POSITION_KEY }),
-    await readMigrated(DATE_KEY, { secureKey: DATE_KEY }),
-    await Storage.getItem(HEARD_KEY),
-    Number(await Storage.getItem(SAVED_AT_KEY)),
-  ]);
+/** Older installs keyed a place by date alone. Both the header and the
+ * player must agree on whether a position belongs to this recording. */
+export function readSavedPlace(date: string, recording: string, duration?: number) {
+  return orderStorageWork(async () => {
+    const raw = await readMigrated(POSITION_KEY, { secureKey: POSITION_KEY });
+    const saved = await readMigrated(DATE_KEY, { secureKey: DATE_KEY });
+    const heardRecording = await Storage.getItem(HEARD_KEY);
+    const savedAt = Number(await Storage.getItem(SAVED_AT_KEY));
+    const seconds = Number(raw);
+    const valid =
+      (saved === recording || saved === date) &&
+      Number.isSafeInteger(seconds) &&
+      seconds > 0 &&
+      (!duration || duration <= 0 || seconds < duration);
+    return { position: valid ? seconds : 0, heardRecording, savedAt };
+  });
 }
 
 export function saveSavedPlace(

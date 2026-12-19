@@ -126,7 +126,7 @@ class SegIndex {
           const dy = b[1] - a[1];
           const l2 = dx * dx + dy * dy;
           let t = l2 === 0 ? 0 : ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2;
-          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          t = Math.max(0, Math.min(t, 1));
           const ex = p[0] - a[0] - t * dx;
           const ey = p[1] - a[1] - t * dy;
           const d2 = ex * ex + ey * ey;

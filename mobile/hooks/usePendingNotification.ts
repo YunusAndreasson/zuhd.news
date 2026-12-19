@@ -76,8 +76,11 @@ export function usePendingNotification(
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') cancelBriefing();
     });
-    let delay = 5000;
+    const retryDelay = 5000;
+    let retried = false;
     const resolve = async () => {
+      if (!current || handled.current === response) return;
+      if (Date.now() >= until) return expire();
       try {
         const feed = await verify();
         if (!current || handled.current === response) return;
@@ -104,9 +107,10 @@ export function usePendingNotification(
       } catch {
         // Network failure leaves the addressed response pending.
       }
-      if (current && handled.current !== response) {
-        timer = setTimeout(resolve, delay);
-        delay = Math.min(60000, delay * 2);
+      // Only the first retry fits inside the 15-second interaction window.
+      if (current && !retried && handled.current !== response && Date.now() + retryDelay < until) {
+        retried = true;
+        timer = setTimeout(resolve, retryDelay);
       }
     };
     void resolve();

@@ -92,6 +92,8 @@ import {
   flyPosition,
   flySpanClip,
   invertOrthographic,
+  OPPOSITE_DOT,
+  oppositeArcPoint,
   reachFor,
   slerpLatLng,
   viewAngleFor,
@@ -2553,26 +2555,27 @@ function traceGreatCircle(
   clipCos: number,
 ): void {
   const d = from[0] * to[0] + from[1] * to[1] + from[2] * to[2];
-  const omega = Math.acos(d > 1 ? 1 : d < -1 ? -1 : d);
+  const omega = Math.acos(Math.min(1, Math.max(d, -1)));
   const sinO = Math.sin(omega);
   let started = false;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    let a = 1 - t;
-    let b = t;
-    if (sinO > 1e-9) {
-      a = Math.sin(a * omega) / sinO;
-      b = Math.sin(b * omega) / sinO;
-    }
-    if (
-      !screenPoint(
+    let visible: boolean;
+    if (d < OPPOSITE_DOT) {
+      const [x, y, z] = oppositeArcPoint(from, to, d, t);
+      visible = screenPoint(view, x, y, z, clipCos);
+    } else {
+      const a = sinO > 1e-9 ? Math.sin((1 - t) * omega) / sinO : 1 - t;
+      const b = sinO > 1e-9 ? Math.sin(t * omega) / sinO : t;
+      visible = screenPoint(
         view,
         a * from[0] + b * to[0],
         a * from[1] + b * to[1],
         a * from[2] + b * to[2],
         clipCos,
-      )
-    ) {
+      );
+    }
+    if (!visible) {
       started = false;
       continue;
     }

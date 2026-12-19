@@ -42,19 +42,20 @@ export function plainText(markdown: string): string {
   return markdown.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*{1,3}([^*]+)\*{1,3}/g, '$1');
 }
 
-function isWordChar(code: number): boolean {
-  return (
-    (code >= 97 && code <= 122) || // a–z
-    (code >= 48 && code <= 57) || // 0–9
-    code > 127
-  );
+const WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
+function continuesWord(text: string, index: number): boolean {
+  const code = text.codePointAt(index);
+  return code !== undefined && WORD_CHAR.test(String.fromCodePoint(code));
 }
 
 /** Where `term` starts a word in `folded`, or -1. */
 function wordStart(folded: string, term: string): number {
   let at = folded.indexOf(term);
   while (at !== -1) {
-    if (at === 0 || !isWordChar(folded.charCodeAt(at - 1))) return at;
+    if (at === 0) return at;
+    const previous = folded.charCodeAt(at - 1);
+    const width = previous >= 0xdc00 && previous <= 0xdfff ? 2 : 1;
+    if (!continuesWord(folded, at - width)) return at;
     at = folded.indexOf(term, at + 1);
   }
   return -1;
@@ -98,7 +99,24 @@ interface Indexed<T> {
 const EXCERPT_REACH = 48;
 
 /** The sentence around a match, cut at word breaks, the match set apart. */
-function excerpt(sentence: string, at: number, length: number): SearchNote {
+function excerpt(sentence: string, folded: string, at: number, length: number): SearchNote {
+  // Folded offsets are UTF-16 indices. Map them back only for a matching
+  // sentence whose accents or decomposed characters changed its length.
+  if (sentence.length !== folded.length) {
+    let source = 0;
+    let offset = 0;
+    let start = 0;
+    const limit = at + length;
+    for (const char of sentence) {
+      const width = fold(char).length;
+      if (offset >= limit && width) break;
+      if (offset <= at) start = source;
+      source += char.length;
+      offset += width;
+    }
+    at = start;
+    length = source - start;
+  }
   let from = Math.max(0, at - EXCERPT_REACH);
   let to = Math.min(sentence.length, at + length + EXCERPT_REACH);
   if (from > 0) {
@@ -111,7 +129,7 @@ function excerpt(sentence: string, at: number, length: number): SearchNote {
   }
   // The match runs to the end of its word: `oil` in `oilfield` is the word.
   let end = at + length;
-  while (end < sentence.length && isWordChar(fold(sentence[end] ?? '').charCodeAt(0))) end++;
+  while (continuesWord(sentence, end)) end += (sentence.codePointAt(end) ?? 0) > 0xffff ? 2 : 1;
   return {
     before: `${from > 0 ? '…' : ''}${sentence.slice(from, at)}`,
     match: sentence.slice(at, end),
@@ -153,10 +171,7 @@ export function buildSearchIndex<T>(docs: readonly SearchDoc<T>[]): SearchIndex<
           const at = wordStart(entry.body[i] ?? '', term);
           if (at === -1) continue;
           inBody = true;
-          // Folding keeps every character's place in English text; where it
-          // does not (a ligature, a decomposed letter), the excerpt is cut by
-          // the folded string's offsets and may sit a character out.
-          note ??= excerpt(entry.doc.body[i] ?? '', at, term.length);
+          note ??= excerpt(entry.doc.body[i] ?? '', entry.body[i] ?? '', at, term.length);
           break;
         }
         if (inBody) continue;

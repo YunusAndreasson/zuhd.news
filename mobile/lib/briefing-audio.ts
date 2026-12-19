@@ -50,16 +50,20 @@ export function briefingPartialFile(sequence: number): File {
 export function deleteBriefingAudio({
   keep,
   partials = false,
+  strict = false,
 }: {
   keep?: File;
   partials?: boolean;
+  strict?: boolean;
 } = {}): void {
   let entries: ReturnType<typeof Paths.cache.list>;
   try {
     entries = Paths.cache.list();
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return;
   }
+  let failed = false;
   for (const entry of entries) {
     if (!(entry instanceof File) || !entry.name.startsWith(PREFIX)) continue;
     const audio = entry.name.endsWith('.mp3');
@@ -67,6 +71,9 @@ export function deleteBriefingAudio({
     if (keep && entry.uri === keep.uri) continue;
     try {
       entry.delete();
-    } catch {}
+    } catch {
+      failed = true;
+    }
   }
+  if (strict && failed) throw new Error('Could not erase all briefing audio');
 }

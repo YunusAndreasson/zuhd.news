@@ -196,13 +196,6 @@ async function recordingMetadata(recording: string | null) {
   };
 }
 
-/** Whether a stored place is in this recording. One saved before recordings
- *  were told apart carries the date alone, and still counts for its date. */
-function isSameRecording(stored: string | null, date: string, recording: string): boolean {
-  if (stored === null) return false;
-  return stored === recording || (!stored.includes('#') && stored === date);
-}
-
 export function useBriefingPlayer(
   date: string | undefined,
   feedDuration?: number,
@@ -290,17 +283,12 @@ export function useBriefingPlayer(
       setResumable(false);
       return;
     }
-    readSavedPlace()
-      .then(([savedPos, savedDateStr, heardRecording]) => {
+    readSavedPlace(effectiveDate, recording, feedDuration)
+      .then(({ position, heardRecording }) => {
         if (cancelled || generation !== progressGeneration.current) return;
         if (heardRecording === recording) setAudibleRecording(recording);
-        const pos = savedPos ? Number.parseInt(savedPos, 10) : 0;
-        const valid =
-          isSameRecording(savedDateStr, effectiveDate, recording) &&
-          Number.isFinite(pos) &&
-          pos > 0;
-        setResumable(valid);
-        setResumeAt(valid ? pos : 0);
+        setResumable(position > 0);
+        setResumeAt(position);
       })
       .catch(() => {
         if (!cancelled) setResumable(false);
@@ -308,7 +296,7 @@ export function useBriefingPlayer(
     return () => {
       cancelled = true;
     };
-  }, [effectiveDate, recording]);
+  }, [effectiveDate, recording, feedDuration]);
 
   // On app resume, save the last-known position and re-sync UI to the
   // player's actual state. We don't pre-emptively tear down stale players —
@@ -368,6 +356,16 @@ export function useBriefingPlayer(
   // Keep it that way: "audio downloads only when you press listen" is a claim
   // the privacy page now makes in those words.
 
+  const clearLockScreen = useCallback((player: AudioPlayer | null) => {
+    lockScreenActivationToken.current += 1;
+    lockScreenActivationPending.current = false;
+    lockScreenActive.current = false;
+    lockScreenDurationKnown.current = false;
+    try {
+      player?.clearLockScreenControls();
+    } catch {}
+  }, []);
+
   const teardownPlayer = useCallback(() => {
     pausedAt.current = null;
     setBuffering(false);
@@ -387,9 +385,9 @@ export function useBriefingPlayer(
     stoppedRef.current = false;
     const player = playerRef.current;
     playerRef.current = null;
+    clearLockScreen(player);
     if (player) {
       try {
-        player.clearLockScreenControls();
         player.pause();
         player.replace(null);
       } catch {}
@@ -397,11 +395,7 @@ export function useBriefingPlayer(
     setNativeDuration(0);
     setHasPlayer(false);
     sourceLoadToken.current += 1;
-    lockScreenActivationToken.current += 1;
-    lockScreenActivationPending.current = false;
-    lockScreenActive.current = false;
-    lockScreenDurationKnown.current = false;
-  }, []);
+  }, [clearLockScreen]);
 
   useEffect(
     () =>
@@ -580,16 +574,9 @@ export function useBriefingPlayer(
         // The card was created by the timeout fallback. Recreate it now that
         // AVPlayer has a duration; a metadata-only update does not reliably
         // make iOS add a timeline to an already-zero-length Now Playing card.
-        try {
-          player.clearLockScreenControls();
-        } catch {}
-        lockScreenActivationToken.current += 1;
-        lockScreenActivationPending.current = false;
-        lockScreenActive.current = false;
-        void activateLockScreen(player);
-      } else {
-        void activateLockScreen(player);
+        clearLockScreen(player);
       }
+      void activateLockScreen(player);
     }
     if (waiting && playingIntentRef.current && !status.didJustFinish) return;
     if (
@@ -746,6 +733,7 @@ export function useBriefingPlayer(
           }
           player.play();
           armGiveUp();
+          void activateLockScreen(player, true);
           return;
         }
 
@@ -799,17 +787,19 @@ export function useBriefingPlayer(
         // app remains free of audio I/O.
         let resumed = false;
         try {
-          const [savedPos, savedDateStr, , savedAt] = await readSavedPlace();
+          const { position, savedAt } = await readSavedPlace(
+            effectiveDate,
+            recording,
+            resolveAudioDuration(player.duration, feedDuration),
+          );
           if (toggleToken !== toggleTokenRef.current || loadToken !== sourceLoadToken.current)
             return;
-          if (isSameRecording(savedDateStr, effectiveDate, recording) && savedPos) {
-            const pos = resumePosition(Number.parseInt(savedPos, 10), savedAt);
-            if (pos > 0) {
-              resumed = true;
-              player.seekTo(pos).catch(() => {});
-              setElapsed(pos);
-              setResumable(true);
-            }
+          const pos = resumePosition(position, savedAt);
+          if (pos > 0) {
+            resumed = true;
+            player.seekTo(pos).catch(() => {});
+            setElapsed(pos);
+            setResumable(true);
           }
         } catch {}
 
@@ -857,6 +847,7 @@ export function useBriefingPlayer(
     },
     [
       effectiveDate,
+      feedDuration,
       localOnly,
       recording,
       recorded,
@@ -916,6 +907,7 @@ export function useBriefingPlayer(
     if (playerRef.current) {
       if (playerRef.current.isLoaded) {
         savePosition();
+        clearLockScreen(playerRef.current);
         try {
           playerRef.current.pause();
         } catch {}
@@ -926,7 +918,7 @@ export function useBriefingPlayer(
     setPreparing(false);
     setPlaying(false);
     if (elapsed > 0) setResumable(true);
-  }, [elapsed, feedDuration, savePosition, teardownPlayer]);
+  }, [clearLockScreen, elapsed, feedDuration, savePosition, teardownPlayer]);
 
   // Native duration is authoritative once loaded. Feed duration keeps the
   // in-app timeline visible during startup instead of coupling it to AVPlayer's

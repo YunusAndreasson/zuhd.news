@@ -16,7 +16,7 @@ import { resetOnboarding } from './onboarding-store';
 import { erasePublisherSession } from './publisher-session';
 import { persister, queryClient } from './query-client';
 import { clearRead } from './read-store';
-import { orderStorageWork } from './store-plumbing';
+import { finishCleanup, orderStorageWork } from './store-plumbing';
 import { resetReviewState } from './store-review';
 import { eraseWidget } from './widget-store';
 
@@ -84,23 +84,19 @@ export async function eraseLocalData(): Promise<void> {
   resetReviewState();
   resetDataUsage();
   queryClient.clear();
-  // The briefing's downloaded audio, which the privacy page counts among
-  // what nothing downloaded outlives.
-  deleteBriefingAudio({ partials: true });
-
-  await Promise.all([
-    widgetErased,
-    clearBriefingProgress(),
-    persister.removeClient(),
-    feedCache.clear(),
-    orderStorageWork(async () => {
-      const removed = await Promise.allSettled([
-        ...KEYS.map((key) => Storage.removeItem(key)),
-        ...LEGACY_COPIES.map((copy) => deleteLegacy(copy, true)),
-      ]);
-      const failed = removed.find((entry) => entry.status === 'rejected');
-      if (failed) throw failed.reason;
-    }),
+  await finishCleanup([
+    () => widgetErased,
+    clearBriefingProgress,
+    () => persister.removeClient(),
+    () => feedCache.clear(),
+    () => deleteBriefingAudio({ partials: true, strict: true }),
+    () =>
+      orderStorageWork(() =>
+        finishCleanup([
+          () => Storage.multiRemove(KEYS),
+          ...LEGACY_COPIES.map((copy) => () => deleteLegacy(copy, true)),
+        ]),
+      ),
   ]);
   if (cleared.some((success) => !success)) throw new Error('Could not erase all local data');
   // Analytics starts again under a new anonymous id and a new `install_id`,

@@ -57,7 +57,7 @@ function formatStatus(alert: GdacsAlert, now: number = Date.now()): string {
   }
   const modified = Date.parse(alert.modifiedDate);
   const from = Date.parse(alert.fromDate);
-  if (Number.isFinite(modified) && Number.isFinite(from) && modified - from > HOUR_MS) {
+  if (modified <= now && modified - from > HOUR_MS) {
     return `updated ${relativeTime(alert.modifiedDate, now)}`;
   }
   return '';

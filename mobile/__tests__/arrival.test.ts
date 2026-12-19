@@ -10,7 +10,7 @@ jest.mock('../lib/api-snapshots', () => ({ fetchAllSnapshots: jest.fn() }));
 
 import type { Article, FeedResponse } from '@shared/types';
 import { notifyManager, QueryClient, QueryObserver } from '@tanstack/react-query';
-import { applyArrival, FEED_QUERY_KEY, retryFailedSnapshots } from '../lib/arrival';
+import { applyArrival, cancelArrivals, FEED_QUERY_KEY, retryFailedSnapshots } from '../lib/arrival';
 import { fetchAllSnapshots } from '../lib/api-snapshots';
 import { noteFeed } from '../lib/fresh-store';
 
@@ -241,4 +241,37 @@ it('rejects a feed behind the advertised build before it can change the widget o
     'advertised build',
   );
   expect(saveFeed).not.toHaveBeenCalled();
+});
+
+it('an older observer fetch cannot overwrite a layer delivered with a new feed', async () => {
+  const client = new QueryClient();
+  const key = ['heatmap'];
+  const old = Promise.withResolvers<string>();
+  const request = client.query({ queryKey: key, queryFn: () => old.promise }).catch(() => {});
+  applyArrival(
+    client,
+    {
+      feed: feed('2026-12-19T12:00:00Z', []),
+      snapshots: [{ queryKey: key, data: 'fresh' }],
+    },
+    { lastSeenAt: null },
+  );
+  old.resolve('old');
+  await request;
+  expect(client.getQueryData(key)).toBe('fresh');
+  expect(client.getQueryState(key)?.fetchStatus).toBe('idle');
+  client.clear();
+});
+
+it('aborts in-flight retries when the local data is cleared', async () => {
+  const client = new QueryClient();
+  const layers = Promise.withResolvers<Awaited<ReturnType<typeof fetchAllSnapshots>>>();
+  jest.mocked(fetchAllSnapshots).mockImplementationOnce(() => layers.promise);
+  const retry = retryFailedSnapshots(client);
+  const signal = jest.mocked(fetchAllSnapshots).mock.lastCall?.[2];
+  cancelArrivals();
+  expect(signal?.aborted).toBe(true);
+  layers.resolve([{ queryKey: ['heatmap'], data: 'late' }]);
+  await retry;
+  expect(client.getQueryData(['heatmap'])).toBeUndefined();
 });

@@ -434,3 +434,12 @@ it('reports a device that yields no push token as failed, so the reader can retr
   expect(publisherSnapshot().status).toBe('failed');
   expect(mockFetch).not.toHaveBeenCalled();
 });
+
+it('keeps the working channel available if the other channel read fails', async () => {
+  android(35);
+  mockGetPermissions.mockResolvedValue({ granted: true });
+  mockChannel
+    .mockRejectedValueOnce(new Error('unavailable'))
+    .mockResolvedValueOnce({ importance: 4 });
+  await expect(publisherDelivery()).resolves.toEqual({ briefing: false, breaking: true });
+});

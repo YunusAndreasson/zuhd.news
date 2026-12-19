@@ -614,3 +614,18 @@ it('brings the destination label and beacon in together near the story', () => {
   expect(arrivalOpacity(2, 20)).toBe(1);
   expect(arrivalOpacity(0, 20)).toBe(1);
 });
+
+it.each([
+  [0, 0, 0, 180],
+  [38, 24, -38, -156],
+  [90, 0, -90, 0],
+  [-15, 130, 15.000001, -50],
+])('takes a continuous reversible route from (%s, %s) to the opposite side', (a, b, c, d) => {
+  const total = geoDistance([b, a], [d, c]);
+  for (const t of [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]) {
+    const [lat, lng] = slerpLatLng(a, b, c, d, t);
+    const [backLat, backLng] = slerpLatLng(c, d, a, b, 1 - t);
+    expect(geoDistance([b, a], [lng, lat])).toBeCloseTo(t * total, 6);
+    expect(geoDistance([lng, lat], [backLng, backLat])).toBeCloseTo(0, 6);
+  }
+});

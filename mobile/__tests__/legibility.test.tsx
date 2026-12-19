@@ -85,3 +85,25 @@ it('keeps the same state when a setting reports what it already was', () => {
     boldText: true,
   });
 });
+
+it('ignores a late settings read from a previous subscription', async () => {
+  const { useLegibility, legibilityReady } = storeOn('android');
+  await legibilityReady();
+  const first = Promise.withResolvers<boolean>();
+  info.isHighTextContrastEnabled.mockReturnValueOnce(first.promise).mockResolvedValueOnce(true);
+  renderHook(useLegibility).unmount();
+  const { result } = renderHook(useLegibility);
+  await act(async () => {});
+  expect(result.current.moreContrast).toBe(true);
+  await act(async () => first.resolve(false));
+  expect(result.current.moreContrast).toBe(true);
+});
+
+it('retains the last good setting when a refresh fails', async () => {
+  info.isHighTextContrastEnabled.mockResolvedValueOnce(true).mockRejectedValueOnce(new Error());
+  const { useLegibility, legibilityReady } = storeOn('android');
+  await legibilityReady();
+  const { result } = renderHook(useLegibility);
+  await act(async () => {});
+  expect(result.current.moreContrast).toBe(true);
+});

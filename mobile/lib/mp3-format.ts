@@ -8,7 +8,7 @@ export function mp3AudioOffset(bytes: Uint8Array): number {
   if (bytes.length < 10 || bytes[0] !== 73 || bytes[1] !== 68 || bytes[2] !== 51) return 0;
   const size = bytes.subarray(6, 10);
   if (size.some((part) => part > 127)) return -1;
-  const footer = bytes[3] === 4 && (bytes[5]! & 16) !== 0 ? 10 : 0;
+  const footer = bytes[3] === 4 && ((bytes[5] ?? 0) & 16) !== 0 ? 10 : 0;
   return 10 + footer + size.reduce((total, part) => total * 128 + part, 0);
 }
 

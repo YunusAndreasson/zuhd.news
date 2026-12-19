@@ -211,3 +211,16 @@ it('restores only readable stories under their exact key and expires each indepe
   await immediatePersister.removeClient();
   expect(mockDisk.has(fullCacheKey)).toBe(false);
 });
+
+it('drops a corrupt feed or mismatched key without losing valid cached layers', async () => {
+  const client = new QueryClient();
+  client.setQueryData(['feed'], { generated: newBuild, categories: { science: null } });
+  client.setQueryData(['heatmap'], tagged);
+  client.setQueryData(['other'], 'wrong key');
+  const state = dehydrate(client);
+  const other = state.queries.find((q) => q.queryKey[0] === 'other');
+  if (other) other.queryHash = '["somewhere-else"]';
+  await immediatePersister.persistClient({ ...saved(), clientState: state });
+  const restored = await immediatePersister.restoreClient();
+  expect(restored?.clientState.queries.map((q) => q.queryKey)).toEqual([['heatmap']]);
+});

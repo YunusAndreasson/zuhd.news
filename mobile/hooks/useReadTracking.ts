@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { AppState } from 'react-native';
 import { getSnapshot, markRead } from '../lib/read-store';
 
@@ -24,38 +24,46 @@ export const READ_DWELL_MS = 2_000;
  * React batches into no change of `slug` must still read the story.
  */
 export function useReadTracking(slug: string | null, visible: boolean): () => void {
-  const startRef = useRef<(() => void) | null>(null);
+  const focused = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cancel = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  }, []);
+  const start = useCallback(() => {
+    cancel();
+    if (!slug || !visible || !focused.current || AppState.currentState !== 'active') return;
+    if (getSnapshot().has(slug)) return;
+    timer.current = setTimeout(() => {
+      if (focused.current && AppState.currentState === 'active') markRead(slug);
+    }, READ_DWELL_MS);
+  }, [cancel, slug, visible]);
+
+  // Keep tracking window focus even while a sheet covers the card. A new
+  // story or a restart during Android's notification shade is still hidden.
+  const resume = useEffectEvent(start);
   useEffect(() => {
-    if (!slug || !visible || getSnapshot().has(slug)) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const cancel = () => {
-      clearTimeout(timer);
-      timer = undefined;
-    };
-    const start = () => {
-      cancel();
-      if (AppState.currentState === 'active' && !getSnapshot().has(slug)) {
-        timer = setTimeout(() => {
-          if (AppState.currentState === 'active') markRead(slug);
-        }, READ_DWELL_MS);
-      }
-    };
     const change = AppState.addEventListener('change', (state) => {
-      if (state === 'active') start();
+      if (state === 'active') resume();
       else cancel();
     });
-    // Android can lose focus to the notification shade while still active.
-    const blur = AppState.addEventListener('blur', cancel);
-    const focus = AppState.addEventListener('focus', start);
-    startRef.current = start;
-    start();
-    return () => {
-      startRef.current = null;
+    const blur = AppState.addEventListener('blur', () => {
+      focused.current = false;
       cancel();
+    });
+    const focus = AppState.addEventListener('focus', () => {
+      focused.current = true;
+      resume();
+    });
+    return () => {
       change.remove();
       blur.remove();
       focus.remove();
     };
-  }, [slug, visible]);
-  return useCallback(() => startRef.current?.(), []);
+  }, [cancel]);
+  useEffect(() => {
+    start();
+    return cancel;
+  }, [start, cancel]);
+  return start;
 }

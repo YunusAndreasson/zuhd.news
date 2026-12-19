@@ -86,6 +86,7 @@ export async function fetchFeed(opts: FetchJsonOptions = {}): Promise<FeedRespon
   const feed = await downloadFeed(opts);
   if (opts.signal?.aborted) throw new Error('Feed fetch cancelled');
   await saveFeed(feed);
+  if (opts.signal?.aborted) throw new Error('Feed fetch cancelled');
   await syncWidget(feed);
   return feed;
 }

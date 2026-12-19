@@ -142,6 +142,16 @@ export function fetchArrival(
   return download.work;
 }
 
+// A query started before the refresh could otherwise resolve later and
+// overwrite this layer. Cancel only layers the refresh actually replaces.
+function publishSnapshot(client: QueryClient, { queryKey, data }: FetchedSnapshot) {
+  const state = client.getQueryState(queryKey);
+  if (state && state.fetchStatus !== 'idle') {
+    void client.cancelQueries({ queryKey, exact: true });
+  }
+  client.setQueryData(queryKey, data);
+}
+
 /**
  * Put an arrival on screen in one flush. Returns the stories it added against
  * the feed that was there before it.
@@ -182,7 +192,7 @@ export function applyArrival(
     if (!background) notifyManager.schedule(notify);
     queryClient.setQueryData(FEED_QUERY_KEY, arrival.feed);
     for (const snapshot of arrival.snapshots) {
-      queryClient.setQueryData(snapshot.queryKey, snapshot.data);
+      publishSnapshot(queryClient, snapshot);
     }
     // iOS may suspend the task before a scheduled notification runs.
     if (background) notify();
@@ -194,18 +204,24 @@ export function applyArrival(
 export async function retryFailedSnapshots(queryClient: QueryClient): Promise<void> {
   const startedIn = generation;
   const before = new Map<string, unknown>();
-  const snapshots = await fetchAllSnapshots((key) => {
-    const data = queryClient.getQueryData(key);
-    before.set(hashKey(key), data);
-    return data;
-  }, true);
+  const controller = new AbortController();
+  pendingArrivals.add(controller);
+  const snapshots = await fetchAllSnapshots(
+    (key) => {
+      const data = queryClient.getQueryData(key);
+      before.set(hashKey(key), data);
+      return data;
+    },
+    true,
+    controller.signal,
+  ).finally(() => pendingArrivals.delete(controller));
   if (startedIn !== generation) return;
   notifyManager.batch(() => {
     for (const snapshot of snapshots) {
       // Another load may have recovered this layer while the retry waited.
       if (queryClient.getQueryData(snapshot.queryKey) !== before.get(hashKey(snapshot.queryKey)))
         continue;
-      queryClient.setQueryData(snapshot.queryKey, snapshot.data);
+      publishSnapshot(queryClient, snapshot);
     }
   });
 }

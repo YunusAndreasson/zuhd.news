@@ -95,6 +95,7 @@ export function useArticles(
   /** The load a return joined, so a reconnect sharing it leaves the report to
    *  the return. */
   const resumeLoadRef = useRef<Promise<unknown> | null>(null);
+  const reconnectLoadRef = useRef<Promise<unknown> | null>(null);
 
   // The launch opens on the newest feed the device has — the one on disk,
   // which every successful fetch writes, the background task's included —
@@ -248,11 +249,14 @@ export function useArticles(
   // resume path counts against the last background, so every reconnect after
   // one showed the same "N new" again.
   const reconnect = useEffectEvent(() => {
+    // Network flaps share the download and its single new-story report.
+    if (refreshingRef.current && reconnectLoadRef.current === refreshingRef.current) return;
     const load = loadLatest((added) => {
       if (resumeLoadRef.current === load) return;
       bumpTick();
       if (added.length) onReturnRef?.current?.({ awayMs: 0, coldStart: false, added });
     });
+    reconnectLoadRef.current = load;
     load.catch(() => {
       // Offline again: the cached feed stands.
     });

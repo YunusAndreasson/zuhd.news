@@ -241,3 +241,31 @@ it.each(['interaction', 'deadline'])('never autoplays after a newer %s', async (
     jest.useRealTimers();
   }
 });
+
+it.each([true, false])(
+  'stops verifying a pending notification after cancellation or expiry (cancel=%s)',
+  async (cancel) => {
+    jest.useFakeTimers();
+    try {
+      mockLastResponse = response({ kind: 'briefing', date: '2026-11-21' });
+      const tap = {
+        ...briefingTap(true),
+        verify: jest.fn(async () => {
+          throw new Error('offline');
+        }),
+      };
+      const h = renderHook(() => usePendingNotification(false, emptyGrouped, jest.fn(), tap));
+      await act(async () => {});
+      if (cancel) act(() => h.result.current());
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(20000);
+      });
+      expect(tap.verify).toHaveBeenCalledTimes(cancel ? 1 : 2);
+      expect(tap.unavailable).toHaveBeenCalledTimes(cancel ? 0 : 1);
+      expect(mockClearResponse).toHaveBeenCalledTimes(1);
+      h.unmount();
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);

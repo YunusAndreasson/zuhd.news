@@ -1,15 +1,17 @@
 import type { Indicator } from '@shared/types';
-import { DAY_MS } from './time';
+import { DAY_MS, validCalendarDay } from './time';
 
 /** A timestamp field may be a date-only observation or a full ISO timestamp. */
 export function isIsoDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value)) return false;
-  const parsed = Date.parse(value);
-  if (!Number.isFinite(parsed)) return false;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return new Date(parsed).toISOString().slice(0, 10) === value;
-  }
-  return true;
+  // Check the written day before applying a time zone offset.
+  return (
+    validCalendarDay(
+      Number(value.slice(0, 4)),
+      Number(value.slice(5, 7)),
+      Number(value.slice(8, 10)),
+    ) && Number.isFinite(Date.parse(value))
+  );
 }
 
 /**
@@ -36,7 +38,17 @@ export function isCurrentObservation(
 /** Oldest input wins for a derived reading: it is only as current as its
  * stalest constituent (for example gold against silver). */
 export function oldestObservation(...values: (string | undefined)[]): string | undefined {
-  return values.filter(isIsoDate).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  let oldest: string | undefined;
+  let earliest = Infinity;
+  for (const value of values) {
+    if (!isIsoDate(value)) continue;
+    const time = Date.parse(value);
+    if (time < earliest) {
+      earliest = time;
+      oldest = value;
+    }
+  }
+  return oldest;
 }
 
 export function indicatorObservation(

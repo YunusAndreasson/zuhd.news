@@ -61,15 +61,6 @@ function mockFeed(generated: string, slugs: string[]): FeedResponse {
     briefing: null,
   };
 }
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (error: Error) => void;
-  const promise = new Promise<T>((done, fail) => {
-    resolve = done;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
 function mount(onReturn = jest.fn(), firstLaunch = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
@@ -160,7 +151,7 @@ it('keeps an opened article intact across a colliding arrival and accepts a comp
 });
 
 it('a pull joins the launch check and receives its added stories', async () => {
-  const probe = deferred<string>();
+  const probe = Promise.withResolvers<string>();
   jest.mocked(probeGenerated).mockReturnValue(probe.promise);
   const hook = mount();
   await act(async () => {});
@@ -180,7 +171,7 @@ it('a pull joins the launch check and receives its added stories', async () => {
 });
 
 it('a pull joining a failed automatic check receives the failure', async () => {
-  const probe = deferred<string>();
+  const probe = Promise.withResolvers<string>();
   jest.mocked(probeGenerated).mockReturnValue(probe.promise);
   const hook = mount();
   await act(async () => {});
@@ -260,7 +251,7 @@ it('recovers on the first online event after launching offline', async () => {
 });
 
 it('recovers if the first online event beats a slow initial network-state read', async () => {
-  const initial = deferred<Network.NetworkState>();
+  const initial = Promise.withResolvers<Network.NetworkState>();
   jest.mocked(Network.getNetworkStateAsync).mockReturnValueOnce(initial.promise);
   jest.mocked(probeGenerated).mockRejectedValueOnce(new Error('offline'));
   mount();
@@ -339,7 +330,7 @@ it('coalesces flapping reconnects, resume and a manual pull into one arrival', a
   await act(async () => {});
   act(() => mockBackground());
   jest.mocked(probeGenerated).mockClear().mockResolvedValue('new');
-  const pending = deferred<Awaited<ReturnType<typeof fetchArrival>>>();
+  const pending = Promise.withResolvers<Awaited<ReturnType<typeof fetchArrival>>>();
   jest.mocked(fetchArrival).mockReturnValue(pending.promise);
   await act(async () => {
     mockReconnect({ isConnected: false });
@@ -402,7 +393,7 @@ it('still reports a long return when a slower arrival has already been supersede
   await act(async () => {});
   act(() => mockBackground());
   jest.mocked(probeGenerated).mockResolvedValue('2026-10-14T12:00:00Z');
-  const pending = deferred<Awaited<ReturnType<typeof fetchArrival>>>();
+  const pending = Promise.withResolvers<Awaited<ReturnType<typeof fetchArrival>>>();
   jest.mocked(fetchArrival).mockReturnValue(pending.promise);
   let returning!: Promise<void>;
   act(() => {
@@ -423,7 +414,7 @@ it('still reports a long return when a slower arrival has already been supersede
 it('a foreground probe accepts a build that the background task finished while it waited', async () => {
   const hook = mount();
   await act(async () => {});
-  const probe = deferred<string>();
+  const probe = Promise.withResolvers<string>();
   jest.mocked(probeGenerated).mockReturnValueOnce(probe.promise);
   await act(async () => {
     const resume = mockResume(600_000);
@@ -490,7 +481,7 @@ function renderBriefingTap(
 }
 it('a briefing tap survives the first-launch splash deadline until the addressed feed arrives', async () => {
   jest.mocked(feedCache.readSync).mockReturnValue(null);
-  const download = deferred<FeedResponse>();
+  const download = Promise.withResolvers<FeedResponse>();
   jest.mocked(probeGenerated).mockResolvedValue('2026-11-23T05:00:00Z');
   jest.mocked(fetchFeed).mockReturnValue(download.promise);
   const h = mount(jest.fn(), true);
@@ -545,7 +536,7 @@ it('a pinned chart-only opener loses its place when its chart disappears outside
   expect(h.result.current.starter?.slug).toBe(archiveStory.slug);
 });
 it('a cached empty feed waits for the matching briefing on a warm launch', async () => {
-  const probe = deferred<string>();
+  const probe = Promise.withResolvers<string>();
   jest.mocked(probeGenerated).mockReturnValue(probe.promise);
   jest.mocked(feedCache.readSync).mockReturnValue(mockFeed('2026-11-22T05:00:00Z', ['one']));
   const today = {
@@ -593,7 +584,7 @@ it('verifies a cold same-day empty feed against the advertised recording in one 
     ...mockFeed('2026-11-23T05:00:00Z', ['two']),
     briefing: { date: '2026-11-23', available: true, generated: '2026-11-23T05:00:00Z' },
   };
-  const first = deferred<FeedResponse>();
+  const first = Promise.withResolvers<FeedResponse>();
   jest.mocked(feedCache.readSync).mockReturnValue(null);
   jest.mocked(fetchFeed).mockReturnValue(first.promise);
   jest.mocked(probeGenerated).mockResolvedValue(latest.generated);
@@ -633,4 +624,21 @@ it('verifies a cold same-day empty feed against the advertised recording in one 
   expect(mockClear).toHaveBeenCalledTimes(1);
   expect(play).toHaveBeenCalledTimes(1);
   expect(play).toHaveBeenCalledWith(latest.briefing);
+});
+
+it('reports new stories just once when the connection flaps without a resume', async () => {
+  const hook = mount();
+  await act(async () => {});
+  hook.onReturn.mockClear();
+  jest.mocked(probeGenerated).mockResolvedValue('new');
+  jest
+    .mocked(fetchArrival)
+    .mockResolvedValue({ feed: mockFeed('new', ['two', 'one']), snapshots: [] });
+  await act(async () => {
+    for (let i = 0; i < 3; i++) {
+      mockReconnect({ isConnected: false });
+      mockReconnect({ isConnected: true });
+    }
+  });
+  expect(hook.onReturn).toHaveBeenCalledTimes(1);
 });

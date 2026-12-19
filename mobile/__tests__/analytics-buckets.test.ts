@@ -1,4 +1,5 @@
-import { awayBucket, heardPct, isReadMilestone, utcDay } from '../lib/analytics-buckets';
+import { awayBucket, heardPct, isReadMilestone } from '../lib/analytics-buckets';
+import { utcDay } from '../lib/time';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

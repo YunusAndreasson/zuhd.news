@@ -97,3 +97,21 @@ it('has nothing to restart for a story that is covered', () => {
   act(() => jest.advanceTimersByTime(READ_DWELL_MS));
   expect(markRead).not.toHaveBeenCalled();
 });
+
+it('waits for focus across story changes and restarts under the notification shade', () => {
+  const { result, rerender } = renderHook((slug) => useReadTracking(slug, true), {
+    initialProps: 'a',
+  });
+  act(() => listeners.get('blur')?.('active'));
+  rerender('b');
+  act(() => {
+    result.current();
+    jest.advanceTimersByTime(READ_DWELL_MS);
+  });
+  expect(markRead).not.toHaveBeenCalled();
+  act(() => {
+    listeners.get('focus')?.('active');
+    jest.advanceTimersByTime(READ_DWELL_MS);
+  });
+  expect(markRead).toHaveBeenCalledWith('b');
+});

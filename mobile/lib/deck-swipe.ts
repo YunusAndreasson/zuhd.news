@@ -18,7 +18,7 @@
  * and paging ones 0.99; this sits between, so a flick carries about a third of
  * a second of travel. A pager at 0.998 turned a card on a fidget.
  */
-const DECELERATION_RATE = 0.997;
+export const DECELERATION_RATE = 0.997;
 
 /** UIKit's rubber-band constant: how much give there is past an end. */
 const RUBBER_BAND = 0.55;
@@ -61,7 +61,7 @@ export function deckTarget(
   if (target > origin + 1) target = origin + 1;
   if (target < origin - 1) target = origin - 1;
   if (target < 0) return 0;
-  return target > count ? count : target;
+  return Math.min(target, count);
 }
 
 /**

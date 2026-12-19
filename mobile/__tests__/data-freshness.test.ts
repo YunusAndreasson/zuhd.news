@@ -36,3 +36,10 @@ describe('data freshness', () => {
     expect(oldestObservation('2026-09-01', '2026-08-25')).toBe('2026-08-25');
   });
 });
+
+it('checks the written date of a timestamp before applying its offset', () => {
+  expect(isIsoDate('2026-02-29T10:00:00Z')).toBe(false);
+  expect(isIsoDate('2024-02-29T23:59:00-03:00')).toBe(true);
+  expect(isIsoDate('1900-02-29T00:00:00Z')).toBe(false);
+  expect(isIsoDate('2000-02-29T00:00:00Z')).toBe(true);
+});

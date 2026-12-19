@@ -21,7 +21,7 @@ jest.mock('../lib/json-cache', () => ({
 
 import type { FeedResponse } from '@shared/types';
 import { fetchWithTimeout } from '../lib/fetch';
-import { refreshWidget } from '../lib/widget-store';
+import { refreshWidget, syncWidget } from '../lib/widget-store';
 jest.mock('../lib/widget-store', () => ({
   checkingWidgetEdition: jest.fn(),
   refreshWidget: jest.fn(),
@@ -205,4 +205,13 @@ it('reports a server error without changing the widget’s network status', asyn
   mockFetch.mockResolvedValueOnce({ ...notFound(), status: 503 });
   await expect(fetchFeed()).rejects.toThrow();
   expect(refreshWidget).not.toHaveBeenCalled();
+});
+
+it('does not repopulate the widget if the feed is cancelled during persistence', async () => {
+  const controller = new AbortController();
+  jest.mocked(syncWidget).mockClear();
+  mockCacheWrite.mockImplementationOnce(async () => controller.abort());
+  mockFetch.mockResolvedValueOnce(ok(feed('2026-10-14T12:00:00Z')));
+  await expect(fetchFeed({ signal: controller.signal })).rejects.toThrow('cancelled');
+  expect(syncWidget).not.toHaveBeenCalled();
 });

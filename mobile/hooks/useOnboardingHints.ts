@@ -85,7 +85,7 @@ export function useOnboardingHints(opts: { ready: boolean; suppressed: boolean }
 } {
   const { ready, suppressed } = opts;
   const state = useSyncExternalStore(subscribe, getSnapshot);
-  const [screenReader, setScreenReader] = useState(false);
+  const [screenReader, setScreenReader] = useState<boolean | null>(null);
   const [activeHint, setActiveHint] = useState<HintId | null>(null);
   // Remember a notification launch even after the routing hook clears the
   // response; it is not a first-encounter moment for the swipe lesson.
@@ -94,11 +94,20 @@ export function useOnboardingHints(opts: { ready: boolean; suppressed: boolean }
   if (lastNotificationResponse) launchedViaPushRef.current = true;
 
   useEffect(() => {
-    AccessibilityInfo.isScreenReaderEnabled()
-      .then(setScreenReader)
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader);
-    return () => sub.remove();
+    let pending = true;
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (enabled) => {
+      pending = false;
+      setScreenReader(enabled);
+    });
+    void AccessibilityInfo.isScreenReaderEnabled()
+      .catch(() => false)
+      .then((enabled) => {
+        if (pending) setScreenReader(enabled);
+      });
+    return () => {
+      pending = false;
+      sub.remove();
+    };
   }, []);
 
   // Hide the pill the moment its lesson is performed elsewhere (the store
@@ -107,16 +116,21 @@ export function useOnboardingHints(opts: { ready: boolean; suppressed: boolean }
   // future sessions.
   const activeStatus = activeHint ? state.hints[activeHint].status : null;
   useEffect(() => {
-    if (activeHint && (suppressed || activeStatus === 'done' || activeStatus === 'dismissed')) {
+    if (
+      activeHint &&
+      (screenReader || suppressed || activeStatus === 'done' || activeStatus === 'dismissed')
+    ) {
       setActiveHint(null);
     }
-  }, [activeHint, activeStatus, suppressed]);
+  }, [activeHint, activeStatus, screenReader, suppressed]);
 
   // Lessons that timed out on screen this session; never persisted.
   const [rested, setRested] = useState<ReadonlySet<HintId>>(() => new Set());
 
   const eligible =
-    ready && !suppressed && !activeHint ? eligibleHint(state, { screenReader }, rested) : null;
+    ready && screenReader !== null && !suppressed && !activeHint
+      ? eligibleHint(state, { screenReader }, rested)
+      : null;
   const armId = eligible === 'swipe' && launchedViaPushRef.current ? null : eligible;
 
   // Arm after the dwell. `snapCount` in the deps restarts the countdown on

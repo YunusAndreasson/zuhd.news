@@ -99,3 +99,15 @@ it('revalidates a query-owned copy by its paired ETag and reuses it on a 304', a
   expect(await fetchSnapshot(trends, {}, previous)).toBe(previous);
   expect(request.mock.lastCall?.[2]?.etag).toBe('v1');
 });
+
+it('retries a 304 without a paired local payload instead of leaving a layer empty', async () => {
+  request.mockImplementation(async (url) =>
+    url === trends.url ? { changed: false } : { changed: true, data: {}, etag: null },
+  );
+  await fetchAllSnapshots(() => undefined);
+  request.mockClear();
+  request.mockResolvedValue({ changed: true, data: {}, etag: 'fresh' });
+  const result = await fetchAllSnapshots(() => undefined, true);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(result[0]?.queryKey).toEqual(trends.queryKey);
+});

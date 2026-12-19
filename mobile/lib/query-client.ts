@@ -11,6 +11,7 @@ import { subscribeConnectivity } from './network';
 import { deleteLegacyFile, orderStorageWork } from './store-plumbing';
 import { limitStoryCache } from './story-cache';
 import { DAY_MS } from './time';
+import { isFeedResponse } from './validate';
 
 // TanStack Query's browser focus/network listeners do not exist in React
 // Native. Bridge the native sources once so every query gets consistent
@@ -34,7 +35,16 @@ const snapshotByHash = new Map<string, ApiSnapshot<unknown>>(
   Object.values(API_SNAPSHOTS).map((snapshot) => [hashKey(snapshot.queryKey), snapshot]),
 );
 
-function validSnapshotQuery(query: PersistedClient['clientState']['queries'][number]) {
+const FEED_HASH = hashKey(['feed']);
+
+function validPersistedQuery(query: PersistedClient['clientState']['queries'][number]) {
+  if (
+    !Array.isArray(query?.queryKey) ||
+    !query.state ||
+    query.queryHash !== hashKey(query.queryKey)
+  )
+    return false;
+  if (query.queryHash === FEED_HASH) return isFeedResponse(query.state.data);
   const snapshot = snapshotByHash.get(query.queryHash);
   return !snapshot || snapshot.validate(snapshotData(query.state.data));
 }
@@ -125,7 +135,7 @@ export const immediatePersister: Persister = {
     return limitStoryCache(
       {
         ...client,
-        clientState: { ...clientState, queries: clientState.queries.filter(validSnapshotQuery) },
+        clientState: { ...clientState, queries: clientState.queries.filter(validPersistedQuery) },
       },
       true,
     );
@@ -194,7 +204,7 @@ export function getLaunchQueryClient(): QueryClient {
       heat &&
       state?.status === 'success' &&
       Number.isFinite(state.dataUpdatedAt) &&
-      validSnapshotQuery(heat)
+      validPersistedQuery(heat)
     ) {
       queryClient.setQueryData(HEATMAP.queryKey, state.data, { updatedAt: state.dataUpdatedAt });
       markLaunch('heat-seeded');

@@ -923,13 +923,8 @@ function rateFigure(group: CatalogGroup, now: number): GroupFigure {
   const isPolicy = group.key === 'rates';
   const aggregate = (at: number): number | undefined => {
     if (!histories.every((history) => history.has(at))) return undefined;
-    const values = histories.map((history) => history.get(at) as number).sort((a, b) => a - b);
-    if (!isPolicy) return values.reduce((sum, n) => sum + n, 0) / values.length;
-    const middle = Math.floor(values.length / 2);
-    const upper = values[middle];
-    const lower = values[middle - 1];
-    if (upper === undefined || lower === undefined) return undefined;
-    return values.length % 2 ? upper : (lower + upper) / 2;
+    const values = histories.map((history) => history.get(at) as number);
+    return isPolicy ? median(values) : mean(values);
   };
   const value = aggregate(month);
   if (value === undefined) return {};
@@ -1022,7 +1017,7 @@ export function groupFigure(group: CatalogGroup, now = Date.now()): GroupFigure 
         .map((row) => row.score)
         .filter((score): score is number => typeof score === 'number' && Number.isFinite(score));
       if (scores.length < MIN_MEMBERS) return {};
-      const mean = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+      const average = mean(scores);
       // Compare a fixed cohort on the current index scale. Releases are
       // steps: carry the latest score available at each boundary forward.
       // Never average formatted row deltas or mix shorter windows into the quarter.
@@ -1035,9 +1030,9 @@ export function groupFigure(group: CatalogGroup, now = Date.now()): GroupFigure 
       }
       if (gains.length >= MIN_MEMBERS) {
         return {
-          level: formatNumber(mean, 1, 1),
+          level: formatNumber(average, 1, 1),
           measure: 'average',
-          move: deltaOf(gains.reduce((sum, gain) => sum + gain, 0) / gains.length, {
+          move: deltaOf(mean(gains), {
             unit: 'score',
             window: AI_CHANGE_WINDOW,
           }),
@@ -1046,7 +1041,7 @@ export function groupFigure(group: CatalogGroup, now = Date.now()): GroupFigure 
         };
       }
       return {
-        level: formatNumber(mean, 1, 1),
+        level: formatNumber(average, 1, 1),
         measure: 'average',
         detail: 'average capability score across labs',
       };

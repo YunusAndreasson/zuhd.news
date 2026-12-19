@@ -94,6 +94,24 @@ function isCachedSnapshot(value: unknown): value is CachedSnapshot<unknown> {
 
 const failedSnapshots = new Set<string>();
 
+// Both the observer and a full refresh must pair the tag with the exact
+// payload it validates. An unpaired 304 needs another attempt.
+async function requestSnapshot<T>(
+  snap: ApiSnapshot<T>,
+  opts: { signal?: AbortSignal; cache?: RequestCache },
+  previous: unknown,
+): Promise<CachedSnapshot<T>> {
+  const cached = isCachedSnapshot(previous) ? previous : null;
+  const result = await fetchJsonIfChanged(snap.url, snap.validate, {
+    ...opts,
+    etag: cached?.etag ?? null,
+    ...(snap.timeoutMs ? { timeoutMs: snap.timeoutMs } : {}),
+  });
+  if (result.changed) return { snapshot: result.data, etag: result.etag };
+  if (!cached?.etag) throw new Error(`Unexpected 304 from ${snap.url}`);
+  return cached as CachedSnapshot<T>;
+}
+
 /** A query's own load; TanStack persists its tag with the data. */
 export async function fetchSnapshot<T>(
   snap: ApiSnapshot<T>,
@@ -101,15 +119,8 @@ export async function fetchSnapshot<T>(
   previous?: CachedSnapshot<T>,
 ): Promise<CachedSnapshot<T>> {
   try {
-    const result = await fetchJsonIfChanged<T>(snap.url, snap.validate, {
-      ...opts,
-      etag: isCachedSnapshot(previous) ? previous.etag : null,
-      ...(snap.timeoutMs ? { timeoutMs: snap.timeoutMs } : {}),
-    });
-    let value: CachedSnapshot<T>;
-    if (result.changed) value = { snapshot: result.data, etag: result.etag };
-    else if (previous && isCachedSnapshot(previous)) value = previous;
-    else throw new Error(`Unexpected 304 from ${snap.url}`);
+    const value = await requestSnapshot(snap, opts, previous);
+    if (opts.signal?.aborted) throw new Error('Snapshot fetch cancelled');
     failedSnapshots.delete(snap.url);
     return value;
   } catch (error) {
@@ -141,14 +152,10 @@ export async function fetchAllSnapshots(
     (snap) => !onlyFailed || failedSnapshots.has(snap.url),
   );
   const settled = await Promise.allSettled(
-    all.map((snap) => {
+    all.map(async (snap) => {
       const previous = cached(snap.queryKey);
-      return fetchJsonIfChanged(snap.url, snap.validate, {
-        cache: 'no-store',
-        signal,
-        etag: isCachedSnapshot(previous) ? previous.etag : null,
-        ...(snap.timeoutMs ? { timeoutMs: snap.timeoutMs } : {}),
-      });
+      const data = await requestSnapshot(snap, { cache: 'no-store', signal }, previous);
+      return data === previous ? null : { queryKey: snap.queryKey, data };
     }),
   );
   if (signal?.aborted) throw new Error('Snapshot fetch cancelled');
@@ -161,12 +168,7 @@ export async function fetchAllSnapshots(
       return;
     }
     failedSnapshots.delete(snap.url);
-    if (result.value.changed) {
-      out.push({
-        queryKey: snap.queryKey,
-        data: { snapshot: result.value.data, etag: result.value.etag },
-      });
-    }
+    if (result.value) out.push(result.value);
   });
   return out;
 }

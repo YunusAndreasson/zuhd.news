@@ -12,7 +12,8 @@
 // a labelXs Text.
 
 import { utcFormat } from 'd3-time-format';
-import { DAY_MS, HOUR_MS } from './time';
+import { isIsoDate } from './data-freshness';
+import { DAY_MS, HOUR_MS, validCalendarDay } from './time';
 
 /** The month abbreviations every period label is written in — `Sep 12`,
  *  `Sep 2026` — as the pipeline's `formatPeriod` writes them and the cards
@@ -101,6 +102,7 @@ function readPeriodDays(periods: readonly string[], year: number): (number | nul
     if (first >= DIGIT_0 && first <= DIGIT_9) {
       const iso = ISO_DAY.exec(label);
       if (!iso) return out;
+      if (!validCalendarDay(Number(iso[1]), Number(iso[2]), Number(iso[3]))) return out;
       out[i] = Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])) / DAY_MS;
       y = Number(iso[1]);
       laterMonth = Number(iso[2]) - 1;
@@ -112,6 +114,7 @@ function readPeriodDays(periods: readonly string[], year: number): (number | nul
     if (month < 0) return out;
     if (laterMonth !== null && month > laterMonth) y -= 1;
     laterMonth = month;
+    if (!validCalendarDay(y, month + 1, Number(day[2]))) return out;
     out[i] = Date.UTC(y, month, Number(day[2])) / DAY_MS;
   }
   return out;
@@ -138,6 +141,8 @@ export function periodDates(periods: readonly string[], now: number = Date.now()
   if (days.every((day) => day !== null)) return days.map((day) => new Date((day ?? 0) * DAY_MS));
   const dates: Date[] = [];
   for (const period of periods) {
+    // A failed day series must not fall through to the engine's guessed year.
+    if (DAY_LABEL.test(period)) return null;
     const date = parseFlexibleDate(period);
     if (!date) return null;
     dates.push(date);
@@ -154,7 +159,8 @@ export function periodDates(periods: readonly string[], now: number = Date.now()
  */
 export function parseFlexibleDate(s: string): Date | null {
   if (/^\d{4}$/.test(s)) return new Date(`${s}-01-01T00:00:00Z`);
-  if (/^\d{4}-\d{2}$/.test(s)) return new Date(`${s}-01T00:00:00Z`);
+  if (/^\d{4}-\d{2}$/.test(s)) return isIsoDate(`${s}-01`) ? new Date(`${s}-01T00:00:00Z`) : null;
+  if (ISO_DAY.test(s) && !isIsoDate(s)) return null;
   // `Oct 2024`, the monthly series' own label, which Hermes does not parse.
   const month = MONTH_LABEL.exec(s);
   if (month) {
@@ -181,7 +187,8 @@ export function parseFlexibleDate(s: string): Date | null {
 export function relativeTime(iso: string, now: number = Date.now()): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
-  const diffMs = Math.abs(now - t);
+  if (t > now) return '';
+  const diffMs = now - t;
   const diffHours = Math.floor(diffMs / HOUR_MS);
   if (diffHours < 1) return 'just now';
   if (diffHours < 24) return `${diffHours}h ago`;

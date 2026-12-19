@@ -236,3 +236,11 @@ describe('phone chart density', () => {
     expect(hasRoomForDots([0, 60, 63, 180])).toBe(false);
   });
 });
+
+it('rejects invalid calendar labels without rolling them into the next month', () => {
+  expect(parseFlexibleDate('2026-13')).toBeNull();
+  expect(parseFlexibleDate('2026-02-29')).toBeNull();
+  expect(periodDates(['2026-02-28', '2026-02-30'])).toBeNull();
+  expect(periodDates(['Apr 30', 'Apr 31'], Date.UTC(2026, 6))).toBeNull();
+  expect(periodDates(['Feb 28', 'Feb 29'], Date.UTC(2024, 6))?.[1]?.getUTCDate()).toBe(29);
+});

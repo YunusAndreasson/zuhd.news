@@ -206,3 +206,21 @@ describe('TanStack Query native lifecycle configuration', () => {
     );
   });
 });
+
+it('prefers a repeated native network event over a stale scheduled probe', async () => {
+  mockNetworkListener.mockReturnValue({ remove: jest.fn() });
+  await jest.isolateModulesAsync(async () => {
+    const { subscribeConnectivity, readConnectivity } =
+      require('../lib/network') as typeof import('../lib/network');
+    const listener = jest.fn();
+    const stop = subscribeConnectivity(listener);
+    const event = mockNetworkListener.mock.calls[0][0];
+    event({ isConnected: true });
+    mockGetNetworkState.mockResolvedValueOnce({ isConnected: false });
+    const probe = readConnectivity();
+    event({ isConnected: true });
+    await expect(probe).resolves.toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});

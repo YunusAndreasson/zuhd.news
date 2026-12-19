@@ -2,6 +2,7 @@ import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState
 import { useBriefingPlayer } from '../hooks/useBriefingPlayer';
 import { usePreferences } from '../hooks/useTheme';
 import { announce } from '../lib/announce';
+import { hapticImpact, hapticSwipe } from '../lib/haptics';
 import { BriefingBar } from './BriefingBar';
 import { PublisherOffer } from './PublisherOffer';
 
@@ -101,9 +102,10 @@ export function BriefingChrome({
       onUnavailable();
       return;
     }
+    if (!visible) hapticImpact();
     setPresented(true);
     toggle();
-  }, [onUnavailable, available, toggle]);
+  }, [onUnavailable, available, toggle, visible]);
 
   const handlePlay = useCallback(
     (source?: 'widget' | 'widget_preview' | 'briefing_push') => {
@@ -205,7 +207,10 @@ export function BriefingChrome({
       date={player.date}
       onToggle={() => void player.toggle()}
       onSeek={player.seek}
-      onDismiss={handleDismiss}
+      onDismiss={() => {
+        hapticSwipe();
+        handleDismiss();
+      }}
       topOffset={topOffset}
       onHeightChange={onHeightChange}
     />
