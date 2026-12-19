@@ -26,17 +26,31 @@ export const briefingWidgetDesign = {
   type: WIDGET_TYPE,
 };
 
+export function briefingStories(env: BriefingEnvironment, now: number) {
+  'widget';
+  const stamp = env.headlines?.generated;
+  if (typeof stamp !== 'number' || !Number.isFinite(stamp) || now - stamp >= 86_400_000) return [];
+  return (env.headlines?.stories ?? [])
+    .filter((story) => story?.title && story.url)
+    .slice(0, 3)
+    .map((story) => ({
+      ...story,
+      title: story.title.replace(/(\p{L})'(?=\p{L}|\s|$)/gu, '$1’'),
+    }));
+}
+
 export function dailyBriefingWidget(
   layout: (
     p: WidgetFace,
     env: BriefingEnvironment,
     tokens: typeof briefingWidgetDesign,
     frame: typeof briefingFrame,
+    headlines: typeof briefingStories,
   ) => React.JSX.Element,
 ) {
   // Widget functions are serialized without their JS closures.
   const source = `function(props, env) {
-    return (${String(layout)})(props, env, ${JSON.stringify(briefingWidgetDesign)}, ${String(briefingFrame)});
+    return (${String(layout)})(props, env, ${JSON.stringify(briefingWidgetDesign)}, ${String(briefingFrame)}, ${String(briefingStories)});
   }`;
   return createWidget(
     'DailyBriefing',

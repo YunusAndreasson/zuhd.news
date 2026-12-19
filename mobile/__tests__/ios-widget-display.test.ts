@@ -1,15 +1,19 @@
+import AndroidBriefing from '../widgets/DailyBriefing.android';
+import AndroidNews from '../widgets/LatestNews.android';
 import DailyBriefing from '../widgets/DailyBriefing.ios';
 import LatestNews from '../widgets/LatestNews.ios';
 
 jest.mock('expo-widgets', () => ({ createWidget: (_name: string, source: string) => source }));
+jest.mock('@expo/ui/jetpack-compose', () => ({}));
+jest.mock('@expo/ui/jetpack-compose/modifiers', () => ({}));
 jest.mock('@expo/ui/swift-ui', () => ({}));
 jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));
 
-// Exercise the serialized layout with lightweight stand-ins for SwiftUI nodes.
+// Exercise the serialized layout with lightweight stand-ins for SwiftUI and Compose nodes.
 function render(source: unknown, props: object, env: object) {
   const jsx = (type: string, attributes: object) => ({ type, ...attributes });
   const modifiers =
-    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius kerning monospacedDigit renderingMode opacity'.split(
+    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius kerning monospacedDigit renderingMode opacity fillMaxSize fillMaxWidth width height'.split(
       ' ',
     );
   const globals = {
@@ -18,7 +22,9 @@ function render(source: unknown, props: object, env: object) {
     _jsxDEV: jsx,
     _Fragment: 'Fragment',
     ...Object.fromEntries(
-      'Text Image Spacer VStack ZStack HStack Link'.split(' ').map((name) => [name, name]),
+      'Text Image Spacer VStack ZStack HStack Link Box Column Row'
+        .split(' ')
+        .map((name) => [name, name]),
     ),
     ...Object.fromEntries(modifiers.map((name) => [name, (value: unknown) => ({ name, value })])),
   };
@@ -169,3 +175,39 @@ it('layers the locator under a small headline without losing the story link', ()
   ])
     expect(render(LatestNews, news, { ...env, ...setting })).not.toContain('seal.png');
 });
+
+it('keeps the square news globe when a refreshed lead has no cached locator', () => {
+  const env = { widgetFamily: 'systemSmall', brandMark: 'file:///App/zuhd-widget-mark.png' };
+  const missing = { stories: { latest: [{ ...news.stories.latest[0], art: undefined }] } };
+  expect(render(LatestNews, missing, env)).toContain('file:///App/widget-earth.png');
+  expect(render(LatestNews, news, env)).toContain('seal.png');
+  expect(render(LatestNews, missing, { ...env, largeText: true })).not.toContain('widget-earth');
+});
+
+it('renders a globe at the minimum Android launcher size and respects the image setting', () => {
+  const props = { stories: { latest: [{ ...news.stories.latest[0], art: undefined }] } };
+  const env = { widgetFamily: undefined, widthDp: 112, heightDp: 110, editWidgetId: 1 };
+  expect(render(AndroidNews, props, env)).toContain('zuhd_widget_earth');
+  expect(render(AndroidNews, news, env)).toContain('seal.png');
+  expect(render(AndroidNews, news, { ...env, configuration: { images: false } })).not.toContain(
+    'seal.png',
+  );
+});
+
+it.each([AndroidBriefing, DailyBriefing])(
+  'expires tall briefing headlines at the same time on both platforms',
+  (source) => {
+    const env = {
+      widgetFamily: source === AndroidBriefing ? undefined : 'systemLarge',
+      widthDp: 360,
+      heightDp: 420,
+      headlines: { generated: 1000, stories: news.stories.latest },
+    };
+    expect(render(source, briefing, { ...env, timestamp: 1000 + 86_399_999 })).toContain(
+      'app://Lead',
+    );
+    expect(render(source, briefing, { ...env, timestamp: 1000 + 86_400_000 })).not.toContain(
+      'app://Lead',
+    );
+  },
+);

@@ -175,3 +175,18 @@ it('names the edition’s day in the edition’s own calendar, never the reader�
   expect(widgetWeekday('2026-12-18', true)).toBe('Fri');
   expect(widgetWeekday('never')).toBe('');
 });
+
+it('labels the actual time between closes when a holiday extends the comparison', () => {
+  const longer = {
+    ...close,
+    observations: [
+      { date: '2026-11-14', value: 10219.89 },
+      { date, value: close.value },
+    ],
+  };
+  const edition = widgetEdition({ ...wire, close: longer }, now);
+  const display = widgetFace(edition, now, now, false, false, null);
+  expect(display.move).toBe('−2.8% over 9 days');
+  expect(display.closeLabel).toContain(display.move);
+  expect(datedCard(longer).changed).toBe(display.move);
+});

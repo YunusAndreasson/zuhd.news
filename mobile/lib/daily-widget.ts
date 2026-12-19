@@ -2,8 +2,9 @@ import type { FeedResponse, WidgetCandidate } from '@shared/types';
 import { formatAudioDurationMinutes } from './audio-duration';
 import { formatNumber } from './cards/format';
 import type { GraphCard } from './cards/types';
+import { isIsoDate } from './data-freshness';
+import { DAY_MS, HOUR_MS, utcDay } from './time';
 
-const DAY = 86400000;
 const labels = {
   'mkt:tadawul': 'Saudi stock index',
   'mkt:bse': 'Indian stock index',
@@ -20,12 +21,7 @@ export interface Edition {
 }
 const digest = (s: unknown): s is string => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s);
 function day(s: unknown): s is string {
-  return (
-    typeof s === 'string' &&
-    /^\d{4}-\d\d-\d\d$/.test(s) &&
-    Number.isFinite(Date.parse(s)) &&
-    new Date(s).toISOString().startsWith(s)
-  );
+  return isIsoDate(s) && s.length === 10;
 }
 const positive = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
 
@@ -70,15 +66,17 @@ export function widgetEdition(
     const obs = c.observations;
     if (
       Array.isArray(obs) &&
+      obs[0] &&
       obs.length >= 2 &&
       obs.length <= 11 &&
       obs.every(
-        (p, i) => p && day(p.date) && positive(p.value) && (!i || p.date > obs[i - 1]!.date),
+        (p, i) =>
+          p && day(p.date) && positive(p.value) && (i === 0 || p.date > (obs[i - 1]?.date ?? '')),
       ) &&
       obs.at(-1)?.date === c.sessionDate &&
       obs.at(-1)?.value === c.value
     ) {
-      const span = (Date.parse(c.sessionDate) - Date.parse(obs[0]!.date)) / DAY;
+      const span = (Date.parse(c.sessionDate) - Date.parse(obs[0].date)) / DAY_MS;
       if (span >= 7 && span <= 10)
         close.observations = obs.map(({ date, value }) => ({ date, value }));
     }
@@ -145,8 +143,10 @@ export function closeMove(c: Close) {
   const first = c.observations?.[0];
   if (!first) return '';
   const pct = (c.value / first.value - 1) * 100;
+  if (!Number.isFinite(pct)) return '';
+  const days = (Date.parse(c.sessionDate) - Date.parse(first.date)) / DAY_MS;
   const value = Number(pct.toFixed(1));
-  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}% over 7 days`;
+  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}% over ${days} days`;
 }
 export function datedCard(c: Close): GraphCard {
   const points = c.observations ?? [{ date: c.sessionDate, value: c.value }];
@@ -206,8 +206,9 @@ export function widgetFace(
 ): WidgetFace {
   if (!e) return {};
   const editionStart = Date.parse(e.edition);
-  if (now < editionStart || now - verified >= 7 * DAY || now - editionStart >= 8 * DAY) return {};
-  const today = new Date(now).toISOString().slice(0, 10);
+  if (now < editionStart || now - verified >= 7 * DAY_MS || now - editionStart >= 8 * DAY_MS)
+    return {};
+  const today = utcDay(now);
   const stale = e.edition < today;
   const playable = !!e.audio && (saved || (!offline && !stale));
   const duration = e.audio && formatAudioDurationMinutes(e.audio.durationSeconds);
@@ -215,7 +216,7 @@ export function widgetFace(
   if (offline && e.audio) action = saved ? 'Audio saved' : 'Audio needs internet';
   else if (e.audio && completed === e.audio.generated && playable) action = 'Listened';
   else if (stale)
-    action = now - editionStart < DAY + 5 * 3600000 ? 'Previous edition' : 'Saved edition';
+    action = now - editionStart < DAY_MS + 5 * HOUR_MS ? 'Previous edition' : 'Saved edition';
   else if (e.audio) action = 'Daily briefing';
   else action = e.pending ? 'Audio pending' : 'Audio unavailable';
   const publicAction =
@@ -229,6 +230,8 @@ export function widgetFace(
   const spoken = `Daily briefing, ${spokenDate}.${duration ? ` ${duration.replace(' min', ' minutes')}.` : ''}`;
   const target = playable ? 'Open and play.' : 'Open saved edition.';
   const c = e.close;
+  const move = c && closeMove(c);
+  const value = c && formatNumber(c.value, 2, 2);
   return {
     date: widgetDate(e.edition),
     shortDate: widgetDate(e.edition, e.edition.slice(0, 4) !== today.slice(0, 4)),
@@ -244,9 +247,9 @@ export function widgetFace(
     privateLabel: `${spoken} ${action}. ${target}`,
     ...(c && {
       subject: labels[c.id],
-      value: formatNumber(c.value, 2, 2),
-      move: closeMove(c),
-      closeLabel: `${labels[c.id]} closed at ${formatNumber(c.value, 2, 2)} index points on ${spokenDate}. ${closeMove(c)}`,
+      value,
+      move,
+      closeLabel: `${labels[c.id]} closed at ${value} index points on ${spokenDate}.${move ? ` ${move}` : ''}`,
     }),
   };
 }
@@ -256,8 +259,8 @@ export function widgetRoute(path: string) {
     /^(?:zuhd-news:\/\/)?\/?widget\/(briefing|edition)\/(\d{4}-\d\d-\d\d)\/([a-f0-9]{64})$/.exec(
       path,
     );
-  return match && day(match[2])
-    ? { target: match[1] as 'briefing' | 'edition', date: match[2], revision: match[3]! }
+  return match?.[3] && day(match[2])
+    ? { target: match[1] as 'briefing' | 'edition', date: match[2], revision: match[3] }
     : null;
 }
 
@@ -280,7 +283,7 @@ export function widgetTap(
     (!briefing.available || briefing.generated !== audio.generated)
   )
     return 'edition';
-  const sameDay = new Date(now).toISOString().startsWith(audio.date);
+  const sameDay = utcDay(now) === audio.date;
   const verified =
     current?.audio?.generated === audio.generated &&
     briefing?.available &&

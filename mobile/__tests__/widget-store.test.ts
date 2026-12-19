@@ -1,4 +1,5 @@
 import type { FeedResponse, WidgetCandidate } from '@shared/types';
+import type { NewsWidgetProps } from '../lib/news-widget';
 import { widgetTap } from '../lib/daily-widget';
 import { analytics } from '../lib/analytics';
 import {
@@ -41,19 +42,24 @@ jest.mock(
   }),
   { virtual: true },
 );
-const mockNewsTimeline = jest.fn();
 const mockNewsSnapshot = jest.fn();
 jest.mock(
   '../widgets/LatestNews',
   () => ({
     __esModule: true,
     default: {
-      updateTimeline: (...args: unknown[]) => mockNewsTimeline(...args),
       updateSnapshot: (...args: unknown[]) => mockNewsSnapshot(...args),
     },
   }),
   { virtual: true },
 );
+const mockAvailable = jest.fn(async (paths: (string | undefined)[]) => paths.every(Boolean));
+const mockDraw = jest.fn(async (_props: NewsWidgetProps) => {});
+jest.mock('../lib/news-widget-images', () => ({
+  locatorsAvailable: (paths: (string | undefined)[]) => mockAvailable(paths),
+  briefingGlobe: async () => undefined,
+  newsWidgetImages: (props: NewsWidgetProps) => mockDraw(props),
+}));
 jest.mock('../lib/widget-images', () => ({
   widgetImages: () => Promise.resolve({}),
   removeWidgetImages: () => mockRemove(),
@@ -245,14 +251,15 @@ it('publishes the briefing rollover to Android for launcher-side selection', asy
 
 it('publishes the headlines when the briefing provider fails and retries only the failed write', async () => {
   await eraseWidget();
+  mockNewsSnapshot.mockClear();
   mockTimeline.mockImplementationOnce(() => {
     throw new Error('briefing unavailable');
   });
   await syncWidget(feed('2026-11-23T15:59Z', candidate));
-  expect(mockNewsTimeline).toHaveBeenCalledTimes(1);
+  expect(mockNewsSnapshot).toHaveBeenCalledTimes(1);
   await refreshWidget();
   expect(mockTimeline).toHaveBeenCalledTimes(2);
-  expect(mockNewsTimeline).toHaveBeenCalledTimes(1);
+  expect(mockNewsSnapshot).toHaveBeenCalledTimes(1);
 });
 
 it('accepts only a playable widget address that still matches the live recording', async () => {
@@ -280,4 +287,92 @@ it('repairs older headlines from a restored feed and rejects a late response', a
   await syncWidget(feed('2026-11-23T15:55Z'));
   const state = JSON.parse(mockData.get('daily-briefing-widget-v1')!);
   expect(state.news.generated).toBe(Date.parse(restored.generated));
+});
+
+it('still clears headlines and images if clearing the briefing surface throws', async () => {
+  mockSnapshot.mockImplementationOnce(() => {
+    throw new Error('briefing unavailable');
+  });
+  await expect(eraseWidget()).rejects.toThrow('briefing unavailable');
+  expect(mockNewsSnapshot).toHaveBeenCalledWith({});
+  expect(mockRemove).toHaveBeenCalled();
+});
+
+it('retries missing locator artwork on an unchanged feed, then skips redundant writes', async () => {
+  await eraseWidget();
+  mockNewsSnapshot.mockClear();
+  const current = feed('2026-11-23T15:59Z');
+  current.categories.science = [
+    {
+      title: 'Lead',
+      slug: 'lead',
+      date: candidate.edition,
+      addedAt: Date.now(),
+      sources: [],
+      source: null,
+      sourceUrl: null,
+      concepts: [],
+      eventCoverage: null,
+      sentences: [],
+      location: null,
+      lat: 20,
+      lng: 30,
+    },
+  ];
+  const draw = async (props: NewsWidgetProps) => {
+    for (const rows of Object.values(props.stories ?? {})) {
+      if (rows?.[0]) rows[0].art = 'file:///locator.png';
+    }
+  };
+  mockDraw
+    .mockRejectedValueOnce(new Error('sprite unavailable'))
+    .mockRejectedValueOnce(new Error('retry failed'))
+    .mockImplementationOnce(draw);
+  await syncWidget(current);
+  await refreshWidget();
+  expect(mockNewsSnapshot).toHaveBeenCalledTimes(1);
+  await refreshWidget();
+  expect(mockNewsSnapshot.mock.lastCall?.[0].stories.latest[0].art).toBe('file:///locator.png');
+  await refreshWidget();
+  expect(mockNewsSnapshot).toHaveBeenCalledTimes(2);
+  mockAvailable.mockResolvedValueOnce(false);
+  mockDraw.mockImplementationOnce(draw);
+  await refreshWidget();
+  expect(mockNewsSnapshot).toHaveBeenCalledTimes(3);
+  expect(mockNewsSnapshot.mock.lastCall?.[0].stories.latest[0].art).toBe('file:///locator.png');
+});
+
+it('preserves the archive and both widgets through a transient storage failure', async () => {
+  await syncWidget(feed('2026-11-23T15:55Z', candidate));
+  jest.clearAllMocks();
+  jest.spyOn(mockData, 'get').mockImplementationOnce(() => {
+    throw new Error('locked');
+  });
+  await refreshWidget(true);
+  expect(mockTimeline).not.toHaveBeenCalled();
+  expect(mockNewsSnapshot).not.toHaveBeenCalled();
+  expect(currentWidgetEdition()?.revision).toBe(candidate.sourceRevision);
+  await refreshWidget(true);
+  expect(widgetPreview().action).toBe('Audio needs internet');
+});
+
+it('refreshes the online Android action after listening offline without rewriting on reconnect', async () => {
+  const { Platform } = require('react-native');
+  const original = Platform.OS;
+  try {
+    Platform.OS = 'android';
+    await eraseWidget();
+    await refreshWidget(true);
+    await syncWidget(feed('2026-11-23T15:55Z', candidate));
+    mockSnapshot.mockClear();
+    await completedWidgetAudio(generated);
+    expect(mockSnapshot.mock.lastCall?.[0].timeline[0]).toMatchObject({
+      face: { action: 'Listened' },
+      offlineFace: { action: 'Audio needs internet' },
+    });
+    await refreshWidget(false);
+    expect(mockSnapshot).toHaveBeenCalledTimes(1);
+  } finally {
+    Platform.OS = original;
+  }
 });

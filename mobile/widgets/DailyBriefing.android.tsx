@@ -11,6 +11,7 @@ import type { briefingFrame } from '../lib/briefing-widget-layout';
 import type { WidgetFace } from '../lib/daily-widget';
 import {
   type BriefingEnvironment,
+  type briefingStories,
   type briefingWidgetDesign,
   dailyBriefingWidget,
 } from './daily-briefing-layout';
@@ -20,6 +21,7 @@ function DailyBriefing(
   env: BriefingEnvironment,
   d: typeof briefingWidgetDesign,
   frame: typeof briefingFrame,
+  headlines: typeof briefingStories,
 ) {
   'widget';
   const w = env.widthDp ?? 156;
@@ -94,18 +96,8 @@ function DailyBriefing(
   }
   const chart = palette ? p.chartMono : dark ? p.chartDark : p.chartLight;
   const cover = p.globe;
-  const now = Date.now();
-  const stories =
-    typeof env.headlines?.generated === 'number' && now - env.headlines.generated < 86_400_000
-      ? (env.headlines.stories ?? [])
-          .filter((story) => story?.title && story.url)
-          .slice(0, 3)
-          // The feed types a straight apostrophe. Print sets a curved one.
-          .map((story) => ({
-            ...story,
-            title: story.title.replace(/(\p{L})'(?=\p{L}|\s|$)/gu, '$1’'),
-          }))
-      : [];
+  const now = env.timestamp ?? Date.now();
+  const stories = headlines(env, now);
   const f = frame(w, h, scale, !!p.subject, !!cover, stories.length);
   const inner = w - 2 * f.inset;
   const name = 'Daily briefing';

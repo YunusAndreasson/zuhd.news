@@ -24,6 +24,7 @@ import type { briefingFrame } from '../lib/briefing-widget-layout';
 import type { WidgetFace } from '../lib/daily-widget';
 import {
   type BriefingEnvironment,
+  type briefingStories,
   type briefingWidgetDesign,
   dailyBriefingWidget,
 } from './daily-briefing-layout';
@@ -33,6 +34,7 @@ function DailyBriefing(
   env: BriefingEnvironment,
   d: typeof briefingWidgetDesign,
   frameFor: typeof briefingFrame,
+  headlines: typeof briefingStories,
 ) {
   'widget';
   const family = env.widgetFamily;
@@ -199,20 +201,7 @@ function DailyBriefing(
   const day = props.example ? 'Example' : (props.shortDate ?? date);
   const dated = props.example ? 'Example' : [props.weekdayShort, day].filter(Boolean).join(' ');
   const now = env.timestamp ?? Date.now();
-  const stories =
-    !simplified &&
-    !env.largeText &&
-    typeof env.headlines?.generated === 'number' &&
-    now - env.headlines.generated < 86_400_000
-      ? (env.headlines.stories ?? [])
-          .filter((story) => story?.title && story.url)
-          .slice(0, 3)
-          // The feed types a straight apostrophe. Print sets a curved one.
-          .map((story) => ({
-            ...story,
-            title: story.title.replace(/(\p{L})'(?=\p{L}|\s|$)/gu, '$1’'),
-          }))
-      : [];
+  const stories = simplified || env.largeText ? [] : headlines(env, now);
   const f = frameFor(
     env.widthDp ?? (compact ? 148 : 321),
     env.heightDp ?? (family === 'systemLarge' ? 324 : 148),

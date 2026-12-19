@@ -13,8 +13,9 @@ import {
   widgetRoute,
   widgetTap,
 } from './daily-widget';
-import { type NewsWidgetProps, newsTimelineTimes, selectNewsWidget } from './news-widget';
-import { createListeners } from './store-plumbing';
+import { type NewsWidgetProps, selectNewsWidget } from './news-widget';
+import { createListeners, finishCleanup } from './store-plumbing';
+import { DAY_MS, HOUR_MS, utcDay } from './time';
 
 type Observation = { home: boolean; accessory: boolean; observed?: number; sequence?: number };
 type Presence = Observation & { history?: Observation[] };
@@ -61,9 +62,10 @@ interface State {
   news?: NewsWidgetProps;
   newsError?: boolean;
 }
-function read(): State {
+const EMPTY_STATE = JSON.stringify({ stamp: 0, verified: 0, offline: false, editions: [] });
+function decodeState(raw: string | null): State {
   try {
-    const r = JSON.parse(storage().getItemSync(STORE) ?? 'null');
+    const r = JSON.parse(raw ?? 'null');
     if (
       r &&
       Number.isFinite(r.stamp) &&
@@ -75,7 +77,14 @@ function read(): State {
     )
       return r;
   } catch {}
-  return { stamp: 0, verified: 0, offline: false, editions: [] };
+  return JSON.parse(EMPTY_STATE);
+}
+function read(): State {
+  try {
+    return decodeState(storage().getItemSync(STORE));
+  } catch {
+    return decodeState(null);
+  }
 }
 export function widgetAudioUrl(date: string, generated?: string) {
   return `${API_BASE}/audio/briefing-${date}.mp3${generated ? `?v=${encodeURIComponent(generated)}` : ''}`;
@@ -95,7 +104,7 @@ export function savedWidgetAudio(e: Edition) {
 export function widgetDetail(date: string, revision: string) {
   return read().editions.find(
     (e) =>
-      e.edition === date && e.revision === revision && Date.now() - Date.parse(date) < 8 * 86400000,
+      e.edition === date && e.revision === revision && Date.now() - Date.parse(date) < 8 * DAY_MS,
   );
 }
 export function currentWidgetEdition() {
@@ -151,8 +160,8 @@ export function widgetPreview() {
 }
 let queue = Promise.resolve(),
   generation = 0,
-  lastWrite = '',
-  lastNewsWrite = '';
+  lastWrite = '';
+let lastNewsWrite: { key: string; artwork: (string | undefined)[] } | undefined;
 function enqueue(work: () => void | Promise<void>) {
   queue = queue.catch(() => {}).then(work);
   return queue;
@@ -161,7 +170,7 @@ async function render(s: State, token: number) {
   const widget = (require('../widgets/DailyBriefing') as typeof import('../widgets/DailyBriefing'))
     .default;
   const now = Date.now(),
-    today = new Date(now).toISOString().slice(0, 10);
+    today = utcDay(now);
   const e = s.editions.find((x) => x.revision === s.current);
   const saved = !!e && savedWidgetAudio(e);
   const at = (t: number, offline = s.offline) =>
@@ -188,11 +197,11 @@ async function render(s: State, token: number) {
   if (token !== generation) return;
   const times = [now];
   if (e && face.date) {
-    const end = Math.min(s.verified + 7 * 86400000, Date.parse(e.edition) + 8 * 86400000);
+    const end = Math.min(s.verified + 7 * DAY_MS, Date.parse(e.edition) + 8 * DAY_MS);
     for (const t of [
-      Date.parse(today) + 5 * 3600000,
-      Date.parse(today) + 86400000,
-      Date.parse(today) + 86400000 + 5 * 3600000,
+      Date.parse(today) + 5 * HOUR_MS,
+      Date.parse(today) + DAY_MS,
+      Date.parse(today) + DAY_MS + 5 * HOUR_MS,
       end,
     ]) {
       if (t > now && t <= end && !times.includes(t)) times.push(t);
@@ -201,16 +210,25 @@ async function render(s: State, token: number) {
   const withArt = (f: WidgetFace) =>
     f.date ? { ...f, ...assets, wallpaper: s.wallpaper === true } : f;
   times.sort((a, b) => a - b);
-  const entries = times.map((t) => ({ date: new Date(t), props: withArt(at(t)) }));
-  const key = JSON.stringify(entries.map((r, i) => [i ? r.date.toISOString() : today, r.props]));
+  // The launcher selects either connectivity state later. Key both faces by
+  // their inputs, before formatting any of the future timeline entries.
+  const ios = Platform.OS === 'ios';
+  const key = JSON.stringify(
+    face.date
+      ? [today, times.slice(1), e, saved, s.complete, ios ? s.offline : null, assets, !!s.wallpaper]
+      : face,
+  );
   if (key === lastWrite) return;
-  if (Platform.OS === 'ios') widget.updateTimeline(entries);
-  else if (face.date) {
+  if (ios) {
+    widget.updateTimeline(
+      times.map((t, i) => ({ date: new Date(t), props: withArt(i ? at(t) : face) })),
+    );
+  } else if (face.date) {
     widget.updateSnapshot({
       timeline: times.map((t, i) => ({
         timestamp: i === 0 && e ? Math.min(t, Date.parse(e.edition)) : t,
-        face: withArt(at(t, false)),
-        offlineFace: withArt(at(t, true)),
+        face: withArt(!i && !s.offline ? face : at(t, false)),
+        offlineFace: withArt(!i && s.offline ? face : at(t, true)),
       })),
     });
   } else widget.updateSnapshot(face);
@@ -221,27 +239,31 @@ async function renderNews(s: State, token: number) {
     .default;
   const props: NewsWidgetProps = { ...s.news, offline: s.offline, error: s.newsError };
   const key = JSON.stringify([props, !s.news && fetchCount > 0]);
-  if (key === lastNewsWrite) return;
-  if (props.stories) {
+  const leads = Object.values(props.stories ?? {}).flatMap((rows) =>
+    rows?.[0]?.place ? [rows[0]] : [],
+  );
+  const previous = lastNewsWrite?.key === key ? lastNewsWrite.artwork : undefined;
+  if (previous && !previous.length) return;
+  if (leads.length) {
     try {
-      const { newsWidgetImages } =
+      const { newsWidgetImages, locatorsAvailable } =
         require('./news-widget-images') as typeof import('./news-widget-images');
+      if (previous && (await locatorsAvailable(previous))) return;
+      if (token !== generation) return;
       await newsWidgetImages(props);
     } catch {}
   }
   if (token !== generation) return;
+  const artwork = leads.map((lead) => lead.art);
+  // Retry missing locators without reloading identical text on every failure.
+  // Repaired files need a reload even when their paths are unchanged.
+  if (previous && artwork.some((uri) => !uri) && artwork.every((uri, i) => uri === previous[i]))
+    return;
   props.loading = !props.generated && fetchCount > 0;
-  if (Platform.OS === 'ios') {
-    widget.updateTimeline(
-      newsTimelineTimes(Date.now(), props.generated).map((time) => ({
-        date: new Date(time),
-        props,
-      })),
-    );
-  } else {
-    widget.updateSnapshot(props);
-  }
-  lastNewsWrite = key;
+  // NewsRefresh.swift reads just the first entry and builds the age
+  // timeline itself, including when a native download wins the race.
+  widget.updateSnapshot(props);
+  lastNewsWrite = { key, artwork };
 }
 
 export const widgetEditionChanges = createListeners();
@@ -250,13 +272,16 @@ function update(change: (s: State) => void) {
   const token = generation;
   return enqueue(async () => {
     if (token !== generation) return;
-    const s = read();
-    const before = JSON.stringify(s);
+    // A failed read must abort this pass. Treating it as a new installation
+    // could overwrite the user's archive and clear both native surfaces.
+    const store = storage();
+    const before = store.getItemSync(STORE);
+    const s = decodeState(before);
     change(s);
     // Most passes change nothing: every return to the app asks for one, and a
     // launch for two. A synchronous commit is the dearest thing here.
     const after = JSON.stringify(s);
-    if (after !== before) storage().setItemSync(STORE, after);
+    if (after !== (before ?? EMPTY_STATE)) store.setItemSync(STORE, after);
     widgetEditionChanges.emit();
     // Independent native surfaces. An unavailable extension or slow chart
     // must not delay the other widget or invalidate its successful write.
@@ -265,19 +290,19 @@ function update(change: (s: State) => void) {
         lastWrite = '';
       }),
       renderNews(s, token).catch(() => {
-        lastNewsWrite = '';
+        lastNewsWrite = undefined;
       }),
     ]);
   }).catch(() => {
     lastWrite = '';
-    lastNewsWrite = '';
+    lastNewsWrite = undefined;
   });
 }
 export function syncWidget(feed: FeedResponse) {
   return update((s) => {
     const stamp = Date.parse(feed.generated);
     if (!Number.isFinite(stamp) || stamp < s.stamp) return;
-    const edition = feed.widgetCandidate?.edition ?? new Date(stamp).toISOString().slice(0, 10);
+    const edition = feed.widgetCandidate?.edition ?? utcDay(stamp);
     s.stamp = stamp;
     if (stamp >= (s.news?.generated ?? 0)) {
       s.news = selectNewsWidget(feed);
@@ -298,7 +323,7 @@ export function syncWidget(feed: FeedResponse) {
         delete archived.audio;
     }
     s.editions = s.editions.filter(
-      (x) => Date.now() - Date.parse(x.edition) < 8 * 86400000 && x.revision !== e?.revision,
+      (x) => Date.now() - Date.parse(x.edition) < 8 * DAY_MS && x.revision !== e?.revision,
     );
     if (e) s.editions.unshift(e);
     s.editions = s.editions.slice(0, 64);
@@ -350,21 +375,24 @@ export const completedWidgetAudio = (generated: string) =>
 export function eraseWidget() {
   generation++;
   lastWrite = '';
-  lastNewsWrite = '';
+  lastNewsWrite = undefined;
   fetchCount = 0;
   if (!widgetSupported()) return Promise.resolve();
-  return enqueue(() => {
-    storage().removeItemSync(STORE);
-    widgetEditionChanges.emit();
-    const widget = (
-      require('../widgets/DailyBriefing') as typeof import('../widgets/DailyBriefing')
-    ).default;
-    widget.updateSnapshot({});
-    (
-      require('../widgets/LatestNews') as typeof import('../widgets/LatestNews')
-    ).default.updateSnapshot({});
-    (require('./widget-images') as typeof import('./widget-images')).removeWidgetImages();
-  });
+  return enqueue(() =>
+    finishCleanup([
+      () => storage().removeItemSync(STORE),
+      () => widgetEditionChanges.emit(),
+      () =>
+        (
+          require('../widgets/DailyBriefing') as typeof import('../widgets/DailyBriefing')
+        ).default.updateSnapshot({}),
+      () =>
+        (
+          require('../widgets/LatestNews') as typeof import('../widgets/LatestNews')
+        ).default.updateSnapshot({}),
+      () => (require('./widget-images') as typeof import('./widget-images')).removeWidgetImages(),
+    ]),
+  );
 }
 let placing = Promise.resolve();
 export function observeWidget() {

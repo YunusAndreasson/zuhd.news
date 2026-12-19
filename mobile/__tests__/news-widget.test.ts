@@ -1,11 +1,6 @@
 import type { Article, FeedResponse } from '@shared/types';
 import { articleTime, formatTimeAgo } from '../lib/article-utils';
-import {
-  globePlaces,
-  NEWS_STALE_AFTER,
-  newsTimelineTimes,
-  selectNewsWidget,
-} from '../lib/news-widget';
+import { globePlaces, NEWS_STALE_AFTER, selectNewsWidget } from '../lib/news-widget';
 import { newsLayoutModel, newsWidgetDesign } from '../lib/news-widget-layout';
 import options from '../widgets/news-options.json';
 
@@ -78,16 +73,6 @@ it('does not publish a widget link for two different articles sharing a slug', (
   expect(result?.stories?.latest).toEqual([]);
   expect(result?.stories?.politics).toEqual([]);
   expect(result?.stories?.science).toEqual([]);
-});
-
-it('schedules the stale boundary once and skips times that already passed', () => {
-  const fresh = newsTimelineTimes(now + 5 * 60_000, now);
-  expect(fresh[0]).toBe(now + 5 * 60_000);
-  expect(fresh[1]).toBe(now + 15 * 60_000);
-  expect(fresh.filter((time) => time === now + NEWS_STALE_AFTER)).toHaveLength(1);
-  expect(fresh.slice().sort((a, b) => a - b)).toEqual(fresh);
-  expect(newsTimelineTimes(now + NEWS_STALE_AFTER, now)[0]).toBe(now + NEWS_STALE_AFTER);
-  expect(newsTimelineTimes(now)).toEqual([now]);
 });
 
 it('uses each instance’s settings and stays readable as space and text size change', () => {
@@ -387,9 +372,12 @@ it('keeps the same headline measure with or without a square globe', () => {
       },
       newsWidgetDesign,
     );
-  expect(layout(148).frame.backdrop).toBe(0);
+  const fallback = layout(148);
+  expect(fallback.frame.backdrop).toBe(Math.round(148 * 0.8));
+  expect(fallback.stories[0]?.art).toBe('zuhd_widget_earth');
+  expect(layout(148, false).frame.backdrop).toBe(0);
   lead.art = 'file:///news-seal.png';
-  for (const size of [148, 170, 186]) {
+  for (const size of [110, 112, 148, 170, 186]) {
     const plain = layout(size, false);
     const illustrated = layout(size);
     expect(plain.frame.backdrop).toBe(0);
@@ -398,6 +386,7 @@ it('keeps the same headline measure with or without a square globe', () => {
       backdrop: Math.round(size * 0.8),
       seal: 0,
     });
+    expect(illustrated.stories[0]?.art).toBe(lead.art);
     expect(illustrated.stories).toEqual(plain.stories);
   }
 });

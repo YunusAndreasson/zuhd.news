@@ -5,6 +5,7 @@ import { bakeSprite } from '../components/globe/sprite-bake';
 import { DARK_COLORS, LIGHT_COLORS } from '../constants/theme';
 import { sparkPoints } from './cards/spark';
 import type { Edition, WidgetFace } from './daily-widget';
+import { DAY_MS } from './time';
 
 // Only retain metadata for successfully decoded, app-owned files. The
 // widget queue serializes publication, validation and erasure.
@@ -44,14 +45,45 @@ export function publishWidgetImage(file: File, bytes: Uint8Array) {
   part.moveSync(file, { overwrite: true });
   validated.delete(file.uri);
 }
+// Cleanup is best effort. A listing or deletion failure must never drop
+// a valid image from the snapshot that is about to be published.
+const lastSweep = new Map<string, number>();
+export function pruneWidgetImages(
+  dir: Directory,
+  family: 'close' | 'briefing' | 'news',
+  keep: Set<string>,
+) {
+  const now = Date.now();
+  const previous = lastSweep.get(family);
+  if (previous !== undefined && now >= previous && now - previous < DAY_MS) return;
+  const prefix = { close: 'close-', briefing: 'briefing-globe-', news: 'news-seal-' }[family];
+  const obsolete = { close: null, briefing: 'briefing-orbit-', news: 'news-map-' }[family];
+  const cutoff = now - (family === 'news' ? 30 : 8) * DAY_MS;
+  try {
+    for (const file of dir.list()) {
+      if (!(file instanceof File) || keep.has(file.uri)) continue;
+      if (!obsolete || !file.name.startsWith(obsolete)) {
+        if (!file.name.startsWith(prefix)) continue;
+        const modified = file.lastModified;
+        if (!modified || modified >= cutoff) continue;
+      }
+      validated.delete(file.uri);
+      file.delete();
+    }
+    lastSweep.set(family, now);
+  } catch {
+    // Retry on the next pass.
+  }
+}
+
 export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace>> {
   if (!widgetsDirectory) return {};
-  const dir = new Directory(widgetsDirectory);
-  dir.create({ idempotent: true, intermediates: true });
   const assets: Partial<WidgetFace> = {};
   const c = edition.close,
     obs = c?.observations;
   if (!c || !obs?.[0]) return assets;
+  const dir = new Directory(widgetsDirectory);
+  dir.create({ idempotent: true, intermediates: true });
   const first = obs[0].value;
   let points: ReturnType<typeof sparkPoints> | undefined;
   const chart = () =>
@@ -99,22 +131,16 @@ export async function widgetImages(edition: Edition): Promise<Partial<WidgetFace
     }
     assets[key] = file.uri;
   }
-  // Timeline entries age out after seven days. Keep their files until then.
-  for (const file of dir.list())
-    if (
-      file instanceof File &&
-      file.name.startsWith('close-') &&
-      !Object.values(assets).includes(file.uri) &&
-      file.lastModified &&
-      file.lastModified < Date.now() - 8 * 86400000
-    ) {
-      validated.delete(file.uri);
-      file.delete();
-    }
+  pruneWidgetImages(
+    dir,
+    'close',
+    new Set(Object.values(assets).filter((value): value is string => typeof value === 'string')),
+  );
   return assets;
 }
 export function removeWidgetImages() {
   validated.clear();
+  lastSweep.clear();
   if (!widgetsDirectory) return;
   const dir = new Directory(widgetsDirectory);
   if (dir.exists)

@@ -4,6 +4,7 @@ import options from '../widgets/news-options.json';
 import { withoutAmbiguousArticles } from './article-identity';
 import { articleTime } from './article-utils';
 import { plainText } from './search';
+import { HOUR_MS } from './time';
 
 export type NewsSection = 'latest' | Category;
 export interface NewsConfiguration {
@@ -38,9 +39,7 @@ export const NEWS_SECTION_NAMES = Object.fromEntries(
   options.section.values.map(({ value, name }) => [value, name]),
 ) as Record<NewsSection, string>;
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-export const NEWS_STALE_AFTER = 8 * HOUR;
+export const NEWS_STALE_AFTER = 8 * HOUR_MS;
 export const NEWS_HOME = 'zuhd-news:///';
 /** The native decoders hold a dateline to the same shape. */
 export const NEWS_LOCATION = /^\p{L}[\p{L} .'’-]{0,31}$/u;
@@ -108,25 +107,6 @@ export function selectNewsWidget(feed: FeedResponse): NewsWidgetProps | undefine
   return { generated, stories };
 }
 
-export function newsTimelineTimes(now: number, generated?: number): number[] {
-  const times = [now];
-  const stale = generated === undefined ? now : Math.min(generated, now) + NEWS_STALE_AFTER;
-  // WidgetKit applies dates when its budget permits. Align early redraws to
-  // the clock, then taper off and give staleness its own entry.
-  const interval = 15 * MINUTE;
-  for (
-    let t = Math.ceil((now + 1) / interval) * interval;
-    t < stale && t < now + HOUR;
-    t += interval
-  )
-    times.push(t);
-  for (let t = now + HOUR; t < stale; t += HOUR) times.push(t);
-  if (stale > now) times.push(stale);
-  for (const t of [now + 12 * HOUR, now + 24 * HOUR, now + 48 * HOUR])
-    if (generated !== undefined && t > times.at(-1)!) times.push(t);
-  return times;
-}
-
 /** Where the day's stories are, newest first, each place once. */
 export function globePlaces(news?: NewsWidgetProps) {
   const places: (readonly [number, number])[] = [];
@@ -134,7 +114,8 @@ export function globePlaces(news?: NewsWidgetProps) {
   const sections = news?.stories ?? {};
   for (const rows of [sections.latest, ...Object.values(sections)])
     for (const story of rows ?? []) {
-      if (!story.place || places.length >= 16) continue;
+      if (places.length >= 16) return places;
+      if (!story.place) continue;
       const place = [Math.round(story.place[0]), Math.round(story.place[1])] as const;
       if (!place.every(Number.isFinite) || seen.has(place.join())) continue;
       seen.add(place.join());

@@ -156,6 +156,10 @@ module.exports = function withNewsWidgets(config, props) {
         path.join(mod.modRequest.projectRoot, 'assets/widget/sample-seal.png'),
         path.join(drawables, 'zuhd_widget_sample_seal.png'),
       );
+      fs.copyFileSync(
+        path.join(mod.modRequest.projectRoot, 'assets/widget/widget-earth.png'),
+        path.join(drawables, 'zuhd_widget_earth.png'),
+      );
       // The picker previews are plain layouts: they take the paper palette
       // from resources, so they follow the system theme like the widgets do.
       for (const [folder, ink, paperColor] of [
@@ -188,7 +192,7 @@ module.exports = function withNewsWidgets(config, props) {
       fs.writeFileSync(path.join(raw, 'news_widget_options.json'), JSON.stringify({ parameters, paper }));
       fs.writeFileSync(
         path.join(raw, 'news_widget_keep.xml'),
-        '<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/zuhd_widget_mark,@raw/news_widget_options,@layout/zuhd_widget_text_regular,@layout/zuhd_widget_text_bold,@layout/zuhd_widget_text_kicker,@layout/zuhd_widget_text_headline,@layout/zuhd_widget_text_body,@layout/zuhd_widget_text_figure,@layout/zuhd_widget_text_trailing,@font/widget_source_sans_sc" />',
+        '<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/zuhd_widget_mark,@drawable/zuhd_widget_earth,@raw/news_widget_options,@layout/zuhd_widget_text_regular,@layout/zuhd_widget_text_bold,@layout/zuhd_widget_text_kicker,@layout/zuhd_widget_text_headline,@layout/zuhd_widget_text_body,@layout/zuhd_widget_text_figure,@layout/zuhd_widget_text_trailing,@font/widget_source_sans_sc" />',
       );
       return mod;
     },

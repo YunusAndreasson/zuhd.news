@@ -202,11 +202,13 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
         lines * pitch(d.type.row, title) + (rowStyle === 'kicker' ? kickerHeight + gap.kicker : 0),
     };
   };
+  const measured: ReturnType<typeof rowHeight>[] = [];
   const fill = (room: number, from: number) => {
     const rows: { lines: number; height: number }[] = [];
     let used = 0;
     for (let i = from; i < source.length && rows.length < maxRows; i++) {
-      const row = rowHeight(source[i]?.title ?? '');
+      const row = measured[i] ?? rowHeight(source[i]?.title ?? '');
+      measured[i] = row;
       // The first row of a column of its own needs no rule above it.
       const cost = row.height + (columns === 2 && !rows.length ? 0 : 2 * rowPad + 1);
       if (used + cost > room) break;
@@ -255,11 +257,12 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
         list.rows.length * 0.1,
     };
   };
-  const canDraw = maps && !!first?.art && scale <= 1.4 && !simplified;
+  const allowArt = maps && scale <= 1.4 && !simplified;
+  const canDraw = allowArt && !!first?.art;
   const sealAllowed = canDraw && sealBase > 0;
   let best: ReturnType<typeof arrange>;
   for (const seal of sealAllowed ? [sealBase, 0] : [0])
-    for (const withDek of simplified || scale > 1.4 ? [false] : [true, false]) {
+    for (const withDek of simplified || scale > 1.4 || !first?.summary ? [false] : [true, false]) {
       const option = arrange(seal, withDek);
       if (option && (!best || option.score > best.score)) best = option;
     }
@@ -285,12 +288,19 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
   const showKicker = !!best || avail >= kickerHeight + gap.kicker + pitch(fallbackSize);
   // On a square, keep the full text measure and float the locator behind it.
   // Taller columns can give the globe its own space above the headline.
-  const compactArt = compact && canDraw && !env.largeText;
+  // Background refreshes can deliver a new place before the app has drawn
+  // its locator. Keep the square backdrop, without implying a location.
+  const earth = ios ? env.brandMark?.replace(/[^/]+$/, 'widget-earth.png') : 'zuhd_widget_earth';
+  const compactArt = compact && allowArt && !!first && !env.largeText;
   const backdrop =
-    compactArt && Math.min(w, h) >= 120 && h <= w * 1.3 ? Math.round(Math.min(w, h) * 0.8) : 0;
+    compactArt && (first.art || earth) && Math.min(w, h) >= 110 && h <= w * 1.3
+      ? Math.round(Math.min(w, h) * 0.8)
+      : 0;
   const hole = compact && best ? lead.spare : 0;
   const compactSeal =
-    compactArt && !backdrop && hole >= 76 ? Math.min(96, column, Math.floor(hole - 20)) : 0;
+    compactArt && canDraw && !backdrop && hole >= 76
+      ? Math.min(96, column, Math.floor(hole - 20))
+      : 0;
   // Slack under a list goes into the air around its rules, a little at most.
   const seams = lead.rows.length - (columns === 2 ? 1 : 0);
   const slack = columns === 2 ? avail - lead.used : lead.spare;
@@ -307,7 +317,7 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
       summary: story.summary && set(story.summary),
       url: story.url,
       published: story.published,
-      art: story.art,
+      art: story.art ?? (index === 0 && backdrop ? earth : undefined),
       sectionLabel,
       ageLabel,
       metadata: `${sectionLabel} · ${ageLabel}`,

@@ -32,13 +32,19 @@ const path = geoPath(
     .translate([CENTER, CENTER])
     .scale(RADIUS),
 );
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">
-  <defs><mask id="ring"><rect width="${SIZE}" height="${SIZE}" fill="white"/><circle cx="${CENTER}" cy="${CENTER}" r="24" fill="black"/></mask></defs>
-  <g mask="url(#ring)">
-    <circle cx="${CENTER}" cy="${CENTER}" r="${RADIUS}" fill="${ink(0.07)}"/>
+const earth = `<circle cx="${CENTER}" cy="${CENTER}" r="${RADIUS}" fill="${ink(0.07)}"/>
     <path d="${path(geoGraticule10())}" fill="none" stroke="${ink(0.1)}" stroke-width="1.25"/>
     <path d="${path(countries)}" fill="${ink(0.4)}"/>
-    <circle cx="${CENTER}" cy="${CENTER}" r="${RADIUS}" fill="none" stroke="${ink(0.34)}" stroke-width="2"/>
+    <circle cx="${CENTER}" cy="${CENTER}" r="${RADIUS}" fill="none" stroke="${ink(0.34)}" stroke-width="2"/>`;
+const canvas = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">`;
+if (output === 'assets/widget/sample-seal.png')
+  await sharp(Buffer.from(`${canvas}${earth}</svg>`))
+    .png()
+    .toFile(resolve(root, 'assets/widget/widget-earth.png'));
+const svg = `${canvas}
+  <defs><mask id="ring"><rect width="${SIZE}" height="${SIZE}" fill="white"/><circle cx="${CENTER}" cy="${CENTER}" r="24" fill="black"/></mask></defs>
+  <g mask="url(#ring)">
+    ${earth}
   </g>
   <circle cx="${CENTER}" cy="${CENTER}" r="22.5" fill="none" stroke="${ink(0.9)}" stroke-width="2.5"/>
   <circle cx="${CENTER}" cy="${CENTER}" r="10" fill="${ink(1)}"/>

@@ -12,6 +12,7 @@ module.exports = function withBriefingGallery(config) {
       'android-icon-monochrome.png',
       'widget/zuhd-widget-mark.png',
       'widget/sample-seal.png',
+      'widget/widget-earth.png',
     ]) {
       IOSConfig.XcodeUtils.addResourceFileToGroup({
         filepath: '../assets/' + name,

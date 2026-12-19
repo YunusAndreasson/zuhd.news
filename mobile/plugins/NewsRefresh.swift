@@ -155,8 +155,15 @@ private extension LatestNewsTimelineProvider {
     if download == nil && current && props["generated"] == nil { props["error"] = true }
     let now = Date()
     // Keep advancing the displayed age even if WidgetKit defers the next fetch.
-    let entries = [0, 15, 30, 45, 60, 120, 180, 240, 300, 360, 420, 480, 720, 1440, 2880].map { minutes in
-      LatestNewsTimelineEntry(date: now.addingTimeInterval(Double(minutes * 60)), name: "LatestNews",
+    var dates = [0, 15, 30, 45, 60, 120, 180, 240, 300, 360, 420, 480, 720, 1440, 2880]
+      .map { now.addingTimeInterval(Double($0 * 60)) }
+    // A cached edition can cross the eight-hour boundary between age ticks.
+    if let stamp = props["generated"] as? NSNumber {
+      let stale = Date(timeIntervalSince1970: stamp.doubleValue / 1000 + 8 * 3600)
+      if stale > now && !dates.contains(stale) { dates.append(stale) }
+    }
+    let entries = dates.sorted().map { date in
+      LatestNewsTimelineEntry(date: date, name: "LatestNews",
                               props: props, entryIndex: nil, configuration: configuration)
     }
     return Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60)))

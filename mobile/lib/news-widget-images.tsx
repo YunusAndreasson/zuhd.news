@@ -5,13 +5,11 @@ import { Circle, Group, Path } from 'react-native-skia';
 import { countries } from '../components/globe/shared';
 import { bakeSprite } from '../components/globe/sprite-bake';
 import { globePlaces, type NewsWidgetProps } from './news-widget';
-import { publishWidgetImage, validWidgetImage } from './widget-images';
+import { pruneWidgetImages, publishWidgetImage, validWidgetImage } from './widget-images';
 
 const SIZE = 320;
 const CENTER = SIZE / 2;
 const RADIUS = CENTER - 6;
-/** A city returns to the news. The native refresh finds its seal by name. */
-const RETENTION = 30 * 86_400_000;
 const grid = geoGraticule10();
 // One ink at several strengths. The widget tints the whole image with its
 // title colour, so the same file serves light, dark and a tinted Home Screen.
@@ -56,32 +54,30 @@ async function saveSeal(directory: Directory, place: readonly [number, number]) 
   }
 }
 
+export async function locatorsAvailable(paths: (string | undefined)[]) {
+  for (const uri of new Set(paths)) {
+    if (!uri || !(await validWidgetImage(new File(uri)))) return false;
+  }
+  return true;
+}
+
 export async function newsWidgetImages(props: NewsWidgetProps) {
   if (!widgetsDirectory) return props;
   const directory = new Directory(widgetsDirectory);
   directory.create({ idempotent: true, intermediates: true });
-  const keep = new Set<string>();
+  const seals = new Map<string, string>();
   for (const rows of Object.values(props.stories ?? {})) {
     const lead = rows?.[0];
     if (!lead?.place) continue;
     try {
-      lead.art = await saveSeal(directory, lead.place);
-      if (lead.art) keep.add(lead.art);
+      const name = sealName(lead.place);
+      lead.art = seals.get(name) ?? (await saveSeal(directory, lead.place));
+      if (lead.art) seals.set(name, lead.art);
     } catch {
       // Stories still work when their illustration can't be drawn or written.
     }
   }
-  for (const file of directory.list()) {
-    if (!(file instanceof File) || keep.has(file.uri)) continue;
-    // The dark square maps of the earlier design have no reader left.
-    if (file.name.startsWith('news-map-')) file.delete();
-    else if (
-      file.name.startsWith('news-seal-') &&
-      file.lastModified &&
-      file.lastModified < Date.now() - RETENTION
-    )
-      file.delete();
-  }
+  pruneWidgetImages(directory, 'news', new Set(seals.values()));
   return props;
 }
 
@@ -104,13 +100,21 @@ export async function briefingGlobe(news?: NewsWidgetProps) {
   const facing = (center: readonly [number, number]) =>
     places.filter((place) => geoDistance([...center], [...place]) < VISIBLE);
   let busiest = lead;
-  for (const place of places) if (facing(place).length > facing(busiest).length) busiest = place;
+  let visible = facing(lead);
+  for (const place of places.slice(1)) {
+    if (visible.length === places.length) break;
+    const candidates = facing(place);
+    if (candidates.length > visible.length) {
+      busiest = place;
+      visible = candidates;
+    }
+  }
   // Turn the globe to the middle of that side's stories, and keep it upright:
   // a view from over a pole reads as a different planet.
   let x = 0;
   let y = 0;
   let z = 0;
-  for (const [longitude, latitude] of facing(busiest)) {
+  for (const [longitude, latitude] of visible) {
     const lambda = (longitude * Math.PI) / 180;
     const phi = (latitude * Math.PI) / 180;
     x += Math.cos(phi) * Math.cos(lambda);
@@ -144,17 +148,7 @@ export async function briefingGlobe(news?: NewsWidgetProps) {
     directory,
     `briefing-globe-v1-${[center, ...points].map((point) => point.join('_')).join('-')}.png`,
   );
-  for (const other of directory.list())
-    if (
-      other instanceof File &&
-      other.uri !== file.uri &&
-      // Timeline entries age out after seven days. The photograph has no reader left.
-      (other.name.startsWith('briefing-orbit-') ||
-        (other.name.startsWith('briefing-globe-') &&
-          other.lastModified &&
-          other.lastModified < Date.now() - 8 * 86_400_000))
-    )
-      other.delete();
+  pruneWidgetImages(directory, 'briefing', new Set([file.uri]));
   if (await validWidgetImage(file)) return file.uri;
   const path = geoPath(projection);
   const land = path(countries);
