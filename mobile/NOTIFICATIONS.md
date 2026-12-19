@@ -2,7 +2,7 @@
 
 ## Decision
 
-Keep the existing daily briefing and breaking schedule. Improve what a reader learns in the first two lines before adding custom UI. The following notification changes are recommendations for a separate rollout. No production payload, permission flow or registration schema changes accompany the widget update.
+Keep the existing daily briefing and breaking schedule. Breaking alerts use a short topic title and one self-contained sentence. Include the event location only when it clarifies the story. The [50-alert review](notification-title-review.md) shows examples. The writer returns both fields together. Invalid copy or a timeout leaves the section and published headline in place. The existing channels, tap destinations, permissions and registration schema stay the same.
 
 ## What the current build can do
 
@@ -10,10 +10,10 @@ The checked versions are expo-notifications 58.1.12, expo-widgets 58.0.34 with t
 
 | Priority | Feature | Recommendation and constraint |
 | --- | --- | --- |
-| 1 | Expanded text | Keep the story's headline instead of overwriting it in withPushBody. Put the complete wire fact first in the body. Add one verified consequence only when the article supplies it and it adds information. ExpoNotificationBuilder already applies BigTextStyle. There is one body, so the first line must work on its own. |
+| 1 | Expanded text | Keep the title within 40 characters and the body within 120. Preserve attribution, uncertainty and units when shortening the story. ExpoNotificationBuilder already applies BigTextStyle. There is one body, so the first line must work on its own. |
 | 1 | Daily briefing | Keep the topic line drawn from the actual recording. Add duration to the title only when its edition and generation match. Avoid “today” for an edition that may arrive on another local date. Use the existing date-based route. |
-| 1 | Expiration | Set an absolute expiration two hours after breaking publication and at the next UTC edition boundary for the briefing. Skip expired sends. Expiration controls delivery attempts, not items already displayed. |
-| 1 | Delivery accounting | sendBatch currently counts a successful HTTP envelope even if every ticket failed. Count individual accepted tickets, report partial failures and retain accepted IDs for receipt lookup. Never replay a successful batch to repair another. |
+| 1 | Expiration | Breaking messages have a two-hour queue lifetime from send time. A future change could anchor expiry to publication and expire briefings at the next UTC edition boundary. Expiration controls delivery attempts, not items already displayed. |
+| 1 | Delivery accounting | The sender counts accepted tickets, reports unaccepted messages and marks a story sent only after at least one acceptance. Device delivery remains unconfirmed. A future change could retain accepted IDs for receipt lookup. Never replay a successful batch to repair another. |
 | 2 | Actions | Register stable categories before enabling categoryId. Keep the default tap. A Save action must resolve the exact story, insert once, persist immediately and never toggle off. Start with foreground confirmation. A killed iOS app cannot rely on a JS listener for a background action. Android has a task callback, but asynchronous work can expire. A Listen button duplicates today's tap unless a separate reading destination exists. |
 | 2 | Grouping | Group follow-ups by a verified editorial thread using threadId. Grouping preserves separate stories. Use collapseId only for interchangeable revisions and Android tag for replacing a displayed revision. Never collapse all breaking stories into one. Keep IDs short and stable. |
 | 2 | Privacy and summaries | Use category previewPlaceholder when previews are hidden. Keep titles and subtitles hidden with them. Test iOS relevanceScore only for choosing the lead among Zuhd alerts. Keep Focus and notification summaries under reader control. Avoid critical or time-sensitive escalation, badges and additional sounds. |

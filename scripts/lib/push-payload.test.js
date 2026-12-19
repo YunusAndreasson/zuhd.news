@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { ROOT } from './paths.js'
 import { parseBriefingScript } from './briefing-script.js'
-import { briefingPayload, briefingTop, briefingTopFromScript, pushSlug, withPushBody } from './push-payload.js'
+import { briefingPayload, briefingTop, briefingTopFromScript, pushSlug, breakingCopy, breakingFallback } from './push-payload.js'
 
 const payload = () => ({ articles: [{ slug: '2026-10-09-fed-raises-rates', title: 'Fed Raises Rates', category: 'economy', body: 'The Federal Reserve raised', eventCoverage: 12, importance: 6 }] })
 
@@ -16,11 +16,28 @@ test('the slug is the first article\'s, or nothing', () => {
   assert.throws(() => pushSlug(/** @type {any} */ ({})), TypeError, 'a payload with no articles is not read as an empty one')
 })
 
-test('a breaking push goes out as Breaking News with the model\'s line, and keeps the rest', () => {
-  assert.deepEqual(withPushBody(payload(), 'Oil prices surge past $100 a barrel'), {
-    articles: [{ slug: '2026-10-09-fed-raises-rates', title: 'Breaking News', category: 'economy', body: 'Oil prices surge past $100 a barrel', eventCoverage: 12, importance: 6 }],
-  })
-  assert.throws(() => withPushBody({ articles: [] }, 'A line'), TypeError)
+const copy = { title: 'US interest rates', body: 'Fed raises rates by 25 basis points to 4.25%' }
+
+test('a breaking alert takes only the topic and wire sentence from the writer', () => {
+  assert.deepEqual(breakingCopy(JSON.stringify({ ...copy, slug: 'other', data: {}, priority: 'normal' })), copy)
+  const local = { title: 'Serbia · Ammunition plant', body: 'Blasts injure at least 600 people, officials say' }
+  assert.deepEqual(breakingCopy(JSON.stringify(local, null, 2)), local)
+})
+
+test('incomplete or unsuitable answers cannot replace the fallback', () => {
+  for (const answer of ['', 'null', 'Fed raises rates', '```json\n{}```', '{"title":"Rates"']) assert.equal(breakingCopy(answer), null)
+  for (const bad of [
+    { title: 'Breaking News' }, { title: 'Politics' }, { title: 'x'.repeat(41) }, { title: 'Title\nBody' },
+    { title: 'Title: Rates' }, { title: 'Rates ·' }, { title: 'City · Country · Topic' }, { title: null }, { title: '**Rates**' },
+    { body: ' ' }, { body: 42 }, { body: 'x '.repeat(65) }, { body: 'See https://example.com for details' },
+    { body: 'Fed raises rates by\n25 basis points' }, { body: 'Fed raises rates by 25 basis points', title: 'Fed raises rates by 25 basis points' },
+  ]) assert.equal(breakingCopy(JSON.stringify({ ...copy, ...bad })), null, JSON.stringify(bad))
+})
+
+test('if the writer times out, send the section and headline without mutating the logged candidate', () => {
+  const story = payload().articles[0]
+  assert.deepEqual(breakingFallback(story), { ...story, title: 'Economy', body: 'Fed Raises Rates' })
+  assert.equal(story.title, 'Fed Raises Rates')
 })
 
 // The app in both stores reads this shape, and the endpoint dedups on the slug.
@@ -107,10 +124,12 @@ test('the entry script itself: what it prints, and how it ends', () => {
   assert.deepEqual([run([]).status, run([]).stderr], [2, 'usage: push-payload.js slug | inject | briefing-top | briefing\n'])
   assert.deepEqual([run(['slug'], { input: text }).stdout, run(['slug'], { input: '{"articles":[]}' }).stdout], ['2026-10-09-fed-raises-rates\n', '\n'])
 
-  const injected = run(['inject'], { input: text, env: { NOTIF: '\nFed raises rates\n' } })
-  assert.equal(injected.stdout, text.replace('Fed Raises Rates', 'Breaking News').replace('The Federal Reserve raised', 'Fed raises rates'), 'no newline after it')
-  const empty = run(['inject'], { input: text, env: { NOTIF: ' \n' } })
-  assert.deepEqual([empty.status, empty.stdout, empty.stderr], [2, '', 'empty push body from claude\n'])
+  const article = breakingFallback(payload().articles[0])
+  const input = JSON.stringify({ articles: [article] })
+  const injected = run(['inject'], { input, env: { NOTIF: JSON.stringify({ ...copy, slug: 'other' }) } })
+  assert.equal(injected.stdout, JSON.stringify({ articles: [{ ...article, ...copy }] }))
+  const empty = run(['inject'], { input, env: { NOTIF: 'bad response' } })
+  assert.deepEqual([empty.status, empty.stdout, empty.stderr], [0, input, 'Invalid breaking alert, keeping section and headline\n'])
 
   const briefing = run(['briefing'], { env: { BODY: ' Fed raises rates · Hormuz traffic dips ', DATE: '2026-10-09' } })
   assert.equal(briefing.stdout, JSON.stringify(briefingPayload('Fed raises rates · Hormuz traffic dips', '2026-10-09')))

@@ -65,7 +65,7 @@ test('a refused or failed send leaves the story unmarked, so it can go again', a
     const env = { PUSH_SECRET: SECRET, PUSH_DATA: kv([`token:${OURS}`]) }
     expo(answer)
     const res = await push({ request: request(ARTICLES), env })
-    assert.deepEqual(await res.json(), { pushed: 0, skipped: 0, tokens: 1, failedBatches: 1 })
+    assert.deepEqual(await res.json(), { pushed: 0, skipped: 0, tokens: 1, unaccepted: 1, failedBatches: 1 })
     assert.ok(!env.PUSH_DATA.store.has('pushed:a-story'))
   }
 })
@@ -148,4 +148,37 @@ test('only capable registrations receive silent refreshes for a newly published 
   assert.deepEqual(sent, [[{ to: OURS, data: { kind: 'widget-news', generated }, _contentAvailable: true, priority: 'normal', ttl: 1800 }]])
   assert.deepEqual(await (await refresh()).json(), { skipped: true })
   assert.equal(sent.length, 1)
+})
+
+test('ticket errors and missing tickets do not mark a breaking alert as sent', async () => {
+  for (const data of [undefined, [], [{ status: 'error' }]]) {
+    const env = { PUSH_SECRET: SECRET, PUSH_DATA: kv([`token:${OURS}`]) }
+    expo({ body: { data } })
+    const response = await push({ request: request(ARTICLES), env })
+    assert.deepEqual(await response.json(), { pushed: 0, skipped: 0, tokens: 1, unaccepted: 1, failedBatches: 1 })
+    assert.ok(!env.PUSH_DATA.store.has('pushed:a-story'))
+  }
+})
+
+test('partial acceptance preserves the published route and prevents a duplicate send', async () => {
+  const env = { PUSH_SECRET: SECRET, PUSH_DATA: kv([`token:${OURS}`, `token:${THEIRS}`]) }
+  const sent = expo({ body: { data: [{ status: 'ok', id: '1' }, { status: 'error' }] } })
+  const copy = { title: 'US interest rates', body: 'Fed raises rates by 25 basis points' }
+  const send = async () => (await push({ request: request({ articles: [{ slug: 'fed', ...copy }] }), env })).json()
+  assert.deepEqual(await send(), { pushed: 1, skipped: 0, tokens: 2, unaccepted: 1 })
+  assert.deepEqual(await send(), { pushed: 0, skipped: 1 })
+  assert.equal(sent.length, 1)
+  assert.deepEqual(sent[0][0], {
+    to: OURS, ...copy, data: { slug: 'fed', url: 'https://zuhd.news/a/fed' },
+    sound: 'default', channelId: 'breaking', priority: 'high', ttl: 7200,
+  })
+})
+
+test('the breaking queue limit leaves the daily briefing channel and player route intact', async () => {
+  const env = { PUSH_SECRET: SECRET, PUSH_DATA: kv([`token:${OURS}`]) }
+  const sent = expo(OK)
+  const data = { kind: 'briefing', date: '2026-12-12' }
+  const briefing = { slug: 'briefing-2026-12-12', channelId: 'briefing', priority: 'normal', title: "Today's Briefing", body: 'Daily topics', data }
+  await push({ request: request({ articles: [briefing] }), env })
+  assert.deepEqual(sent[0][0], { to: OURS, title: briefing.title, body: briefing.body, data, channelId: 'briefing', priority: 'normal', sound: 'default' })
 })

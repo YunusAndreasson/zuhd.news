@@ -5,8 +5,7 @@
 //       The slug in a breaking payload on stdin.
 //
 //   NOTIF=<the model's answer> node scripts/cycle/push-payload.js inject < payload
-//       The payload with the model's line as its body. Exits 2, saying so,
-//       when the answer holds no line.
+//       Replace the fallback only when both fields are usable.
 //
 //   node scripts/cycle/push-payload.js briefing-top
 //       The briefing's lead and the first story of each of its sections, for
@@ -22,9 +21,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseBriefingScript } from '../lib/briefing-script.js'
-import { firstLine } from '../lib/claude-envelope.js'
 import { pathOf } from '../lib/datasets.js'
-import { briefingPayload, briefingTop, briefingTopFromScript, pushSlug, withPushBody } from '../lib/push-payload.js'
+import { briefingPayload, briefingTop, briefingTopFromScript, pushSlug, breakingCopy } from '../lib/push-payload.js'
 
 const stdinJson = () => JSON.parse(readFileSync(0, 'utf8'))
 
@@ -55,12 +53,10 @@ const commands = {
   },
   inject() {
     const payload = stdinJson()
-    const body = firstLine(process.env.NOTIF)
-    if (!body) {
-      process.stderr.write('empty push body from claude\n')
-      process.exit(2)
-    }
-    process.stdout.write(JSON.stringify(withPushBody(payload, body)))
+    const copy = breakingCopy(process.env.NOTIF ?? '')
+    if (copy) Object.assign(payload.articles[0], copy)
+    else process.stderr.write('Invalid breaking alert, keeping section and headline\n')
+    process.stdout.write(JSON.stringify(payload))
   },
   'briefing-top'() {
     try {

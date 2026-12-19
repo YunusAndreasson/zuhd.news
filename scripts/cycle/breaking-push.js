@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { choosePush, markPushSent, pushCandidates, pushDecision, pushFields } from '../lib/breaking.js'
 import { pathOf } from '../lib/datasets.js'
+import { breakingFallback } from '../lib/push-payload.js'
 import { postLog } from '../lib/post-log.js'
 
 /** @param {string} path */
@@ -46,7 +47,7 @@ function pick() {
     process.stderr.write(`push log not written: ${/** @type {Error} */ (e).message}\n`)
   }
 
-  if (choice.selected.length) console.log(JSON.stringify({ articles: choice.selected }))
+  if (choice.selected.length) console.log(JSON.stringify({ articles: choice.selected.map(breakingFallback) }))
 }
 
 function sent() {

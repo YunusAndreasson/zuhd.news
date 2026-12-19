@@ -2,9 +2,6 @@
 //
 // The endpoint (`functions/api/push.js`) takes `{ articles: [{ slug, title,
 // body, … }] }` and that shape is fixed: the app in both stores reads it.
-// The shell script that ran the cycle put the payloads together in four
-// programs carried inline;
-// these are those, moved as they stood.
 
 /**
  * The slug of the story a breaking payload carries, or '' when its first
@@ -14,19 +11,43 @@
  */
 export const pushSlug = (payload) => payload.articles[0]?.slug || ''
 
-/**
- * The breaking payload as it is sent: titled `Breaking News`, with the
- * model's line as its body in place of the article's lead.
- *
- * @template {{ articles: { title?: string, body?: string }[] }} T
- * @param {T} payload
- * @param {string} body
- * @returns {T}
+/** Keep a complete headline ready even when the writer times out. The
+ * candidate's short lead may stop before a qualifier or attribution.
+ * @param {import('./breaking.js').PushCandidate} story
  */
-export function withPushBody(payload, body) {
-  payload.articles[0].title = 'Breaking News'
-  payload.articles[0].body = body
-  return payload
+export function breakingFallback(story) {
+  const section = new Map([['politics', 'Politics'], ['economy', 'Economy'], ['science', 'Science'], ['tech', 'Technology']])
+  return { ...story, title: section.get(story.category) ?? 'News', body: story.title || story.body }
+}
+
+/** @param {unknown} value @param {number} limit */
+function alertLine(value, limit) {
+  if (typeof value !== 'string' || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}`{}]|https?:\/\/|\*\*/u.test(value)) return ''
+  const line = value.trim().replace(/ +/g, ' ')
+  return line.length <= limit && /\p{L}/u.test(line) ? line : ''
+}
+
+/**
+ * Read the pair together. Never pass model output through to routing,
+ * priority or channel fields, or show raw JSON on the lock screen.
+ * @param {string} answer
+ */
+export function breakingCopy(answer) {
+  let draft
+  try {
+    draft = JSON.parse(answer)
+  } catch {
+    return null
+  }
+  const title = alertLine(draft?.title, 40)
+  const body = alertLine(draft?.body, 120)
+  if (!title || !body || body.split(' ').length < 4) return null
+  if (/^(?:breaking(?: news)?|latest(?: news)?|news|update|politics|economy|science|tech(?:nology)?)[.!]?$/i.test(title)) return null
+  const parts = title.split(' · ')
+  if (parts.length > 2 || parts.some((part) => part.includes('·') || !/\p{L}/u.test(part))) return null
+  if (/[.!?…]$/u.test(title) || /^(?:title|body|breaking news):/i.test(title) || /^(?:title|body|breaking news):/i.test(body)) return null
+  if (title.toLowerCase() === body.toLowerCase()) return null
+  return { title, body }
 }
 
 /**

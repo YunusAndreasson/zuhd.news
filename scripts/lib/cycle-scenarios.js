@@ -23,8 +23,8 @@ const SELECTION = `${JSON.stringify([
   { suggestedSlug: '2026-10-08-hormuz-traffic-dips', title: 'Hormuz Traffic Dips', category: 'economy', sources: [{ name: 'Dawn', url: 'https://www.dawn.com/news/2' }] },
 ])}\n`
 
-const PUSH = '{"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}'
-const PUSHED = '{"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Breaking News","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}'
+const PUSH = '{"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}'
+const PUSHED = '{"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"US interest rates","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}'
 const BRIEFING_PUSH = '{"articles":[{"slug":"briefing-2026-10-08","title":"Today\'s Briefing","body":"Fed raises rates · Hormuz traffic dips","channelId":"briefing","priority":"normal","data":{"kind":"briefing","date":"2026-10-08"}}]}'
 
 /** @param {string} id @param {string} cmd @param {string} match @param {...Answer} answers @returns {Rule} */
@@ -71,7 +71,7 @@ const healthy = () => [
   rule('writer', 'claude', '--allowedTools Read,Write,Edit --add-dir', says('Wrote 2 articles.\n')),
   rule('editor', 'claude', '--allowedTools Read,Edit,Glob,Grep ', says('Trimmed one, left one.\n')),
   rule('tuner', 'claude', '--allowedTools Read,Write,Edit,Glob,Grep,Bash ', says('All metrics within targets. No experiment.\n')),
-  rule('push-body', 'claude', 'Write ONE push notification body for this article', says('Fed raises interest rates by 25 basis points\n')),
+  rule('push-body', 'claude', 'Write one breaking alert for the article below', says('{"title":"US interest rates","body":"Fed raises interest rates by 25 basis points"}\n')),
   rule('briefing-body', 'claude', 'daily news briefing audio is ready', says('Fed raises rates · Hormuz traffic dips\n')),
 
   rule('head', 'git', 'rev-parse HEAD$', says('0123456789abcdef0123456789abcdef01234567\n')),

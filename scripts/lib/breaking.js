@@ -192,9 +192,8 @@ export function pushDecision(candidates, { selected, skipReason }, now) {
 }
 
 /**
- * Mark the log's last decision as sent, with the title and body that went out
- * (the model's line by then) and what the push endpoint answered: parsed when
- * it is JSON, as text when it is not. An empty log is left empty.
+ * Keep the attempted copy and endpoint response even on failure. Only
+ * mark the decision sent when the endpoint confirms an accepted push.
  *
  * @param {any[]} log
  * @param {{ title?: string, body?: string }} art the article in the payload that was posted
@@ -203,7 +202,6 @@ export function pushDecision(candidates, { selected, skipReason }, now) {
 export function markPushSent(log, art, response) {
   const last = log[log.length - 1]
   if (last) {
-    last.sent = true
     last.pushTitle = art.title
     last.pushBody = art.body
     try {
@@ -211,6 +209,7 @@ export function markPushSent(log, art, response) {
     } catch {
       last.response = response
     }
+    last.sent = last.response?.pushed > 0
   }
   return log
 }

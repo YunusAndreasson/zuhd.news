@@ -68,15 +68,15 @@ commands
   npx wrangler pages deploy dist --project-name zuhd-news --branch master --commit-dirty=true
   node scripts/cycle/breaking-push.js pick
   node scripts/cycle/push-payload.js slug
-      < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
-  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --model claude-sonnet-5-5 --effort medium --tools '' -p «text sha1:f1770fa3»
+      < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}
+  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --model claude-sonnet-5-5 --effort medium --tools '' -p «text sha1:331be04a»
   node scripts/cycle/push-payload.js inject
-      + NOTIF=Fed raises interest rates by 25 basis points
-      < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
-  curl -s -X POST https://zuhd.news/api/push -H Authorization: Bearer not-a-secret -H Content-Type: application/json -d {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Breaking News","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
+      + NOTIF={"title":"US interest rates","body":"Fed raises interest rates by 25 basis points"}
+      < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}
+  curl -s -X POST https://zuhd.news/api/push -H Authorization: Bearer not-a-secret -H Content-Type: application/json -d {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"US interest rates","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
       - NOTIF
   node scripts/cycle/breaking-push.js sent
-      + BJSON={"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Breaking News","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
+      + BJSON={"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"US interest rates","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
       + PRESP={"pushed":1,"skipped":0,"tokens":5}
   node scripts/post-to-twitter.js --slug 2026-10-08-fed-raises-rates
       - BJSON
@@ -276,7 +276,7 @@ log
   | «deploy»
   | Deploy exit: 0
   | «push-inject»
-  | Pushing breaking news: {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Breaking News","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
+  | Pushing breaking news: {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"US interest rates","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
   | {"pushed":1,"skipped":0,"tokens":5}
   | «push-log»
   | node:post-to-twitter: stdout

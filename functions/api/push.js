@@ -43,16 +43,21 @@ async function sendBatch(batch, env) {
     }
     const keep = new Set(ours)
     batch = batch.filter((message) => keep.has(message.to))
+    if (!batch.length) return 0
     result = await post(batch)
   }
-  if (result.ok && Array.isArray(result.body?.data)) {
-    for (const [i, ticket] of result.body.data.entries()) {
-      if (ticket?.details?.error === 'DeviceNotRegistered' && batch[i]) {
-        await env.PUSH_DATA.delete(`token:${batch[i].to}`)
-      }
+  // A successful HTTP response can still contain only rejected tickets.
+  const tickets = result.body?.data
+  if (!result.ok || !Array.isArray(tickets)) return 0
+  let accepted = 0
+  for (const [i, message] of batch.entries()) {
+    const ticket = tickets[i]
+    if (ticket?.status === 'ok') accepted++
+    else if (ticket?.details?.error === 'DeviceNotRegistered') {
+      await env.PUSH_DATA.delete(`token:${message.to}`)
     }
   }
-  return result.ok
+  return accepted
 }
 
 // Reuse existing consent, token expiry and removal. The deployed asset is
@@ -142,6 +147,7 @@ export async function onRequestPost({ request, env }) {
   // Send pushes in batches
   let totalSent = 0
   let failedBatches = 0
+  let unaccepted = 0
   for (const article of toPush) {
     // Per-article channel/priority/data overrides — defaults match the
     // original breaking-news contract so existing callers don't change.
@@ -159,13 +165,18 @@ export async function onRequestPost({ request, env }) {
       sound: 'default',
       channelId,
       priority,
+      // Limit queued breaking alerts on devices that have been offline.
+      ...(channelId === 'breaking' ? { ttl: 2 * 60 * 60 } : {}),
     }))
 
     // Batch into groups of 100
     let accepted = 0
     for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      if (await sendBatch(messages.slice(i, i + BATCH_SIZE), env)) accepted++
-      else failedBatches++
+      const batch = messages.slice(i, i + BATCH_SIZE)
+      const count = await sendBatch(batch, env)
+      accepted += count
+      unaccepted += batch.length - count
+      if (!count) failedBatches++
     }
 
     // Mark as pushed (7-day TTL), once Expo has taken some of it: the dedup would
@@ -181,6 +192,7 @@ export async function onRequestPost({ request, env }) {
     pushed: totalSent,
     skipped: articles.length - toPush.length,
     tokens: tokens.length,
+    ...(unaccepted ? { unaccepted } : {}),
     ...(failedBatches ? { failedBatches } : {}),
   })
 }

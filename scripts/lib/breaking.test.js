@@ -161,7 +161,9 @@ test('a push that went out is marked on the last decision, with what the endpoin
   ])
   assert.equal(markPushSent(log(), sent, '<html>502</html>')[1].response, '<html>502</html>', 'an answer that is not JSON is kept as text')
   assert.equal(markPushSent(log(), sent, '')[1].response, '')
-  assert.deepEqual(markPushSent(log(), {}, undefined)[1], { timestamp: 't1', sent: true, pushTitle: undefined, pushBody: undefined, response: undefined })
+  assert.deepEqual(markPushSent(log(), {}, undefined)[1], { timestamp: 't1', sent: false, pushTitle: undefined, pushBody: undefined, response: undefined })
+  for (const result of ['{"pushed":0,"failedBatches":1}', '{"pushed":0,"skipped":1}', 'Bad gateway'])
+    assert.equal(markPushSent(log(), sent, result)[1].sent, false)
   assert.deepEqual(markPushSent([], sent, '{}'), [])
 })
 

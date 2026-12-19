@@ -68,10 +68,10 @@ commands
   npx wrangler pages deploy dist --project-name zuhd-news --branch master --commit-dirty=true
   node scripts/cycle/breaking-push.js pick
   node scripts/cycle/push-payload.js slug
-      < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
-  curl -s -X POST https://zuhd.news/api/push -H Authorization: Bearer not-a-secret -H Content-Type: application/json -d {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
+      < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}
+  curl -s -X POST https://zuhd.news/api/push -H Authorization: Bearer not-a-secret -H Content-Type: application/json -d {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}
   node scripts/cycle/breaking-push.js sent
-      + BJSON={"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
+      + BJSON={"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}
       + PRESP={"pushed":1,"skipped":0,"tokens":5}
   git add content/.push-log.json content/.tweet-log.json content/.instagram-log.json
       - BJSON
@@ -266,7 +266,7 @@ log
   | Deployment complete.
   | «deploy»
   | Deploy exit: 0
-  | Pushing breaking news: {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
+  | Pushing breaking news: {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Economy","category":"economy","body":"Fed Raises Rates","eventCoverage":12,"importance":6}]}
   | {"pushed":1,"skipped":0,"tokens":5}
   | «push-log»
   | git:add: stdout

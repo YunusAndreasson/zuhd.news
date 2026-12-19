@@ -44,7 +44,11 @@ test('every prompt the cycle reads is a file that is there', () => {
 
 // Each ends on the line that names what the script puts after it.
 test('the two prompts sent whole end where what follows them begins', () => {
-  assert.ok(readFileSync(join(ROOT, 'scripts', 'push-prompt.md'), 'utf-8').endsWith('\nOutput ONLY the line, nothing else.\n\nArticle:\n'))
+  const alert = readFileSync(join(ROOT, 'scripts', 'push-prompt.md'), 'utf-8')
+  assert.ok(alert.endsWith('\n\nArticle:\n'))
+  const recorded = readFileSync(join(DIR, 'regular.txt'), 'utf-8')
+  const quoted = alert.trimEnd().split('\n').map((line) => `  | ${line}`.trimEnd()).join('\n')
+  assert.ok(recorded.includes(`${quoted}\n  | ---\n`))
   assert.ok(readFileSync(join(ROOT, 'scripts', 'briefing-push-prompt.md'), 'utf-8').endsWith("\nOutput ONLY the line, nothing else.\n\nTop stories from today's briefing:\n"))
 })
 
