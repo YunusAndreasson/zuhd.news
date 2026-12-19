@@ -96,7 +96,9 @@ function LatestNews(
       ) : null}
     </Row>
   );
-  const root = [fillMaxSize(), surface('paper'), padding(f.inset, f.inset, f.inset, f.inset)];
+  const paper = [fillMaxSize(), surface('paper')];
+  const inset = padding(f.inset, f.inset, f.inset, f.inset);
+  const root = [...paper, inset];
   const first = stories[0];
   if (!first)
     return (
@@ -119,20 +121,22 @@ function LatestNews(
       ) : null}
     </>
   );
-  const seal =
-    f.seal && first.art ? (
+  const locator = (size: number, faded = false) =>
+    size && first.art ? (
       <Image
         source={{ uri: first.art }}
         tint={colors.title}
+        alpha={faded ? d.backdropOpacity : 1}
         contentScale="fit"
-        modifiers={[width(f.seal), height(f.seal), ...tint('title')]}
+        modifiers={[width(size), height(size), ...tint('title')]}
       />
     ) : null;
+  const seal = locator(f.seal);
   if (f.compact) {
     const above = f.showKicker ? f.kickerHeight : 0;
     const globe = seal ? 10 + f.seal : 0;
-    return (
-      <Column modifiers={root}>
+    const copy = (
+      <Column modifiers={f.backdrop ? [fillMaxSize(), inset] : root}>
         {f.showKicker ? kickerLine(first.kicker, f.column) : null}
         {seal ? <Spacer modifiers={[height(10)]} /> : null}
         {seal}
@@ -147,6 +151,13 @@ function LatestNews(
           <Column modifiers={[width(f.column)]}>{headline}</Column>
         </Box>
       </Column>
+    );
+    if (!f.backdrop) return copy;
+    return (
+      <Box contentAlignment="topEnd" modifiers={paper}>
+        {locator(f.backdrop, true)}
+        {copy}
+      </Box>
     );
   }
   const lead = (

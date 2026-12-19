@@ -40,6 +40,7 @@ export const newsWidgetDesign = {
     },
   },
   space: SPACING,
+  backdropOpacity: 0.24,
   type: WIDGET_TYPE,
   /** Design sizes for a family whose bounds the host did not report. The
    *  smallest phone that runs the widget, so nothing is promised that it lacks. */
@@ -254,7 +255,8 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
         list.rows.length * 0.1,
     };
   };
-  const sealAllowed = maps && !!first?.art && scale <= 1.4 && !simplified && sealBase > 0;
+  const canDraw = maps && !!first?.art && scale <= 1.4 && !simplified;
+  const sealAllowed = canDraw && sealBase > 0;
   let best: ReturnType<typeof arrange>;
   for (const seal of sealAllowed ? [sealBase, 0] : [0])
     for (const withDek of simplified || scale > 1.4 ? [false] : [true, false]) {
@@ -281,13 +283,14 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
     spare: 0,
   };
   const showKicker = !!best || avail >= kickerHeight + gap.kicker + pitch(fallbackSize);
-  // A narrow widget anchors its headline to the foot. When that leaves a hole
-  // under the kicker, the locator globe takes it.
+  // On a square, keep the full text measure and float the locator behind it.
+  // Taller columns can give the globe its own space above the headline.
+  const compactArt = compact && canDraw && !env.largeText;
+  const backdrop =
+    compactArt && Math.min(w, h) >= 120 && h <= w * 1.3 ? Math.round(Math.min(w, h) * 0.8) : 0;
   const hole = compact && best ? lead.spare : 0;
   const compactSeal =
-    hole >= 76 && maps && first?.art && scale <= 1.4 && !simplified
-      ? Math.min(96, column, Math.floor(hole - 20))
-      : 0;
+    compactArt && !backdrop && hole >= 76 ? Math.min(96, column, Math.floor(hole - 20)) : 0;
   // Slack under a list goes into the air around its rules, a little at most.
   const seams = lead.rows.length - (columns === 2 ? 1 : 0);
   const slack = columns === 2 ? avail - lead.used : lead.spare;
@@ -346,6 +349,7 @@ export function newsLayoutModel(p: NewsWidgetProps, env: NewsEnvironment, d: Des
       gap,
       kickerHeight,
       showKicker,
+      backdrop,
       seal: lead.seal || compactSeal,
       leadSize: lead.size,
       leadWidth: lead.width,

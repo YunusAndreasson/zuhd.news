@@ -175,7 +175,7 @@ it('draws the locator globe only where it has room, and never the retired map', 
   expect(seal(360, 160)).toBe(52);
   expect(seal(360, 480)).toBe(72);
   expect(seal(720, 340)).toBe(128);
-  // A narrow widget draws it only in the hole a short story leaves.
+  // A tall column still has room for a standalone locator.
   expect(seal(170, 228)).toBeGreaterThanOrEqual(56);
   expect(seal(148, 110)).toBe(0);
   expect(seal(360, 160, 2)).toBe(0);
@@ -368,4 +368,36 @@ describe('at every size, text size and script', () => {
               ]).toEqual([at, true]);
           }
   });
+});
+
+it('keeps the same headline measure with or without a square globe', () => {
+  const props = selectNewsWidget(
+    feed({ economy: [{ ...article('hormuz', now), title: 'Supertanker Burns in Hormuz' }] }),
+  );
+  const lead = props?.stories?.latest?.[0];
+  if (!props || !lead) throw new Error('Expected a lead story');
+  const layout = (size: number, images = true) =>
+    renderNewsModel(
+      props,
+      {
+        widthDp: size,
+        heightDp: size,
+        configuration: { images },
+        timestamp: now,
+      },
+      newsWidgetDesign,
+    );
+  expect(layout(148).frame.backdrop).toBe(0);
+  lead.art = 'file:///news-seal.png';
+  for (const size of [148, 170, 186]) {
+    const plain = layout(size, false);
+    const illustrated = layout(size);
+    expect(plain.frame.backdrop).toBe(0);
+    expect(illustrated.frame).toEqual({
+      ...plain.frame,
+      backdrop: Math.round(size * 0.8),
+      seal: 0,
+    });
+    expect(illustrated.stories).toEqual(plain.stories);
+  }
 });

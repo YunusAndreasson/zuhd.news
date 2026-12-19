@@ -9,7 +9,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));
 function render(source: unknown, props: object, env: object) {
   const jsx = (type: string, attributes: object) => ({ type, ...attributes });
   const modifiers =
-    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius kerning monospacedDigit renderingMode'.split(
+    'font lineLimit minimumScaleFactor allowsTightening foregroundStyle containerBackground widgetURL padding frame accessibilityLabel accessibilityElement privacySensitive background layoutPriority resizable aspectRatio clipped cornerRadius kerning monospacedDigit renderingMode opacity'.split(
       ' ',
     );
   const globals = {
@@ -18,7 +18,7 @@ function render(source: unknown, props: object, env: object) {
     _jsxDEV: jsx,
     _Fragment: 'Fragment',
     ...Object.fromEntries(
-      'Text Image Spacer VStack HStack Link'.split(' ').map((name) => [name, name]),
+      'Text Image Spacer VStack ZStack HStack Link'.split(' ').map((name) => [name, name]),
     ),
     ...Object.fromEntries(modifiers.map((name) => [name, (value: unknown) => ({ name, value })])),
   };
@@ -157,3 +157,15 @@ describe.each(['accessoryInline', 'accessoryCircular', 'accessoryRectangular'])(
     });
   },
 );
+
+it('layers the locator under a small headline without losing the story link', () => {
+  const env = { widgetFamily: 'systemSmall' };
+  const small = render(LatestNews, news, env);
+  expect(small).toMatch(/ZStack.*app:\/\/Lead.*seal.png.*opacity.*VStack.*Lead/);
+  for (const setting of [
+    { configuration: { images: false } },
+    { largeText: true },
+    { levelOfDetail: 'simplified' },
+  ])
+    expect(render(LatestNews, news, { ...env, ...setting })).not.toContain('seal.png');
+});

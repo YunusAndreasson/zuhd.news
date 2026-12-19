@@ -1,4 +1,4 @@
-import { HStack, Image, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Link, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel,
   aspectRatio,
@@ -11,6 +11,7 @@ import {
   layoutPriority,
   lineLimit,
   monospacedDigit,
+  opacity,
   padding,
   renderingMode,
   resizable,
@@ -112,12 +113,15 @@ function LatestNews(
       <Spacer minLength={0} />
     </HStack>
   );
-  const root = [
+  const outer = [
     containerBackground(colors.paper, 'widget'),
     widgetURL(f.compact ? (first?.url ?? d.home) : d.home),
+  ];
+  const content = [
     padding({ all: f.inset }),
     frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }),
   ];
+  const root = [...outer, ...content];
   if (!first)
     return (
       <VStack alignment="leading" spacing={d.space.sm} modifiers={root}>
@@ -136,23 +140,29 @@ function LatestNews(
   );
   const label = (story: (typeof m.stories)[number]) =>
     accessibilityLabel(`${story.title}, ${story.metadata}`);
-  const seal =
-    f.seal && first.art ? (
+  const locator = (size: number, faded = false) =>
+    size && first.art ? (
       <Image
         uiImage={first.art}
         modifiers={[
           resizable(),
           renderingMode('template'),
           aspectRatio({ contentMode: 'fit' }),
-          frame({ width: f.seal, height: f.seal }),
+          frame({ width: size, height: size }),
           ...ink('title'),
           ...accent,
+          ...(faded ? [opacity(d.backdropOpacity)] : []),
         ]}
       />
     ) : null;
-  if (f.compact)
-    return (
-      <VStack alignment="leading" spacing={f.gap.kicker} modifiers={[...root, label(first)]}>
+  const seal = locator(f.seal);
+  if (f.compact) {
+    const copy = (
+      <VStack
+        alignment="leading"
+        spacing={f.gap.kicker}
+        modifiers={f.backdrop ? content : [...root, label(first)]}
+      >
         {f.showKicker ? kickerLine(first.kicker) : null}
         {seal ? space(7) : null}
         {seal}
@@ -160,6 +170,14 @@ function LatestNews(
         {headline}
       </VStack>
     );
+    if (!f.backdrop) return copy;
+    return (
+      <ZStack alignment="topTrailing" modifiers={[...outer, label(first)]}>
+        {locator(f.backdrop, true)}
+        {copy}
+      </ZStack>
+    );
+  }
   const lead = (
     <VStack alignment="leading" spacing={f.gap.kicker} modifiers={[layoutPriority(1)]}>
       {kickerLine(first.kicker)}
