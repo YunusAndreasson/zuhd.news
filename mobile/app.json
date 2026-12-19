@@ -2,7 +2,7 @@
   "expo": {
     "name": "zuhd.news",
     "slug": "zuhd-news",
-    "version": "1448.7.3",
+    "version": "1448.7.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
       "icon": "./assets/Zuhd.icon",
       "supportsTablet": false,
       "bundleIdentifier": "zuhd.news",
-      "buildNumber": "298",
+      "buildNumber": "299",
       "associatedDomains": [
         "applinks:zuhd.news"
       ],
@@ -48,7 +48,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-foreground.png"
       },
-      "versionCode": 298,
+      "versionCode": 299,
       "intentFilters": [
         {
           "action": "VIEW",
