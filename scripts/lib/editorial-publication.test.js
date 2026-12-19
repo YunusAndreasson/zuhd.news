@@ -22,7 +22,7 @@ function edition(t, text) {
   const file = join(articles, `${slug}.md`)
   writeFileSync(file, text)
   for (const name of ['scripts', 'public']) cpSync(join(ROOT, name), join(root, name), { recursive: true })
-  for (const name of ['node_modules', 'templates', 'shared', 'package.json', 'package-lock.json', 'tsconfig.islands.json']) {
+  for (const name of ['node_modules', 'templates', 'shared', 'mobile', 'package.json', 'package-lock.json', 'tsconfig.islands.json']) {
     symlinkSync(join(ROOT, name), join(root, name))
   }
   // Give this disposable cycle private batch and selection files.
