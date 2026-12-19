@@ -236,7 +236,7 @@ import {
   screenPoint,
   unit,
 } from './sphere-circles';
-import { bakeSprite } from './sprite-bake';
+import { bakeSprite, rasterizePicture } from './sprite-bake';
 import { getCoords } from './storyDots';
 
 interface GlowLayer {
@@ -1404,23 +1404,15 @@ function rasterGround(ground: SkPicture, width: number, height: number, settled:
   const pad = RASTER_PAD;
   const w = Math.ceil(width + 2 * pad);
   const h = Math.ceil(height + 2 * pad);
-  const surface = Skia.Surface.MakeRaster(w * scale, h * scale);
-  try {
-    const canvas = surface.getCanvas();
-    canvas.scale(scale, scale);
-    canvas.translate(pad, pad);
-    canvas.drawPicture(ground);
-    const image = surface.makeImageSnapshot();
-    return createPicture(
-      (c) => {
-        c.scale(1 / scale, 1 / scale);
-        c.drawImage(image, -pad * scale, -pad * scale);
-      },
-      Skia.XYWHRect(-pad, -pad, w, h),
-    );
-  } finally {
-    surface.dispose();
-  }
+  const image = rasterizePicture(ground, { width: w * scale, height: h * scale }, { scale, pad });
+  if (!image) return ground;
+  return createPicture(
+    (c) => {
+      c.scale(1 / scale, 1 / scale);
+      c.drawImage(image, -pad * scale, -pad * scale);
+    },
+    Skia.XYWHRect(-pad, -pad, w, h),
+  );
 }
 
 /**
@@ -2957,6 +2949,15 @@ export const MiniGlobe = memo(function MiniGlobe({
     return [{ translateX: t.x }, { translateY: t.y }, { scale: t.scale }];
   };
   const groundFade = useSharedValue(1);
+  useAnimatedReaction(
+    () => groundFade.value,
+    (fade, previous) => {
+      if (fade === 1 && previous !== null && previous < 1 && framePictures.value.settled) {
+        scheduleOnRN(present);
+      }
+    },
+    [present],
+  );
   const display = useDerivedValue(() => {
     const frame = framePictures.value;
     const transform = globeTransform(
@@ -3184,16 +3185,10 @@ export const MiniGlobe = memo(function MiniGlobe({
     }
     if (sharpen) {
       groundFade.value = 0;
-      groundFade.value = withTiming(
-        1,
-        {
-          duration: GROUND_FADE_MS,
-          easing: Easing.out(Easing.quad),
-        },
-        (finished) => {
-          if (finished) scheduleOnRN(present);
-        },
-      );
+      groundFade.value = withTiming(1, {
+        duration: GROUND_FADE_MS,
+        easing: Easing.out(Easing.quad),
+      });
     } else if (!frame.settled) {
       // Moving again: a fade still running would show a ground that is gone.
       groundFade.value = 1;
@@ -5509,10 +5504,11 @@ export const MiniGlobe = memo(function MiniGlobe({
     if (!cam || ground === EMPTY_PICTURE || width <= 0 || canvasHeight <= 0) return;
     openingCamera.current = cam;
     try {
-      const surface = Skia.Surface.MakeRaster(Math.ceil(width), Math.ceil(canvasHeight));
-      try {
-        surface.getCanvas().drawPicture(ground);
-        const image = surface.makeImageSnapshot();
+      const image = rasterizePicture(ground, {
+        width: Math.ceil(width),
+        height: Math.ceil(canvasHeight),
+      });
+      if (image) {
         void image
           .encodeToBase64()
           .then((data) => {
@@ -5522,8 +5518,8 @@ export const MiniGlobe = memo(function MiniGlobe({
             // The live canvas is independent of the optional preview.
           })
           .finally(() => image.dispose());
-      } finally {
-        surface.dispose();
+      } else {
+        openingCamera.current = null;
       }
     } catch {
       // A low-memory device can decline the extra raster surface.

@@ -16,22 +16,33 @@ interface SpriteSize {
  * Dawn found no adapter, and held the iOS main thread while Metal compiled its
  * pipelines. Null when the surface cannot be made.
  */
-function rasterizeSprite(picture: SkPicture, size: SpriteSize): SkImage | null {
+export function rasterizePicture(
+  picture: SkPicture,
+  size: SpriteSize,
+  transform?: { scale: number; pad: number },
+): SkImage | null {
   const surface = Skia.Surface.MakeRaster(size.width, size.height);
   if (!surface) return null;
-  surface.getCanvas().drawPicture(picture);
-  const image = surface.makeImageSnapshot();
-  surface.dispose();
-  return image;
+  try {
+    const canvas = surface.getCanvas();
+    if (transform) {
+      canvas.scale(transform.scale, transform.scale);
+      canvas.translate(transform.pad, transform.pad);
+    }
+    canvas.drawPicture(picture);
+    return surface.makeImageSnapshot();
+  } finally {
+    surface.dispose();
+  }
 }
 
 /** The element recorded as a picture (on the calling thread), then rasterized
- *  (`rasterizeSprite`). Null when either fails: a sprite that did not bake is a
+ *  (`rasterizePicture`). Null when either fails: a sprite that did not bake is a
  *  layer that does not draw, never a crash. */
 export async function bakeSprite(element: ReactElement, size: SpriteSize): Promise<SkImage | null> {
   try {
     const picture = await drawAsPicture(element, rect(0, 0, size.width, size.height));
-    return rasterizeSprite(picture, size);
+    return rasterizePicture(picture, size);
   } catch {
     return null;
   }

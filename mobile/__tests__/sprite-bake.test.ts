@@ -23,6 +23,8 @@ jest.mock('react-native-skia', () => ({
         mockCalls.push(`raster ${width}x${height}`);
         return {
           getCanvas: () => ({
+            scale: (x: number, y: number) => mockCalls.push(`scale ${x} ${y}`),
+            translate: (x: number, y: number) => mockCalls.push(`translate ${x} ${y}`),
             drawPicture: (picture: { kind: string }) => mockCalls.push(`draw ${picture.kind}`),
           }),
           flush: () => mockCalls.push('flush'),
@@ -41,7 +43,7 @@ jest.mock('react-native-skia', () => ({
 }));
 
 import { drawAsPicture, Skia } from 'react-native-skia';
-import { bakeSprite } from '../components/globe/sprite-bake';
+import { bakeSprite, rasterizePicture } from '../components/globe/sprite-bake';
 
 beforeEach(() => {
   mockCalls.length = 0;
@@ -69,4 +71,21 @@ it('is a missing sprite, not a throw, when the surface cannot be made', async ()
 it('is a missing sprite, not a rejection, when the picture fails', async () => {
   (drawAsPicture as jest.Mock).mockRejectedValueOnce(new Error('reconciler'));
   await expect(bakeSprite({} as never, { width: 32, height: 32 })).resolves.toBeNull();
+});
+
+it('scales the padded globe before drawing it into a CPU surface', () => {
+  const image = rasterizePicture(
+    { kind: 'ground' } as never,
+    { width: 800, height: 600 },
+    { scale: 2, pad: 48 },
+  );
+  expect(image).toMatchObject(mockSnapshot);
+  expect(mockCalls).toEqual([
+    'raster 800x600',
+    'scale 2 2',
+    'translate 48 48',
+    'draw ground',
+    'snapshot',
+    'dispose',
+  ]);
 });
