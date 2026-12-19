@@ -1,8 +1,8 @@
 diff --git a/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ExpoUIModule.kt b/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ExpoUIModule.kt
-index 78865ea..79c1e42 100644
+index 04431b5..8ee9ed3 100644
 --- a/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ExpoUIModule.kt
 +++ b/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ExpoUIModule.kt
-@@ -241,9 +241,13 @@ class ExpoUIModule : Module() {
+@@ -249,9 +249,13 @@ class ExpoUIModule : Module() {
        val expand by AsyncFunction()
        val partialExpand by AsyncFunction()
        val onDismissRequest by Event<Unit>()

@@ -6,7 +6,7 @@ Keep the existing daily briefing and breaking schedule. Improve what a reader le
 
 ## What the current build can do
 
-The checked versions are expo-notifications 58.1.11, expo-widgets 58.0.31 with the local patch, @expo/ui 58.1.0 and expo-audio 58.0.12. The [Expo push service fields](https://docs.expo.dev/push-notifications/sending-notifications/) differ from local notification inputs. Send categoryId and threadId through Expo. The received notification exposes categoryIdentifier and threadIdentifier.
+The checked versions are expo-notifications 58.1.12, expo-widgets 58.0.34 with the local patch, @expo/ui 58.2.0 and expo-audio 58.0.12. The [Expo push service fields](https://docs.expo.dev/push-notifications/sending-notifications/) differ from local notification inputs. Send categoryId and threadId through Expo. The received notification exposes categoryIdentifier and threadIdentifier.
 
 | Priority | Feature | Recommendation and constraint |
 | --- | --- | --- |

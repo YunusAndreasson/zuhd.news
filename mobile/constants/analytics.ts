@@ -92,19 +92,11 @@ export type AwayBucket = '5m-1h' | '1-6h' | '6-24h' | '1d+';
 export type PermissionKind = 'notifications' | 'ad_measurement';
 /** The moment the notification primer came up at. */
 export type PrimerSource =
-  | 'opened_report'
-  | 'paused_briefing'
-  | 'finished_briefing'
-  | 'later_briefing';
+  'opened_report' | 'paused_briefing' | 'finished_briefing' | 'later_briefing';
 export type PermissionOutcome = 'granted' | 'denied' | 'dismissed' | 'unknown';
 export type RegistrationStatus = 'removed' | 'pending' | 'failed' | 'accepted';
 export type RegistrationReason =
-  | 'enable'
-  | 'reconnect'
-  | 'rotation'
-  | 'refresh'
-  | 'disable'
-  | 'retry';
+  'enable' | 'reconnect' | 'rotation' | 'refresh' | 'disable' | 'retry';
 export interface PublisherObservation {
   consent: boolean;
   briefing: boolean;

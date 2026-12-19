@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-widgets/android/build.gradle b/node_modules/expo-widgets/android/build.gradle
-index 00c83a5..5431bac 100644
+index c1469db..04b15af 100644
 --- a/node_modules/expo-widgets/android/build.gradle
 +++ b/node_modules/expo-widgets/android/build.gradle
 @@ -1,10 +1,19 @@
@@ -20,7 +20,7 @@ index 00c83a5..5431bac 100644
 +apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 +
  group = 'expo.modules.widgets'
- version = '58.0.31'
+ version = '58.0.34'
  
 @@ -64,6 +73,7 @@ android {
  
@@ -94,7 +94,7 @@ index 0000000..4fd06dd
 +  }
 +}
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
-index 3df9e4a..fb2ab34 100644
+index 2122f9d..7129078 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
 @@ -4,6 +4,13 @@ package expo.modules.widgets
@@ -111,7 +111,7 @@ index 3df9e4a..fb2ab34 100644
  import android.graphics.Color as AndroidColor
  import androidx.compose.ui.unit.DpSize
  import androidx.compose.ui.unit.TextUnit
-@@ -59,6 +66,7 @@ import expo.modules.ui.convertibles.HorizontalArrangementDefault
+@@ -61,6 +68,7 @@ import expo.modules.ui.convertibles.HorizontalArrangementDefault
  import expo.modules.ui.convertibles.VerticalAlignment
  import expo.modules.ui.convertibles.VerticalArrangementDefault
  import androidx.compose.ui.graphics.Color
@@ -119,7 +119,7 @@ index 3df9e4a..fb2ab34 100644
  import androidx.glance.Emittable
  import androidx.glance.EmittableButton
  import androidx.glance.EmittableImage
-@@ -77,6 +85,7 @@ import androidx.glance.appwidget.ProgressIndicatorDefaults
+@@ -80,6 +88,7 @@ import androidx.glance.appwidget.ProgressIndicatorDefaults
  import androidx.glance.appwidget.RadioButtonDefaults
  import androidx.glance.appwidget.SwitchDefaults
  import androidx.glance.background
@@ -127,25 +127,25 @@ index 3df9e4a..fb2ab34 100644
  import androidx.glance.layout.Alignment
  import androidx.glance.layout.ContentScale
  import androidx.glance.layout.EmittableBox
-@@ -213,8 +222,10 @@ private fun ReadableMap.toPeekSpacer(converterContext: ConverterContext): Emitta
+@@ -217,8 +226,10 @@ private fun ReadableMap.toPeekSpacer(converterContext: WidgetConverterContext):
    }
  }
  
--private fun ReadableMap.toPeekText(converterContext: ConverterContext): EmittableText {
-+private fun ReadableMap.toPeekText(converterContext: ConverterContext): Emittable {
+-private fun ReadableMap.toPeekText(converterContext: WidgetConverterContext): EmittableText {
++private fun ReadableMap.toPeekText(converterContext: WidgetConverterContext): Emittable {
    val props = props<TextProps>(converterContext)
 +  val newsStyle = props.modifiers.firstOrNull { it["\$type"]?.asString() == "newsWidgetText" }
 +  if (newsStyle != null) brandedNewsText(converterContext, props, newsStyle)?.let { return it }
    val typography = props.typography?.toGlanceTypography()
    return EmittableText().also {
      it.text = props.textContent()
-@@ -231,21 +242,128 @@ private fun ReadableMap.toPeekText(converterContext: ConverterContext): Emittabl
+@@ -235,21 +246,128 @@ private fun ReadableMap.toPeekText(converterContext: WidgetConverterContext): Em
    }
  }
  
 +// Use Source Sans where the host can load it, with an explicit native weight
 +// on the layout for launchers that use the system font.
-+private fun brandedNewsText(context: ConverterContext, props: TextProps, style: ModifierType): Emittable? {
++private fun brandedNewsText(context: WidgetConverterContext, props: TextProps, style: ModifierType): Emittable? {
 +  val app = context.applicationContext
 +  val strong = style["strong"]?.asBoolean() ?: (props.fontWeight?.toGlanceFontWeight() == FontWeight.Bold)
 +  val name = if (strong) "zuhd_widget_text_bold" else "zuhd_widget_text_regular"
@@ -271,10 +271,10 @@ index 3df9e4a..fb2ab34 100644
      it.alpha = props.alpha.coerceIn(0f, 1f)
    }
  }
-@@ -419,11 +537,51 @@ private fun ModifierType.toPeekModifier(converterContext: ConverterContext): Gla
-     "background" -> asRecord<BackgroundParams>(converterContext)?.color?.toGlanceColorProvider()
-       ?.let { GlanceModifier.background(it) }
-     "cornerRadius" -> asRecord<CornerRadiusParams>(converterContext)?.let { GlanceModifier.cornerRadius(it.radius.dp) }
+@@ -433,10 +551,49 @@ private fun ModifierType.toPeekModifier(converterContext: WidgetConverterContext
+       )
+     }
+     "openURL" -> asRecord<WidgetOpenUrlParams>(converterContext)?.url?.let { GlanceModifier.clickable(openUrlAction(it)) }
 +    "newsWidgetBackground" -> newsWidgetColors()?.let { (light, dark) ->
 +      GlanceModifier.background(DayNightColorProvider(Color(light), Color(dark)))
 +    }
@@ -313,16 +313,14 @@ index 3df9e4a..fb2ab34 100644
      else -> null
    } ?: GlanceModifier
  }
- 
 +private fun ModifierType.newsWidgetColors(): Pair<Int, Int>? {
 +  val light = this["light"]?.asString() ?: return null
 +  val dark = this["dark"]?.asString() ?: return null
 +  return runCatching { AndroidColor.parseColor(light) to AndroidColor.parseColor(dark) }.getOrNull()
 +}
-+
+ 
  private inline fun <reified T : Record> ModifierType.asRecord(converterContext: ConverterContext): T? {
    return runCatching { recordFromMap<T>(this, converterContext) }.getOrNull()
- }
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
 index 84c025f..d3b2dd8 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsAppWidgetProvider.kt
