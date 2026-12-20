@@ -1,37 +1,38 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "metrics": {
-    "articles": { "value": 57, "detail": "5 of 5 cycles completed, avg 11/cycle (59 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.9, "target": 1.0, "met": true },
-    "categories": { "politics": 23, "economy": 15, "science": 4, "tech": 15 },
-    "multiSource": { "pct": 26, "target": 30, "met": false },
-    "usDatelines": { "pct": 25, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 11, "target": 5, "met": true },
-    "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
+    "articles": { "value": 54, "detail": "5 of 5 cycles completed, avg 11/cycle (60 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.6, "target": 1.0, "met": true },
+    "categories": { "politics": 26, "economy": 13, "science": 3, "tech": 12 },
+    "multiSource": { "pct": 31, "target": 30, "met": true },
+    "usDatelines": { "pct": 15, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 6, "target": 5, "met": true },
+    "sameEventDuplicates": { "value": 1, "target": 0, "met": false },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 5,
-    "imageUrlPct": 100,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AM": 20, "EU": 12, "AS": 11, "ME": 9, "AF": 5 } },
-    "sciTech": { "ratio": 33, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 23, "target": 20, "met": false },
+    "stateOrAdvocacyOnly": 6,
+    "imageUrlPct": 98,
+    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "ME": 18, "AM": 11, "AS": 10, "AF": 9, "EU": 5, "OC": 1 } },
+    "sciTech": { "ratio": 28, "target": 25, "met": true },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 17, "target": 20, "met": true },
     "uniqueSources": 45,
     "duplicates": 0,
-    "avgCycleDuration": 928
+    "avgCycleDuration": 883
   },
-  "experiment": "Skipped. No experiments are active, queued or paused. Multi-source has missed two days running (29%, then 26%), one short of the three-day rule set on 2026-12-18. Al Jazeera's 23% is a one-day spike after 14%. Science at 4 is allowed under the 2026-09-26 decision. The last multi-source floor change (2026-05-09) was reverted, so if multi-source misses a third day the next lever should be on the source side, not the floor.",
-  "weakestArea": "Multi-source is furthest from target: 26% (15 of 57) against 30%, down from 29% yesterday and its lowest since 12-10's 23%. Al Jazeera also ran over its cap at 13 of 57 (23%). Much of that came from the Hormuz and Gulf cluster, where Al Jazeera was often the only outlet a story drew on, and that pulls both numbers the wrong way.",
+  "experiment": "Skipped. No experiments are active or paused, and every tunable target is met: multi-source recovered to 31% after two misses, so the three-day trigger set on 12-18 did not fire. The two misses, science at 3 and one same-event duplicate, are not problems a tunable parameter fixes. Science is under target because the feed carried no real science (the 2026-09-26 decision), and dedup logic is outside the tuning scope.",
+  "weakestArea": "Same-event duplicates is the one hard miss: the Bank of Maharashtra fraud in Pune ran twice, at 04:15 as economy ('Hackers Drain Bank of Maharashtra', mint) and at 13:01 as tech ('Hackers Drain Maharashtra Bank', Al Jazeera + Dawn). The selector's dedup check passed it as new ('all 12 stories are new'), likely because the category, slug wording and outlets all differ even though the titles nearly match. Dedup logic is not a tunable parameter, so this goes to the operator.",
   "watching": [
-    "Hormuz: attacks killed seafarers, Iran targeted ship-to-ship transfers, tankers left the Fujairah anchorage and shipping paused for a storm. Several of these stories rest only on state sources.",
-    "US–Iran war: Senator Coons plans hearings on how the war began, a judge barred new Guantánamo detentions, and the US is pushing an arms sale to Israel.",
-    "Ukraine and the Black Sea: drones hit ships off Sulina in Romania, strikes continued on Zaporizhzhia, and Zaluzhnyi quit his London post.",
-    "Venezuela and Cuba: a soldier was convicted over Maduro bets, three people survived a US boat strike in the eastern Pacific, and sanctions are deepening Cuba's collapse.",
-    "AI safety and labs: Anthropic restricted AI research access, DeepMind's safety lead resigned, and a family is suing Musk over Grok."
+    "Iran and the Gulf: car bombs killed two scientists in Malard, Iran arrested 26 in Hamedan over Israel links, drones hit tankers off Basra and a Jeddah gas plant was struck.",
+    "Israel: a Netanyahu rally turned violent, Eisenkot's team says Netanyahu's office wiped hard drives, Eisenkot heads to Trump, and the army weighs 36-month service.",
+    "Black Sea: Russia claims Geran-4 strikes on three vessels, a day after drones hit ships off Sulina.",
+    "US Senate: chip export bills, a Section 702 renewal and the college sports bill all passed on the same day.",
+    "Sudan: drones hit a camp in Nyala and people displaced from Kurmuk are filling camps in Damazin."
   ],
   "coverageGaps": [
-    "Five stories carry a country or state dateline instead of a city (United States ×2, United Kingdom, Texas, El Salvador). Yesterday there were seven, but the app's dateline strip still expects a city, and no tunable parameter covers this.",
-    "Science has 4 stories (Phys.org, Nature, 404 Media) against 5, half of yesterday's 8. Under the 2026-09-26 decision this is not a floor problem.",
-    "Oceania has no datelines today. There were 5 regions, against 7 yesterday.",
-    "Five stories rest only on state or advocacy sources (the Coons hearings, the Ecuador floods, the Fujairah tankers, the Hormuz storm pause and the Volgograd hospital fire). They are labelled in the body."
+    "Science has 3 stories (Nature, Phys.org, and a Nigerian abortion bill filed as science) against 5. Selector logs show the feed's science was mostly Scientific Reports and methods papers, with nothing from Nature News, Quanta, New Scientist, STAT, SciDev.Net or Carbon Brief, so under the 2026-09-26 decision this is not a floor problem. Note also that today was a Sunday.",
+    "Three datelines are not cities (Israel, Eastern Cape, Guizhou), down from five yesterday. The app's dateline strip still expects a city, and no tunable parameter covers this.",
+    "Six stories rest only on state or advocacy sources (Eisenkot's wiped drives, the Hamedan arrests, the Malard car bombs, Iran's oil minister, Russia's Black Sea strikes and the Van quake). They are labelled in the body.",
+    "Tech and economy floors slipped after dedup in two cycles (tech 2 < 3 twice, economy 1 < 3 once), though the daily tech total of 12 is well above target.",
+    "Oceania has one dateline (Canberra, the Home Affairs hack)."
   ],
-  "context": "Latin America recovered to 11% (Santiago, Havana, Manta, El Salvador, Guantánamo, eastern Pacific) from 2%, and US datelines sit exactly at the 25% cap. Freshness, duplicates, image coverage (100%) and the sci-tech share (33%) are within target. All five cycles completed at an average of 928s."
+  "context": "Middle East led with 18 of 54 datelines, and Al Jazeera fell back to 17% from yesterday's 23%. US datelines dropped to 15% and Latin America held at 6% (Brasília, Mexico City, Itajaí). Freshness (median 0.1 days) and image coverage (98%) are healthy, and all five cycles completed at an average of 883s."
 }
