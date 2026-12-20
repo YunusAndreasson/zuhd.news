@@ -64,8 +64,12 @@ const BASELINE_DAYS = Number(process.env.IODA_BASELINE_DAYS || 90)
 const started = Date.now()
 console.log('Fetching IODA country outage summary')
 
-const pull = async (from, until) => {
-  const url = `${API}?from=${from}&until=${until}&entityType=country&limit=300`
+/** How many countries one request over 28 days may name: IODA refuses a longer window without them (December 2026). */
+const CODES_PER_REQUEST = 20
+
+const pull = async (from, until, codes = []) => {
+  const only = codes.length ? `&entityCode=${codes.join(',')}` : ''
+  const url = `${API}?from=${from}&until=${until}&entityType=country${only}&limit=300`
   const json = await fetchJson(url, { timeoutMs: TIMEOUT_MS })
   // IODA answers 200 with an `error` string for a bad window rather than a
   // 4xx, so a status check alone would let a malformed request through as an
@@ -162,10 +166,17 @@ async function produce() {
     // pins every country whose only outage in three months is the current one at
     // exactly BASELINE_DAYS/RECENT_DAYS, which looks like a ranking and is an
     // artifact of the arithmetic.
-    const [recentData, baselineData] = await Promise.all([
-      pull(recentFrom, now),
-      pull(recentFrom - BASELINE_DAYS * DAY_SECONDS, recentFrom),
-    ])
+    //
+    // IODA answers 400 to a window over 28 days that names no countries, so
+    // the baseline is asked for the recent window's countries, twenty a
+    // request: the only ones it is read for.
+    const recentData = await pull(recentFrom, now)
+    const codes = [...new Set(recentData.map((d) => d.entity?.code).filter(Boolean))]
+    const chunks = []
+    for (let i = 0; i < codes.length; i += CODES_PER_REQUEST) chunks.push(codes.slice(i, i + CODES_PER_REQUEST))
+    const baselineData = (
+      await Promise.all(chunks.map((chunk) => pull(recentFrom - BASELINE_DAYS * DAY_SECONDS, recentFrom, chunk)))
+    ).flat()
     recentRows = recentData
     recent = byCountry(recentData)
     baseline = byCountry(baselineData)
