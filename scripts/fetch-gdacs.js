@@ -21,8 +21,10 @@ import {
   detailsInAlertOrder,
   droppedAlertsReport,
   emptyListReport,
+  detailKey,
   fetchGdacsDetail,
   isGdacsFeatureCollection,
+  reusableDetails,
 } from './lib/gdacs.js'
 import { readJson } from './lib/json-file.js'
 import { fetchJson } from './lib/http.js'
@@ -34,7 +36,11 @@ import { stageBudget } from './lib/stage-budget.js'
 // 80 at once is anti-social and risks rate-limit pushback. 6 keeps us under
 // 10s wall time even on a worst-case run.
 const DETAIL_CONCURRENCY = 6
-const LIST_TIMEOUT_MS = 10_000
+// The list answers in about 2s, but from December 2026 often only after 10s:
+// at 10 it timed out twice running (the first try and the retry) on 8 of 38
+// cycles in a week. Twice 20s and the pause between leave the details over
+// a minute of the stage's 120, and most of them are carried, not fetched.
+const LIST_TIMEOUT_MS = 20_000
 
 const started = Date.now()
 /** One signal for every request this run makes: `lib/stage-budget.js`. */
@@ -58,8 +64,8 @@ if (written) {
   const elapsed = ((Date.now() - started) / 1000).toFixed(1)
   console.log(
     `  ✓ wrote ${snapshot.alerts.length} alerts, ${summary.details}/${summary.asked} details${
-      summary.failed > 0 ? ` (${summary.failed} failed)` : ''
-    }${summary.narrated > 0 ? `, ${summary.narrated} narratives carried` : ''} in ${elapsed}s`,
+      summary.reused > 0 ? ` (${summary.reused} unchanged since the last run)` : ''
+    }${summary.failed > 0 ? ` (${summary.failed} failed)` : ''}${summary.narrated > 0 ? `, ${summary.narrated} narratives carried` : ''} in ${elapsed}s`,
   )
 }
 
@@ -108,7 +114,12 @@ async function produce() {
   // population line, same as if mobile had failed the lazy fetch before.
   // Out of time, the details still to come fail at once and the list is
   // written without them: the alerts are the layer, the details one line each.
-  const { values, failed } = await runSettled(detailCandidates, DETAIL_CONCURRENCY, (alert) => fetchGdacsDetail(alert, budget))
+  // An alert GDACS has not touched since the last run keeps the detail it had:
+  // only the new and the modified are asked for.
+  const reuse = reusableDetails(detailCandidates, readJson(pathOf('gdacs'), null))
+  const { values, failed } = await runSettled(detailCandidates, DETAIL_CONCURRENCY, (alert) =>
+    reuse.has(detailKey(alert)) ? reuse.get(detailKey(alert)) : fetchGdacsDetail(alert, budget),
+  )
   if (budget.aborted) console.error(`  ⚠ out of time: the stage's budget ran out with ${detailCandidates.length - failed}/${detailCandidates.length} details in`)
   // Filed in the alerts' order, not the order the answers came back in.
   const details = detailsInAlertOrder(detailCandidates, values)
@@ -117,7 +128,7 @@ async function produce() {
   // written goes back on now, so the file is never published bare.
   const narrated = carryNarratives(alerts, readJson(pathOf('gdacsNarrations'), {}))
 
-  summary = { details: detailCandidates.length - failed, asked: detailCandidates.length, failed, narrated }
+  summary = { details: detailCandidates.length - failed, asked: detailCandidates.length, failed, narrated, reused: reuse.size }
 
   return { generated: new Date().toISOString(), alerts, details }
 }
