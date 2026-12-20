@@ -4,6 +4,7 @@ import { claudeArgs } from './claude-envelope.js'
 import { modelFor } from './models.js'
 import {
   deckIds,
+  historyPoints,
   isUsableShortTitle,
   marketsFromEvents,
   orderCandidates,
@@ -346,4 +347,20 @@ test('an answer that is not the array asked for costs its own chunk and no other
   assert.ok(labels.slice(4).every((l) => l.label.startsWith('Will candidate number') && l.countryTags.length === 0))
   assert.ok(said.some((line) => /expected 4 titles, got 3 — falling back to regex/.test(line)), said.join('\n'))
   assert.ok(said.some((line) => /no JSON array in output — falling back to regex/.test(line)), said.join('\n'))
+})
+
+test('the data API\'s price history is read as the points the CLOB used to give', () => {
+  const answer = {
+    data: [
+      { timestamp: 1795219200, price: 0.1505, resolution_seconds: 86400 },
+      { timestamp: 1795305600, price: 0.1405, resolution_seconds: 86400 },
+      { timestamp: 'x', price: 0.2 },
+      { timestamp: 1797781570, price: 0.083, resolution_seconds: 0 },
+    ],
+    pagination: { has_more: false },
+  }
+  assert.deepEqual(historyPoints(answer), [{ t: 1795219200, p: 0.1505 }, { t: 1795305600, p: 0.1405 }, { t: 1797781570, p: 0.083 }])
+  assert.deepEqual(historyPoints({ data: [{ timestamp: 1797724800, price: 0.09 }, { timestamp: 1797781570, price: 0.083 }] }), [{ t: 1797781570, p: 0.083 }], 'a day\'s bucket and the price now are one point')
+  assert.deepEqual(historyPoints({ error: 'CLOB price history has been retired' }), [])
+  assert.deepEqual(historyPoints(null), [])
 })
