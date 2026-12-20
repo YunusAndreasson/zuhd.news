@@ -66,6 +66,7 @@ commands
   git commit --only content/articles/ content/.last-cycle.json content/.story-ledger.json content/.context-briefs.json content/.sv.json -m Editorial cycle 2026-10-08 22:03 UTC: 2 articles
   node scripts/cycle/sync.js
   npx wrangler pages deploy dist --project-name zuhd-news --branch master --commit-dirty=true
+  node scripts/cycle/breaking-push.js receipts
   node scripts/cycle/breaking-push.js pick
   node scripts/cycle/push-payload.js slug
       < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
@@ -280,6 +281,8 @@ log
   | Deployment complete.
   | «deploy»
   | Deploy exit: 0
+  | node:breaking-push: stdout
+  | «node:breaking-push»
   | «push-inject»
   | Pushing breaking news: {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Breaking News","category":"economy","body":"Fed raises interest rates by 25 basis points","eventCoverage":12,"importance":6}]}
   | {"pushed":1,"skipped":0,"tokens":5}

@@ -31,6 +31,10 @@ async function post(batch) {
  * every message in the request it arrives in. Expo's error lists the tokens by
  * project: those of other projects are dropped, and ours sent again. A token
  * Expo says no longer reaches a device is dropped too.
+ *
+ * Expo taking the request is not every device taken: each message has a ticket
+ * of its own, `ok` with an id, or an error such as `InvalidCredentials` when the
+ * app's APNs or FCM keys are refused. The tickets come back with the answer.
  */
 async function sendBatch(batch, env) {
   let result = await post(batch)
@@ -45,14 +49,25 @@ async function sendBatch(batch, env) {
     batch = batch.filter((message) => keep.has(message.to))
     result = await post(batch)
   }
-  if (result.ok && Array.isArray(result.body?.data)) {
-    for (const [i, ticket] of result.body.data.entries()) {
-      if (ticket?.details?.error === 'DeviceNotRegistered' && batch[i]) {
-        await env.PUSH_DATA.delete(`token:${batch[i].to}`)
-      }
+  const tickets = result.ok && Array.isArray(result.body?.data) ? result.body.data : []
+  for (const [i, ticket] of tickets.entries()) {
+    if (ticket?.details?.error === 'DeviceNotRegistered' && batch[i]) {
+      await env.PUSH_DATA.delete(`token:${batch[i].to}`)
     }
   }
-  return result.ok
+  return { ok: result.ok, tickets }
+}
+
+// Ticket ids handed back for the receipt check: Expo keeps a receipt a day.
+const RECEIPT_IDS = 100
+
+/** Add a batch's tickets to a count of `ok` and of each error, and keep ids. */
+function tally(count, ids, tickets) {
+  for (const ticket of tickets) {
+    const key = ticket?.status === 'ok' ? 'ok' : String(ticket?.details?.error || 'error')
+    count[key] = (count[key] ?? 0) + 1
+    if (ticket?.status === 'ok' && typeof ticket.id === 'string' && ids.length < RECEIPT_IDS) ids.push(ticket.id)
+  }
 }
 
 // Reuse existing consent, token expiry and removal. The deployed asset is
@@ -79,7 +94,7 @@ async function refreshNewsWidgets(request, env) {
       ttl: 1800,
     }))
     for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      if (await sendBatch(messages.slice(i, i + BATCH_SIZE), env)) batches++
+      if ((await sendBatch(messages.slice(i, i + BATCH_SIZE), env)).ok) batches++
       else failed++
     }
     cursor = page.list_complete ? null : page.cursor
@@ -142,6 +157,10 @@ export async function onRequestPost({ request, env }) {
   // Send pushes in batches
   let totalSent = 0
   let failedBatches = 0
+  /** @type {Record<string, number>} */
+  const tickets = {}
+  /** @type {string[]} */
+  const receipts = []
   for (const article of toPush) {
     // Per-article channel/priority/data overrides — defaults match the
     // original breaking-news contract so existing callers don't change.
@@ -164,7 +183,9 @@ export async function onRequestPost({ request, env }) {
     // Batch into groups of 100
     let accepted = 0
     for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      if (await sendBatch(messages.slice(i, i + BATCH_SIZE), env)) accepted++
+      const sent = await sendBatch(messages.slice(i, i + BATCH_SIZE), env)
+      tally(tickets, receipts, sent.tickets)
+      if (sent.ok) accepted++
       else failedBatches++
     }
 
@@ -182,5 +203,10 @@ export async function onRequestPost({ request, env }) {
     skipped: articles.length - toPush.length,
     tokens: tokens.length,
     ...(failedBatches ? { failedBatches } : {}),
+    // What each device's ticket said, and the ids whose receipts the next
+    // cycle asks Expo for (`breaking-push.js receipts`): the receipt is where
+    // Apple's or Google's refusal shows.
+    ...(Object.keys(tickets).length ? { tickets } : {}),
+    ...(receipts.length ? { receipts } : {}),
   })
 }

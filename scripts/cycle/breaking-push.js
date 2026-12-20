@@ -9,11 +9,17 @@
 //   BJSON=<payload> PRESP=<response> node scripts/cycle/breaking-push.js sent
 //       Mark that decision as sent, with what went out and what came back.
 //
+//   node scripts/cycle/breaking-push.js receipts
+//       Ask Expo what became of the pushes sent in the last day, write it on
+//       their decisions and print a line for each. Run before `pick`, on the
+//       next cycle: Expo takes a push at once, and only the receipt says
+//       whether Apple or Google delivered it.
+//
 // Who is chosen and what is logged is `lib/breaking.js`.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { choosePush, markPushSent, pushCandidates, pushDecision, pushFields } from '../lib/breaking.js'
+import { choosePush, markPushSent, pushCandidates, pushDecision, pushFields, receiptCounts, receiptLine, receiptsDue, ticketWarning } from '../lib/breaking.js'
 import { pathOf } from '../lib/datasets.js'
 import { postLog } from '../lib/post-log.js'
 
@@ -58,14 +64,49 @@ function sent() {
     if (log.entries.length === 0) throw new Error('no decision in the log to mark')
     markPushSent(log.entries, art, process.env.PRESP)
     log.save()
+    // On stderr, which the cycle appends to its log.
+    const warning = ticketWarning(log.entries.at(-1)?.response)
+    if (warning) process.stderr.write(`${warning}\n`)
   } catch (e) {
     process.stderr.write(`push-log update failed: ${/** @type {Error} */ (e).message}\n`)
   }
 }
 
-const command = { pick, sent }[process.argv[2] ?? '']
+const RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts'
+
+async function receipts() {
+  try {
+    const log = postLog('pushLog')
+    const due = receiptsDue(log.entries, Date.now())
+    if (due.length === 0) return
+    const ids = [...new Set(due.flatMap((entry) => entry.response.receipts))]
+    const res = await fetch(RECEIPTS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ ids }),
+      signal: AbortSignal.timeout(15_000),
+    })
+    const body = await res.json().catch(() => null)
+    if (!res.ok || !body?.data || body.errors) {
+      console.log(`Push receipts: Expo did not answer (HTTP ${res.status}${body?.errors?.[0]?.code ? `, ${body.errors[0].code}` : ''})`)
+      return
+    }
+    for (const entry of due) {
+      const count = receiptCounts(entry.response.receipts, body.data)
+      // Not one receipt yet: asked again next cycle, while Expo still has them.
+      if (count.pending === entry.response.receipts.length) continue
+      entry.receiptCheck = { at: new Date().toISOString(), ...count }
+      console.log(receiptLine(entry.timestamp, count))
+    }
+    log.save()
+  } catch (e) {
+    console.log(`Push receipts not read: ${/** @type {Error} */ (e).message}`)
+  }
+}
+
+const command = { pick, sent, receipts }[process.argv[2] ?? '']
 if (!command) {
-  console.error('usage: breaking-push.js pick | sent')
+  console.error('usage: breaking-push.js pick | sent | receipts')
   process.exit(2)
 }
-command()
+await command()

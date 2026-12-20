@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { breakingCandidates, choosePush, markPushSent, pushCandidates, pushDecision, pushFields } from './breaking.js'
+import { breakingCandidates, choosePush, markPushSent, pushCandidates, pushDecision, pushFields, receiptCounts, receiptLine, receiptsDue, ticketWarning } from './breaking.js'
 import { ROOT } from './paths.js'
 
 /** @param {Record<string, any>} over */
@@ -171,5 +171,42 @@ test('the entry script itself loads, and says how it is called', () => {
   const res = spawnSync(process.execPath, [join(ROOT, 'scripts/cycle/breaking-push.js')], { encoding: 'utf8' })
   assert.equal(res.status, 2)
   assert.equal(res.stdout, '')
-  assert.match(res.stderr, /^usage: breaking-push\.js pick \| sent\n$/)
+  assert.match(res.stderr, /^usage: breaking-push\.js pick \| sent \| receipts\n$/)
+})
+
+test('receipts are asked for once, for sent pushes old enough to have them and young enough that Expo still does', () => {
+  const now = Date.parse('2026-12-20T18:00:00Z')
+  const at = (h) => new Date(now - h * 3600_000).toISOString()
+  const log = [
+    { timestamp: at(30), sent: true, response: { receipts: ['old'] } },
+    { timestamp: at(4), sent: true, response: { receipts: ['due'] } },
+    { timestamp: at(4), sent: true, response: { receipts: ['read'] }, receiptCheck: { ok: 1 } },
+    { timestamp: at(4), sent: false, response: { receipts: ['unsent'] } },
+    { timestamp: at(4), sent: true, response: { pushed: 1, tokens: 5 } },
+    { timestamp: at(0.1), sent: true, response: { receipts: ['fresh'] } },
+    { timestamp: at(4), sent: true, response: '<html>502</html>' },
+  ]
+  assert.deepEqual(receiptsDue(log, now).map((e) => e.response.receipts[0]), ['due'])
+})
+
+test('a receipt count names each refusal, and an id with no receipt is pending', () => {
+  const data = { a: { status: 'ok' }, b: { status: 'error', details: { error: 'InvalidCredentials' } }, c: { status: 'error', details: { error: 'InvalidCredentials' } }, d: { status: 'error' } }
+  assert.deepEqual(receiptCounts(['a', 'b', 'c', 'd', 'e'], data), { ok: 1, InvalidCredentials: 2, error: 1, pending: 1 })
+})
+
+test('a push nobody got, or refused for any reason but a gone device, is a warning', () => {
+  const t = '2026-12-20T14:15:59.474Z'
+  assert.equal(receiptLine(t, { ok: 4, DeviceNotRegistered: 1 }), 'Push receipts for the push of 2026-12-20 14:15 UTC — 4 delivered, refused: DeviceNotRegistered 1')
+  assert.equal(receiptLine(t, { ok: 3, InvalidCredentials: 2 }), 'WARNING: push receipts for the push of 2026-12-20 14:15 UTC — 3 delivered, refused: InvalidCredentials 2')
+  assert.equal(receiptLine(t, { DeviceNotRegistered: 1 }), 'WARNING: push receipts for the push of 2026-12-20 14:15 UTC — 0 delivered, refused: DeviceNotRegistered 1')
+  assert.equal(receiptLine(t, { ok: 2, pending: 1 }), 'Push receipts for the push of 2026-12-20 14:15 UTC — 2 delivered, 1 without a receipt yet')
+})
+
+test('the tickets the endpoint returns warn only of a refusal that matters', () => {
+  assert.equal(ticketWarning({ pushed: 1, tokens: 5, tickets: { ok: 5 } }), null)
+  assert.equal(ticketWarning({ pushed: 1, tokens: 5, tickets: { ok: 4, DeviceNotRegistered: 1 } }), null)
+  assert.equal(ticketWarning({ pushed: 1, tokens: 5, tickets: { ok: 3, InvalidCredentials: 2 } }), 'WARNING: push tickets — 3 taken, refused: InvalidCredentials 2')
+  assert.equal(ticketWarning({ pushed: 1, tokens: 5 }), null, 'an endpoint that predates tickets says nothing')
+  assert.equal(ticketWarning('<html>502</html>'), null)
+  assert.equal(ticketWarning(undefined), null)
 })

@@ -214,3 +214,83 @@ export function markPushSent(log, art, response) {
   }
   return log
 }
+
+// ── What became of a push ────────────────────────────────────────────
+
+/** Expo keeps a receipt for a day; one asked for later is not there. */
+const RECEIPT_TTL_MS = 23 * 3600_000
+/** A receipt is ready in minutes; one asked for sooner may not be. */
+const RECEIPT_READY_MS = 15 * 60_000
+
+/**
+ * The sent pushes whose receipts are due: their tickets named ids, nobody has
+ * read them yet, and Expo still holds them.
+ *
+ * @param {Record<string, any>[]} log the push log
+ * @param {number} now
+ */
+export function receiptsDue(log, now) {
+  return log.filter((entry) => {
+    const ids = entry?.response?.receipts
+    const age = now - Date.parse(entry?.timestamp)
+    return entry?.sent && !entry.receiptCheck && Array.isArray(ids) && ids.length > 0 && age >= RECEIPT_READY_MS && age < RECEIPT_TTL_MS
+  })
+}
+
+/**
+ * What Expo's receipts say of one push: how many Apple or Google took, and
+ * how many each error refused. An id with no receipt yet is `pending`.
+ *
+ * @param {string[]} ids the push's ticket ids
+ * @param {Record<string, { status?: string, details?: { error?: string } }>} receipts Expo's `data`
+ * @returns {Record<string, number>}
+ */
+export function receiptCounts(ids, receipts) {
+  /** @type {Record<string, number>} */
+  const count = {}
+  for (const id of ids) {
+    const r = receipts?.[id]
+    const key = !r ? 'pending' : r.status === 'ok' ? 'ok' : String(r.details?.error || 'error')
+    count[key] = (count[key] ?? 0) + 1
+  }
+  return count
+}
+
+/**
+ * Refusals as the log names them, and whether they are news: a push no device
+ * took is, and so is any refusal but a device that is gone (an app deleted or
+ * its notifications turned off), which is the ordinary turnover of readers.
+ *
+ * @param {Record<string, number>} count `ok`, `pending` and error codes
+ */
+function refusals(count) {
+  const errors = Object.entries(count).filter(([code]) => code !== 'ok' && code !== 'pending')
+  const serious = errors.some(([code]) => code !== 'DeviceNotRegistered') || (errors.length > 0 && !count.ok)
+  return { text: errors.map(([code, n]) => `${code} ${n}`).join(', '), serious }
+}
+
+/**
+ * The cycle log's line for one push's receipts.
+ *
+ * @param {string} timestamp when the push was decided
+ * @param {Record<string, number>} count from `receiptCounts`
+ */
+export function receiptLine(timestamp, count) {
+  const { text, serious } = refusals(count)
+  const what = `${count.ok ?? 0} delivered${text ? `, refused: ${text}` : ''}${count.pending ? `, ${count.pending} without a receipt yet` : ''}`
+  return `${serious ? 'WARNING: push receipts' : 'Push receipts'} for the push of ${String(timestamp).slice(0, 16).replace('T', ' ')} UTC — ${what}`
+}
+
+/**
+ * A warning for the cycle log when Expo refused a push's messages as it took
+ * them (its tickets), or null when there is nothing to say. `InvalidCredentials`
+ * here means the app's APNs or FCM keys: no device on that platform gets it.
+ *
+ * @param {unknown} response what the endpoint answered
+ */
+export function ticketWarning(response) {
+  const tickets = /** @type {{ tickets?: Record<string, number> } | null} */ (response)?.tickets
+  if (!tickets || typeof tickets !== 'object') return null
+  const { text, serious } = refusals(tickets)
+  return serious ? `WARNING: push tickets — ${tickets.ok ?? 0} taken, refused: ${text}` : null
+}
