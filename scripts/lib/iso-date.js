@@ -21,10 +21,21 @@
  */
 export function isIsoDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value)) return false
-  const parsed = Date.parse(value)
-  if (!Number.isFinite(parsed)) return false
-  // The pattern admits 30 February, and an engine may roll it into March
-  // rather than fail to parse it, so a day is also read back.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(parsed).toISOString().slice(0, 10) === value
-  return true
+  // Check the written day before applying a time zone offset.
+  return (
+    validCalendarDay(
+      Number(value.slice(0, 4)),
+      Number(value.slice(5, 7)),
+      Number(value.slice(8, 10)),
+    ) && Number.isFinite(Date.parse(value))
+  )
+}
+
+// The app's `validCalendarDay` (`mobile/lib/time.ts`): an engine may roll
+// 30 February into March rather than fail to parse it.
+function validCalendarDay(year, month, day) {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false
+  if (day <= 28) return true
+  if (month === 2) return day === 29 && year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  return day <= 30 || ![4, 6, 9, 11].includes(month)
 }
