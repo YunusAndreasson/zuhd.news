@@ -857,7 +857,9 @@ $ACRONYMS
     if [ "$DEPLOY_EXIT" -eq 0 ]; then
       FUNNEL_PUBLISHED=$FUNNEL_VALIDATED
 
-      # Push notifications for breaking stories
+      # Push notifications for breaking stories. First, what became of the
+      # last day's pushes: Expo's receipts say whether Apple or Google took them.
+      timeout 30 node scripts/cycle/breaking-push.js receipts 2>&1 | tee -a "$LOG_FILE"
       BREAKING_JSON=$(node scripts/cycle/breaking-push.js pick)
       if [ -n "$BREAKING_JSON" ] && [ -n "${PUSH_SECRET:-}" ]; then
         # Craft notification body with Claude — the article lead isn't written for push

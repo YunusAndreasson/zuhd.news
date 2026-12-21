@@ -13,6 +13,7 @@ import {
   collectionToAlerts,
   detailKey,
   detailsInAlertOrder,
+  reusableDetails,
   droppedAlertsReport,
   emptyListReport,
   featureToDetail,
@@ -337,4 +338,16 @@ test('every feature the list loses is counted under its reason', () => {
     '1 not a point feature, 1 not current, 2 of an unknown type, level or id, 1 with no readable start date, 1 older than 30 days',
   )
   assert.equal(droppedAlertsReport({}), '', 'a list that lost nothing says nothing')
+})
+
+test('an alert GDACS has not modified since the last snapshot keeps its detail; a new or modified one is asked again', () => {
+  const alert = (eventid, modifiedDate, eventtype = 'EQ') => ({ eventid, eventtype, modifiedDate })
+  const prior = {
+    alerts: [alert('1', '2026-12-20T10:00:00Z'), alert('2', '2026-12-20T10:00:00Z'), alert('9', 'x', 'TC')],
+    details: { 'EQ:1': { criticalPopulation: 5 }, 'EQ:2': { criticalPopulation: 6 }, 'TC:9': { criticalPopulation: 7 } },
+  }
+  const now = [alert('1', '2026-12-20T10:00:00Z'), alert('2', '2026-12-20T13:00:00Z'), alert('3', '2026-12-20T13:00:00Z'), alert('9', 'x', 'TC'), alert('4')]
+  assert.deepEqual([...reusableDetails(now, prior)], [['EQ:1', { criticalPopulation: 5 }], ['TC:9', { criticalPopulation: 7 }]])
+  assert.equal(reusableDetails(now, null).size, 0)
+  assert.equal(reusableDetails(now, { alerts: 'no' }).size, 0)
 })

@@ -48,7 +48,9 @@ import { modelFor } from '../models.js'
 import { dayLabel, isoDay } from '../period.js'
 
 const GAMMA_BASE = 'https://gamma-api.polymarket.com'
-const CLOB_BASE = 'https://clob.polymarket.com'
+// The CLOB's own price history was retired in December 2026: every call to
+// clob.polymarket.com/prices-history answers 410 and names this one instead.
+const HISTORY_URL = 'https://data-api.polymarket.com/v2/prices-history'
 
 const TOP_N = 20
 
@@ -378,18 +380,43 @@ async function fetchChartedMarkets(slugs, now = Date.now(), cap = CHARTED_LOOKUP
   return markets
 }
 
+/**
+ * A month of daily prices for one outcome, oldest first, as `{ t, p }` (unix
+ * seconds, probability 0–1): the shape the CLOB's retired endpoint gave.
+ * `bucket_seconds` is the day; the last point is the price now. Younger
+ * markets return fewer points; the caller filters those out.
+ *
+ * @param {string} clobTokenId
+ * @returns {Promise<{ t: number, p: number }[]>}
+ */
 async function fetchPriceHistory(clobTokenId) {
-  // CLOB rejects startTs/endTs + fidelity combos inconsistently across market
-  // ages. The interval-based form is reliable: `1m` = last month, fidelity in
-  // minutes (1440 = 1-day buckets). Younger markets return fewer points;
-  // caller filters those out.
-  const url = new URL(`${CLOB_BASE}/prices-history`)
-  url.searchParams.set('market', clobTokenId)
+  const url = new URL(HISTORY_URL)
+  url.searchParams.set('token_id', clobTokenId)
   url.searchParams.set('interval', '1m')
-  url.searchParams.set('fidelity', '1440')
+  url.searchParams.set('bucket_seconds', '86400')
 
   const data = await fetchJson(url, { timeoutMs: 10_000 })
-  return Array.isArray(data?.history) ? data.history : []
+  return historyPoints(data)
+}
+
+/**
+ * The data API's answer as the points the callers read.
+ *
+ * @param {unknown} data
+ * @returns {{ t: number, p: number }[]}
+ */
+export function historyPoints(data) {
+  const rows = /** @type {{ data?: unknown }} */ (data)?.data
+  if (!Array.isArray(rows)) return []
+  // One point a day, the day's last: the price now shares its day with that
+  // day's bucket, and a chart's periods are days.
+  /** @type {Map<string, { t: number, p: number }>} */
+  const byDay = new Map()
+  for (const r of rows) {
+    if (!Number.isFinite(r?.timestamp) || !Number.isFinite(r?.price)) continue
+    byDay.set(isoDay(r.timestamp * 1000), { t: r.timestamp, p: r.price })
+  }
+  return [...byDay.values()].sort((a, b) => a.t - b.t)
 }
 
 function sanitizeSlug(s) {

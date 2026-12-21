@@ -55,7 +55,7 @@ test('a story Expo took is marked, with the answer the cycle log reads', async (
   const env = { PUSH_SECRET: SECRET, PUSH_DATA: kv([`token:${OURS}`]) }
   const sent = expo(OK)
   const res = await push({ request: request(ARTICLES), env })
-  assert.deepEqual(await res.json(), { pushed: 1, skipped: 0, tokens: 1 })
+  assert.deepEqual(await res.json(), { pushed: 1, skipped: 0, tokens: 1, tickets: { ok: 1 }, receipts: ['1'] })
   assert.ok(env.PUSH_DATA.store.has('pushed:a-story'))
   assert.equal(sent[0][0].data.url, 'https://zuhd.news/a/a-story')
 })
@@ -89,6 +89,17 @@ test('an error that does not name our project deletes nothing', async () => {
   const res = await push({ request: request(ARTICLES), env })
   assert.equal((await res.json()).pushed, 0)
   assert.equal(env.PUSH_DATA.store.size, 2)
+})
+
+test('each device\'s ticket is counted, so a refusal of the app\'s keys shows in the answer', async () => {
+  const env = { PUSH_SECRET: SECRET, PUSH_DATA: kv([`token:${OURS}`, 'token:ExponentPushToken[two]', 'token:ExponentPushToken[three]']) }
+  expo({ body: { data: [
+    { status: 'ok', id: 'r1' },
+    { status: 'error', message: 'creds', details: { error: 'InvalidCredentials' } },
+    { status: 'error', message: 'creds', details: { error: 'InvalidCredentials' } },
+  ] } })
+  const res = await push({ request: request(ARTICLES), env })
+  assert.deepEqual(await res.json(), { pushed: 1, skipped: 0, tokens: 3, tickets: { ok: 1, InvalidCredentials: 2 }, receipts: ['r1'] })
 })
 
 test('a device that is gone loses its token', async () => {

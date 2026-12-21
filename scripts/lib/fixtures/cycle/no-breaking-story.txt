@@ -66,6 +66,7 @@ commands
   git commit --only content/articles/ content/.last-cycle.json content/.story-ledger.json content/.context-briefs.json content/.sv.json -m Editorial cycle 2026-10-08 18:04 UTC: 2 articles
   node scripts/cycle/sync.js
   npx wrangler pages deploy dist --project-name zuhd-news --branch master --commit-dirty=true
+  node scripts/cycle/breaking-push.js receipts
   node scripts/cycle/breaking-push.js pick
   git add content/.push-log.json content/.tweet-log.json content/.instagram-log.json
   git commit --only content/.push-log.json content/.tweet-log.json content/.instagram-log.json -m Push log 2026-10-08T18:04
@@ -258,6 +259,8 @@ log
   | Deployment complete.
   | «deploy»
   | Deploy exit: 0
+  | node:breaking-push: stdout
+  | «node:breaking-push»
   | git:add: stdout
   | «git:add»
   | [master 1234567] committed

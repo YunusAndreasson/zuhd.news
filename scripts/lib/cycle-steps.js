@@ -456,6 +456,8 @@ const PUSH = (/** @type {string} */ secret, /** @type {string} */ body) => [
  * @param {Cycle} cycle
  */
 export async function breakingPush(cycle) {
+  // What became of the last day's pushes: Expo's receipts, before this one.
+  await cycle.run(['timeout', '30', 'node', 'scripts/cycle/breaking-push.js', 'receipts'])
   let payload = (await cycle.read(['node', 'scripts/cycle/breaking-push.js', 'pick'], { err: 'journal' })).out
   const secret = cycle.env.PUSH_SECRET
   if (!payload || !secret) return

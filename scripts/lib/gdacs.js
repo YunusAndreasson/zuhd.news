@@ -384,6 +384,32 @@ export function detailsInAlertOrder(alerts, fetched) {
   return details
 }
 
+/**
+ * The last snapshot's details that still hold: those of alerts GDACS has not
+ * modified since. A detail is read off the alert's own episode, so it changes
+ * only when the alert does, and asking again costs a request to an endpoint
+ * that since December 2026 takes 6 to 25 seconds, when it answers at all.
+ *
+ * @template D
+ * @param {{ eventtype: string, eventid: string, modifiedDate?: string }[]} alerts this run's
+ * @param {{ alerts?: unknown, details?: Record<string, D> } | null} prior the snapshot on disk
+ * @returns {Map<string, D>} by `detailKey`
+ */
+export function reusableDetails(alerts, prior) {
+  /** @type {Map<string, D>} */
+  const reuse = new Map()
+  if (!prior || !Array.isArray(prior.alerts) || !prior.details || typeof prior.details !== 'object') return reuse
+  const modified = new Map(
+    /** @type {{ eventtype: string, eventid: string, modifiedDate?: string }[]} */ (prior.alerts).map((a) => [detailKey(a), a.modifiedDate]),
+  )
+  for (const alert of alerts) {
+    const key = detailKey(alert)
+    const detail = prior.details[key]
+    if (detail !== undefined && alert.modifiedDate && modified.get(key) === alert.modifiedDate) reuse.set(key, detail)
+  }
+  return reuse
+}
+
 const EMPTY_DETAIL = {
   criticalPopulation: null,
   criticalClause: '',
