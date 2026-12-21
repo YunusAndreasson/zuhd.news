@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-01T10:15:03.559Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-01-ebola-drc-6000-deaths-bundibugyo-trials",
-        "title": "Ebola Deaths Pass 6,000",
-        "category": "science",
-        "eventCoverage": 261,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-brazil-alckmin-public-security-ministry-organized-crime",
-        "title": "Lula Picks Alckmin",
-        "category": "politics",
-        "eventCoverage": 207,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-canada-government-websites-offline-ai-cyberattacks",
-        "title": "Canada Warns of Website Outages",
-        "category": "tech",
-        "eventCoverage": 162,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-hormuz-tankers-strike-mines-irgc-unauthorised-route",
-        "title": "Iran Says Tankers Hit Mines",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-saudi-opec-not-breaking-up-capacity-review-delay",
-        "title": "OPEC Capacity Review Slips",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-dangote-refinery-listing-ngx-suspends-price-limit",
-        "title": "Dangote Lists Without Limit",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-pakistan-afghan-students-lahore-high-court-residence",
-        "title": "Pakistan Defends Afghan Student Curbs",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-syrian-refugees-lebanon-unhcr-hospital-coverage-cut",
-        "title": "Syrian Refugees Lack Hospital Cover",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-azerbaijan-political-prisoners-spouses-windows-spyware",
-        "title": "Spyware Targets Prisoners' Spouses",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-huawei-cloud-ascend-950-overseas-ai-compute",
-        "title": "Huawei Exports Ascend 950",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-south-africa-student-teachers-maths-primted-study",
-        "title": "Student Teachers Struggle at Maths",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-01-ebola-drc-6000-deaths-bundibugyo-trials",
-      "title": "Ebola Deaths Pass 6,000",
-      "category": "science",
-      "body": "[Congo](country:CD)'s Ebola outbreak has killed 6,025, authorities",
-      "eventCoverage": 261,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Congo Ebola outbreak kills more than 6,000, authorities say",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-01T14:13:22.520Z",
     "candidateCount": 10,
     "candidates": [
@@ -10413,6 +10313,127 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "Iran says 4 tankers burn after striking mines in Strait of Hormuz",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-21T14:13:38.309Z",
+    "candidateCount": 14,
+    "candidates": [
+      {
+        "slug": "2026-12-21-openai-voyager-unreleased-models-select-customers",
+        "title": "OpenAI Gates Newest Model",
+        "category": "economy",
+        "eventCoverage": 413,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-serbia-milos-vucevic-arrested-novi-sad-corruption",
+        "title": "Serbia Arrests Ex-Premier",
+        "category": "politics",
+        "eventCoverage": 179,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-poland-gdansk-russian-sabotage-plot-ukraine-tyres",
+        "title": "Poland Foils Tyre Arson",
+        "category": "politics",
+        "eventCoverage": 89,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-eurostar-data-breach-third-party-software",
+        "title": "Eurostar Breach Exposes Bookings",
+        "category": "tech",
+        "eventCoverage": 85,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-burnham-king-charles-house-of-lords-elected-senate",
+        "title": "Burnham Vows Briefing Action",
+        "category": "politics",
+        "eventCoverage": 77,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-myanmar-scam-compounds-trafficked-african-workers",
+        "title": "Scam Compounds Hold Africans",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-amazon-illegal-gold-mining-cyanide-pits-indigenous",
+        "title": "Miners Swap Mercury for Cyanide",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-kyrgyzstan-kurenov-15-years-sought-criticism-videos",
+        "title": "Kyrgyz Activist Faces Prison",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-hong-kong-indonesia-yuan-rupiah-direct-settlement",
+        "title": "Hong Kong, Indonesia Bypass Dollar",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-new-york-fed-review-bank-exposure-private-credit",
+        "title": "Fed Reviews Bank Private Credit",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-openai-lebanon-teen-suicide-lawsuit-chatgpt",
+        "title": "Lebanon Family Sues OpenAI",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-germany-bka-facial-search-automated-data-analysis-police",
+        "title": "BKA Seeks Internet Facial Search",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-china-ai-hardware-startups-funding-smart-rings-glasses",
+        "title": "AI Gadget Funding Falls",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-cornell-dashcam-ai-new-york-overlooked-flooding",
+        "title": "Dashcam AI Finds Hidden Floods",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-21-openai-voyager-unreleased-models-select-customers",
+      "title": "OpenAI Gates Newest Model",
+      "category": "economy",
+      "body": "Only vetted partners get GPT-Ada, OpenAI's unreleased frontier",
+      "eventCoverage": 413,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "OpenAI restricts unreleased GPT-Ada model to vetted partners, sources say",
     "response": {
       "pushed": 1,
       "skipped": 0,
