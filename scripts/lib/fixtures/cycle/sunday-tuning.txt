@@ -3,7 +3,7 @@ exit: 0
 commands
   git -C <repo> rev-parse HEAD
       + PUSH_SECRET=not-a-secret
-      + ZUHD_MODEL=claude-sonnet-5-5
+      + ZUHD_MODEL=claude-sonnet-5-6
   node scripts/fetch-news-api.js
       + ZUHD_GIT_HEAD=0123456789abcdef0123456789abcdef01234567
       + ZUHD_RUN_ID=2026-10-11_2203
@@ -18,7 +18,7 @@ commands
   node scripts/trending-gaps.js
   node scripts/company-gaps.js
   node scripts/data-gaps.js
-  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort medium --model claude-opus-5-5 --fallback-model claude-sonnet-5-5 --allowedTools Read,Write,Edit,Glob,Grep --max-turns 35 --exclude-dynamic-system-prompt-sections -p «text 1»
+  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort medium --model claude-opus-5-6 --fallback-model claude-sonnet-5-6 --allowedTools Read,Write,Edit,Glob,Grep --max-turns 35 --exclude-dynamic-system-prompt-sections -p «text 1»
   node scripts/cycle/tally.js selection
   node scripts/enrich-selection.js
   node scripts/cycle/tally.js selection
@@ -26,7 +26,7 @@ commands
   node scripts/cycle/tally.js selection
   node scripts/update-ledger.js
   node scripts/attach-indicators.js
-  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort medium --model claude-sonnet-5-5 --allowedTools Read,Write,Edit --add-dir /tmp --max-turns 60 --exclude-dynamic-system-prompt-sections -p «write-prompt.md»
+  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort medium --model claude-sonnet-5-6 --allowedTools Read,Write,Edit --add-dir /tmp --max-turns 60 --exclude-dynamic-system-prompt-sections -p «write-prompt.md»
   git diff --name-only content/articles/
   git ls-files --others --exclude-standard content/articles/
   git diff --name-only content/articles/
@@ -35,7 +35,7 @@ commands
   node scripts/body-lengths.js
   node scripts/flag-title-echo.js /tmp/zuhd-new-articles.txt
   node scripts/flag-acronyms.js /tmp/zuhd-new-articles.txt
-  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort low --model claude-sonnet-5-5 --allowedTools Read,Edit,Glob,Grep --add-dir /tmp --max-turns 50 --exclude-dynamic-system-prompt-sections -p «text 2»
+  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort low --model claude-sonnet-5-6 --allowedTools Read,Edit,Glob,Grep --add-dir /tmp --max-turns 50 --exclude-dynamic-system-prompt-sections -p «text 2»
   node scripts/fetch-trends.js
   node scripts/fetch-chokepoints.js
   node scripts/fetch-markets.js
@@ -70,7 +70,7 @@ commands
   node scripts/cycle/breaking-push.js pick
   node scripts/cycle/push-payload.js slug
       < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
-  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --model claude-sonnet-5-5 --effort medium --tools '' -p «text 3»
+  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --model claude-sonnet-5-6 --effort medium --tools '' -p «text 3»
   node scripts/cycle/push-payload.js inject
       + NOTIF=Fed raises interest rates by 25 basis points
       < {"articles":[{"slug":"2026-10-08-fed-raises-rates","title":"Fed Raises Rates","category":"economy","body":"The Federal Reserve raised","eventCoverage":12,"importance":6}]}
@@ -93,7 +93,7 @@ commands
   git commit --only content/.indicator-dispatch.json -m Indicator dispatch 2026-10-11T22:03
   node scripts/measure-quality.js
   node scripts/compute-metrics.js
-  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort medium --model claude-opus-5-5 --allowedTools Read,Write,Edit,Glob,Grep,Bash --max-turns 15 --exclude-dynamic-system-prompt-sections -p «tune-prompt.md»
+  claude --no-session-persistence --setting-sources project --disable-slash-commands --strict-mcp-config --effort medium --model claude-opus-5-6 --allowedTools Read,Write,Edit,Glob,Grep,Bash --max-turns 15 --exclude-dynamic-system-prompt-sections -p «tune-prompt.md»
   git diff --name-only content/.experiments.json content/.daily-audit.json content/.daily-audit.md
   git ls-files --others --exclude-standard content/.daily-audit.json
   git add content/.experiments.json content/.daily-audit.json content/.daily-audit.md
