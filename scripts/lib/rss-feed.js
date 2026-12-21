@@ -4,6 +4,8 @@
 // decisions it takes between them could only be tried by running a cycle.
 // They are here as functions of what a request returned.
 
+import { MAX_AHEAD_MS, feedPubDate } from './feed-age.js'
+
 /**
  * Whether asking a feed again in ten seconds could go differently.
  *
@@ -104,4 +106,34 @@ export function hackerNewsStories(algolia, bestItems) {
 export function bodiesFirst(stories, fetched) {
   const tried = stories.slice(0, fetched)
   return [...tried.filter((s) => s.bodyText), ...tried.filter((s) => !s.bodyText), ...stories.slice(fetched)]
+}
+
+/**
+ * A feed's items with the newest first, which is the order an outlet's cap
+ * reads them in.
+ *
+ * The cap took the first three in the document's order. Most feeds are written
+ * newest first; on 2026-12-21 The Diplomat, Salaam Gateway and SciDev.Net were
+ * not, and a report of that day sat below the cut while an older one held a
+ * slot the merge then dropped for its age.
+ *
+ * An item whose date does not parse, or is too far ahead to be a time-zone
+ * slip, goes last: `fetch-news.js` leaves the second out, and neither may take
+ * a slot from a dated one. Items of one time keep the feed's order.
+ *
+ * @template {{ pubDate?: unknown }} T
+ * @param {T[]} items
+ * @param {number} [now]
+ * @returns {T[]}
+ */
+export function newestFirst(items, now = Date.now()) {
+  const at = items.map((item) => {
+    const { pubDate, ahead } = feedPubDate(item.pubDate, now)
+    const t = Date.parse(pubDate)
+    return Number.isNaN(t) || ahead > MAX_AHEAD_MS ? -Infinity : t
+  })
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => (at[a.i] === at[b.i] ? a.i - b.i : at[b.i] - at[a.i]))
+    .map(({ item }) => item)
 }

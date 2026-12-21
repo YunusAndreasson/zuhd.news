@@ -8,7 +8,7 @@ import { pathOf } from './lib/datasets.js'
 import { feedPubDate, MAX_AHEAD_MS } from './lib/feed-age.js'
 import { rssItemImage } from './lib/feed-image.js'
 import { fetchSourcePage, stripTags } from './lib/fetch-source-text.js'
-import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, worthRetrying } from './lib/rss-feed.js'
+import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, newestFirst, worthRetrying } from './lib/rss-feed.js'
 import { HACKER_NEWS, RSS_SOURCES, capFor, sourceCountry } from './lib/rss-sources.js'
 import { runStage } from './lib/stage.js'
 import { slugify, zuhdCategory } from './lib/utils.js'
@@ -144,7 +144,7 @@ async function fetchSource(source, retries = FEED_RETRIES) {
 
     const items = rawItems.map(raw => normalizeItem(raw, source)).filter(Boolean)
     if (items.length === 0) return failedFeed(source, `${rawItems.length} items and no title in any: the first holds ${documentHolds({ item: rawItems[0] })}`)
-    return items.filter(isRelevant)
+    return newestFirst(items.filter(isRelevant))
   } catch (err) {
     return failedFeed(source, `not a feed this can read (${err.message})`)
   }

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { XMLParser } from 'fast-xml-parser'
-import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, worthRetrying } from './rss-feed.js'
+import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, newestFirst, worthRetrying } from './rss-feed.js'
 
 // --- a feed that failed: asked again, or not --------------------------------
 test('a refusal is not asked again; a timeout, a dead connection and a 5xx are', () => {
@@ -76,4 +76,22 @@ test('with every page fetched, or none, the order is by comments as it was', () 
   const none = [hn('a'), hn('b'), hn('c'), hn('d')]
   assert.deepEqual(bodiesFirst(none, 5), none)
   assert.deepEqual(bodiesFirst([], 5), [])
+})
+
+// --- the cap reads the newest first -----------------------------------------
+test('a feed\'s items come newest first, whatever order it wrote them in', () => {
+  const now = Date.parse('2026-12-21T18:00:00Z')
+  const items = [
+    { id: 'old', pubDate: 'Fri, 18 Dec 2026 08:00:00 GMT' },
+    { id: 'unreadable', pubDate: 'last Tuesday' },
+    { id: 'a year ahead', pubDate: 'Tue, 21 Dec 2027 08:00:00 GMT' },
+    { id: 'new', pubDate: 'Mon, 21 Dec 2026 19:00:00 +0300' },
+    { id: 'morning', pubDate: '2026-12-21T06:00:00Z' },
+    { id: 'morning, second', pubDate: '2026-12-21T06:00:00Z' },
+  ]
+  assert.deepEqual(newestFirst(items, now).map((i) => i.id), ['new', 'morning', 'morning, second', 'old', 'unreadable', 'a year ahead'])
+  assert.deepEqual(newestFirst([], now), [])
+  /** @type {{ id: number, pubDate?: string }[]} */
+  const undated = [{ id: 1 }, { id: 2 }]
+  assert.deepEqual(newestFirst(undated, now), undated, 'no dates at all: the order the feed gave')
 })
