@@ -361,3 +361,42 @@ export function pickStandalone(candidates, { byEvent, usedEventUris, fingerprint
   }
   return { groups, untitled }
 }
+
+/**
+ * Which events get one of the cycle's paid per-event calls, at most `budget`.
+ *
+ * The calls went to the biggest events not known to be covered. Over the 40
+ * cycles from 2026-12-13 to 12-21, 139 of the 320 bought a panel for a story
+ * the pipeline then dropped: 115 over a day old and 24 that the prefilter
+ * matched to a published article by address or headline. So an event `repeats`
+ * recognises is passed over, and one something fresh is known about (an article
+ * already fetched, or the one its title came from) goes before one with none.
+ * Size still orders each half, and the second half only fills what is left, so
+ * the calls are never more than they were.
+ *
+ * @param {any[]} events by size, as the API gives them
+ * @param {object} opts
+ * @param {number} opts.budget
+ * @param {(uri: string) => any[]} opts.articlesOf what is already fetched for an event
+ * @param {(event: any, articles: any[]) => string | null} opts.repeats what the event would be dropped for, or null
+ * @param {number} [opts.now]
+ * @returns {{ targets: { uri: string, cov: number, preCount: number }[], skipped: { uri: string, cov: number, preCount: number, skipped: string }[] }}
+ */
+export function eventsToBuy(events, { budget, articlesOf, repeats, now = Date.now() }) {
+  /** @type {{ uri: string, cov: number, preCount: number }[]} */
+  const fresh = []
+  /** @type {{ uri: string, cov: number, preCount: number }[]} */
+  const rest = []
+  /** @type {{ uri: string, cov: number, preCount: number, skipped: string }[]} */
+  const skipped = []
+  for (const event of events) {
+    if (fresh.length >= budget) break
+    const articles = articlesOf(event.uri)
+    const row = { uri: event.uri, cov: event.totalArticleCount || 0, preCount: articles.length }
+    const why = repeats(event, articles) ?? (articles.length >= 3 ? 'already>=3' : null)
+    if (why) skipped.push({ ...row, skipped: why })
+    else if ([...articles, infoArticleOf(event)].some((a) => a && isFreshFeedItem(ranAt(a), now))) fresh.push(row)
+    else rest.push(row)
+  }
+  return { targets: [...fresh, ...rest].slice(0, budget), skipped }
+}

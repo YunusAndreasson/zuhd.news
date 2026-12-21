@@ -3,8 +3,8 @@
 // Strategy: events endpoint for story discovery + article queries for source diversity.
 // Output: /tmp/zuhd-feed-api.json
 import { mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
-import { countryOf, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
-import { PREFILTER_WINDOW_MS, eventCoveredRecently, loadDedupContext } from './lib/dedup.js'
+import { countryOf, eventsToBuy, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
+import { PREFILTER_WINDOW_MS, eventCoveredRecently, loadDedupContext, wouldDedup } from './lib/dedup.js'
 import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './lib/feed-age.js'
 import { fetchSourcePage } from './lib/fetch-source-text.js'
 import { readUnexplainedMovers } from './lib/company-gaps.js'
@@ -524,15 +524,17 @@ async function main() {
   // events over the 41 cycles from 09-30 to 10-09.
   const TOP_EVENTS_TO_FETCH = 8
   const PER_EVENT_CONCURRENCY = 4
-  const MAX_EVENTS_SCANNED = 24
   // What is already covered decides which panels are worth a token, and only
   // that. If it cannot be read (`loadRecentArticles` now throws where it gave
   // an empty list) no event is skipped as covered, the same eight calls at
   // most are made, and the feed is not lost over an enrichment's bookkeeping.
   /** @type {Parameters<typeof eventCoveredRecently>[1]} */
   let dedupCtx = { ledgerEventUris: new Map(), recentSlugs: [] }
+  /** @type {ReturnType<typeof loadDedupContext> | null} */
+  let fullCtx = null
   try {
-    dedupCtx = loadDedupContext(PREFILTER_WINDOW_MS)
+    fullCtx = loadDedupContext(PREFILTER_WINDOW_MS)
+    dedupCtx = fullCtx
   } catch (e) {
     console.error(`⚠ per-event fetch: what is already covered could not be read (${e.message}), so no event is skipped as covered`)
   }
@@ -544,25 +546,31 @@ async function main() {
   // run together and merge in scan order, which keeps `seen` and the log
   // exactly as the serial loop had them. Four at once: five is the API's
   // ceiling (see Q6 above).
-  const targets = []
-  for (const event of events.slice(0, MAX_EVENTS_SCANNED)) {
-    if (targets.length >= TOP_EVENTS_TO_FETCH) break
-    const uri = event.uri
-    const covered = eventCoveredRecently(uri, dedupCtx)
-    if (covered) {
-      perEventLog.push({ uri, cov: event.totalArticleCount, skipped: `covered by ${covered}`, preCount: 0, tokens: 0 })
-      continue
-    }
-    const preCount = (articlesByEvent.get(uri) || []).length
-    // Skip if we already have 3+ articles from Q2-Q5
-    if (preCount >= 3) {
-      perEventLog.push({ uri, cov: event.totalArticleCount, skipped: 'already>=3', preCount, tokens: 0 })
-      continue
-    }
-    const log = { uri, cov: event.totalArticleCount, preCount, returned: 0, tokens: 1 }
+  const bought = eventsToBuy(events, {
+    budget: TOP_EVENTS_TO_FETCH,
+    articlesOf: uri => articlesByEvent.get(uri) || [],
+    // The prefilter's own test, asked before the token and not after it.
+    repeats: (event, articles) => {
+      const covered = eventCoveredRecently(event.uri, dedupCtx)
+      if (covered) return `covered by ${covered}`
+      const title = event.title?.eng || ''
+      if (!fullCtx || !title) return null
+      const hit = wouldDedup({
+        title,
+        suggestedSlug: slugify(title, event.eventDate || TODAY),
+        link: infoArticleOf(event)?.url,
+        sources: articles.map(a => ({ name: sourceName(a), url: a.url })),
+        eventUri: event.uri,
+      }, fullCtx)
+      return hit.deduped ? `covered by ${hit.match} (${hit.reason})` : null
+    },
+  })
+  perEventLog.push(...bought.skipped.map(e => ({ ...e, tokens: 0 })))
+  const targets = bought.targets.map(e => {
+    const log = { ...e, returned: 0, tokens: 1 }
     perEventLog.push(log)
-    targets.push({ uri, log, data: null })
-  }
+    return { uri: e.uri, log, data: null }
+  })
 
   await runWithConcurrency(targets, PER_EVENT_CONCURRENCY, async (t) => {
     // Fetch articles for this event (skip info/redirect check — saves 1 token per event;

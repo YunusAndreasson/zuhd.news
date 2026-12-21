@@ -1,7 +1,7 @@
 // Run: node --test scripts/lib/api-feed.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { answerHolds, articleSocialScore, countryOf, extractConcepts, hasHeadline, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './api-feed.js'
+import { answerHolds, articleSocialScore, countryOf, eventsToBuy, extractConcepts, hasHeadline, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './api-feed.js'
 import { slugify } from './utils.js'
 
 // --- an answer with no list is not an answer with an empty one --------------
@@ -333,4 +333,17 @@ test('the outlet cap, the slot count, repeated headlines and untitled articles',
   assert.equal(standalone(many, { slots: 2 }).groups.length, 2)
   assert.equal(standalone([art('A', 1)], { fingerprints: new Set(['A at 1']) }).groups.length, 0)
   assert.equal(standalone([art('A', 1, { title: '' }), art('B', 1)]).untitled, 1)
+})
+
+// --- which events are worth a token -----------------------------------------
+test('the calls go to fresh events first, never to a repeat, and never past the budget', () => {
+  const event = (/** @type {string} */ uri, /** @type {number} */ hoursAgo) => ({ uri, totalArticleCount: 9, infoArticle: { eng: { url: `https://x/${uri}`, dateTimePub: at(hoursAgo) } } })
+  const events = [event('old', 40), event('repeat', 1), event('full', 1), event('new', 2), event('revived', 40), { uri: 'bare' }]
+  /** @type {Record<string, any[]>} */
+  const have = { full: [art('A', 1), art('B', 1), art('C', 1)], revived: [art('A', 3)] }
+  const buy = (/** @type {number} */ budget) => eventsToBuy(events, { budget, now: NOW, articlesOf: (uri) => have[uri] || [], repeats: (e) => (e.uri === 'repeat' ? 'covered by x' : null) })
+  assert.deepEqual(buy(3).targets.map((t) => t.uri), ['new', 'revived', 'old'])
+  assert.deepEqual(buy(1).targets.map((t) => t.uri), ['new'])
+  assert.deepEqual(buy(8).targets.map((t) => t.uri), ['new', 'revived', 'old', 'bare'])
+  assert.deepEqual(buy(8).skipped.map((s) => [s.uri, s.skipped]), [['repeat', 'covered by x'], ['full', 'already>=3']])
 })
