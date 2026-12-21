@@ -7,8 +7,8 @@
 //
 // Pinned by id, never by alias: an alias moves under a cycle without a commit.
 
-export const OPUS = 'claude-opus-5-5'
-export const SONNET = 'claude-sonnet-5-5'
+export const OPUS = 'claude-opus-5-6'
+export const SONNET = 'claude-sonnet-5-6'
 export const HAIKU = 'claude-haiku-5-5'
 
 /**
