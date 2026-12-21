@@ -1865,8 +1865,50 @@
         "2026-12-14-eu-sanctions-irgc-cyber-unit-supermarket-fridges"
       ],
       "generatedAt": "2026-12-21T05:08:32.618Z"
+    },
+    "stocks:SBIN.NS": {
+      "standingFingerprint": "7b17f461f0114c4c",
+      "recentFingerprint": "f08266649c20d576",
+      "standing": "India's largest commercial bank, majority-owned by the government. Its loan book spans farms, small firms and state companies, so its shares track Indian credit conditions and the state's use of public-sector lenders.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-21T10:09:30.542Z"
+    },
+    "stocks:HO.PA": {
+      "standingFingerprint": "9b32e08ab07f7abc",
+      "recentFingerprint": "049a694c2676547c",
+      "standing": "A French group building radars, avionics, missiles, satellites and secure communications, with the French state as its largest shareholder. Its order book tracks European defence budgets.",
+      "recent": "The only news about Thales's own business ran against it: Anduril reportedly beat it and BAE Systems to supply drones for Britain's Apache helicopters. That loss does not account for the rise in the share.",
+      "citations": [
+        "2026-12-10-british-apache-anduril-autonomous-drones-nyx"
+      ],
+      "generatedAt": "2026-12-21T10:09:34.198Z"
+    },
+    "stocks:MSFT": {
+      "standingFingerprint": "31d90bd1d18692ca",
+      "recentFingerprint": "73d7840274afb5c6",
+      "standing": "Shares of the Redmond company behind Windows, Office and the Azure cloud, among the largest listed on Nasdaq. Its valuation rests mostly on what businesses pay it for cloud computing and AI.",
+      "recent": "A Windows server flaw dubbed NemesIIS was mass-exploited after Patch Tuesday, with Huntress counting 2,724 customer organisations hit and nearly 80 agencies breached. An 11-hour Azure outage forced IndiGo to cancel 270 flights, and Brussels gave Azure six months to meet EU gatekeeper rules.",
+      "citations": [
+        "2026-12-10-nemesiis-windows-iis-mass-exploitation-dozens-of-attackers",
+        "2026-12-14-ai-assisted-hackers-microsoft-iis-flaw-80-us-agencies",
+        "2026-12-14-microsoft-azure-outage-indigo-cancels-flights",
+        "2026-12-08-eu-dma-gatekeeper-aws-azure-cloud-lock-in",
+        "2026-12-09-microsoft-nemesiis-iis-patch-tuesday-record"
+      ],
+      "generatedAt": "2026-12-21T10:09:35.924Z"
+    },
+    "stocks:DRD": {
+      "standingFingerprint": "eb8502943340d652",
+      "recentFingerprint": "e459865fc1a3a73d",
+      "standing": "A South African gold producer that digs no new ore: it recovers gold by reprocessing old mine dumps on the Witwatersrand, so its profits track the gold price more than the costs of underground mining.",
+      "recent": "Sibanye-Stillwater agreed to sell DRDGOLD two gold tailings assets for about 818 million rand ($46m), in a deal that also raises its stake in the buyer; one dump alone holds an estimated 435,000 ounces. The deal came after the last close on the chart, so it does not explain the earlier move.",
+      "citations": [
+        "2026-12-21-sibanye-drdgold-gold-tailings-deal-south-africa"
+      ],
+      "generatedAt": "2026-12-21T10:09:42.351Z"
     }
   },
-  "generatedAt": "2026-12-21T05:16:46.265Z",
+  "generatedAt": "2026-12-21T10:09:42.352Z",
   "windowDays": 14
 }
