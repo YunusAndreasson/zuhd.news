@@ -1,7 +1,7 @@
 // Run: node --test scripts/lib/api-feed.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { answerHolds, articleSocialScore, countryOf, extractConcepts, hasHeadline, mapCategory, redact, resultsAt, sourceName, storyFrom, toSource } from './api-feed.js'
+import { answerHolds, articleSocialScore, countryOf, extractConcepts, hasHeadline, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './api-feed.js'
 import { slugify } from './utils.js'
 
 // --- an answer with no list is not an answer with an empty one --------------
@@ -271,4 +271,66 @@ test('an article standing alone is what it was, but for the tone on its source',
     assert.deepEqual(Object.keys(story.sources[0]), ['name', 'url', 'country', 'body', 'importanceRank', 'sentiment', 'image'])
     assert.equal(written({ ...story, sources: was.sources }), written(was), 'every other key, value and position')
   }
+})
+
+// --- the article an event was titled from -----------------------------------
+test('an event\'s info article is read under its language, where the API puts it', () => {
+  const eng = { uri: '7546618078', lang: 'eng', url: 'https://example.org/a', dateTimePub: '2026-12-21T10:00:00Z', source: { uri: 'example.org', title: 'Example' } }
+  assert.equal(infoArticleOf({ infoArticle: { eng } }), eng)
+  assert.equal(infoArticleOf({ infoArticle: eng }), eng, 'and flat, should it ever come so')
+  assert.equal(infoArticleOf({ infoArticle: { deu: eng } }), null, 'the panel is English')
+  assert.equal(infoArticleOf({ infoArticle: { eng: { title: 'no address' } } }), null)
+  assert.equal(infoArticleOf({}), null)
+  assert.equal(infoArticleOf(null), null)
+})
+
+// --- a panel is led by what is still news -----------------------------------
+const NOW = Date.parse('2026-12-21T18:00:00Z')
+const at = (/** @type {number} */ hoursAgo) => new Date(NOW - hoursAgo * 3_600_000).toISOString()
+const art = (/** @type {string} */ outlet, /** @type {number} */ hoursAgo, over = {}) => ({ uri: `${outlet}-${hoursAgo}`, title: `${outlet} at ${hoursAgo}`, url: `https://${outlet}/${hoursAgo}`, dateTimePub: at(hoursAgo), source: { title: outlet }, ...over })
+const firstThree = (/** @type {any[]} */ list) => list.slice(0, 3)
+
+test('an event still being reported is led by a fresh article, older ones filling it to three', () => {
+  const old = [art('A', 20), art('B', 30)]
+  const { panel, fresh } = livePanel([...old, art('C', 2)], firstThree, { now: NOW })
+  assert.deepEqual(panel.map((a) => a.source.title), ['C', 'A', 'B'])
+  assert.equal(fresh, 1)
+  const full = livePanel([...old, art('C', 2), art('D', 3), art('E', 4)], firstThree, { now: NOW })
+  assert.deepEqual(full.panel.map((a) => a.source.title), ['C', 'D', 'E'])
+  assert.equal(full.fresh, 3)
+})
+
+test('an outlet already in the panel does not come back with its older report', () => {
+  const { panel } = livePanel([art('A', 20), art('A', 2)], firstThree, { now: NOW })
+  assert.deepEqual(panel.map((a) => a.uri), ['A-2'])
+})
+
+test('with nothing fresh, or everything, the panel is the diversity rule\'s own', () => {
+  const stale = [art('A', 20), art('B', 30)]
+  assert.deepEqual(livePanel(stale, firstThree, { now: NOW }), { panel: stale, fresh: 0 })
+  const young = [art('A', 1), art('B', 2)]
+  assert.deepEqual(livePanel(young, firstThree, { now: NOW }), { panel: young, fresh: 2 })
+})
+
+// --- who gets a slot of their own -------------------------------------------
+const standalone = (/** @type {any[]} */ candidates, over = {}) =>
+  pickStandalone(candidates, { byEvent: new Map(), usedEventUris: new Set(), fingerprints: new Set(), fingerprintOf: (t) => t, isNiche: () => false, now: NOW, ...over })
+
+test('no slot goes to an article the merge would drop, and a late one goes last', () => {
+  const { groups } = standalone([art('Old', 30), art('Late', 15), art('New', 1)], { isNiche: (/** @type {any} */ a) => a.source.title === 'Late' })
+  assert.deepEqual(groups.map((g) => g[0].source.title), ['New', 'Late'])
+})
+
+test('an article about an event that has a story takes no slot; one whose event has none brings its siblings', () => {
+  const [a, b, c] = [art('A', 1, { eventUri: 'e1' }), art('B', 1, { eventUri: 'e2' }), art('C', 2, { eventUri: 'e2' })]
+  const { groups } = standalone([a, b, c], { usedEventUris: new Set(['e1']), byEvent: new Map([['e1', [a]], ['e2', [b, c]]]) })
+  assert.deepEqual(groups, [[b, c]])
+})
+
+test('the outlet cap, the slot count, repeated headlines and untitled articles', () => {
+  const many = [1, 2, 3, 4, 5].map((h) => art('A', h))
+  assert.equal(standalone(many).groups.length, 3)
+  assert.equal(standalone(many, { slots: 2 }).groups.length, 2)
+  assert.equal(standalone([art('A', 1)], { fingerprints: new Set(['A at 1']) }).groups.length, 0)
+  assert.equal(standalone([art('A', 1, { title: '' }), art('B', 1)]).untitled, 1)
 })

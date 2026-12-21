@@ -4,6 +4,7 @@
 // so nothing in it could be tried without a cycle. What is here is a function
 // of an answer the API gave.
 
+import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './feed-age.js'
 import { slugify, zuhdCategory } from './utils.js'
 
 /** @param {unknown} v */
@@ -244,4 +245,119 @@ export function storyFrom(primary, panel, extra = {}) {
   if (eventDate === undefined) return story
   const { title: headline, description, link, pubDate, ...rest } = story
   return { title: headline, description, link, pubDate, eventDate, socialScore: story.socialScore, ...rest }
+}
+
+// ── What an event's articles make of it ──────────────────────────────
+
+/** When an article ran, as the feed dates it. */
+const ranAt = (a) => a?.dateTimePub || a?.dateTime
+
+/**
+ * The article an event's title and summary came from. Event Registry gives one
+ * per language (`infoArticle: { eng: { url, dateTimePub, source, … } }`), like
+ * the event's `title`, and without a body.
+ *
+ * The fetcher read `infoArticle.url`, which is never there: over the 74 cycles
+ * from 2026-12-07 to 12-21, 23 of each cycle's 50 events had no link, no
+ * outlet and no source, and merge-feeds.js dropped them as headline-only.
+ *
+ * @param {{ infoArticle?: any } | null | undefined} event
+ * @returns {any | null}
+ */
+export function infoArticleOf(event) {
+  const info = event?.infoArticle
+  if (!isObject(info)) return null
+  const article = isObject(info.eng) ? info.eng : info
+  return typeof article.url === 'string' && article.url !== '' ? article : null
+}
+
+/**
+ * An event's source panel, led by an article young enough for the pool.
+ *
+ * A story carries its lead article's time, and the merge drops it past the age
+ * cap. The lead was the best-ranked outlet near the event whatever its hour,
+ * so an event still being reported went out dated by yesterday's first report:
+ * 6.9 of the 15.6 multi-source event panels a cycle were dropped that way
+ * (2026-12-07 to 12-21), most of them bought with a token each.
+ *
+ * The panel is assembled from the fresh articles, and older ones only fill it
+ * up to three. `fresh` is how many lead it, for the title: a headline from
+ * yesterday must not stand over today's date. With nothing fresh the panel is
+ * what `assemble` makes of everything, and the merge judges it as before.
+ *
+ * @param {any[]} articles
+ * @param {(articles: any[]) => any[]} assemble the outlet-diversity rule
+ * @param {{ now?: number, maxAgeMs?: number }} [opts]
+ * @returns {{ panel: any[], fresh: number }}
+ */
+export function livePanel(articles, assemble, { now = Date.now(), maxAgeMs = MAX_FEED_AGE_MS } = {}) {
+  const young = articles.filter((a) => isFreshFeedItem(ranAt(a), now, maxAgeMs))
+  if (young.length === 0 || young.length === articles.length) {
+    const panel = assemble(articles)
+    return { panel, fresh: young.length === 0 ? 0 : panel.length }
+  }
+  const panel = [...assemble(young)]
+  const fresh = panel.length
+  const outlets = new Set(panel.map((a) => a.source?.title || ''))
+  for (const a of assemble(articles.filter((x) => !young.includes(x)))) {
+    if (panel.length >= 3) break
+    if (outlets.has(a.source?.title || '')) continue
+    outlets.add(a.source?.title || '')
+    panel.push(a)
+  }
+  return { panel, fresh }
+}
+
+/**
+ * The articles that become stories of their own: at most `slots`, at most
+ * `perOutlet` from one outlet, each with the other articles fetched about its
+ * event.
+ *
+ * Three things took slots and gave the selector nothing. An article past the
+ * widest age the pool ever reaches is dropped at the merge whatever happens
+ * (1.2 a cycle), and one past the usual cap (3.6 more) is only of use on a
+ * thin cycle, so it goes last. An article about an event that already has a
+ * story is that story again. And an article whose event was not among the
+ * fifty stood alone while its siblings sat in the same answer.
+ *
+ * @param {any[]} candidates
+ * @param {object} opts
+ * @param {Map<string, any[]>} opts.byEvent every fetched article, by its event
+ * @param {Set<string>} opts.usedEventUris events that already have a story
+ * @param {Set<string>} opts.fingerprints headlines already in the feed; added to
+ * @param {(title: string) => string} opts.fingerprintOf
+ * @param {(a: any) => boolean} opts.isNiche outlets that go first
+ * @param {number} [opts.now]
+ * @param {number} [opts.slots]
+ * @param {number} [opts.perOutlet]
+ * @returns {{ groups: any[][], untitled: number }} each group led by its candidate
+ */
+export function pickStandalone(candidates, { byEvent, usedEventUris, fingerprints, fingerprintOf, isNiche, now = Date.now(), slots = 22, perOutlet = 3 }) {
+  const rank = (a) => a.source?.ranking?.importanceRank || 999999
+  const late = (a) => (isFreshFeedItem(ranAt(a), now) ? 0 : 1)
+  const ordered = candidates
+    .filter((a) => isFreshFeedItem(ranAt(a), now, MAX_WIDENED_AGE_MS))
+    .sort((a, b) => late(a) - late(b) || Number(isNiche(b)) - Number(isNiche(a)) || rank(a) - rank(b))
+  const taken = new Set(usedEventUris)
+  /** @type {Record<string, number>} */
+  const perOutletCount = {}
+  /** @type {any[][]} */
+  const groups = []
+  let untitled = 0
+  for (const a of ordered) {
+    if (groups.length >= slots) break
+    // A story of its own needs a headline.
+    if (!hasHeadline(a)) { untitled++; continue }
+    if (a.eventUri && taken.has(a.eventUri)) continue
+    const fp = fingerprintOf(a.title)
+    if (fingerprints.has(fp)) continue
+    const outlet = a.source?.title || '?'
+    if ((perOutletCount[outlet] || 0) >= perOutlet) continue
+    perOutletCount[outlet] = (perOutletCount[outlet] || 0) + 1
+    fingerprints.add(fp)
+    if (a.eventUri) taken.add(a.eventUri)
+    const siblings = a.eventUri ? (byEvent.get(a.eventUri) || []).filter((b) => b !== a && hasHeadline(b)) : []
+    groups.push([a, ...siblings])
+  }
+  return { groups, untitled }
 }

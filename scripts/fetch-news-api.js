@@ -3,9 +3,10 @@
 // Strategy: events endpoint for story discovery + article queries for source diversity.
 // Output: /tmp/zuhd-feed-api.json
 import { mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
-import { countryOf, extractConcepts, hasHeadline, mapCategory, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
+import { countryOf, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
 import { PREFILTER_WINDOW_MS, eventCoveredRecently, loadDedupContext } from './lib/dedup.js'
-import { MAX_FEED_AGE_MS } from './lib/feed-age.js'
+import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './lib/feed-age.js'
+import { fetchSourcePage } from './lib/fetch-source-text.js'
 import { readUnexplainedMovers } from './lib/company-gaps.js'
 import { readDataGaps } from './lib/data-gaps.js'
 import { namedSeries, namedStorms, pickTracked, TRACKED_KEYWORDS } from './lib/tracked-stories.js'
@@ -296,8 +297,9 @@ async function fetchEvents() {
     dateEnd: TODAY,
     minArticlesInEvent: 10,
     // Return-info flags change payload only, never token cost (ER cost model
-    // is per call/page). infoArticle = the medoid article the event title/summary
-    // came from — gives headline-only events a real URL + body for free.
+    // is per call/page). infoArticle = the article the event title/summary came
+    // from, one per language and without a body: `infoArticleOf` reads it, and
+    // the page behind it gives the text (`readInfoPages`).
     includeEventInfoArticle: true,
     includeEventSocialScore: true,
   }, 'events')
@@ -401,6 +403,31 @@ async function fetchTrackedArticles() {
     console.error(`Q6 tracked-series query failed, continuing without it: ${e.message}`)
     return []
   }
+}
+
+/**
+ * The text of the articles that events with none of their own were titled
+ * from, by event. A plain page fetch each: no token. An event already covered,
+ * or whose article is past any age the pool reaches, is not worth the page.
+ *
+ * @param {any[]} events
+ * @param {Parameters<typeof eventCoveredRecently>[1]} dedupCtx
+ */
+async function readInfoPages(events, dedupCtx) {
+  const wanted = events.flatMap((event) => {
+    const info = infoArticleOf(event)
+    if (!info || eventCoveredRecently(event.uri, dedupCtx)) return []
+    return isFreshFeedItem(info.dateTimePub || info.dateTime, Date.now(), MAX_WIDENED_AGE_MS) ? [{ uri: event.uri, url: info.url }] : []
+  })
+  /** @type {Map<string, { text: string | null, image: string | null }>} */
+  const pages = new Map()
+  await runWithConcurrency(wanted, 8, async ({ uri, url }) => {
+    const page = await fetchSourcePage(url)
+    if (page) pages.set(uri, page)
+  })
+  const linked = events.filter((e) => infoArticleOf(e)).length
+  console.error(`Events with no article: ${events.length}, ${linked} with an info article, ${wanted.length} fresh and uncovered, ${[...pages.values()].filter((p) => p.text).length} read`)
+  return pages
 }
 
 // Pick the most specific/arresting headline from a panel.
@@ -592,9 +619,12 @@ async function main() {
     console.error(`  per-event ${e.uri} cov=${e.cov||0} preCount=${e.preCount} tokens=${e.tokens} ${tail}`)
   }
 
+  const infoPages = await readInfoPages(events.filter((e) => !articlesByEvent.get(e.uri)?.length), dedupCtx)
+
   // Build stories: merge events with their matched articles
   const stories = []
   const usedEventUris = new Set()
+  let livePanels = 0
 
   for (const event of events) {
     const uri = event.uri
@@ -613,16 +643,15 @@ async function main() {
     usedEventUris.add(uri)
 
     if (matchedArticles.length === 0) {
-      // Event with no matched articles. The medoid article (includeEventInfoArticle,
-      // free) gives these a real URL — and, when its body came back with substance,
-      // a writable single-source panel instead of a headline-only stub the writer
-      // must skip.
-      const medoid = event.infoArticle || null
-      const medoidSource = medoid ? toSource(medoid) : null
-      const medoidSources = medoidSource && medoidSource.body.length >= 500 ? [medoidSource] : []
+      // Event with no matched articles: the article its title came from, with
+      // the text of its page, is a writable single-source story. Without that
+      // text it stays a headline, and merge-feeds.js drops it.
+      const medoid = infoArticleOf(event)
+      const page = infoPages.get(uri)
+      const medoidSources = medoid && page?.text ? [toSource({ ...medoid, body: page.text, image: medoid.image || page.image })] : []
       stories.push({
         title,
-        description: event.summary?.eng || (medoid?.body || '').slice(0, 300),
+        description: event.summary?.eng || (page?.text || '').slice(0, 300),
         link: medoid?.url || '',
         pubDate: medoid?.dateTimePub || medoid?.dateTime || `${eventDate}T00:00:00Z`,
         category: mapCategory(eventCategories),
@@ -644,12 +673,13 @@ async function main() {
     }
 
     // Assemble diverse source panel
-    const panel = assembleSourcePanel(matchedArticles, eventLoc)
+    const { panel, fresh } = livePanel(matchedArticles, (list) => assembleSourcePanel(list, eventLoc))
     const primary = panel[0]
+    if (fresh > 0) livePanels++
     const concepts = eventConcepts.length > 0 ? eventConcepts : extractConcepts(panel)
     const location = eventLoc?.label?.eng || primary.location?.label?.eng || null
 
-    const storyTitle = panel.length > 1 ? bestTitle(panel, primary.title || title) : (primary.title || title)
+    const storyTitle = panel.length > 1 ? bestTitle(fresh > 0 ? panel.slice(0, fresh) : panel, primary.title || title) : (primary.title || title)
     // Where an event's story departs from an article's own (`storyFrom`): the
     // event dates and files it when the article does not, and counts it.
     stories.push(storyFrom(primary, panel, {
@@ -718,32 +748,29 @@ async function main() {
     !panelUris.has(a.url) && !standaloneArticles.includes(a)
   )
 
-  const allCandidates = [...standaloneArticles, ...unmatched]
-
-  // Sort: niche sources first, then by source importance
-  const isNiche = a => NICHE_SOURCES.has(a.source?.uri || '')
-  allCandidates.sort((a, b) => {
-    if (isNiche(a) !== isNiche(b)) return isNiche(a) ? -1 : 1
-    return (a.source?.ranking?.importanceRank || 999999) - (b.source?.ranking?.importanceRank || 999999)
+  // Niche sources first, then by source importance; what else decides who gets
+  // a slot is `pickStandalone`. An event whose story came out with no source
+  // is not a story yet, so an article about it may still be one.
+  const sourcedEvents = new Set([
+    ...stories.filter(s => s.sources.length > 0 && s.eventUri).map(s => s.eventUri),
+    ...trackedGroups.flatMap(g => g.map(a => a.eventUri).filter(Boolean)),
+  ])
+  const { groups, untitled } = pickStandalone([...standaloneArticles, ...unmatched], {
+    byEvent: articlesByEvent,
+    usedEventUris: sourcedEvents,
+    fingerprints: storyFingerprints,
+    fingerprintOf: sameHeadline,
+    isNiche: a => NICHE_SOURCES.has(a.source?.uri || ''),
   })
-
-  // Dedupe + cap per source to prevent one outlet dominating standalone
-  const sourceCount = {}
-
-  let added = 0
-  let untitled = 0
-  for (const a of allCandidates) {
-    if (added >= 22) break
-    // A story of its own needs a headline. An article with none threw here,
-    // after every token was spent and before the feed below was written.
-    if (!hasHeadline(a)) { untitled++; continue }
-    const fp = sameHeadline(a.title)
-    if (storyFingerprints.has(fp)) continue
-    const srcName = a.source?.title || '?'
-    sourceCount[srcName] = (sourceCount[srcName] || 0) + 1
-    if (sourceCount[srcName] > 3) continue  // max 3 standalone per source
-    storyFingerprints.add(fp)
-
+  for (const group of groups) {
+    const [a] = group
+    if (group.length > 1) {
+      const { panel, fresh } = livePanel(group, (list) => assembleSourcePanel(list, null))
+      if (panel.length > 1) {
+        stories.push(storyFrom(panel[0], panel, { title: bestTitle(fresh > 0 ? panel.slice(0, fresh) : panel, a.title) }))
+        continue
+      }
+    }
     // A panel of one. Three keys are as this story has always written them and
     // not as `storyFrom` would: its first five concepts by name and in the
     // API's order, its tone unrounded, and no divergence, which a lone article
@@ -753,8 +780,8 @@ async function main() {
       sentiment: a.sentiment,
       sentimentDivergence: undefined,
     }))
-    added++
   }
+  console.error(`Event panels led by an article under ${MAX_FEED_AGE_MS / 3_600_000} h: ${livePanels}; standalone stories: ${groups.length} (${groups.filter(g => g.length > 1).length} with sibling articles)`)
   if (untitled > 0) console.error(`Standalone: ${untitled} article(s) with no title left out`)
 
   const withSources = stories.filter(s => s.sources.length > 0).length
