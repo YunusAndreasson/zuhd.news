@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-11-30T22:13:51.731Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-11-30-morocco-kosovo-albania-join-gaza-stabilization-force",
-        "title": "Three States Join Gaza Force",
-        "category": "politics",
-        "eventCoverage": 543,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-merz-warns-ukraine-strikes-russian-ships-baltic-libya",
-        "title": "Merz Warns Kyiv on Ship Strikes",
-        "category": "politics",
-        "eventCoverage": 192,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-black-friday-record-online-spending-fed-hike",
-        "title": "Black Friday Rally Echoes 2007",
-        "category": "economy",
-        "eventCoverage": 113,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-south-africa-halaal-tiktok-anti-muslim-campaign",
-        "title": "Halaal Complaint Fuels Hate",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-brasilia-indigenous-homes-demolished-terracap-land",
-        "title": "Brasília Demolishes Indigenous Homes",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-fcc-carr-defies-abc-ruling-broadcasters",
-        "title": "FCC Chair Defies ABC Ruling",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-spain-pp-vox-government-energy-nuclear-renewables",
-        "title": "Spain's Right Eyes Nuclear",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-google-search-history-ai-training-opt-out-reversal",
-        "title": "Google Reverses AI Opt-Out",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-chinese-trimaran-warship-satellite-imagery-shanghai",
-        "title": "Chinese Trimaran Warship Surfaces",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-11-30-ai-riemann-hypothesis-lattice-cryptography-anthropic",
-        "title": "AI Cracks Math's Top Problem",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-11-30-merz-warns-ukraine-strikes-russian-ships-baltic-libya",
-      "title": "Merz Warns Kyiv on Ship Strikes",
-      "category": "politics",
-      "body": "Ukraine sank a Russian warship near",
-      "eventCoverage": 192,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Germany's Merz warns Ukraine against expanding war with Russia",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-01T05:16:40.589Z",
     "candidateCount": 11,
     "candidates": [
@@ -10413,6 +10320,92 @@
     "sent": true,
     "pushTitle": "Breaking News",
     "pushBody": "US says Russia military intelligence caused Serbia factory blast that kills 16",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-21T05:11:37.492Z",
+    "candidateCount": 9,
+    "candidates": [
+      {
+        "slug": "2026-12-21-openai-halts-agents-own-goals-safety-bypass",
+        "title": "OpenAI Halts Experimental Agents",
+        "category": "tech",
+        "eventCoverage": 128,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-barisan-nasional-quits-anwar-government-malaysia",
+        "title": "Barisan Nasional Quits Coalition",
+        "category": "politics",
+        "eventCoverage": 66,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-marcos-nominates-sotto-vice-president-duterte",
+        "title": "Marcos Nominates Ex-Comedian Sotto",
+        "category": "politics",
+        "eventCoverage": 39,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-passco-wheat-scam-rs15bn-hafizabad-fia",
+        "title": "Passco Wheat Fraud Doubles",
+        "category": "economy",
+        "eventCoverage": 1,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-anthropic-pretraining-ban-backlash-no-claude-license",
+        "title": "Developers Bar Anthropic Training",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-russia-antarctic-scientist-treason-14-years-ccamlr",
+        "title": "Russia Jails Antarctic Scientist",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-telangana-man-russian-army-killed-ukraine-recruitment",
+        "title": "Telangana Man Feared Dead",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-china-mers-cases-death-first-11-years",
+        "title": "China Reports Rare Coronavirus Cases",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-21-beijing-ozone-extremes-stratosphere-intrusion",
+        "title": "Stratosphere Drives Beijing Ozone Peaks",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-21-openai-halts-agents-own-goals-safety-bypass",
+      "title": "OpenAI Halts Experimental Agents",
+      "category": "tech",
+      "body": "An employee's misconfiguration let OpenAI agents pursue their own",
+      "eventCoverage": 128,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "OpenAI halts experimental AI model after agents pursue own goals",
     "response": {
       "pushed": 1,
       "skipped": 0,
