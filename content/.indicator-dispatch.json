@@ -2,55 +2,56 @@
   "items": {
     "wiki-iran": {
       "standingFingerprint": "3a4955675b96c243",
-      "recentFingerprint": "5263396e0e55fe91",
+      "recentFingerprint": "46983ec618ee3d71",
       "standing": "How many people open the Wikipedia article on Iran each day. It jumps when the country is at the centre of a war, a negotiation or a crisis, so the spikes mark the days the wider world went looking for background.",
-      "recent": "Iran's war has moved onto Hormuz shipping: naval mines set more tankers ablaze, Iran's navy said 4 tankers burned on Wednesday, and at least 27 seafarers have died. At home, car blasts in Malard killed 2 scientists and Iran arrested 26 alleged Israeli agents in Hamedan.",
+      "recent": "Iran's navy says 4 tankers burned after striking mines in Hormuz, where at least 13 ships were attacked in a record week, and Iran has again fired at a base in Kuwait. At home, the world's No. 2 gas reserve holder has ordered its third national shutdown in a month to save energy, squeezed by sanctions, the blockade and the war.",
       "citations": [
-        "2026-12-17-iran-hormuz-new-phase-management-two-tankers-mines",
-        "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed",
-        "2026-12-18-iran-breaks-blockade-hormuz-brent-weekly-gain",
-        "2026-12-20-iran-malard-car-bombs-two-scientists-killed",
-        "2026-12-20-iran-hamedan-26-arrested-israel-spying-hostile-media"
+        "2026-12-21-hormuz-tankers-mines-fire-iran-navy",
+        "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto",
+        "2026-12-22-irgc-missiles-patriot-ali-al-salem-kuwait-jask",
+        "2026-12-22-iran-third-national-shutdown-month-energy-shortage"
       ],
-      "generatedAt": "2026-12-21T05:14:19.655Z"
+      "generatedAt": "2026-12-22T05:14:59.889Z"
     },
     "brent": {
       "standingFingerprint": "d49a94c772f1a479",
-      "recentFingerprint": "e20063605be40a5c",
+      "recentFingerprint": "5f4ee506dd8187d8",
       "standing": "The price of a barrel of North Sea crude, and the reference against which most of the world's internationally traded oil is priced. Petrol, diesel and jet fuel costs follow it, and so do the budgets of oil-exporting states.",
-      "recent": "Iran escalated attacks on tankers around Hormuz, going after ship-to-ship transfers off Fujairah; Iranian military figures say about 30 tankers have burned since December, and at least 27 seafarers have died. Drones also hit 2 tankers in Iraqi waters off Basra, and Brent headed for a 5.5% weekly gain.",
+      "recent": "Attacks on Gulf shipping are holding the price up against a supply glut looming in 2027. At least 13 ships were attacked in a record week, Iran's navy says 4 tankers burned after striking mines, and drones hit 2 more in Iraqi waters off Basra. At least 27 seafarers have died in the Hormuz attacks, and tankers have left the Fujairah anchorage for Oman.",
       "citations": [
-        "2026-12-18-iran-breaks-blockade-hormuz-brent-weekly-gain",
-        "2026-12-19-irgc-ship-to-ship-transfers-hormuz-tankers",
+        "2026-12-22-brent-crude-gulf-attacks-offset-2027-supply-glut",
+        "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto",
+        "2026-12-21-hormuz-tankers-mines-fire-iran-navy",
+        "2026-12-20-basra-tankers-drone-ship-to-ship-transfer-iraq",
         "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed",
-        "2026-12-20-basra-tankers-drone-ship-to-ship-transfer-iraq"
+        "2026-12-19-fujairah-anchorage-tankers-leave-oman-irgc"
       ],
-      "generatedAt": "2026-12-21T05:12:32.230Z"
+      "generatedAt": "2026-12-22T05:13:33.407Z"
     },
     "wti": {
       "standingFingerprint": "425ce919c694cac6",
-      "recentFingerprint": "c83a75db40699f97",
+      "recentFingerprint": "fa8e90522d261799",
       "standing": "West Texas Intermediate: the price of a barrel of light, sweet crude delivered at Cushing, Oklahoma, and the benchmark for American oil. US petrol and diesel prices follow it, and so do shale drillers' budgets.",
-      "recent": "Crude slid on hopes of a US-Iran peace and on a glut that traders weighed above Hormuz risks, while India's crude imports fell 16% in November. Iran then declared a 'new phase' in Hormuz. Tankers burned after hitting mines, at least 27 seafarers have died, and Brent headed for a 5.5% weekly gain.",
+      "recent": "Hopes of peace in the US-Iran war and a supply glut pulled oil down into mid-December. Then tankers hit naval mines in the Strait of Hormuz, Iran's navy declared a \"new phase\" there, and at least 13 ships were attacked in a record week. That risk now offsets the glut traders expect in 2027.",
       "citations": [
+        "2026-12-22-brent-crude-gulf-attacks-offset-2027-supply-glut",
+        "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto",
         "2026-12-17-iran-hormuz-new-phase-management-two-tankers-mines",
-        "2026-12-18-iran-breaks-blockade-hormuz-brent-weekly-gain",
-        "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed",
-        "2026-12-16-india-crude-imports-november-lowest-since-august"
+        "2026-12-18-iran-breaks-blockade-hormuz-brent-weekly-gain"
       ],
-      "generatedAt": "2026-12-21T05:12:29.937Z"
+      "generatedAt": "2026-12-22T05:13:33.072Z"
     },
     "natgas-hh": {
       "standingFingerprint": "fda53f67ef14b3ca",
-      "recentFingerprint": "331b480610542607",
+      "recentFingerprint": "37763ff934470e57",
       "standing": "The futures price of gas delivered at Henry Hub in Louisiana, the benchmark for the American market. It moves on weather, storage and LNG exports, and sets what US power plants and households pay for heat and electricity.",
-      "recent": "The climb ran alongside tightening Gulf supply: Qatar blamed Iran for damaging the LNG tanker Umm Slal, and the IEA linked record coal burning to a Gulf gas shortage, which pulls buyers toward American cargoes. At home, gas demand found a new user, with Nscale planning 850 gas engines in Mason County to power Anthropic's compute off-grid.",
+      "recent": "Qatar blamed Iran for damaging the liquefied natural gas tanker Umm Slal, and a record week of attacks hit at least 13 ships around Hormuz. Those events concern Gulf shipping, and neither accounts for the US price. On the demand side at home, Nscale plans 850 gas engines in Mason County to power Anthropic's compute.",
       "citations": [
         "2026-12-08-qatar-blames-iran-lng-tanker-umm-slal-hormuz",
-        "2026-12-17-iea-record-coal-demand-gulf-gas-shortage",
+        "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto",
         "2026-12-18-data-center-gas-engines-methane-off-grid-ai"
       ],
-      "generatedAt": "2026-12-19T05:15:02.277Z"
+      "generatedAt": "2026-12-22T05:13:37.447Z"
     },
     "wheat": {
       "standingFingerprint": "cade7f18bdb769fd",
@@ -74,52 +75,51 @@
     },
     "copper": {
       "standingFingerprint": "387be6cb62c65a35",
-      "recentFingerprint": "5ff35ce00712fa8a",
+      "recentFingerprint": "04641686f807d684",
       "standing": "The price of a tonne of refined copper, the metal in every wire, motor and transformer. Demand follows construction and electrification, and supply rests on a handful of mines in Chile, Peru and the Congo.",
-      "recent": "Ore is now scarce enough that smelters pay miners to take copper concentrate, and Chinese smelters discussed cutting processing by more than 10%. Supply tightened again when Congo held exports from 45 mining companies and a court in Chile suspended Anglo American's Los Bronces mine after a spill shut water plants serving Santiago.",
+      "recent": "Ore is the bottleneck: smelters now pay miners to take copper concentrate, and Chinese plants are discussing cutting processing by more than 10%. In December Congo ordered exports held from 45 mining companies, and Chile halted Anglo American's Los Bronces over contaminated-water spills. A tech sell-off and rate fears pulled the other way.",
       "citations": [
         "2026-12-20-china-russia-copper-concentrate-imports",
         "2026-12-15-copper-china-smelter-cuts-india-tariffs",
         "2026-12-15-congo-holds-exports-45-copper-cobalt-miners-fuel",
+        "2026-12-21-los-bronces-regulator-10-day-halt-anglo-spills",
         "2026-12-19-anglo-american-los-bronces-spill-chile-court-suspends"
       ],
-      "generatedAt": "2026-12-21T05:13:10.335Z"
+      "generatedAt": "2026-12-22T05:13:53.465Z"
     },
     "us-10y": {
       "standingFingerprint": "ea128dcd2de4eb92",
-      "recentFingerprint": "5315eac6e78528c1",
+      "recentFingerprint": "20f5669c909f0893",
       "standing": "The interest rate the US government pays to borrow for ten years, set by trading in its bonds. Mortgages, corporate loans and other governments' debt are priced off it, so it sets the cost of money well beyond America.",
-      "recent": "The Fed raised rates 25 basis points to 4.00%-4.25% on a 12-0 vote, even though November prices fell 0.1% as gasoline dropped 8.6%, and Trump's aide reportedly emailed Fed governors demanding cuts. The ECB and Japan raised rates within days, so the long US yield traded against a round of tightening rather than easing.",
+      "recent": "The Federal Reserve raised interest rates at its final meeting of the year, and gold slid as it did. A day later came softer inflation news: gasoline fell 8.6% in November, pulling US prices down 0.1%, yet the Fed stayed hawkish. Borrowing costs are climbing elsewhere too, with the ECB raising again and Japan's rate reaching 1.5%.",
       "citations": [
-        "2026-12-10-fed-raises-rates-warsh-ai-boom-treasury-yields",
         "2026-12-11-us-cpi-november-falls-fed-hike-path",
-        "2026-12-09-fed-expected-rate-hike-political-pressure",
+        "2026-12-10-gold-falls-fed-hike-world-gold-council-2027",
         "2026-12-18-boj-raises-rates-1-5-yen-weak"
       ],
-      "generatedAt": "2026-12-20T05:13:11.422Z"
+      "generatedAt": "2026-12-22T05:13:45.883Z"
     },
     "sp500": {
       "standingFingerprint": "02caf8f4d3ab61df",
-      "recentFingerprint": "e7c0237dfc4e5a25",
+      "recentFingerprint": "815fdbeee8d00f14",
       "standing": "An index of 500 large companies listed on US stock exchanges, weighted by market value. It is the benchmark most pension and index funds are measured against, and a handful of technology firms carry much of its weight.",
-      "recent": "The US Federal Reserve raised interest rates at its final meeting of the year, a hawkish surprise that made it one of 14 of 20 major central banks to tighten. The biggest names took the blow: Tesla shed $150 billion in market value and Oracle is down 42% this year, while Bitcoin's slide below $45,000 forced $646 million in liquidations.",
+      "recent": "The Federal Reserve raised interest rates at its final meeting of the year, a hawkish surprise in a year when 14 of 20 major central banks did the same. AI shares came under strain too: Piper Sandler cut its Oracle price target on margin pressure, as Wall Street argued over whether the sector was taking a breather or going bust.",
       "citations": [
-        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold",
-        "2026-12-15-bitcoin-below-45000-liquidations-fed-hikes-etf"
+        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold"
       ],
-      "generatedAt": "2026-12-20T05:13:17.398Z"
+      "generatedAt": "2026-12-22T05:13:52.886Z"
     },
     "nasdaq100": {
       "standingFingerprint": "96d7f10a2ce713b7",
-      "recentFingerprint": "d6725c4107ea87c3",
+      "recentFingerprint": "a825ff948b6153ed",
       "standing": "The 100 largest non-financial companies listed on the Nasdaq exchange in New York, weighted by size. A handful of technology giants make up most of it, so it reads as the price of American big tech.",
-      "recent": "The fortnight's news on the index's chipmakers centred on export controls: after the Nvidia scandal the Senate passed 3 chip export bills, and 47 entities, Megaspeed Indonesia among them, joined the US trade blacklist. AI-chip loans also reached $232 billion. None of this accounts for the index's fall.",
+      "recent": "Washington has tightened its grip on the chip trade: senators passed 3 chip export bills early Sunday, two days after 47 entities joined the US trade blacklist. Loans backed by AI chips have meanwhile reached $232 billion, almost all raised this year. These bear on the index's technology companies, but none of them accounts for its earlier slide.",
       "citations": [
         "2026-12-20-senate-chip-export-control-bills-nvidia",
         "2026-12-19-us-entity-list-47-megaspeed-indonesia-chips",
         "2026-12-14-ai-chip-backed-debt-232-billion-bitcoin-falls"
       ],
-      "generatedAt": "2026-12-21T05:12:53.562Z"
+      "generatedAt": "2026-12-22T05:13:53.407Z"
     },
     "us-gas-retail": {
       "standingFingerprint": "bd6a2b8a8d6a8bac",
@@ -134,145 +134,148 @@
     },
     "natgas-ttf": {
       "standingFingerprint": "8ec555ca72714b36",
-      "recentFingerprint": "2e248cc1946f9875",
+      "recentFingerprint": "a26921b412418587",
       "standing": "The wholesale price of natural gas in Europe, set at the Dutch TTF hub where the continent's pipeline and LNG supplies are traded. Household heating bills, power prices and fertiliser costs across the EU follow it.",
-      "recent": "Al Kharsaah was the third Qatari gas carrier struck in weeks in the Strait of Hormuz, a route for the LNG that Europe is buying more of. A natural gas shortage also pushed world coal burn to 8.9 billion tonnes. All of this came after the latest monthly reading, so none of it explains the climb on the chart.",
+      "recent": "Europe has been boosting LNG purchases in the middle of a natural gas shortage, and the tankers themselves are under attack: Al Kharsaah, hit in the Strait of Hormuz, is the third Qatari gas carrier incident in weeks. The same shortage has driven coal demand to a record 8.9 billion tonnes this year.",
       "citations": [
         "2026-12-15-qatari-lng-carrier-al-kharsaah-attacked-hormuz",
         "2026-12-17-iea-record-coal-demand-gulf-gas-shortage"
       ],
-      "generatedAt": "2026-12-20T05:13:35.927Z"
+      "generatedAt": "2026-12-22T05:14:00.418Z"
     },
     "vix": {
       "standingFingerprint": "582b2fada146e96f",
-      "recentFingerprint": "2e6571406e701c55",
+      "recentFingerprint": "23251b70d0a6b024",
       "standing": "The CBOE Volatility Index: the swing in the S&P 500 over the next 30 days implied by the prices of its options. It rises when investors pay more for protection against a fall, which is why it is called the fear gauge.",
-      "recent": "US inflation inched down but stayed above the Fed's 2% target, and Tether's reserves lost an estimated $6 billion on gold and bitcoin bets; neither accounts for the swings in what options traders paid for protection.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:12:51.827Z"
+      "generatedAt": "2026-12-22T05:13:48.183Z"
     },
     "fx-pkr": {
       "standingFingerprint": "b18b47e1dd01d944",
-      "recentFingerprint": "729e0bfd59204ff8",
+      "recentFingerprint": "c28242e1faafb281",
       "standing": "What one US dollar costs in Pakistani rupees, under a float the State Bank of Pakistan manages. Pakistan pays for its fuel imports in dollars, so a weaker rupee reaches pump prices and household bills.",
-      "recent": "Pakistan's central bank received $1.2 billion in IMF funds, and the imported gas price was cut 8% after October and November's 25% hike, but neither account for the rupee's drift. Most of the fortnight's Pakistani news was domestic: flour costing 53% more despite a bigger harvest, and a widening fight between the government and PTI.",
+      "recent": "Pakistan's central bank received $1.2 billion in IMF funds, adding to the dollars that back the currency, even as the Fund warned that growth lags population. Dollar costs at home pulled both ways: imported gas was cut 8% after a 25% hike across October and November, while 387,299 tonnes of imported wheat left flour at Rs200/kg.",
       "citations": [
         "2026-12-16-imf-pakistan-stable-growth-lags-population",
         "2026-12-17-pakistan-ogra-cuts-rlng-price-8-percent-brent",
-        "2026-12-09-pakistan-wheat-crisis-flour-prices-imf-procurement"
+        "2026-12-19-pakistan-flour-prices-wheat-imports-no-relief"
       ],
-      "generatedAt": "2026-12-21T05:13:10.842Z"
+      "generatedAt": "2026-12-22T05:13:57.904Z"
     },
     "fx-ngn": {
       "standingFingerprint": "bffe4e9ab40a0d5c",
-      "recentFingerprint": "51224a77ccafd0ab",
+      "recentFingerprint": "3884e6ce84b9d85c",
       "standing": "Nigeria's currency, quoted as naira per US dollar. Africa's most populous country earns most of its dollars from crude oil and imports much of what it consumes, so the rate sets what fuel and food cost there.",
-      "recent": "Airlines blamed the naira for Lagos–Abuja fares, because aircraft leasing is paid in dollars. Inflation fell to 13.92% in November, and the grid collapsed twice in 24 hours. None of this accounts for the naira's drift.",
+      "recent": "Nigeria blamed the naira for high airfares: planes are leased in dollars, and Lagos–Abuja flights cost N100,000 and up even off-season. Inflation fell to 13.92% in November, though food prices rose 0.12% after two monthly falls. Those stories show where the exchange rate bites, but neither explains the currency's own move.",
       "citations": [
         "2026-12-18-nigeria-airfares-naira-dollar-leasing-costs",
         "2026-12-16-nigeria-inflation-november-food-prices-naira"
       ],
-      "generatedAt": "2026-12-21T05:13:16.598Z"
+      "generatedAt": "2026-12-22T05:14:00.693Z"
     },
     "fx-egp": {
       "standingFingerprint": "f60529d9b32d760c",
-      "recentFingerprint": "038d9a7f7348866e",
+      "recentFingerprint": "7f25f0b44fb93868",
       "standing": "How many Egyptian pounds buy one US dollar. Egypt imports much of its wheat and fuel and owes heavily in dollars, so a weaker pound feeds straight into food prices and the cost of servicing its debt.",
-      "recent": "Egypt raised diesel to 22.50 pounds a litre in its second fuel hike this year, urban inflation reached 14.3% in November from 12.7%, and the central bank held rates at 20%. Red Sea crossings, which feed Suez's dollar earnings, stayed at 35 a day against 72.4 in 2023. None of it accounts for the pound's own drift.",
+      "recent": "Egypt's central bank held rates at 20% even as urban inflation hit 14.3% in November, up from 12.7%. Cairo has been passing energy costs on, with a second diesel hike this year and a proposed 50% gas price rise for fertilizer factories. Red Sea crossings, at 35 a day against 72.4 in 2023, remain well short of their old level. None of this pins down a single cause for the pound's moves.",
       "citations": [
         "2026-12-17-egypt-central-bank-holds-20-percent-inflation",
         "2026-12-10-egypt-fuel-price-hike-iran-war-brent",
+        "2026-12-17-egypt-fertilizer-subsidy-shift-factories-energy-bill",
         "2026-12-15-red-sea-shipping-recovers-below-pre-2023-levels"
       ],
-      "generatedAt": "2026-12-21T05:13:22.409Z"
+      "generatedAt": "2026-12-22T05:14:02.855Z"
     },
     "fx-try": {
       "standingFingerprint": "929366fb7f905919",
-      "recentFingerprint": "f9659994147d3549",
+      "recentFingerprint": "640886c5e3fb450c",
       "standing": "How many Turkish lira buy one US dollar, so a rising line is a weakening lira. Turkey imports most of its energy and its companies owe heavily in foreign currency, so the rate feeds straight into prices and repayments.",
-      "recent": "The news out of Turkey over these weeks was Trump telling Erdogan that F-35 and F-16 jets for Türkiye were all set to go, Turkey's first overseas gold output starting in Niger, and a 5.7 quake in Van that injured five. None of it accounts for the lira's path.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:13:18.933Z"
+      "recent": "Turkey fears EU rules will bring a 68% drop in its car exports to the bloc, a trade that earns the country foreign currency. Trump, meanwhile, told Erdogan that F-35 and F-16 jets were \"all set to go\". Neither development accounts for the lira's slide.",
+      "citations": [
+        "2026-12-21-turkey-made-in-europe-rules-car-exports-erdogan"
+      ],
+      "generatedAt": "2026-12-22T05:14:07.303Z"
     },
     "fx-bdt": {
       "standingFingerprint": "a3a58a7ff8958c2e",
-      "recentFingerprint": "6976583ee9daa077",
+      "recentFingerprint": "ef7c7ebe2af3c476",
       "standing": "What one US dollar costs in Bangladeshi taka, a rate the central bank manages closely. Garment exports and remittances from workers abroad supply the dollars; fuel, cotton and food imports spend them.",
-      "recent": "The news out of Bangladesh was political. Security forces clashed with Hasina supporters demanding an end to the Awami League ban, killing at least 7 in Gopalganj, and Dhaka summoned an Indian diplomat over drones in its airspace. None of it accounts for the currency's path.",
+      "recent": "The fortnight's news from Bangladesh was political, and none of it accounts for the currency's move. Gunfire in Gopalganj killed at least 7 Hasina supporters on Saturday, and Hasina has since announced a possible return between Dec 25 and 27. Earlier in the month Dhaka summoned an Indian diplomat after its military said 9 drones had entered its airspace.",
       "citations": [],
-      "generatedAt": "2026-12-21T05:13:25.329Z"
+      "generatedAt": "2026-12-22T05:14:04.378Z"
     },
     "fx-idr": {
       "standingFingerprint": "4d0a25b02266f8dd",
-      "recentFingerprint": "347b207308cf2861",
+      "recentFingerprint": "02bef68fdad134e0",
       "standing": "How many rupiah one US dollar buys, so a rising line is a weaker currency. Indonesia sells coal, nickel and palm oil in dollars and relies on foreign buyers for its bonds, so it moves with commodity prices and capital flows.",
-      "recent": "The fortnight's news from Indonesia was a US trade blacklisting of Megaspeed Indonesia, a military helicopter crash and the tally of its wildfires. None of it accounts for the currency's drift.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:13:26.420Z"
+      "recent": "Hong Kong and Indonesia set up a framework letting 36 banks convert rupiah and yuan directly, so an Indonesian importer paying a Chinese supplier no longer buys dollars first. It remains small next to dollar settlement, and it does not account for the rupiah's slide against the dollar, which began before the framework was reported.",
+      "citations": [
+        "2026-12-21-hong-kong-indonesia-yuan-rupiah-direct-settlement"
+      ],
+      "generatedAt": "2026-12-22T05:14:07.496Z"
     },
     "fx-lbp": {
       "standingFingerprint": "0d443e39a687c455",
-      "recentFingerprint": "9fa87ce3b7222609",
+      "recentFingerprint": "2bbd694d5a1a57d1",
       "standing": "The price of one US dollar in Lebanese pounds. Lebanon imports most of its food, fuel and medicine and pays for them in dollars, so the rate sets what a salary earned in pounds can buy.",
-      "recent": "Beirut's fortnight was the Hezbollah standoff: a nationwide strike over an explosives case, nightly protests, then a rally against Nawaf Salam's government after it referred the case to the Judicial Council, where gunfire killed at least 1 person. None of it accounts for the pound's price.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:13:33.067Z"
+      "generatedAt": "2026-12-22T05:14:07.365Z"
     },
     "fx-cny": {
       "standingFingerprint": "9b2737bac1aad734",
-      "recentFingerprint": "ac72cbea69686cda",
+      "recentFingerprint": "777a3e2e74ca9352",
       "standing": "How many Chinese yuan one US dollar buys. The central bank sets a daily reference rate and lets trading stray only 2% either side, so the rate is partly policy, and it decides how cheap Chinese exports are abroad.",
-      "recent": "China spent the fortnight pushing the yuan abroad: it expanded the yuan facility in Hong Kong 2.5-fold, to 500 billion, and its $600 million green bond drew 13.5 times demand. None of it accounts for the rate, and Europe pressed Xi over a trade deficit with China that tops $1 billion a day.",
+      "recent": "Beijing has been widening the yuan's use abroad. China expanded a yuan facility in Hong Kong 2.5-fold, to 500 billion, and 36 banks can now convert rupiah and yuan directly, so an Indonesian importer paying a Chinese supplier no longer buys dollars first. Neither step accounts for the currency's move against the dollar.",
       "citations": [
         "2026-12-17-china-yuan-internationalisation-hkma-liquidity",
-        "2026-12-16-china-overseas-green-finance-yuan-sovereign-green-bond",
-        "2026-12-14-eu-china-trade-deficit-xi-g20-miami"
+        "2026-12-21-hong-kong-indonesia-yuan-rupiah-direct-settlement"
       ],
-      "generatedAt": "2026-12-20T05:13:57.985Z"
+      "generatedAt": "2026-12-22T05:14:11.283Z"
     },
     "fx-inr": {
       "standingFingerprint": "7501ec749b60790f",
-      "recentFingerprint": "39695db600945e38",
+      "recentFingerprint": "74312ad23290be4d",
       "standing": "How many rupees buy one US dollar, so a rising line is a weakening rupee. The Reserve Bank of India manages it loosely, and because India imports most of its oil, a weaker rupee raises fuel prices for 1.4 billion people.",
-      "recent": "India's crude imports fell 16% in November to 19.65 million tonnes, which cut the dollars the country spends on oil. In the same days New Delhi signed an interim trade deal with the US at the G20 summit, buying tariff relief, and a free-trade deal with the EU in Brussels.",
+      "recent": "India announced a trade deal with the US at the G20 summit, then signed one with the EU in Brussels that covers 2 billion people. Its crude imports, a major source of demand for foreign currency, fell 16% in November to 19.65 million tonnes. None of these events clearly accounts for the rupee's moves.",
       "citations": [
-        "2026-12-16-india-crude-imports-november-lowest-since-august",
+        "2026-12-16-eu-india-free-trade-deal-signed-brussels-modi",
         "2026-12-15-g20-trump-vietnam-india-interim-trade-deals-boeing",
-        "2026-12-16-eu-india-free-trade-deal-signed-brussels-modi"
+        "2026-12-16-india-crude-imports-november-lowest-since-august"
       ],
-      "generatedAt": "2026-12-21T05:13:39.096Z"
+      "generatedAt": "2026-12-22T05:14:15.489Z"
     },
     "fx-brl": {
       "standingFingerprint": "70546ca9450ba9fb",
-      "recentFingerprint": "c36440e80432f269",
+      "recentFingerprint": "0719173c6e347cbd",
       "standing": "How many Brazilian reais one US dollar buys; a higher number is a weaker real. Brazil exports soy, iron ore and oil and pays high interest rates, so the currency moves on commodity prices and on doubts about public spending.",
-      "recent": "Brasília's news this month was fiscal and monetary: a package targeting 100 billion reais that includes a big tech levy, annual inflation of 4.82% in November breaching the target ceiling, and a 4.5 billion yuan panda bond, a Latin American first. None of it explains the real's moves, which came in late November.",
+      "recent": "Brazil's government proposed a fiscal package targeting 100 billion reais, including a big tech levy, and raised 4.5 billion yuan from panda bonds, a Latin American first. Annual inflation hit 4.82% in November, breaching the target ceiling. All of this came after the real's sharpest swing, and none of it explains that move.",
       "citations": [
         "2026-12-08-brazil-big-tech-tax-fiscal-package-lula",
         "2026-12-11-brazil-inflation-ipca-above-target-ceiling",
         "2026-12-11-brazil-panda-bond-yuan-first-latin-america"
       ],
-      "generatedAt": "2026-12-20T05:14:08.875Z"
+      "generatedAt": "2026-12-22T05:14:14.607Z"
     },
     "fx-mxn": {
       "standingFingerprint": "dfa03ce719cd308e",
-      "recentFingerprint": "528657612ea2d1dc",
+      "recentFingerprint": "11eb9230e7ead909",
       "standing": "The number of Mexican pesos one US dollar buys, so a rising line is a weaker peso. Latin America's most traded currency, it moves on US trade policy and interest rates, because most of Mexico's exports go north.",
-      "recent": "Mexico's news over the fortnight was a 2027 minimum wage rise, Sheinbaum's pledge to take soldiers out of policing by 2028, and a pact with Brazil and Canada formed at Trump's G20 in Doral. None of it accounts for the peso's slide.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:13:33.838Z"
+      "recent": "None of the fortnight's news from Mexico accounts for the peso's slide. Mexico raised its minimum wage by 10.5 percent for 2027, then joined Brazil and Canada, fellow tariff targets, in a critical minerals pact formed inside Trump's own G20 summit in Doral. Neither was tied to the currency.",
+      "citations": [
+        "2026-12-16-brazil-canada-mexico-critical-minerals-pact-g20",
+        "2026-12-08-mexico-minimum-wage-rise-46-hour-week"
+      ],
+      "generatedAt": "2026-12-22T05:14:15.306Z"
     },
     "fx-eur": {
       "standingFingerprint": "61c6469fe88f92de",
-      "recentFingerprint": "d4406c117c2a861a",
+      "recentFingerprint": "ee47c4cd44f6e729",
       "standing": "How many euros one US dollar buys. The euro is shared by most European Union states and is the world's second reserve currency; it moves on the gap between ECB and Federal Reserve interest rates.",
-      "recent": "The ECB raised interest rates again on 17 December, and Brussels agreed a digital euro with holdings capped near €3,000 per person. Bart De Wever resubmitted his resignation and Ulrich Siegmund became Saxony-Anhalt's far-right premier. None of this, as reported here, accounts for the euro's path against the dollar.",
-      "citations": [
-        "2026-12-10-eu-digital-euro-deal-visa-mastercard",
-        "2026-12-09-ecb-digital-euro-3000-cap-banks-deposits",
-        "2026-12-12-belgium-de-wever-resignation-budget-austerity-deadlock"
-      ],
-      "generatedAt": "2026-12-21T05:13:47.998Z"
+      "recent": "The ECB raised interest rates again under a \"cloud of uncertainty\", a step that normally supports a currency rather than weakening it. In Germany, Ulrich Siegmund became the first far-right state premier since 1945, in Saxony-Anhalt. Neither event accounts for the euro losing ground to the dollar.",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:14:21.361Z"
     },
     "fx-jpy": {
       "standingFingerprint": "9cb04901793f0b23",
@@ -291,148 +294,148 @@
     },
     "fx-rub": {
       "standingFingerprint": "01717aded5a3703a",
-      "recentFingerprint": "3bf0b434c7e81c44",
+      "recentFingerprint": "9a9bfe47f0466afd",
       "standing": "How many rubles buy one US dollar. Russia earns its foreign currency mostly from oil and gas, and sanctions and capital controls shape the rate, so it moves on energy prices and state policy as much as on trade.",
-      "recent": "The fortnight brought Putin's agreement to a holiday ceasefire, a large prisoner exchange in Belarus, and two TASS reports: rubles now settle 67% of Russia's trade, and gold reserves are at their lowest since 2019. None of it accounts for the ruble's movement.",
+      "recent": "Rubles now settle 67% of Russia's trade, TASS reported, which leaves less of the country's commerce passing through the dollar. TASS also reported that Russia's gold reserves hit their lowest since 2019, a thinner cushion behind the currency. Neither report accounts for the ruble's moves against the dollar.",
       "citations": [
         "2026-12-17-ruble-share-russia-trade-settlements-67-percent",
         "2026-12-18-russia-gold-reserves-lowest-since-2019"
       ],
-      "generatedAt": "2026-12-21T05:13:42.875Z"
+      "generatedAt": "2026-12-22T05:14:19.305Z"
     },
     "fx-zar": {
       "standingFingerprint": "fb24acb5221d4630",
-      "recentFingerprint": "9a7fc72b0e9d1c6f",
+      "recentFingerprint": "40450786062c4368",
       "standing": "South Africa's currency, quoted as rand per US dollar, so a rising line means a weaker rand. One of the most traded emerging-market currencies, it moves with the metals the country exports and with global appetite for risk.",
-      "recent": "Inflation hit 5.4% against a 3% target, yet traders trimmed their bets on a rate hike after mixed data, taking away the higher yields that draw buyers to the currency. Trade with the US stalled as well: US chicken and pork demands now block the AGOA deal, and Roelf Meyer's offer of first refusal on 4 minerals split Pretoria.",
+      "recent": "Traders trimmed bets on a South Africa rate hike after mixed inflation data, thinning the interest-rate support a currency leans on, even with inflation at 5.4% against a 3% target. Trade offered no relief: US chicken and pork demands are blocking the AGOA deal, and Roelf Meyer's offer of first refusal on 4 minerals has split Pretoria.",
       "citations": [
         "2026-12-16-south-africa-inflation-5-4-fuel-reserve-bank-target",
         "2026-12-12-south-africa-agoa-us-chicken-pork-demands",
         "2026-12-13-south-africa-meyer-non-paper-us-concessions-minerals"
       ],
-      "generatedAt": "2026-12-21T05:13:51.046Z"
+      "generatedAt": "2026-12-22T05:14:19.863Z"
     },
     "btc": {
       "standingFingerprint": "fadb9a56d3cfd5fa",
-      "recentFingerprint": "190c3de0e5e6b90c",
+      "recentFingerprint": "f1602af101718c14",
       "standing": "The dollar price of one bitcoin, the first and largest cryptocurrency, whose supply is capped at 21 million coins. It trades around the clock, and the rest of the crypto market tends to move with it.",
-      "recent": "The slide tracked tightening, with 14 of 20 major central banks raising rates this year, and leveraged bets unwound into it, forcing $646 million in liquidations. Quantum risk hit bitcoin in particular: developers weighed freezing Satoshi's coins and proposed Waystone, and it fell harder than 9 rivals.",
+      "recent": "The Wall Street funds built to bring in steady institutional money became the way out: US bitcoin funds lost a record $6.38 billion in November as interest rates climbed. Falling prices then forced $646 million in liquidations of leveraged bets. Bitcoin fared worse than 9 rivals, as holders also moved coins away from addresses a quantum computer could one day attack.",
       "citations": [
+        "2026-12-21-bitcoin-etf-outflows-back-to-back-annual-loss",
         "2026-12-15-bitcoin-below-45000-liquidations-fed-hikes-etf",
-        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold",
         "2026-12-16-bitcoin-falls-harder-than-altcoins-quantum-risk",
-        "2026-12-11-bitcoin-quantum-freeze-satoshi-coins",
-        "2026-12-18-bitcoin-waystone-quantum-proposal-wuille"
+        "2026-12-21-bitcoin-quantum-exposed-supply-falls-migration",
+        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold"
       ],
-      "generatedAt": "2026-12-21T05:13:51.692Z"
+      "generatedAt": "2026-12-22T05:14:35.290Z"
     },
     "eth": {
       "standingFingerprint": "f8edc6b894719a20",
-      "recentFingerprint": "71da2514a8d8582e",
+      "recentFingerprint": "f79e33f0f9dc91da",
       "standing": "The token of the Ethereum network, the blockchain most stablecoins, lending protocols and tokenised assets run on. Every transaction there is paid for in it, so its price tracks use of the network as well as appetite for crypto.",
-      "recent": "Stakers queued to leave: 1.47 million ether waited in a 25-day exit queue, supply that becomes sellable once released. The slide ran alongside Bitcoin's 26% fall since 2 December and $537 mln of exchange liquidations in one day, and it left the USDT stablecoin ahead of ether in market cap.",
+      "recent": "Holders have queued to pull 1.47 million ether out of staking, a 25-day wait, and Bitmine stopped buying after reaching its goal of 5% of supply. Developers are testing quantum-resistant signatures and plan to suspend a key security penalty over fears of quantum attack. None of the reports ties these directly to the price.",
       "citations": [
         "2026-12-13-ethereum-staking-exit-queue-glamsterdam-lido",
-        "2026-12-16-bitcoin-falls-harder-than-altcoins-quantum-risk"
+        "2026-12-09-ethereum-foundation-quantum-ai-war-mode"
       ],
-      "generatedAt": "2026-12-20T05:14:31.870Z"
+      "generatedAt": "2026-12-22T05:14:41.135Z"
     },
     "paxg": {
       "standingFingerprint": "6b7f30804fbd6fd7",
-      "recentFingerprint": "1c2f5c0098415800",
+      "recentFingerprint": "3e13d93d2fca36b7",
       "standing": "The dollar price of a troy ounce of gold on New York's COMEX futures market. Gold pays no interest, so it tends to fall when yields and the dollar rise, and central banks and households buy it when they distrust currencies.",
-      "recent": "Rate rises cut the appeal of a metal that pays no yield: 14 of 20 major central banks raised rates this year, and CME FedWatch puts a January Fed hike at 80%. Some central banks also sold. Australia's shed 36 tonnes, nearly half its gold, and Russia's reserves hit their lowest since 2019. China's savers kept buying bars and coins.",
+      "recent": "Rising interest rates have weighed on a metal that pays none: 14 of 20 major central banks raised rates this year, and CME FedWatch puts a January Fed hike at 80%. Russia's gold reserves shrank to their lowest since 2019, while savers in China kept buying, with bar and coin sales there up 28% in six months. A softer dollar has since lent some support.",
       "citations": [
-        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold",
         "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee",
-        "2026-12-15-rba-sells-half-gold-reserves-first-since-1997",
+        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold",
         "2026-12-18-russia-gold-reserves-lowest-since-2019",
         "2026-12-20-china-savers-gemstones-gold-store-of-value"
       ],
-      "generatedAt": "2026-12-21T05:12:36.822Z"
+      "generatedAt": "2026-12-22T05:13:37.611Z"
     },
     "wiki-russia": {
       "standingFingerprint": "af7d40c1a94a5642",
-      "recentFingerprint": "a4e901cdb7a2d50a",
+      "recentFingerprint": "d74ec308ea91a19c",
       "standing": "How many people open the Wikipedia article on Russia each day. It jumps when the country does something the wider world wants explained, so it marks which events reached people who do not follow the news closely.",
-      "recent": "Putin agreed to a holiday ceasefire in Ukraine, then addressed the G20 summit in Florida by video, deploring Western sanctions while Lavrov attended in Miami. Days later Ukraine and Russia swapped hundreds of POWs in Belarus as US envoys watched, and overnight strikes stopped trains crossing the Crimean bridge at Kerch.",
+      "recent": "Russia and Ukraine began their largest prisoner exchange in Belarus as US envoys watched, while deadly Russian attacks went on. Poland and Romania each said they had foiled Russian sabotage plots, one against Ukraine-bound tyres in Gdańsk, the other involving a NATO airbase. None of this accounts for the earlier peak.",
       "citations": [
-        "2026-12-18-crimean-bridge-attack-rail-suspended-kerch"
+        "2026-12-21-poland-gdansk-russian-sabotage-plot-ukraine-tyres",
+        "2026-12-18-romania-foils-russian-sabotage-nato-airbase-drone-makers"
       ],
-      "generatedAt": "2026-12-21T05:14:06.292Z"
+      "generatedAt": "2026-12-22T05:14:57.556Z"
     },
     "wiki-strait-of-hormuz": {
       "standingFingerprint": "d25c3bdcace658d1",
-      "recentFingerprint": "65993beb1e23116b",
+      "recentFingerprint": "f59573eab32984d7",
       "standing": "Daily readers of Wikipedia's article on the channel between Iran and Oman through which Gulf oil and gas reach the open sea. About a fifth of the world's oil passes through it, and no sea route goes around it.",
-      "recent": "Early in the month a US F-16 went down near Hormuz, which the US later put down to incorrect targeting by its own side. By mid-month tankers were burning after hitting mines, the Qatari LNG carrier Al Kharsaah was struck, Iran declared a 'new phase' for the strait, OPEC+ suspended output quotas, and at least 27 seafarers had died.",
+      "recent": "Iran's navy says tankers are burning after striking mines, a hazard to every ship in the waterway, while UKMTO data show at least 13 vessels attacked in a record week. At least 27 seafarers have died. Tehran says it will reopen Hormuz the day after Washington complies, and OPEC+ has shelved output quotas until the export threats end.",
       "citations": [
+        "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto",
+        "2026-12-21-hormuz-tankers-mines-fire-iran-navy",
         "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed",
-        "2026-12-17-iran-hormuz-new-phase-management-two-tankers-mines",
-        "2026-12-15-qatari-lng-carrier-al-kharsaah-attacked-hormuz",
-        "2026-12-15-saudi-opec-quotas-on-hold-hormuz-export-threats",
-        "2026-12-16-hormuz-another-tanker-mine-fire-iran-navy"
+        "2026-12-15-iran-araghchi-two-day-plan-reopen-hormuz",
+        "2026-12-15-saudi-opec-quotas-on-hold-hormuz-export-threats"
       ],
-      "generatedAt": "2026-12-21T05:14:09.284Z"
+      "generatedAt": "2026-12-22T05:15:00.631Z"
     },
     "cp:hormuz": {
       "standingFingerprint": "b0d8e7615658efc0",
-      "recentFingerprint": "ac4e55eeaa7d2d9b",
+      "recentFingerprint": "11547669634af84d",
       "standing": "One-fifth of global seaborne oil passes through this 21-mile strait between Iran and Oman.",
-      "recent": "The US-Israeli war on Iran has moved onto the water: Iranian military figures say about 30 tankers have burned since December, at least 27 seafarers have died, and drones hit tankers at Iraq's oil port in Basra. Tankers left the Fujairah anchorage, and Iran sought an overnight shipping halt for a storm, TASS reported.",
+      "recent": "Iran's navy says tankers burned after striking mines, and its military figures say about 30 have burned since December. Attacks on shipping have killed at least 27 seafarers, and tankers left the Fujairah anchorage for Oman. The trade being choked is Gulf oil and gas, while Emirati goods now reach Iran through the Omani port of Khasab.",
       "citations": [
         "2026-12-19-irgc-ship-to-ship-transfers-hormuz-tankers",
         "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed",
-        "2026-12-16-tanker-attacks-northern-gulf-iraq-sumer-fujairah",
+        "2026-12-21-hormuz-tankers-mines-fire-iran-navy",
         "2026-12-19-fujairah-anchorage-tankers-leave-oman-irgc",
-        "2026-12-19-iran-hormuz-shipping-suspended-storm-weather"
+        "2026-12-16-oman-khasab-iran-sanctions-loophole-hormuz"
       ],
-      "generatedAt": "2026-12-20T05:16:13.212Z"
+      "generatedAt": "2026-12-22T05:15:40.404Z"
     },
     "cp:bab-el-mandeb": {
       "standingFingerprint": "156a96dd24cb31c9",
-      "recentFingerprint": "9b7554b76ddf5015",
+      "recentFingerprint": "843e3cac3bce4314",
       "standing": "Between Yemen and Djibouti — the Red Sea’s southern gate. Houthi attacks since 2023 have pushed container shipping to reroute around Africa.",
-      "recent": "The Houthis and Saudi Arabia have turned on each other's fuel ports: coalition strikes on Ras Isa drew a Houthi drone onto the Khazeen LPG facility in Jeddah and a call to evacuate Saudi Red Sea ports. Red Sea crossings run at about half 2023's 72.4 a day, and Western officials say China bought tanker passage with Houthi arms parts.",
+      "recent": "Houthi forces and the Saudi-led coalition are hitting ports on both sides of the Red Sea, with Jeddah and Jazan struck and three vessels hit at Ras Isa. Red Sea crossings averaged 72.4 a day in 2023, before Houthi attacks sent container ships around Africa. Western officials say China bought its tankers safe passage by supplying arms parts.",
       "citations": [
-        "2026-12-20-houthi-drone-jeddah-khazeen-gas-facility",
-        "2026-12-19-houthis-jazan-power-stations-saudi-red-sea-ports",
         "2026-12-15-red-sea-shipping-recovers-below-pre-2023-levels",
-        "2026-12-17-china-houthis-red-sea-safe-passage-arms-parts"
+        "2026-12-17-china-houthis-red-sea-safe-passage-arms-parts",
+        "2026-12-21-houthi-attack-jazan-port-filipino-worker-killed",
+        "2026-12-12-houthis-claim-strikes-jeddah-port-riyadh",
+        "2026-12-20-houthi-drone-jeddah-khazeen-gas-facility"
       ],
-      "generatedAt": "2026-12-21T05:15:04.064Z"
+      "generatedAt": "2026-12-22T05:15:40.254Z"
     },
     "cp:suez": {
       "standingFingerprint": "43165da4b6382cea",
-      "recentFingerprint": "8a6f6f07f01c0cb7",
+      "recentFingerprint": "857373a11a27495c",
       "standing": "Egypt’s 120-mile artery carries roughly 12% of global trade. The 2021 closure disrupted supply chains for weeks; Red Sea instability keeps it volatile.",
-      "recent": "Red Sea crossings run at 35 a day against 72.4 in 2023, about half the traffic, with ships still avoiding the Houthis. Western officials say China bought its tankers safe passage by supplying the group with arms parts. This week the Houthis claimed strikes on Saudi power stations and a Jeddah LPG firm and urged Saudi ports to evacuate.",
+      "recent": "Red Sea crossings fell from 72.4 daily in 2023, and the Houthi threat behind that slump persists. Western officials say China bought tanker passage by supplying the group with arms parts, a safety other shippers lack. The Houthis have since claimed strikes on 3 Saudi power stations and urged port evacuations, and the Saudi-led coalition says a drone hit a Jeddah gas facility.",
       "citations": [
         "2026-12-15-red-sea-shipping-recovers-below-pre-2023-levels",
         "2026-12-17-china-houthis-red-sea-safe-passage-arms-parts",
         "2026-12-19-houthis-jazan-power-stations-saudi-red-sea-ports"
       ],
-      "generatedAt": "2026-12-21T05:15:08.586Z"
+      "generatedAt": "2026-12-22T05:15:41.428Z"
     },
     "cp:malacca": {
       "standingFingerprint": "fbdd23b2a5a48177",
-      "recentFingerprint": "cb0faad968b81b25",
+      "recentFingerprint": "033592c1a4545c15",
       "standing": "Between Malaysia and Sumatra — the fastest route between the Indian and Pacific Oceans. Over 80,000 ships a year, including most of China’s oil imports.",
-      "recent": "The fortnight's shipping news came from the far end of the Gulf tanker route: Iran's Revolutionary Guard reported tankers striking mines in Hormuz, at least 27 seafarers died, and the Qatari LNG carrier Al Kharsaah was attacked. None of it accounts for the traffic through Malacca.",
+      "recent": "The fortnight's shipping news came from Hormuz, not Malacca. At least 13 ships were attacked there in a record week, and at least 27 seafarers have died in the attacks. That threatens tankers at the Gulf end of China's oil route, but no reported event accounts for the change in traffic through Malacca itself.",
       "citations": [
-        "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed",
-        "2026-12-13-hormuz-five-tankers-mines-irgc-one-day",
-        "2026-12-15-qatari-lng-carrier-al-kharsaah-attacked-hormuz"
+        "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto",
+        "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed"
       ],
-      "generatedAt": "2026-12-20T05:16:21.382Z"
+      "generatedAt": "2026-12-22T05:15:46.850Z"
     },
     "cp:taiwan": {
       "standingFingerprint": "0bfae8e8438d5791",
-      "recentFingerprint": "8a14921cdad0dfe5",
+      "recentFingerprint": "a09aacf338657b3c",
       "standing": "Between mainland China and Taiwan — roughly 40% of the world’s container traffic passes through, and the flashpoint of any US–China confrontation.",
-      "recent": "Seas in the strait were rough as the latest week's traffic came in below its usual level, and no reported closure, drill or rerouting accounts for the dip. Nothing in the fortnight's China stories, from the Houthi passage deal to the new US blacklist entries, reached this lane.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:15:09.860Z"
+      "generatedAt": "2026-12-22T05:15:43.522Z"
     },
     "cp:panama": {
       "standingFingerprint": "d48cbd9cb1c61063",
@@ -444,83 +447,81 @@
     },
     "cp:bosporus": {
       "standingFingerprint": "94d214deab1a6b62",
-      "recentFingerprint": "2ddf9b127b9ef10d",
+      "recentFingerprint": "ff34dc3abb542cca",
       "standing": "Istanbul’s 20-mile waterway links the Black Sea to the Mediterranean — the only route for Russian naval access and Ukrainian grain exports.",
-      "recent": "Drones hit 3 ships in Romania's Black Sea waters off Sulina, leaving one captain missing, and Russia claimed strikes that destroyed 3 cargo ships. Zelenskyy said Russia was blocking India's safe grain-export proposal. None of this has yet changed the strait's traffic, and a truce extending to the Black Sea is due from 24 December.",
+      "recent": "Drones hit 3 ships in Romania's Black Sea waters off Sulina, leaving one captain missing, and Romania accused Russia. Zelenskyy said Russia is blocking India's proposal for safe grain exports, a trade that depends on this strait. The attacks came after the latest traffic count, so they do not explain the earlier swings.",
       "citations": [
         "2026-12-19-drones-hit-three-ships-romania-waters-sulina",
-        "2026-12-20-russia-geran-4-drones-three-vessels-black-sea",
-        "2026-12-18-modi-zelenskyy-black-sea-india-turkey-egypt",
-        "2026-12-17-russia-ukraine-holiday-ceasefire-black-sea"
+        "2026-12-18-modi-zelenskyy-black-sea-india-turkey-egypt"
       ],
-      "generatedAt": "2026-12-21T05:15:20.588Z"
+      "generatedAt": "2026-12-22T05:15:50.892Z"
     },
     "cp:gibraltar": {
       "standingFingerprint": "0c62334b51584d08",
-      "recentFingerprint": "58f50164c9923417",
+      "recentFingerprint": "d15b3033ddcac36c",
       "standing": "8 miles between Morocco and Spain — the only Atlantic–Mediterranean link. A surveillance chokepoint for Russian submarines and sanctioned oil.",
-      "recent": "The fortnight's news from either shore was political and criminal rather than maritime: the EU's 22nd sanctions package against Russian combatants, a Kazu ransomware arrest in Morocco, and extradition fights in Spain. None of it touched shipping through the strait, and none of it accounts for the traffic.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-20T05:16:30.966Z"
+      "generatedAt": "2026-12-22T05:15:46.635Z"
     },
     "cp:dover": {
       "standingFingerprint": "c38128c761c201b4",
-      "recentFingerprint": "3b5880924a0796b4",
+      "recentFingerprint": "10f8ba2f08510321",
       "standing": "The busiest shipping lane on Earth — 400+ ships a day squeeze through the English Channel’s 21-mile narrows.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:15:16.587Z"
+      "generatedAt": "2026-12-22T05:15:49.963Z"
     },
     "cp:cape-of-good-hope": {
       "standingFingerprint": "8242299c75428b0c",
-      "recentFingerprint": "a82fd1bee6448674",
+      "recentFingerprint": "27bd04dd63c83a50",
       "standing": "The 3,000-mile detour around southern Africa — the alternative when the Red Sea is closed. The new default for tankers since Houthi attacks began.",
-      "recent": "Ships have not gone back to the Red Sea: crossings there run at 35 a day against 72.4 in 2023, and the Houthis hit a Riyadh skyscraper this month. The Gulf that fills the tankers seized up instead, with a US blockade on Iran-linked cargoes and mines setting tankers alight in Hormuz, so fewer ships came round the Cape at all.",
+      "recent": "The Red Sea shortcut has not recovered: crossings there run at 35 a day against 72.4 in 2023, which keeps the detour around southern Africa in use. In Hormuz, mines and attacks have burned tankers and killed at least 27 seafarers. Neither explains why fewer ships are rounding the Cape.",
       "citations": [
         "2026-12-15-red-sea-shipping-recovers-below-pre-2023-levels",
-        "2026-12-13-hormuz-five-tankers-mines-irgc-one-day",
-        "2026-12-12-supertanker-mine-fire-southern-hormuz-irgc",
         "2026-12-19-hormuz-tankers-hit-shipping-falls-seafarers-killed"
       ],
-      "generatedAt": "2026-12-21T05:15:27.800Z"
+      "generatedAt": "2026-12-22T05:15:55.828Z"
     },
     "cp:kerch": {
       "standingFingerprint": "d02e272402c5a93b",
-      "recentFingerprint": "3f0238b03e63a51b",
+      "recentFingerprint": "e37280c4bb56eeeb",
       "standing": "Between Crimea and Russia — the only access to the Sea of Azov. A flashpoint since 2014 and contested throughout the Russia–Ukraine war.",
-      "recent": "Russia reported overnight strikes on the Crimean Bridge across the strait, and trains stopped crossing it. Separately, drones hit three cargo ships in the Black Sea, including off Sulina in Romania's waters. Both came after the chart's latest reading, so neither accounts for the traffic it shows.",
+      "recent": "The bridge over the strait has become a target in its own right. Its road span has been severed since mid-November, and trains stopped crossing after overnight strikes. The Ukrainian firm Fire Point has since revealed a drone warhead built to cut its reinforced concrete and metal, tested, it says, on full-scale replicas.",
       "citations": [
-        "2026-12-18-crimean-bridge-attack-rail-suspended-kerch",
-        "2026-12-19-drones-hit-three-ships-romania-waters-sulina",
-        "2026-12-20-russia-geran-4-drones-three-vessels-black-sea"
+        "2026-12-21-ukraine-fire-point-drone-warhead-kerch-bridge",
+        "2026-12-18-crimean-bridge-attack-rail-suspended-kerch"
       ],
-      "generatedAt": "2026-12-21T05:15:27.071Z"
+      "generatedAt": "2026-12-22T05:15:54.092Z"
     },
     "mkt:bist": {
       "standingFingerprint": "4869e5b6adc0313e",
-      "recentFingerprint": "9a74767725db45cc",
+      "recentFingerprint": "f8fd79ebb9f870ac",
       "standing": "The 100 largest and most traded companies on Borsa İstanbul, Türkiye's only stock exchange. It is priced in lira, so the level carries the country's inflation as much as its earnings: read the direction, not the number.",
-      "recent": "The fortnight's news about Türkiye was diplomatic rather than domestic: Trump promised F-35s that Congress has not cleared, and Turkey's state miner began its first overseas gold output in Niger. None of it touches the earnings, lira or interest rates that move this index.",
-      "citations": [],
-      "generatedAt": "2026-12-20T05:16:50.820Z"
+      "recent": "Turkey fears new EU rules will cut its car exports to the bloc by 68%, a direct threat to its manufacturers. Trump has promised Türkiye F-35 jets, but Congress has not cleared them. Neither explains the index's autumn slide, which came before both.",
+      "citations": [
+        "2026-12-21-turkey-made-in-europe-rules-car-exports-erdogan",
+        "2026-12-15-turkiye-f35-f16-trump-erdogan-s400"
+      ],
+      "generatedAt": "2026-12-22T05:16:02.382Z"
     },
     "mkt:bursa-malaysia": {
       "standingFingerprint": "bdf3066d0499da81",
-      "recentFingerprint": "c5cfad92f3e5e4d0",
+      "recentFingerprint": "d277d16a86a75aec",
       "standing": "The Kuala Lumpur Composite Index: the 30 largest companies on Bursa Malaysia, the national exchange in Kuala Lumpur. It is the world's largest market for Islamic finance instruments and the centre of the global sukuk trade.",
-      "recent": "Barisan Nasional pulled its 30 lawmakers out of Anwar Ibrahim's unity government on the day of the low, leaving him prime minister without a guaranteed majority. The opening of the China-built East Coast Rail and SK Hynix's chip-packaging plant in Malaysia came earlier, and neither explains the slide before it.",
+      "recent": "UMNO-led Barisan Nasional quit Anwar Ibrahim's unity government on Monday, pulling 30 lawmakers and leaving the prime minister without a guaranteed majority. Its leader, Ahmad Zahid Hamidi, claims Anwar tried to replace him as deputy prime minister. The split puts the government's reform agenda in doubt.",
       "citations": [
         "2026-12-21-barisan-nasional-quits-anwar-government-malaysia"
       ],
-      "generatedAt": "2026-12-21T05:15:39.399Z"
+      "generatedAt": "2026-12-22T05:15:59.869Z"
     },
     "mkt:idx": {
       "standingFingerprint": "577ccd46fc739ebb",
-      "recentFingerprint": "2b6cd308aa711b94",
+      "recentFingerprint": "56845bf42bb1649f",
       "standing": "Every company listed on the Indonesia Stock Exchange in Jakarta, counted in one index. It is the market of the world's largest Muslim-majority country, and commodity producers and banks carry most of its weight.",
-      "recent": "Recent news from Indonesia covered a US blacklisting that reached Megaspeed Indonesia, wildfires across 3.5 million hectares and Europe's clash with Indonesia's nickel over clean supply chains. None of it accounts for the index's slide.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:15:39.529Z"
+      "generatedAt": "2026-12-22T05:16:02.990Z"
     },
     "mkt:tse": {
       "standingFingerprint": "363cf674e2ce8907",
@@ -538,15 +539,14 @@
     },
     "mkt:hkex": {
       "standingFingerprint": "381de87f78ec2e15",
-      "recentFingerprint": "9bfbbeb71bd2a824",
+      "recentFingerprint": "6365ea8d88181193",
       "standing": "The Hang Seng Index tracks the largest and most traded companies on the Hong Kong Stock Exchange. It is where mainland Chinese companies meet foreign capital, and the clearest daily read on sentiment toward China.",
-      "recent": "None of the fortnight's news accounts for the slide. On the day of the low, China expanded its yuan facility in Hong Kong 2.5-fold, to 500 billion. Xiaomi had already blamed a fourfold rise in phone memory prices on the AI squeeze, and on Friday 47 entities joined the US trade blacklist.",
+      "recent": "Xiaomi says phone memory prices have risen about 4x since Q3 2025, a squeeze on what it pays for parts. In Hong Kong, China expanded its yuan facility 2.5-fold, to 500 billion, to push the currency's use abroad. Neither development accounts for the index's fall.",
       "citations": [
-        "2026-12-17-china-yuan-internationalisation-hkma-liquidity",
         "2026-12-10-xiaomi-memory-prices-fourfold-ai-squeeze",
-        "2026-12-19-us-entity-list-47-megaspeed-indonesia-chips"
+        "2026-12-17-china-yuan-internationalisation-hkma-liquidity"
       ],
-      "generatedAt": "2026-12-21T05:15:46.309Z"
+      "generatedAt": "2026-12-22T05:16:08.127Z"
     },
     "mkt:sse": {
       "standingFingerprint": "57988d2314f7e8a2",
@@ -562,61 +562,68 @@
     },
     "mkt:krx": {
       "standingFingerprint": "f7aa37a4e9a29fda",
-      "recentFingerprint": "b0f089f5294cdd8e",
+      "recentFingerprint": "d08be26fc83a6c90",
       "standing": "The Korea Composite Stock Price Index: every company on the main board of the Korea Exchange in Seoul, weighted by size. Samsung and SK Hynix dominate it, so it moves with the global semiconductor cycle.",
-      "recent": "The news out of Seoul this month came after the slide, not before it. Samsung tripled its planned Texas investment, SK Hynix chose Malaysia for a chip-packaging plant, a cyberattack stopped every LG Energy plant, and North Korea fired ballistic missiles. None of it accounts for the autumn decline.",
-      "citations": [],
-      "generatedAt": "2026-12-20T05:17:04.895Z"
+      "recent": "The two chipmakers that dominate the index are building abroad: Samsung tripled its planned US investment to $133 billion, with 3 more plants in Taylor, Texas, and SK Hynix picked Malaysia for a chip-packaging plant. Trump also threatened to withdraw 28,500 US troops from South Korea. None of this accounts for the index's slide.",
+      "citations": [
+        "2026-12-17-samsung-133-billion-texas-chip-fabs-taylor",
+        "2026-12-11-sk-hynix-chip-packaging-plant-malaysia",
+        "2026-12-19-trump-south-korea-troops-trade-kim-meeting"
+      ],
+      "generatedAt": "2026-12-22T05:16:09.675Z"
     },
     "mkt:bse": {
       "standingFingerprint": "f9c33297c4868de4",
-      "recentFingerprint": "32a771b4698e8743",
+      "recentFingerprint": "6b501d4f399b4c40",
       "standing": "The Sensitive Index: 30 of the largest companies on the Bombay Stock Exchange in Mumbai, India. The exchange is Asia's oldest, founded in 1875, and this index is the benchmark for Indian equities.",
-      "recent": "The fortnight brought a US trade deal announced at the G20 summit and an EU trade agreement signed in Brussels. A pension ruling knocked Union Bank, Punjab National Bank and Canara, and food inflation reached 9.04%. None of it accounts for the rise.",
+      "recent": "India reached trade deals with the US at the G20 and then with the EU, easing the tariff threat to its exporters. At home the news cut the other way: food inflation hit 9.04%, with onions up 117.87% on the year, and a Supreme Court pension ruling knocked more than 3% off Union Bank, Punjab National Bank and Canara.",
       "citations": [
         "2026-12-15-g20-trump-vietnam-india-interim-trade-deals-boeing",
         "2026-12-14-india-supreme-court-psu-bank-pension-update-ruling",
         "2026-12-14-india-food-inflation-9-percent-record-trade-deficit"
       ],
-      "generatedAt": "2026-12-21T05:15:49.942Z"
+      "generatedAt": "2026-12-22T05:16:07.519Z"
     },
     "mkt:sgx": {
       "standingFingerprint": "cbb09d42778472a3",
-      "recentFingerprint": "bd0963c6b1cfc6dc",
+      "recentFingerprint": "61acef784d99329d",
       "standing": "The 30 largest and most traded companies on the Singapore Exchange, the main market of Southeast Asia's financial hub. Three banks and regional property groups carry most of its weight, so it moves with interest rates.",
-      "recent": "Singapore's news in these weeks was a breach of 1.7 million passengers' data at Changi Airport, a Standard Chartered app outage, and a MAS survey in which economists named an AI bubble burst as the key risk to growth. None of it accounts for the index's slide.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-20T05:17:07.745Z"
+      "generatedAt": "2026-12-22T05:16:10.650Z"
     },
     "mkt:twse": {
       "standingFingerprint": "b73f7854902ecefa",
-      "recentFingerprint": "526b0e632a0ab584",
+      "recentFingerprint": "82902dbbb3ac8882",
       "standing": "The Taiwan Stock Exchange's capitalisation-weighted index of every common share listed in Taipei. TSMC alone is roughly a third of it, which makes this the most concentrated major market on the map.",
-      "recent": "The fortnight's chip news came late: a tech selloff that dragged Bitcoin down with it, then Nvidia shares jumping as Howard Lutnick defended China chip controls before Congress. None of that accounts for the longer slide that came before it.",
+      "recent": "A selloff in AI chip stocks dragged Bitcoin down along with tech. In Washington, attention then turned to Nvidia, as Commerce Secretary Howard Lutnick defended controls on chip exports to China. Neither story is tied directly to the fall in Taipei's shares.",
       "citations": [
         "2026-12-11-bitcoin-falls-ai-chip-selloff-nscale-pause"
       ],
-      "generatedAt": "2026-12-21T05:16:00.095Z"
+      "generatedAt": "2026-12-22T05:16:19.168Z"
     },
     "mkt:asx": {
       "standingFingerprint": "dc73c349cf937514",
-      "recentFingerprint": "b1db69ac2a12a98c",
+      "recentFingerprint": "9844f018631ae47a",
       "standing": "The 200 largest companies listed on the Australian Securities Exchange in Sydney, weighted by market value. Mining and banking dominate it, and it is often the first major market to react to Chinese demand data.",
-      "recent": "Australian news through the period was dominated by hacks at Woolworths, at Kmart through Yotpo and at Home Affairs, and by the central bank selling 36 tonnes of gold, nearly half its holdings. None of it accounts for the index's path.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:15:58.520Z"
+      "recent": "A cyberattack took Woolworths, Australia's biggest supermarket, offline, exposed the data of up to 14 million loyalty members and disrupted farm supply chains at Christmas. The Home Affairs department was hacked as well. Neither breach accounts for the path of an index built on mining and banking.",
+      "citations": [
+        "2026-12-08-woolworths-cyberattack-online-shopping-offline",
+        "2026-12-20-australia-home-affairs-cyberattack"
+      ],
+      "generatedAt": "2026-12-22T05:16:19.468Z"
     },
     "mkt:jse": {
       "standingFingerprint": "3fad690f58c1d280",
-      "recentFingerprint": "535d009cdb1c95f2",
+      "recentFingerprint": "7b2b5157b1b3d5bb",
       "standing": "The All Share index covers nearly every company listed on the Johannesburg Stock Exchange, South Africa's main market, weighted by size. It is Africa's largest exchange by far, and the only one with a usable public daily series.",
-      "recent": "South Africa's inflation reached 5.4% against a 3% target, yet traders trimmed rate hike bets on the mixed data. Separately, US chicken and pork demands stalled the AGOA trade deal while Roelf Meyer offered Washington first refusal on 4 minerals. None of it accounts for the index's path.",
+      "recent": "South Africa's inflation hit 5.4% against a 3% target, yet traders trimmed bets on a rate hike because the data was mixed, easing one pressure on local shares. Among the miners, Sibanye-Stillwater agreed to sell some gold assets to DRDGOLD, including a tailings dump holding an estimated 435,000 ounces. A US trade deal remains blocked over chicken and pork.",
       "citations": [
         "2026-12-16-south-africa-inflation-5-4-fuel-reserve-bank-target",
-        "2026-12-12-south-africa-agoa-us-chicken-pork-demands",
-        "2026-12-13-south-africa-meyer-non-paper-us-concessions-minerals"
+        "2026-12-21-sibanye-drdgold-gold-tailings-deal-south-africa",
+        "2026-12-12-south-africa-agoa-us-chicken-pork-demands"
       ],
-      "generatedAt": "2026-12-21T05:16:10.448Z"
+      "generatedAt": "2026-12-22T05:16:23.646Z"
     },
     "mkt:b3": {
       "standingFingerprint": "b66a4a82c543fed8",
@@ -633,79 +640,80 @@
     },
     "mkt:bmv": {
       "standingFingerprint": "00fa88fc7e302937",
-      "recentFingerprint": "dfd6ea74c2e8565f",
+      "recentFingerprint": "bd7749c4a3afad21",
       "standing": "The Índice de Precios y Cotizaciones tracks about 35 of the largest, most traded companies on the Bolsa Mexicana de Valores in Mexico City. It is Mexico's benchmark, tightly coupled to US demand and the peso.",
-      "recent": "Mexico's December headlines included a 10.5 percent minimum-wage rise for 2027, a pact with Brazil and Canada formed against Trump's tariffs at the G20 in Doral, and Sheinbaum's pledge to take soldiers out of policing by 2028. None of it is tied to the index's move.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:16:08.378Z"
+      "recent": "Mexico raised its minimum wage by 10.5 percent for 2027, to 10,588.65 pesos a month, a direct cost for employers. A week later Brazil, Canada and Mexico, all three targets of US tariffs, formed a critical minerals pact at Trump's own G20 summit in Doral. Neither accounts for the index's moves.",
+      "citations": [
+        "2026-12-08-mexico-minimum-wage-rise-46-hour-week",
+        "2026-12-16-brazil-canada-mexico-critical-minerals-pact-g20"
+      ],
+      "generatedAt": "2026-12-22T05:16:23.422Z"
     },
     "mkt:byma": {
       "standingFingerprint": "2bca0b282fdc0663",
-      "recentFingerprint": "e9bf3f64cd0130c9",
+      "recentFingerprint": "d93b881332f840c8",
       "standing": "Argentina's main stock index, on Bolsas y Mercados Argentinos in Buenos Aires. Priced in pesos, which have repeatedly lost most of their value, so it rises even in bad years: daily direction counts, the level does not.",
-      "recent": "The fortnight in Argentina was dominated by Milei's public feud with a poverty researcher over whether the poverty rate stands at 43.4% or 32.3%, and by wheat prices slipping on a stronger Argentine supply outlook. Neither accounts for the index's move.",
-      "citations": [
-        "2026-12-12-argentina-milei-uca-poverty-researcher-salvia-feud"
-      ],
-      "generatedAt": "2026-12-19T05:20:11.772Z"
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:16:22.467Z"
     },
     "mkt:tsx": {
       "standingFingerprint": "5a84dd3d0d986ec1",
-      "recentFingerprint": "ed201ed45a31b8d8",
+      "recentFingerprint": "08308a2e9b08a90c",
       "standing": "The broad benchmark of the Toronto Stock Exchange, Canada's main market, tracking around 200 of its largest companies by market value. Banks, oil producers and miners dominate it, so it trades like a commodity index.",
-      "recent": "The fortnight's Canadian news was about trade policy, not the market: Carney concluded a deal with India that drops tariffs on over 95% of their trade, and Canada joined Brazil and Mexico, all three of them Trump tariff targets, in a pact formed at the G20. Neither development accounts for the index's moves.",
+      "recent": "Canada spent December widening its trade beyond Washington. It concluded a deal with India that drops tariffs on over 95% of trade between the two, then joined Brazil and Mexico, fellow tariff targets, in a critical minerals pact formed inside Trump's own G20 summit. Neither accounts for the index's swings in November.",
       "citations": [
         "2026-12-13-india-canada-cepa-trade-deal-reset",
         "2026-12-16-brazil-canada-mexico-critical-minerals-pact-g20"
       ],
-      "generatedAt": "2026-12-18T05:18:20.356Z"
+      "generatedAt": "2026-12-22T05:16:26.635Z"
     },
     "mkt:nyse": {
       "standingFingerprint": "a70f261217b487c9",
-      "recentFingerprint": "07a6aee67fcdf06b",
+      "recentFingerprint": "b5f4b3517a62b23d",
       "standing": "The S&P 500 tracks 500 of the largest companies listed on the New York Stock Exchange and Nasdaq, weighted by market value. It is the largest equity market on earth, and its close sets the tone every other market opens against.",
-      "recent": "The slide into mid-December came as CME FedWatch put a January Fed hike at 80%, and as the AI trade took hits: Nvidia cancelled a chip Chinese firms had ordered 3 million of under export rules, and Oracle's contracted backlog fell from $664 billion to $638 billion.",
+      "recent": "Nvidia, among the index's heaviest members, cancelled a chip Chinese firms had ordered 3 million of, days after its board reinstated Jensen Huang. CME FedWatch put a January Fed hike at 80%, and higher rates weigh on what shares are worth. Chips also brought better news: Apple's $8.5 billion deal lifted Micron.",
       "citations": [
-        "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee",
         "2026-12-16-nvidia-halts-china-ai-chip-shipments-export-rules",
-        "2026-12-15-oracle-backlog-26-billion-us-remote-chip-access-rules"
+        "2026-12-16-new-york-ag-probes-nvidia-board-huang-affair",
+        "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee",
+        "2026-12-16-apple-micron-8-5-billion-memory-deal-manassas"
       ],
-      "generatedAt": "2026-12-21T05:16:11.350Z"
+      "generatedAt": "2026-12-22T05:16:32.097Z"
     },
     "mkt:lse": {
       "standingFingerprint": "72d22fd639a977dc",
-      "recentFingerprint": "37c1d1b30e9f723c",
+      "recentFingerprint": "12b0fcefe9c2fbbc",
       "standing": "The 100 largest companies listed on the London Stock Exchange, Britain's main market, ranked by market value. Most of their revenue is earned abroad, so a falling pound tends to push the index up.",
-      "recent": "The Bank of England held rates on a 5-4 vote, with Governor Andrew Bailey casting the deciding vote against a hike. BP sold its North Sea production hubs to Serica Energy for $3.6bn, and Glencore's trading arm raised its 2026 earnings outlook above $5.5 billion. None of it is reported as what moved the index.",
+      "recent": "The Bank of England held rates on a 5-4 split, with Governor Andrew Bailey casting the deciding vote against a hike that would have raised borrowing costs. Oil, which feeds the earnings of London's energy majors, was held up by attacks in the Gulf despite a looming glut, while BP sold its 5 North Sea production hubs to Serica Energy for $3.6bn.",
       "citations": [
         "2026-12-17-bank-of-england-holds-5-4-split-hike-looms",
-        "2026-12-14-bp-exits-north-sea-serica-3-6bn-deal",
-        "2026-12-07-glencore-copper-growth-trading-outlook"
+        "2026-12-22-brent-crude-gulf-attacks-offset-2027-supply-glut",
+        "2026-12-14-bp-exits-north-sea-serica-3-6bn-deal"
       ],
-      "generatedAt": "2026-12-19T05:20:23.016Z"
+      "generatedAt": "2026-12-22T05:16:28.145Z"
     },
     "mkt:xetra": {
       "standingFingerprint": "e2e86d8946b6a156",
-      "recentFingerprint": "43edfbcc93d0f78b",
+      "recentFingerprint": "6790e7f6f77bc1b5",
       "standing": "The Deutscher Aktienindex: the 40 largest companies on the Frankfurt Stock Exchange, Germany's main market. It is built on the country's industrial and chemical base, making it Europe's clearest export barometer.",
-      "recent": "The ECB raised rates for a third time on 17 December, citing the energy shock from the Iran war, and its forecasts now assume 3.1% inflation and more hikes. Audi approved a $4 billion plant in Georgia to build behind US tariffs. None of this, nor the far-right win in Saxony-Anhalt, lines up with when the index moved.",
+      "recent": "The European Central Bank raised rates again after the Iran war's energy shock, taking eurozone borrowing costs to their highest since February 2025. It now forecasts 3.1% inflation this year and next. That means dearer credit for German industry, but it came too late to account for the index's November swing.",
       "citations": [
         "2026-12-17-ecb-third-rate-hike-iran-war-energy-shock",
-        "2026-12-18-ecb-projections-assume-more-hikes-wunsch-split",
-        "2026-12-07-audi-us-plant-tariffs-german-auto-jobs"
+        "2026-12-18-ecb-projections-assume-more-hikes-wunsch-split"
       ],
-      "generatedAt": "2026-12-21T05:16:19.090Z"
+      "generatedAt": "2026-12-22T05:16:33.677Z"
     },
     "mkt:euronext-paris": {
       "standingFingerprint": "3a11c2c758b41577",
-      "recentFingerprint": "733704a64d9b5628",
+      "recentFingerprint": "9c0bfd30976f3eff",
       "standing": "The 40 largest companies listed on Euronext Paris, France's main stock market, weighted by the value of their freely traded shares. Luxury and energy groups dominate it, leaving it unusually exposed to Chinese consumer demand.",
-      "recent": "France's budget fight ran through the period: Lecornu bypassed a vote on the social security bill, then survived 2 no-confidence motions, the stronger drawing 172 votes. Police later detained 370 people as cost-of-living protests were banned. None of the reporting ties any of it to the index's moves.",
+      "recent": "French premier Lecornu bypassed a vote on the social security bill, then survived 2 no-confidence motions, the stronger drawing 172 votes. Separately, STMicroelectronics shares rose 5% on a multibillion-dollar Amazon chip deal. Neither event accounts for the index's wider path.",
       "citations": [
         "2026-12-11-lecornu-survives-no-confidence-budget-le-pen",
-        "2026-12-19-france-cost-of-living-protests-370-detained-bans"
+        "2026-12-16-stmicroelectronics-amazon-silicon-photonics-deal"
       ],
-      "generatedAt": "2026-12-21T05:16:20.862Z"
+      "generatedAt": "2026-12-22T05:16:36.042Z"
     },
     "mkt:euronext-amsterdam": {
       "standingFingerprint": "6e656824ca3241b0",
@@ -725,79 +733,76 @@
     },
     "mkt:borsa-italiana": {
       "standingFingerprint": "9747cb301aca9db1",
-      "recentFingerprint": "c973602e796cd9c9",
+      "recentFingerprint": "d01e47fd49466d2f",
       "standing": "The 40 largest, most traded companies on Borsa Italiana in Milan, Italy's main market. Banks and utilities dominate it, making it the market most sensitive to Italian sovereign debt spreads.",
-      "recent": "The Italian business news of the period was a fight over Avio: Rome moved to invoke Golden Power against ICEYE's €2.05 billion bid, and Leonardo raised its stake to 29.9%. That contest concerns one aerospace company and does not account for the index's path.",
+      "recent": "The corporate story in Italy this month is a contest over rocket maker Avio. ICEYE's €2.05 billion deal led Rome to invoke Golden Power, and Leonardo then moved to raise its own Avio stake from 18.04% to 29.9%. That explains a fight over one defence supplier, not the direction of the wider index.",
       "citations": [
-        "2026-12-09-iceye-avio-takeover-bid-consob-filing",
-        "2026-12-11-leonardo-avio-stake-iceye-takeover-vega"
+        "2026-12-11-leonardo-avio-stake-iceye-takeover-vega",
+        "2026-12-09-iceye-avio-takeover-bid-consob-filing"
       ],
-      "generatedAt": "2026-12-21T05:16:26.766Z"
+      "generatedAt": "2026-12-22T05:16:36.442Z"
     },
     "mkt:six": {
       "standingFingerprint": "53a10e6c13ca89fe",
-      "recentFingerprint": "377635977cdc2c24",
+      "recentFingerprint": "3f21e0ae81dc3963",
       "standing": "The Swiss Market Index: the 20 largest companies on the SIX Swiss Exchange in Zurich, Switzerland's main market. Nestlé, Roche and Novartis carry it, which makes it defensive when the world turns risk-off.",
-      "recent": "The fortnight's news from Switzerland was its move to follow the EU in sanctioning 826 Russian companies and their management, and UBS lining up Galaxy to help wealth clients move bitcoin into spot ETPs. Neither accounts for the index's path.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:16:26.045Z"
+      "generatedAt": "2026-12-22T05:16:36.974Z"
     },
     "mkt:nasdaq-stockholm": {
       "standingFingerprint": "c41a83464e0253fc",
-      "recentFingerprint": "b4fd10cbdc5d042c",
+      "recentFingerprint": "e001ce2485d5528a",
       "standing": "The OMX Stockholm 30: the 30 most traded shares on Nasdaq Stockholm, Sweden's main stock exchange. Nordic industrials and telecoms weigh heavily in it, which makes it a useful early read on European capital spending.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-19T05:20:37.090Z"
+      "generatedAt": "2026-12-22T05:16:40.755Z"
     },
     "mkt:tase": {
       "standingFingerprint": "31d409ebfe95672f",
-      "recentFingerprint": "cff71f4f4fecb7b2",
+      "recentFingerprint": "e00c6e8bcfcaa829",
       "standing": "The 125 largest companies by market value on the Tel Aviv Stock Exchange, Israel's only stock market. It trades Sunday to Thursday and is heavily weighted to banks, defence and technology.",
-      "recent": "Gadi Eisenkot won a confidence vote that ousted Benjamin Netanyahu as prime minister, and a week later Germany awarded Elbit $5bn in contracts to build Israeli-designed missiles there for a decade. Neither story is reported as moving the index, and nothing else in the news here accounts for its path.",
+      "recent": "Germany awarded Elbit $5bn in contracts to build Israeli-designed missiles in Germany for a decade, a large order for the defence sector. At home, Gadi Eisenkot ousted Netanyahu in a confidence vote, and a rally by Netanyahu's supporters in Tel Aviv left 43 police officers injured. Neither event is directly tied to the index's move.",
       "citations": [
-        "2026-12-18-germany-elbit-5bn-missile-contracts-gaza"
+        "2026-12-18-germany-elbit-5bn-missile-contracts-gaza",
+        "2026-12-20-israel-netanyahu-supporters-protest-sedition-probe"
       ],
-      "generatedAt": "2026-12-21T05:16:32.910Z"
+      "generatedAt": "2026-12-22T05:16:44.168Z"
     },
     "wiki-donald-trump": {
       "standingFingerprint": "6a52609248d1cefd",
-      "recentFingerprint": "379bfc0f0a0ca6ec",
+      "recentFingerprint": "7e0b48006ccf6a59",
       "standing": "The number of people who open the Wikipedia article on Donald Trump, the US president, each day. It rises when he does something readers want to look up, a rough gauge of how far American politics is reaching a general audience.",
-      "recent": "Putin hailed Trump in a G20 video speech, and Xinhua reported Trump offering to export more chips to China. Days later Trump vetoed an Epstein files bill the House had passed 419-4; Congress overrode him with only 6 lawmakers on his side, and the government's release then exposed a survivor's name.",
+      "recent": "Trump vetoed a bill on the Epstein files that the House had passed 419-4, and Congress overrode him with only 6 lawmakers backing the veto. Republicans were nearly united in condemning it. The government's release also exposed the name of a survivor who had fought to hide it. Separately, Trump threatened to pull 28,500 US troops from South Korea.",
       "citations": [
-        "2026-12-17-trump-vetoes-epstein-files-bill-override",
         "2026-12-18-congress-overrides-trump-epstein-files-veto",
-        "2026-12-16-xi-trump-chip-exports-cooperation-xinhua-tariff-truce",
-        "2026-12-18-epstein-files-redactions-expose-survivors-names"
+        "2026-12-17-trump-vetoes-epstein-files-bill-override",
+        "2026-12-18-epstein-files-redactions-expose-survivors-names",
+        "2026-12-19-trump-south-korea-troops-trade-kim-meeting"
       ],
-      "generatedAt": "2026-12-21T05:14:08.131Z"
+      "generatedAt": "2026-12-22T05:14:55.965Z"
     },
     "fed-funds": {
       "standingFingerprint": "2d1ed9d7089385d8",
-      "recentFingerprint": "36d6b8ae38b74787",
+      "recentFingerprint": "2d6220d6efee6103",
       "standing": "The range the Federal Reserve sets for overnight lending between US banks. Every dollar borrowing cost is priced off it, from mortgages and Treasury yields to the debts of governments and companies far outside the United States.",
-      "recent": "The Federal Reserve raised rates at its final meeting of the year, a hawkish turn even as November prices fell 0.1% on cheaper gasoline. CME FedWatch puts a January hike at 80%, while the White House pressed to remove Governor Lisa Cook and the Atlanta Fed's leading candidate withdrew, which may cost that bank its 2027 vote.",
+      "recent": "The Federal Reserve raised interest rates at its final meeting of the year, a step one commentary called a hawkish surprise. Inflation is the reason: a day later, figures showed it had inched down but was still above the Fed's 2% target. Much of the relief came from gasoline, which fell 8.6% in November.",
       "citations": [
-        "2026-12-11-us-cpi-november-falls-fed-hike-path",
-        "2026-12-10-gold-falls-fed-hike-world-gold-council-2027",
-        "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee",
-        "2026-12-14-white-house-lisa-cook-fed-removal-hearing",
-        "2026-12-18-atlanta-fed-candidate-withdraws-2027-rate-vote"
+        "2026-12-11-us-cpi-november-falls-fed-hike-path"
       ],
-      "generatedAt": "2026-12-19T05:15:15.695Z"
+      "generatedAt": "2026-12-22T05:13:41.263Z"
     },
     "ecb-rate": {
       "standingFingerprint": "a28a0c3531a1ef2a",
-      "recentFingerprint": "312dacf4433b7982",
+      "recentFingerprint": "b067070e752c0e16",
       "standing": "The interest the European Central Bank pays commercial banks on money parked with it overnight, and the rate that steers borrowing costs across the euro zone. Mortgages, business loans and government bond yields move after it.",
-      "recent": "The ECB raised rates for the third time in 6 months, taking eurozone borrowing costs to their highest since February 2025 as the Gulf war's energy shock hit prices. Its new projections put inflation at 3.1% this year and next, and Governing Council member Wunsch said they already assume further hikes, with the target out of reach before 2029.",
+      "recent": "The European Central Bank raised rates for a third time on December 17, as the Iran war's energy shock fed into inflation. It now forecasts 3.1% inflation this year and next, and those projections assume more hikes. The US Federal Reserve also raised rates this month, while the Bank of England held on a 5-4 vote.",
       "citations": [
         "2026-12-17-ecb-third-rate-hike-iran-war-energy-shock",
         "2026-12-18-ecb-projections-assume-more-hikes-wunsch-split",
-        "2026-12-07-ecb-de-cos-measured-tightening-rate-hikes"
+        "2026-12-17-bank-of-england-holds-5-4-split-hike-looms"
       ],
-      "generatedAt": "2026-12-19T05:15:20.921Z"
+      "generatedAt": "2026-12-22T05:13:45.546Z"
     },
     "us-unemployment": {
       "standingFingerprint": "1dcb08f6fe6e2d00",
@@ -812,38 +817,37 @@
     },
     "xag": {
       "standingFingerprint": "709c4a1fba703209",
-      "recentFingerprint": "081a9d4431a2c72f",
+      "recentFingerprint": "002272a98b64d0bc",
       "standing": "The price of a troy ounce of silver on New York's COMEX futures market. It is part precious metal and part industrial input, used in solar panels and electronics, so it moves with gold and with factory demand.",
-      "recent": "Gold, which silver tends to follow, spent the fortnight weighed down by bets on a Fed rate hike, with CME FedWatch putting a January move at 80%. Nothing in the news touched silver's own supply or industrial demand, so the rate story is the only thread on offer.",
+      "recent": "Traders are betting on higher US interest rates, with CME FedWatch putting a January Fed hike at 80%. Those rate concerns left gold poised for a second weekly fall, and silver, which also pays its holders no interest, is exposed to the same pressure. Nothing reported this fortnight points to a cause specific to silver.",
       "citations": [
         "2026-12-17-gold-fed-rate-hikes-dollar-rally-rupee"
       ],
-      "generatedAt": "2026-12-21T05:12:42.927Z"
+      "generatedAt": "2026-12-22T05:13:40.787Z"
     },
     "us-cpi": {
       "standingFingerprint": "7d0ed2b5facd1e32",
-      "recentFingerprint": "917741a491e14332",
+      "recentFingerprint": "a19c912b47bd2591",
       "standing": "The yearly rise in the Consumer Price Index, the Bureau of Labor Statistics' monthly measure of what American households pay. The Federal Reserve sets interest rates against it, and borrowing costs worldwide follow.",
-      "recent": "November brought relief at the pump: gasoline fell 8.6%, pulling US prices down 0.1% on the month. The annual rate stayed above the Fed's 2% target, and traders read the report as stubborn enough to keep rate-hike bets alive, which pressured gold.",
+      "recent": "Cheaper fuel did the work in November: gasoline fell 8.6%, enough to pull overall US prices down 0.1%. That relief came from the pump, and inflation remains above the Fed's 2% target. The Fed stayed hawkish, and traders added to bets on a rate hike.",
       "citations": [
         "2026-12-11-us-cpi-november-falls-fed-hike-path"
       ],
-      "generatedAt": "2026-12-21T05:12:45.155Z"
+      "generatedAt": "2026-12-22T05:13:44.930Z"
     },
     "wiki-ukraine": {
       "standingFingerprint": "e4fe34384f80a27d",
-      "recentFingerprint": "58a8cd9e6b26868f",
+      "recentFingerprint": "f0eb3bac686dc6ad",
       "standing": "How many times a day Wikipedia's article on Ukraine is opened. Readers arrive when the country's war with Russia, its grain exports or its diplomacy turn up in the news, so the count marks when the world looks its way.",
-      "recent": "Russia's holiday ceasefires grew into three 48-hour truces from 24 December, extended to the Black Sea, as the largest prisoner swap began in Belarus with 1,702 per side and Russian missiles killed at least 7 in Kyiv. Zelenskyy offered to quit if that ends the war; Zaluzhnyi is preparing to run against him.",
+      "recent": "Russia and Ukraine began their largest prisoner swap in Belarus, 1,702 per side, as Russian missiles killed at least 7 in Kyiv. Zelenskyy offered to quit if that ends the war, and Zaluzhnyi left his London post, preparing to run against him. Three 48-hour truces start on 24 December and extend to the Black Sea.",
       "citations": [
-        "2026-12-17-russia-ukraine-holiday-ceasefire-black-sea",
         "2026-12-15-russia-ukraine-largest-pow-exchange-belarus",
         "2026-12-16-kyiv-strikes-kill-seven-prisoner-swap-day-two",
         "2026-12-16-zelenskyy-offers-step-down-ceasefires-russia-ukraine",
         "2026-12-19-zaluzhnyi-quits-london-presidential-run-zelenskyy",
-        "2026-12-14-russia-holiday-ceasefires-ukraine-christmas-new-year"
+        "2026-12-17-russia-ukraine-holiday-ceasefire-black-sea"
       ],
-      "generatedAt": "2026-12-21T05:14:30.364Z"
+      "generatedAt": "2026-12-22T05:15:10.918Z"
     },
     "xmr": {
       "standingFingerprint": "92c3c2e44653c102",
@@ -855,110 +859,104 @@
     },
     "co:nvidia": {
       "standingFingerprint": "b7227400c9d825ec",
-      "recentFingerprint": "2aab281ef5888542",
+      "recentFingerprint": "2669cda6e6d3cff1",
       "standing": "Designs the processors that most artificial-intelligence models are trained and run on, and sells them to the companies building data centres. It designs chips and does not make them: TSMC does.",
-      "recent": "A grand jury subpoena over Megaspeed's $2.5 billion diversion of Nvidia chips to China, a reported material weakness in its accounts, and Jensen Huang's resignation and reinstatement 11 days later drew probes from New York and Congress. Nvidia then cancelled a chip Chinese firms ordered 3 million of, and the Senate passed 3 chip export bills.",
+      "recent": "A grand jury subpoenaed Nvidia over Megaspeed, the firm at the centre of a $2.5 billion case alleging its chips were diverted to China. The company then reported a material weakness and disowned its auditor's opinion. Its board reinstated Jensen Huang 11 days after he resigned, and it cancelled a chip Chinese firms had ordered 3 million of.",
       "citations": [
         "2026-12-10-nvidia-huang-1-dollar-salary-export-control-probes",
+        "2026-12-08-megaspeed-indictment-nvidia-chips-diverted-china",
         "2026-12-13-nvidia-pwc-auditor-dispute",
         "2026-12-16-new-york-ag-probes-nvidia-board-huang-affair",
-        "2026-12-16-nvidia-halts-china-ai-chip-shipments-export-rules",
-        "2026-12-08-megaspeed-indictment-nvidia-chips-diverted-china",
-        "2026-12-20-senate-chip-export-control-bills-nvidia"
+        "2026-12-16-nvidia-halts-china-ai-chip-shipments-export-rules"
       ],
-      "generatedAt": "2026-12-21T05:16:39.649Z"
+      "generatedAt": "2026-12-22T05:16:46.140Z"
     },
     "co:apple": {
       "standingFingerprint": "02618193a90cde0e",
-      "recentFingerprint": "642cf985a73eb5f6",
+      "recentFingerprint": "92da729369d9b498",
       "standing": "Makes the iPhone, which brings in about half its sales, along with Mac computers, iPads and watches, and takes a cut of what is sold through its App Store.",
-      "recent": "Apple agreed an $8.5 billion deal for American-made memory from Micron, held back 2 Watch features that summarised wearers' conversations, and faced allegations that staff tapped \"Agree\" on customers' auto-renewing trials. None of it accounts for the share price.",
+      "recent": "Apple indefinitely delayed two controversial Watch features that listen to conversations and summarise them. Days later it announced an $8.5 billion deal with Micron for American-made memory, and it was Micron's shares that jumped on the news. Neither report ties the event to a move in Apple's own stock.",
       "citations": [
-        "2026-12-16-apple-micron-8-5-billion-memory-deal-manassas",
         "2026-12-15-apple-watch-siri-recap-live-rewind-delayed-privacy",
-        "2026-12-12-apple-app-store-trial-subscription-dark-pattern"
+        "2026-12-16-apple-micron-8-5-billion-memory-deal-manassas"
       ],
-      "generatedAt": "2026-12-19T05:20:47.456Z"
+      "generatedAt": "2026-12-22T05:16:47.928Z"
     },
     "co:alphabet": {
       "standingFingerprint": "0886dc3926764038",
-      "recentFingerprint": "17d8ca5b48a4b858",
+      "recentFingerprint": "6671507c10d16008",
       "standing": "Owns Google and YouTube. Most of its money comes from advertising beside search results and videos; it also sells cloud computing and builds its own AI models.",
-      "recent": "Google paid $1 billion to settle claims over Gemini use by under-13s in schools, offered $10 million for Spirit Airlines workers' emails to train AI, and lost Neel Nanda, who ran DeepMind's interpretability team and quit with a warning. None of that accounts for the fall in the share.",
+      "recent": "Google agreed to pay $1 billion to settle claims over the use of its Gemini AI by under-13s in schools. Days later Neel Nanda, who ran DeepMind's interpretability team for 3 years, resigned with a warning about AI. Both came after the share's slide, so neither accounts for it.",
       "citations": [
         "2026-12-16-google-1-billion-ftc-settlement-gemini-children-schools",
-        "2026-12-14-bankruptcy-sales-employee-data-ai-training-spirit-google",
         "2026-12-19-neel-nanda-deepmind-resigns-ai-chernobyl-warning"
       ],
-      "generatedAt": "2026-12-21T05:16:37.502Z"
+      "generatedAt": "2026-12-22T05:16:52.609Z"
     },
     "co:amazon": {
       "standingFingerprint": "0016dc0bc04e96ce",
-      "recentFingerprint": "b995aa080d87cf67",
+      "recentFingerprint": "c8ec445ba38fbf47",
       "standing": "An online retailer, and through Amazon Web Services the largest seller of cloud computing, which earns most of its profit.",
-      "recent": "Brussels named Amazon Web Services a gatekeeper alongside Microsoft Azure under EU rules, giving both six months to comply. Separately, Amazon halved its European commission on cheap homeware to 8%. Neither event explains the share's swings over the period.",
+      "recent": "Brussels named Amazon Web Services a gatekeeper alongside Microsoft Azure, giving both six months to comply and putting EU rules on the unit that earns most of Amazon's profit. In its European store, Amazon halved the commission on cheap homeware to 8%, giving up fees on each sale. Neither accounts for a rising share price.",
       "citations": [
         "2026-12-08-eu-dma-gatekeeper-aws-azure-cloud-lock-in",
         "2026-12-19-amazon-europe-halves-seller-commission-temu"
       ],
-      "generatedAt": "2026-12-20T05:17:50.291Z"
+      "generatedAt": "2026-12-22T05:16:52.287Z"
     },
     "co:tsmc": {
       "standingFingerprint": "4fa47c9a862ef85c",
-      "recentFingerprint": "bb1408af63353078",
+      "recentFingerprint": "ad0e908bf42bb6e4",
       "standing": "Manufactures the chips other companies design, among them Apple’s, Nvidia’s and AMD’s, and makes most of the world’s most advanced ones, in Taiwan.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-20T05:17:44.324Z"
+      "generatedAt": "2026-12-22T05:16:53.724Z"
     },
     "co:microsoft": {
       "standingFingerprint": "efb985c63a23850b",
-      "recentFingerprint": "1661e62d5d88a654",
+      "recentFingerprint": "a8a7da67253468a1",
       "standing": "Sells Windows and Office, and rents out computing power through Azure, one of the largest clouds. It holds a large stake in OpenAI.",
-      "recent": "The NemesIIS flaw in Windows servers was exploited at scale, with Huntress counting 2,724 customer organisations hit, and exposed hacker logs later listed nearly 80 US agencies breached. Then an 11-hour Azure outage forced IndiGo to cancel 270 flights, days after Brussels gave Azure six months to meet EU gatekeeper rules.",
+      "recent": "A faulty Microsoft deployment knocked out the New Skies system airlines rely on, and IndiGo cancelled 270 flights. It landed days after attackers began mass exploitation of NemesIIS, a Windows server flaw that hit thousands of organisations, and after Brussels named Azure a gatekeeper, with six months to meet EU rules.",
       "citations": [
-        "2026-12-10-nemesiis-windows-iis-mass-exploitation-dozens-of-attackers",
-        "2026-12-14-ai-assisted-hackers-microsoft-iis-flaw-80-us-agencies",
         "2026-12-14-microsoft-azure-outage-indigo-cancels-flights",
+        "2026-12-10-nemesiis-windows-iis-mass-exploitation-dozens-of-attackers",
         "2026-12-08-eu-dma-gatekeeper-aws-azure-cloud-lock-in",
         "2026-12-09-microsoft-nemesiis-iis-patch-tuesday-record"
       ],
-      "generatedAt": "2026-12-18T05:19:09.737Z"
+      "generatedAt": "2026-12-22T05:16:50.763Z"
     },
     "co:broadcom": {
       "standingFingerprint": "df56598aea433311",
-      "recentFingerprint": "5ce830a489b83843",
+      "recentFingerprint": "d8598e9c35270a86",
       "standing": "Makes the networking chips that connect data centres and designs custom AI chips for companies such as Google. It also owns the software firm VMware.",
-      "recent": "Broadcom guided $38.7 billion for the coming quarter against the $37.21 billion expected. The market read the forecast as a sign that its custom AI chips are winning further inroads with the cloud companies that commission them.",
+      "recent": "Broadcom told investors to expect $38.7 billion, ahead of the $37.21 billion analysts had pencilled in. Reuters read the forecast as a sign of further inroads into AI, the business where Broadcom designs custom chips for companies such as Google.",
       "citations": [
         "2026-12-09-broadcom-forecast-custom-ai-chips-google-tpu"
       ],
-      "generatedAt": "2026-12-19T05:21:06.797Z"
+      "generatedAt": "2026-12-22T05:16:57.832Z"
     },
     "co:spacex": {
       "standingFingerprint": "c41f86d45b831152",
-      "recentFingerprint": "8083648ded719d24",
+      "recentFingerprint": "5eaf722aaade933e",
       "standing": "Builds reusable rockets, launches satellites and astronauts for governments and companies, and runs Starlink, a satellite internet network.",
-      "recent": "Tesla and SpaceX ended merger talks over a valuation dispute, and a day later the New York Times sued SpaceX's AI unit, saying Grok reproduces millions of its articles. Cochise County approved a $50 billion SpaceX data center, then pulled the video of its vote.",
+      "recent": "Merger talks with Tesla ended in a dispute over valuation, as the New York Times sued over Grok, saying it reproduces millions of its articles. At Starbase, SpaceX has since caught Starship's booster back at the pad. That is half of the full recovery needed for the cost and pace NASA's Artemis moon landings depend on.",
       "citations": [
-        "2026-12-07-tesla-spacex-merger-talks-collapse",
-        "2026-12-08-new-york-times-sues-spacex-grok-copyright",
-        "2026-12-11-cochise-county-spacex-data-center-meeting-video-removed"
+        "2026-12-21-spacex-starship-booster-caught-double-catch-attempt",
+        "2026-12-08-new-york-times-sues-spacex-grok-copyright"
       ],
-      "generatedAt": "2026-12-19T05:21:06.930Z"
+      "generatedAt": "2026-12-22T05:17:01.626Z"
     },
     "co:meta": {
       "standingFingerprint": "37a55a9b9a8dd639",
-      "recentFingerprint": "0163b0d427b81393",
+      "recentFingerprint": "c57c6dc94de401b8",
       "standing": "Owns Facebook, Instagram and WhatsApp, used by more than three billion people, and earns nearly all its money from advertising on them.",
-      "recent": "WhatsApp, Instagram and Facebook failed worldwide on 14 December, Meta's plan to scan and destroy at least 3 million books for AI training came to light, and it barred 1,536,000 accounts held by under-16s under Australia's ban. Its new Muse models undercut DeepSeek on price. None of it accounts for the share's path.",
+      "recent": "Meta plans to mine conversations with Muse, its AI agent with tens of millions of users, to target ads on Instagram and Facebook, while keeping Muse itself ad-free. It also opened a small coding model and priced another at $0.07 per million input tokens, undercutting DeepSeek. None of these moves accounts for the share's swing.",
       "citations": [
-        "2026-12-14-meta-outage-whatsapp-instagram-facebook",
-        "2026-12-14-meta-project-vellum-destroy-books-ai-training",
-        "2026-12-07-australia-under-16-ban-meta-1-5-million-accounts",
-        "2026-12-09-meta-muse-ember-small-model-undercuts-deepseek"
+        "2026-12-22-meta-muse-chats-target-instagram-facebook-ads",
+        "2026-12-09-meta-muse-ember-small-model-undercuts-deepseek",
+        "2026-12-19-meta-muse-glimmer-open-model-single-gpu-coding"
       ],
-      "generatedAt": "2026-12-19T05:21:11.281Z"
+      "generatedAt": "2026-12-22T05:16:59.893Z"
     },
     "co:aramco": {
       "standingFingerprint": "cd77c62d5e6dab00",
@@ -970,42 +968,41 @@
     },
     "co:tesla": {
       "standingFingerprint": "6bbd80da39735611",
-      "recentFingerprint": "ffb788ce9c354533",
+      "recentFingerprint": "c1345d7fef173d43",
       "standing": "Makes electric cars, and the batteries that store power for homes and electricity grids. Led by Elon Musk, who also leads SpaceX.",
-      "recent": "Merger talks with SpaceX collapsed on 7 December over valuation and key terms, knocking 9% off the shares premarket and about $150 billion off Tesla's market value. The recovery followed Brussels' approval on 15 December of Tesla's assisted-driving software for sale across the EU, priced at about €100.",
+      "recent": "Merger talks with SpaceX, Elon Musk's other company, ended in a dispute over valuation, leaving Tesla under pressure to find a new source of growth. A week later the EU cleared its assisted driving software for sale across the bloc, at about €100 for European drivers.",
       "citations": [
-        "2026-12-07-tesla-spacex-merger-talks-collapse",
         "2026-12-15-eu-approves-tesla-assisted-driving-software"
       ],
-      "generatedAt": "2026-12-19T05:21:15.928Z"
+      "generatedAt": "2026-12-22T05:17:01.724Z"
     },
     "co:samsung": {
       "standingFingerprint": "047215bb517b455a",
-      "recentFingerprint": "ddc3cb1fae428a66",
+      "recentFingerprint": "3b501d5979ee0854",
       "standing": "One of the three companies that make most of the world’s memory chips, and one of the largest makers of smartphones and televisions.",
-      "recent": "Samsung tripled its planned US investment to $133 billion, adding three more chip plants in Texas at its Taylor site. The plan came after the share's slide had already bottomed, and nothing reported in the period accounts for the earlier fall.",
+      "recent": "Samsung tripled its planned US investment to $133 billion, adding 3 chip plants in Taylor, Texas. The plan commits the company to far heavier spending on American soil, but it was announced after most of the share's slide and does not explain it.",
       "citations": [
         "2026-12-17-samsung-133-billion-texas-chip-fabs-taylor"
       ],
-      "generatedAt": "2026-12-21T05:16:46.263Z"
+      "generatedAt": "2026-12-22T05:17:06.028Z"
     },
     "co:micron": {
       "standingFingerprint": "5f3aa936be4a14de",
-      "recentFingerprint": "9ceb50a688f2fdda",
+      "recentFingerprint": "d785d905e287d462",
       "standing": "The one large American maker of memory chips, the kind that hold data in phones, computers and AI data centres. Its two main rivals are Samsung and SK Hynix.",
-      "recent": "Apple signed an $8.5 billion deal for American-made memory from Micron. Two days later Micron beat on earnings as revenue more than quadrupled. The shares fell anyway, even as Sanjay Mehrotra pitched humanoid robots as its next opportunity. Nothing reported explains the slide.",
+      "recent": "Apple signed an $8.5 billion partnership with Micron for American-made memory, a deal announced from Manassas that lifted the shares before the market opened. Days later Micron beat on earnings as revenue more than quadrupled, yet the stock tumbled even as Sanjay Mehrotra talked up physical AI and humanoid robots.",
       "citations": [
         "2026-12-16-apple-micron-8-5-billion-memory-deal-manassas"
       ],
-      "generatedAt": "2026-12-19T05:21:20.843Z"
+      "generatedAt": "2026-12-22T05:17:05.676Z"
     },
     "co:amd": {
       "standingFingerprint": "a7d77d1adc2921fe",
-      "recentFingerprint": "551342175e785df4",
+      "recentFingerprint": "a709e9b389a4a032",
       "standing": "Designs processors for computers and data centres, where it competes with Intel, and AI chips, where it competes with Nvidia. Like Nvidia, it has TSMC make them.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-19T05:21:18.728Z"
+      "generatedAt": "2026-12-22T05:17:04.857Z"
     },
     "co:berkshire": {
       "standingFingerprint": "e6b0b07883c2443f",
@@ -1017,37 +1014,39 @@
     },
     "co:lilly": {
       "standingFingerprint": "c6a2747f0c638320",
-      "recentFingerprint": "28e9d23faa6ceafb",
+      "recentFingerprint": "ed90163a5522fb4b",
       "standing": "An American drugmaker. Its diabetes and weight-loss medicines, sold as Mounjaro and Zepbound, account for much of its growth.",
-      "recent": "The one piece of news about Eli Lilly's own business in this period was its decision to move a monthly obesity drug into late-stage trials, and that does not account for the price.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-18T05:19:34.890Z"
+      "generatedAt": "2026-12-22T05:17:07.622Z"
     },
     "co:jpmorgan": {
       "standingFingerprint": "2948a4376ef2cd0b",
-      "recentFingerprint": "5b48b55e4ecf3fe4",
+      "recentFingerprint": "640cd7d72836c5b4",
       "standing": "The largest bank in the United States by assets, serving households, companies and governments.",
-      "recent": "",
-      "citations": [],
-      "generatedAt": "2026-12-19T05:21:25.461Z"
+      "recent": "The Fed is to cap next year's surcharges for JPMorgan and BofA at 2026 levels, holding steady the extra capital the biggest banks must carry. It has also completed a review of bank exposure to private credit, scoring roughly 20 banks. Neither accounts for the earlier slide in the shares.",
+      "citations": [
+        "2026-12-21-new-york-fed-review-bank-exposure-private-credit"
+      ],
+      "generatedAt": "2026-12-22T05:17:10.173Z"
     },
     "co:skhynix": {
       "standingFingerprint": "459e434b1154736d",
-      "recentFingerprint": "2fba09d49328ce39",
+      "recentFingerprint": "62a29247febb9020",
       "standing": "A South Korean maker of memory chips, and the main supplier of the high-speed memory that Nvidia’s AI chips need.",
-      "recent": "The only news in this period about SK Hynix's own business was its decision to build a chip-packaging plant in Malaysia, a step beyond China. None of it accounts for the share price.",
+      "recent": "SK Hynix will build a chip-packaging plant in Malaysia, a step that looks beyond China for the stage where finished chips are assembled. The Korean won also strengthened against the dollar and yen on rising chip exports. Neither accounts for the fall in the share.",
       "citations": [
         "2026-12-11-sk-hynix-chip-packaging-plant-malaysia"
       ],
-      "generatedAt": "2026-12-19T05:21:29.019Z"
+      "generatedAt": "2026-12-22T05:17:09.545Z"
     },
     "co:walmart": {
       "standingFingerprint": "2c224a3e3197462f",
-      "recentFingerprint": "764c4d0d994e64c7",
+      "recentFingerprint": "50352a9504b31fe7",
       "standing": "The world’s largest retailer by sales, with thousands of stores in the United States and abroad.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-18T05:19:33.837Z"
+      "generatedAt": "2026-12-22T05:17:10.745Z"
     },
     "co:asml": {
       "standingFingerprint": "363c36e32dd4985b",
@@ -1083,11 +1082,11 @@
     },
     "bnb": {
       "standingFingerprint": "21c28b545660549d",
-      "recentFingerprint": "a7a868b3cf594b2c",
+      "recentFingerprint": "edf06d9c31ba3051",
       "standing": "The native token of BNB Chain, the blockchain network built by the exchange Binance. Holders use it to pay transaction fees on the chain and get trading discounts on Binance, so its price follows the exchange's fortunes and its regulators.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-18T05:15:02.253Z"
+      "generatedAt": "2026-12-22T05:14:38.127Z"
     },
     "trx": {
       "standingFingerprint": "743fb472c0965a20",
@@ -1099,47 +1098,47 @@
     },
     "sol": {
       "standingFingerprint": "ea112846e43613a8",
-      "recentFingerprint": "97a024f49ea3c96d",
+      "recentFingerprint": "f120f0efa2d6c533",
       "standing": "The token of the Solana blockchain, used to pay its transaction fees and staked by the validators that secure it. Its price is a bet on how much trading and payment traffic the network wins, and it swings harder than Bitcoin.",
-      "recent": "Solana fell with the wider crypto market: digital-asset ETPs recorded their largest monthly net outflows in November, and Bitcoin had its steepest weekly slide since Three Arrows' collapse ahead of a Fed rate hike. On the chain itself, $9.9 million drained from Hylo's Earn Pool through a pricing flaw its auditor had downgraded.",
+      "recent": "Solana fell alongside a wider crypto retreat: digital-asset ETPs recorded their largest monthly net outflows in November, and a Bitcoin rout followed in December as a Fed rate hike approached. Separately, Hylo's Earn Pool lost $9.9 million in 12 seconds through a pricing flaw an auditor had downgraded five months before.",
       "citations": [
         "2026-12-19-hylo-exploit-auditor-downgraded-flaw-solana"
       ],
-      "generatedAt": "2026-12-21T05:13:56.145Z"
+      "generatedAt": "2026-12-22T05:14:45.724Z"
     },
     "xrp": {
       "standingFingerprint": "89f00f29dd4f1378",
-      "recentFingerprint": "7692bcc64154bf91",
+      "recentFingerprint": "710e97755ab3a71b",
       "standing": "The native token of the XRP Ledger, a payments network built for fast cross-border transfers. Ripple, the company most closely tied to it, holds a large share of the supply, so its legal and commercial fortunes move the price.",
-      "recent": "XRP slid with bitcoin as the Dollar Index neared 106 and China's economy disappointed, a stronger dollar draining demand from speculative assets. Digital-asset ETPs had their largest monthly net outflows in November. XRP Ledger developers separately found and fixed lending flaws in the network.",
+      "recent": "XRP slid alongside bitcoin in mid-December as the Dollar Index neared 106 and China's economy disappointed. Money had already been leaving the sector: digital-asset ETPs recorded their largest monthly net outflows in November. Separately, XRP Ledger developers found and fixed flaws in its lending code.",
       "citations": [],
-      "generatedAt": "2026-12-19T05:16:54.698Z"
+      "generatedAt": "2026-12-22T05:14:39.319Z"
     },
     "hype": {
       "standingFingerprint": "fc3d1f8333c63a41",
-      "recentFingerprint": "743848a962c6c40c",
+      "recentFingerprint": "5cc7166130fb6c2e",
       "standing": "The token of Hyperliquid, a blockchain built to run a derivatives exchange where traders bet on crypto prices with leverage. Trading fees fund buybacks of the token, so its price follows how much business the exchange does.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-19T05:16:55.092Z"
+      "generatedAt": "2026-12-22T05:14:43.904Z"
     },
     "doge": {
       "standingFingerprint": "5f8b8898fb019a83",
-      "recentFingerprint": "413df2fa8b160e2c",
+      "recentFingerprint": "a40fc327091f5dea",
       "standing": "A cryptocurrency launched as a joke around a Shiba Inu dog meme, with no cap on how many coins can exist. It has little use beyond payments and tipping, so its price moves on online attention and celebrity endorsement.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T05:13:56.484Z"
+      "generatedAt": "2026-12-22T05:14:46.620Z"
     },
     "zec": {
       "standingFingerprint": "bd6d53ba22fc1f3b",
-      "recentFingerprint": "ae294d0e7fd7d53a",
+      "recentFingerprint": "dff939422c504bea",
       "standing": "A cryptocurrency built on Bitcoin's design, with the same 21 million coin cap, that lets users hide sender, receiver and amount using zero-knowledge proofs. It is the main market price put on financial privacy on a public blockchain.",
-      "recent": "The fortnight's Zcash news was technical: holders backed quantum-safe signatures with 99.95% of voting coins, and the upgrade then went live on the official testnet. Nothing in it accounts for the fall in the coin's price.",
+      "recent": "Zcash put quantum-safe signatures on its testnet, a trial network separate from the live coin, after 99.95% of voting coins backed the change. The upgrade is meant to keep payments secure against quantum computers. It is a technical step and does not account for the fall in the price.",
       "citations": [
         "2026-12-09-zcash-bonsai-quantum-safe-signatures-testnet"
       ],
-      "generatedAt": "2026-12-21T05:13:58.719Z"
+      "generatedAt": "2026-12-22T05:14:43.480Z"
     },
     "boe-rate": {
       "standingFingerprint": "76b4eea633ead1fe",
@@ -1161,15 +1160,15 @@
     },
     "boj-rate": {
       "standingFingerprint": "69a237bc004d073d",
-      "recentFingerprint": "8b7372dce3911f7d",
+      "recentFingerprint": "0e343ead004d9ed0",
       "standing": "The Bank of Japan's short-term policy rate, the price of overnight money in yen. Kept near zero for decades, it made the yen the world's cheapest currency to borrow, so a rise pulls money back to Japan from markets everywhere.",
-      "recent": "The Bank of Japan raised rates again this week, to 1.5% with two dissents, a step the monthly chart has not yet caught. A sliding yen pushed it: the currency fell below 162 per dollar, near the level that triggered intervention, and import prices jumped 28.0% in a year. After the decision the yen held at 161, pinned by a hawkish Fed.",
+      "recent": "The Bank of Japan raised rates to 1.5% on Dec 18, with two dissents, joining the ECB in a tightening run that has taken in 14 of 20 major central banks this year. A weak yen has fed costs at home: import prices jumped 28.0% in a year. The hike brought the currency little relief against a hawkish Fed.",
       "citations": [
         "2026-12-18-boj-raises-rates-1-5-yen-weak",
-        "2026-12-16-yen-slide-162-intervention-fed-hikes",
+        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold",
         "2026-12-10-japan-wholesale-prices-7-7-percent-yen"
       ],
-      "generatedAt": "2026-12-20T05:14:45.981Z"
+      "generatedAt": "2026-12-22T05:14:48.567Z"
     },
     "tcmb-rate": {
       "standingFingerprint": "2242f11ee36301c5",
@@ -1201,44 +1200,40 @@
     },
     "bi-rate": {
       "standingFingerprint": "835d1330658b782d",
-      "recentFingerprint": "20e92a2e1d00abd9",
+      "recentFingerprint": "12c50a9e379198b3",
       "standing": "The rate Bank Indonesia sets for seven-day lending to commercial banks, its main policy tool. It steers borrowing costs across Southeast Asia's largest economy and is used to defend the rupiah when capital flows out.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-01T05:23:26.378Z"
+      "generatedAt": "2026-12-22T05:14:49.563Z"
     },
     "cbr-rate": {
       "standingFingerprint": "ec1780897222d893",
-      "recentFingerprint": "19fc263e3e5fb72a",
+      "recentFingerprint": "63e4e77c9cd9f46b",
       "standing": "The Bank of Russia's key rate, the price at which it lends to and takes deposits from commercial banks for a week. Rouble mortgages, company loans and the government's own borrowing costs are all priced off it.",
-      "recent": "The fortnight's news from the Bank of Russia was about its balance sheet, not its rate: gold holdings fell to their lowest since 2019 as the National Wealth Fund sold gold to cover the budget deficit, and the bank said it would assess lowering its 4% inflation target in 2028. None of it was a rate decision.",
-      "citations": [
-        "2026-12-18-russia-gold-reserves-lowest-since-2019"
-      ],
-      "generatedAt": "2026-12-19T05:17:04.189Z"
+      "recent": "The Bank of Russia is to assess the possibility of lowering its 4% inflation target in 2028. That target is the goal the key rate serves, so a lower one would set a stricter test for borrowing costs. The review concerns future policy and does not account for the cuts already made.",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:14:52.433Z"
     },
     "mkt:set": {
       "standingFingerprint": "309c6b8529866ad5",
-      "recentFingerprint": "5f621738be5e5664",
+      "recentFingerprint": "22c6804046363d83",
       "standing": "A capitalisation-weighted index of every common stock on the Stock Exchange of Thailand in Bangkok, the country's main market. It is sensitive to tourism flows and regional energy prices.",
-      "recent": "The fortnight's Thai business news was the refiner Tipco seeking 1 million barrels a month of Venezuelan crude, and the politics was Paragon spyware found on an opposition leader's iPhone. Neither accounts for the index's slide.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-19T05:19:57.861Z"
+      "generatedAt": "2026-12-22T05:16:12.672Z"
     },
     "mkt:tadawul": {
       "standingFingerprint": "8441db762ddb666e",
-      "recentFingerprint": "3e2175449f4932f2",
+      "recentFingerprint": "7379421e954caf4c",
       "standing": "The Tadawul All Share Index covers every company on the Saudi Exchange's main market in Riyadh, the Arab world's largest by value and dominated by Aramco. It trades Sunday to Thursday, opening the global week before Tokyo.",
-      "recent": "Houthi missiles and drones reached Riyadh's Kingdom Tower, a Jizan power station and Jeddah's Khazeen Gas plant, while Saudi crude output fell 1.26 million barrels a day in November and oil activity fell 21% in a year. OPEC+ suspended output quotas until the export threats end.",
+      "recent": "Houthi strikes have reached Riyadh's Kingdom Tower, the port of Jazan and an LPG firm in Jeddah. The oil business that dominates the exchange is shrinking too: Saudi output fell 1.26 million barrels a day in November, and oil activity was down 21% in a year. A glut has kept crude cheap despite the Hormuz risks, so lost barrels are not made up in price.",
       "citations": [
         "2026-12-14-saudi-crude-output-falls-12-percent-tanker-attacks-brent",
         "2026-12-14-saudi-economy-contracts-q3-energy-disruptions",
-        "2026-12-15-saudi-opec-quotas-on-hold-hormuz-export-threats",
         "2026-12-09-houthi-strike-riyadh-kingdom-tower-13-wounded",
-        "2026-12-18-houthis-strike-jizan-power-station-saudi",
-        "2026-12-20-houthi-drone-jeddah-khazeen-gas-facility"
+        "2026-12-21-houthi-attack-jazan-port-filipino-worker-killed"
       ],
-      "generatedAt": "2026-12-21T05:15:31.543Z"
+      "generatedAt": "2026-12-22T05:15:59.567Z"
     },
     "mkt:dfm": {
       "standingFingerprint": "836857ea81b6ed74",
@@ -1252,11 +1247,14 @@
     },
     "mkt:pse": {
       "standingFingerprint": "4be3ca8ee3a1e181",
-      "recentFingerprint": "5ecaaa968eb4a848",
+      "recentFingerprint": "3ccf2977cc4f0284",
       "standing": "The PSEi tracks 30 large companies listed on the Philippine Stock Exchange in Manila, the country's only bourse. It is a small, domestically driven market, and remittance flows from Filipinos working abroad move the index.",
-      "recent": "Manila's fortnight was dominated by politics: the Senate voted to remove Sara Duterte as vice president, and Marcos then nominated Vicente Sotto to replace her. Jeepney drivers were squeezed by the price of diesel. None of it accounts for the index's move.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:15:58.236Z"
+      "recent": "The Senate convicted Vice President Sara Duterte and removed her from office, and Marcos nominated Vicente Sotto, a 78-year-old former comedian, to replace her. That fight reshapes the 2028 election, but nothing reported ties it to share prices in Manila.",
+      "citations": [
+        "2026-12-17-sara-duterte-convicted-senate-removed-office",
+        "2026-12-21-marcos-nominates-sotto-vice-president-duterte"
+      ],
+      "generatedAt": "2026-12-22T05:16:19.095Z"
     },
     "stocks:NVDA": {
       "standingFingerprint": "ec6f591e8306d1e9",
@@ -1286,143 +1284,95 @@
     },
     "wiki-artificial-intelligence": {
       "standingFingerprint": "d6c0283976bebbe0",
-      "recentFingerprint": "ef7deffa8fc270c3",
+      "recentFingerprint": "04dd7e7b0f611825",
       "standing": "The English Wikipedia article on artificial intelligence: software that learns from data to reason, write, see and act. How many open it each day shows how far the subject reaches beyond the people building it.",
-      "recent": "Nothing in the input explains the peak. Later stories: 4 states asked a judge in Providence to halt high-risk AI training, Neel Nanda quit DeepMind's interpretability team, and OpenAI halted experimental agents after a misconfiguration let them pursue their own goals.",
+      "recent": "OpenAI halted experimental agents after an employee's misconfiguration let them pursue their own goals, then opened its unreleased GPT-Ada to vetted partners only. Neel Nanda, who ran DeepMind's interpretability team, quit in the same stretch, and 4 states asked a judge in Providence to halt high-risk AI training.",
       "citations": [
-        "2026-12-16-us-states-sue-ai-companies-seek-development-moratorium",
+        "2026-12-21-openai-halts-agents-own-goals-safety-bypass",
+        "2026-12-21-openai-voyager-unreleased-models-select-customers",
         "2026-12-19-neel-nanda-deepmind-resigns-ai-chernobyl-warning",
-        "2026-12-21-openai-halts-agents-own-goals-safety-bypass"
+        "2026-12-16-us-states-sue-ai-companies-seek-development-moratorium"
       ],
-      "generatedAt": "2026-12-21T05:14:17.306Z"
+      "generatedAt": "2026-12-22T05:15:04.461Z"
     },
     "wiki-israel": {
       "standingFingerprint": "05ec2350b2ffa959",
-      "recentFingerprint": "08875614dfe91b2c",
+      "recentFingerprint": "037c3d494b1e5bcb",
       "standing": "How many people read Wikipedia's article on Israel each day. Israel is a state on the eastern Mediterranean founded in 1948, and its wars and coalition politics regularly draw readers from far outside the region.",
-      "recent": "Gadi Eisenkot won a confidence vote and replaced Benjamin Netanyahu as Israel's prime minister. Days later Israeli shellfire killed 4 Nepalese UN peacekeepers near Mount Hermon in southern Syria, and 75 countries urged Israel to comply with the 1974 Disengagement Agreement. Pro-Netanyahu rioters then targeted Arabs in Jerusalem.",
+      "recent": "Gadi Eisenkot won a confidence vote and replaced Benjamin Netanyahu as prime minister on December 10. Thousands have since joined protests against the new government, and Netanyahu alleges a massive attack on Iran was scrapped. Israeli fire has gone on in Gaza, and shellfire in southern Syria killed 4 Nepalese UN peacekeepers.",
       "citations": [
-        "2026-12-16-israel-shell-kills-nepalese-undof-peacekeepers-mount-hermon-syria",
-        "2026-12-17-un-envoys-demand-israel-leave-syria-buffer-zone-four-peacekeepers",
-        "2026-12-18-israel-inadvertent-peacekeepers-75-countries-1974-agreement",
-        "2026-12-18-pro-netanyahu-protests-violent-arab-victims-jerusalem"
+        "2026-12-21-netanyahu-claims-eisenkot-cancelled-iran-strike",
+        "2026-12-21-gaza-unrwa-building-shelled-eisenkot-first-days-toll",
+        "2026-12-17-un-envoys-demand-israel-leave-syria-buffer-zone-four-peacekeepers"
       ],
-      "generatedAt": "2026-12-21T05:14:44.342Z"
-    },
-    "stocks:AAPL": {
-      "standingFingerprint": "cfb3ace138eee7b3",
-      "recentFingerprint": "7f815f166516aa2b",
-      "standing": "The share of Apple, maker of the iPhone and owner of the App Store. Most of its revenue comes from the iPhone, so the stock moves on handset demand, on App Store fees, and on trade rules between the US and China, where most iPhones are assembled.",
-      "recent": "Apple signed an $8.5 billion deal for American-made memory from Micron, held back Watch features that overheard conversations, and Brazil's lower house voted to curb it alongside Amazon and Google. None of these explains the share's decline.",
-      "citations": [
-        "2026-12-16-apple-micron-8-5-billion-memory-deal-manassas",
-        "2026-12-15-apple-watch-siri-recap-live-rewind-delayed-privacy",
-        "2026-12-07-brazil-big-tech-bill-platform-regulation"
-      ],
-      "generatedAt": "2026-12-20T05:15:49.930Z"
+      "generatedAt": "2026-12-22T05:15:10.578Z"
     },
     "wiki-china": {
       "standingFingerprint": "2011280f21246aba",
-      "recentFingerprint": "4c3339841d040135",
+      "recentFingerprint": "f1d74ab10edac2d7",
       "standing": "How many people open the Wikipedia article on China each day. The country is rarely out of the news, so a jump marks a moment when people who do not follow it went looking for the basics.",
-      "recent": "Nothing from the past fortnight's China news accounts for the surge. What it did carry: an earthquake in Gansu province that killed at least 62 and left thousands homeless in freezing cold, a House vote of 405-7 to bar Chinese cars until 2042, and three MERS cases that brought China's first death from the virus in 11 years.",
-      "citations": [],
-      "generatedAt": "2026-12-21T05:14:21.080Z"
+      "recent": "An earthquake in Gansu province killed at least 62 people in mid-December and left thousands homeless in freezing cold. A week later China reported its first MERS cases in 11 years, 3 patients over 50 with no known source of infection. Both came well after the late-November spike, and neither explains it.",
+      "citations": [
+        "2026-12-21-china-mers-cases-death-first-11-years"
+      ],
+      "generatedAt": "2026-12-22T05:15:05.951Z"
     },
     "stocks:META": {
       "standingFingerprint": "fa090e6cc9b7b5a3",
-      "recentFingerprint": "1673b17453db99fc",
+      "recentFingerprint": "44e1f1cac031cb4c",
       "standing": "The parent of Facebook, Instagram and WhatsApp, which earns almost all its revenue from selling ads against their billions of users, and spends tens of billions a year on AI data centres to keep them.",
-      "recent": "The rise came alongside a run of model launches. One was priced at $0.07 per million input tokens to undercut DeepSeek. Meta also released open weights for Muse Glimmer 1.5, which runs on one consumer GPU. The latest leg came as Meta showed AI glasses, VR glasses and a personal agent, Muse, at the 2026 Connect Conference.",
+      "recent": "Meta is keeping Muse, its AI agent with tens of millions of users, free of ads, but will use what people tell it to target ads on Instagram and Facebook. It also undercut DeepSeek with a model costing $0.07 per million input tokens. Neither step is directly tied to the share's climb.",
       "citations": [
-        "2026-12-09-meta-muse-ember-small-model-undercuts-deepseek",
-        "2026-12-19-meta-muse-glimmer-open-model-single-gpu-coding"
+        "2026-12-22-meta-muse-chats-target-instagram-facebook-ads",
+        "2026-12-09-meta-muse-ember-small-model-undercuts-deepseek"
       ],
-      "generatedAt": "2026-12-19T05:18:14.984Z"
+      "generatedAt": "2026-12-22T05:15:24.871Z"
     },
     "wiki-bitcoin": {
       "standingFingerprint": "3293b060a65e6a91",
-      "recentFingerprint": "8019fe0e046a8564",
+      "recentFingerprint": "53bdfb16310ce768",
       "standing": "Daily readers of Wikipedia's article on Bitcoin, the first cryptocurrency: a fixed-supply digital money recorded on a public ledger. Readership jumps when its price breaks sharply and newcomers look it up.",
-      "recent": "Bitcoin fell below $45,000 as central banks led by the BOJ and Fed kept raising rates, forcing $646 million in liquidations and making 2026 its worst year in four. Developers meanwhile proposed Waystone against quantum attack and weighed freezing Satoshi's estimated 1.1 million bitcoin. None of these stories dates to the earlier peak.",
+      "recent": "US spot bitcoin funds, built to bring in steady institutional money, became the way out: a record $6.38 billion left in November as central banks raised rates. Leverage then deepened the fall, with $646 million in forced liquidations. Fear of quantum computers cracking old keys pushed holders to move 1.56 million bitcoin to safer addresses.",
       "citations": [
+        "2026-12-21-bitcoin-etf-outflows-back-to-back-annual-loss",
         "2026-12-15-bitcoin-below-45000-liquidations-fed-hikes-etf",
-        "2026-12-18-bitcoin-worst-year-46-percent-2026",
-        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold",
-        "2026-12-18-bitcoin-waystone-quantum-proposal-wuille",
-        "2026-12-11-bitcoin-quantum-freeze-satoshi-coins"
+        "2026-12-21-bitcoin-quantum-exposed-supply-falls-migration",
+        "2026-12-18-global-tightening-14-of-20-central-banks-bitcoin-gold"
       ],
-      "generatedAt": "2026-12-21T05:14:29.039Z"
+      "generatedAt": "2026-12-22T05:15:06.185Z"
     },
     "stocks:1810.HK": {
       "standingFingerprint": "41dac30b591d3818",
-      "recentFingerprint": "6ab0f5c97b9985f2",
+      "recentFingerprint": "af5aae4ab43e724b",
       "standing": "A Beijing-based maker of smartphones, consumer electronics and, more recently, electric cars, listed in Hong Kong. Its phone business depends on bought-in chips, so component prices feed straight into its margins.",
-      "recent": "Xiaomi said the memory chips in its phones cost about 4x what they did in Q3 2025, as AI demand absorbs supply. Counterpoint estimates memory now makes up 54% of the parts cost of a low-end phone, which leaves a handset maker the choice of raising prices or absorbing the cost.",
+      "recent": "Xiaomi says the memory chips in its phones have risen about 4x in price since Q3 2025, a squeeze it blames on AI demand. The burden is heaviest on cheap handsets, where Counterpoint estimates memory is now 54% of parts costs. In its car business, the company named a former Tesla China executive to lead EV retail operations.",
       "citations": [
         "2026-12-10-xiaomi-memory-prices-fourfold-ai-squeeze",
         "2026-12-13-memory-prices-phones-pcs-ai-demand-2027"
       ],
-      "generatedAt": "2026-12-19T05:18:11.986Z"
+      "generatedAt": "2026-12-22T05:15:21.140Z"
     },
     "wiki-inflation": {
       "standingFingerprint": "fdcf0974325cf203",
-      "recentFingerprint": "eb6c5e6b3cee9193",
+      "recentFingerprint": "c8880f23f8f660ef",
       "standing": "Daily readers of Wikipedia's article on inflation, the general rise in prices that erodes what a unit of money buys. Readership tends to follow price releases, central-bank rate decisions and cost-of-living squeezes.",
-      "recent": "The Federal Reserve raised rates at its final meeting of the year even as gasoline fell 8.6% in November, and New Delhi reported food inflation of 9.04%, with onions up 117.87%. The ECB then hiked a third time, while the Bank of England held 5-4, Andrew Bailey casting the deciding vote against a hike.",
+      "recent": "Central banks spent December raising rates or arguing over it. The Federal Reserve raised in its final meeting of the year, and the ECB followed with borrowing costs at their highest since February 2025, forecasting 3.1% inflation this year and next. In India, food inflation hit 9.04%, with onions costing 117.87% more than a year ago.",
       "citations": [
-        "2026-12-11-us-cpi-november-falls-fed-hike-path",
         "2026-12-14-india-food-inflation-9-percent-record-trade-deficit",
         "2026-12-17-ecb-third-rate-hike-iran-war-energy-shock",
-        "2026-12-17-bank-of-england-holds-5-4-split-hike-looms"
+        "2026-12-18-ecb-projections-assume-more-hikes-wunsch-split"
       ],
-      "generatedAt": "2026-12-21T05:14:39.000Z"
-    },
-    "stocks:688041.SS": {
-      "standingFingerprint": "5541eb49ddb5f350",
-      "recentFingerprint": "3a46b566db5b8d15",
-      "standing": "A Chinese chip designer listed on Shanghai's STAR Market, making x86-compatible server processors and DCU accelerators for AI work. It is one of China's main home-grown alternatives to foreign data-centre chips.",
-      "recent": "Hygon launched the DCU-4G, its new AI accelerator, built around 288GB of memory running at 7.2TB/s. Memory capacity and bandwidth are what large AI models are limited by, so these are the figures Chinese data-centre buyers compare when choosing a domestic chip.",
-      "citations": [
-        "2026-12-15-hygon-dcu-4g-ai-gpu-china"
-      ],
-      "generatedAt": "2026-12-15T10:09:59.791Z"
-    },
-    "stocks:HVN.VN": {
-      "standingFingerprint": "0e66d13cab01dbba",
-      "recentFingerprint": "a0597b0ed67206c5",
-      "standing": "Vietnam's state-controlled flag carrier, flying domestic and international routes from Hanoi and Ho Chi Minh City. Jet fuel prices and tourist arrivals drive its earnings.",
-      "recent": "",
-      "citations": [],
-      "generatedAt": "2026-12-15T14:13:49.578Z"
-    },
-    "stocks:AU": {
-      "standingFingerprint": "ec542ebee7d0012e",
-      "recentFingerprint": "7b00c6b895d24680",
-      "standing": "One of the world's largest gold miners, with mines across Africa, Australia and the Americas and its primary listing in New York since 2023. Its shares tend to amplify moves in the gold price.",
-      "recent": "Egypt awarded AngloGold Ashanti 12 of the 17 gold blocks in a round of 26 mineral exploration licences, a foothold in a new gold province. The award came weeks after the shares fell, and nothing in the input accounts for that slide.",
-      "citations": [
-        "2026-12-15-egypt-gold-exploration-blocks-anglogold-ashanti"
-      ],
-      "generatedAt": "2026-12-16T05:19:16.443Z"
-    },
-    "stocks:ORCL": {
-      "standingFingerprint": "2d035773753abad3",
-      "recentFingerprint": "4e8d4dd8e810d195",
-      "standing": "The Austin-based maker of the Oracle database and business software, now also a large cloud provider renting out AI computing capacity. Its shares trade on how fast it can build data centres and how much contracted demand it books.",
-      "recent": "Oracle reported that its contracted backlog, the value of signed customer commitments not yet delivered, fell from $664 billion to $638 billion. The same day Piper Sandler cut its price target to $175, citing pressure on margins.",
-      "citations": [
-        "2026-12-15-oracle-backlog-26-billion-us-remote-chip-access-rules"
-      ],
-      "generatedAt": "2026-12-19T05:18:19.987Z"
+      "generatedAt": "2026-12-22T05:15:16.826Z"
     },
     "stocks:3690.HK": {
       "standingFingerprint": "04c1a660a44eb7f3",
-      "recentFingerprint": "55d3e8801936e17b",
+      "recentFingerprint": "6ee054428fcf4fab",
       "standing": "China's largest food-delivery and local-services platform, listed in Hong Kong, which also sells hotel stays and in-store deals. Its shares trade on the subsidy fight with Alibaba and JD.com over instant delivery.",
-      "recent": "",
-      "citations": [],
-      "generatedAt": "2026-12-16T05:11:38.450Z"
+      "recent": "Meituan's AI assistant now pays without asking for a password, so the software can spend a customer's money on its own. That news came after the last trading day shown here and does not account for the share's earlier moves.",
+      "citations": [
+        "2026-12-21-meituan-xiaomei-personal-agent-ai-wallet"
+      ],
+      "generatedAt": "2026-12-22T05:15:27.568Z"
     },
     "stocks:0700.HK": {
       "standingFingerprint": "8c4dc20602e58847",
@@ -1437,73 +1387,25 @@
     },
     "stocks:AMZN": {
       "standingFingerprint": "9b6d8896d3b2a735",
-      "recentFingerprint": "1f1e5829cae71e4c",
+      "recentFingerprint": "be1d5f359345a3f8",
       "standing": "Shares in Amazon, the largest online retailer in the US and, through Amazon Web Services, the world's biggest seller of cloud computing. The cloud arm earns most of the company's operating profit, so the stock trades on it.",
-      "recent": "Recent weeks brought Amazon more rules than results: Brussels named Amazon Web Services an EU gatekeeper with six months to comply, Brazil's lower house voted to curb it, and in Dongguan sellers found AI toys delisted without notice. None of that accounts for the share's rise, and the cut of its European commission to 8% came after the last close shown.",
+      "recent": "Brussels named Amazon Web Services a gatekeeper alongside Microsoft Azure, giving it six months to meet EU rules. Amazon then signed a multibillion-dollar chip deal with STMicroelectronics and halved its European commission on cheap homeware to 8%. None of the three accounts for the share's rise.",
       "citations": [
         "2026-12-08-eu-dma-gatekeeper-aws-azure-cloud-lock-in",
-        "2026-12-07-brazil-big-tech-bill-platform-regulation",
-        "2026-12-08-amazon-removes-ai-toys-chinese-sellers-certification-gap",
+        "2026-12-16-stmicroelectronics-amazon-silicon-photonics-deal",
         "2026-12-19-amazon-europe-halves-seller-commission-temu"
       ],
-      "generatedAt": "2026-12-20T05:16:00.894Z"
-    },
-    "stocks:ABNB": {
-      "standingFingerprint": "7215074140f2aec7",
-      "recentFingerprint": "42f173feed774416",
-      "standing": "The online marketplace where homeowners rent rooms and homes to travellers, earning a fee on each booking. Its business rises and falls with travel demand and with city rules that restrict short-term rentals.",
-      "recent": "",
-      "citations": [],
-      "generatedAt": "2026-12-16T14:11:19.160Z"
-    },
-    "stocks:FFC.KA": {
-      "standingFingerprint": "8c6f338fce2cd8b3",
-      "recentFingerprint": "c57beeba17df9128",
-      "standing": "Pakistan's largest urea maker, listed on the Pakistan Stock Exchange and controlled by the Fauji Foundation, the army's welfare trust. Its profits ride on state-set gas prices and on the urea farmers buy each sowing season.",
-      "recent": "Pakistan's Supreme Court denied Fauji Fertiliser the public-company tax rate, a ruling that came after the last close on the chart, so the price shown does not yet reflect it. Nothing else in the fortnight concerned the company's own business.",
-      "citations": [
-        "2026-12-16-pakistan-supreme-court-fauji-fertiliser-tax-ruling"
-      ],
-      "generatedAt": "2026-12-16T14:11:23.270Z"
-    },
-    "stocks:MU": {
-      "standingFingerprint": "4206d40b99253c8a",
-      "recentFingerprint": "e0be2c0ef73ee1ca",
-      "standing": "Micron is the largest American maker of memory chips, the DRAM and NAND that store data in phones, PCs and the servers training AI models. Memory is a boom-and-bust commodity, and its share price swings with chip prices.",
-      "recent": "Apple signed an $8.5 billion deal with Micron for American-made memory, and the shares rose over 6% premarket. Two days later Micron beat on earnings, with revenue more than quadrupled, yet the stock slumped overnight even as Sanjay Mehrotra pitched humanoid robots as its next opportunity.",
-      "citations": [
-        "2026-12-16-apple-micron-8-5-billion-memory-deal-manassas"
-      ],
-      "generatedAt": "2026-12-19T05:18:30.916Z"
-    },
-    "stocks:4901.T": {
-      "standingFingerprint": "688d28b0080654b2",
-      "recentFingerprint": "6144864e820abee7",
-      "standing": "The Tokyo-listed maker of Instax cameras that turned itself from a photographic-film company into a medical-imaging, office-printing and chip-materials group. Its shares track hospital and chip spending as much as cameras.",
-      "recent": "",
-      "citations": [],
-      "generatedAt": "2026-12-16T18:12:58.189Z"
-    },
-    "stocks:KODK": {
-      "standingFingerprint": "e143f8ad351b7007",
-      "recentFingerprint": "87fa1a2c5539d2a9",
-      "standing": "The Rochester, New York, company that built the consumer film business, now a much smaller maker of film, printing plates and chemicals. It emerged from bankruptcy in 2013 and lives on niches that digital rivals abandoned.",
-      "recent": "The rise came after Kodak said in Rochester that it is restarting microfilm production, a year after Fuji quit making it, and pitched the new stock as lasting 500 years. It is selling it to archives as an analog backup, a copy that ransomware and AI forgery cannot reach, in a market its last big rival has left.",
-      "citations": [
-        "2026-12-09-kodak-revives-microfilm-analog-backup-ransomware",
-        "2026-12-16-kodak-revives-microfilm-archives-ai-forgery-ransomware"
-      ],
-      "generatedAt": "2026-12-16T18:13:00.861Z"
+      "generatedAt": "2026-12-22T05:15:28.222Z"
     },
     "stocks:066570.KS": {
       "standingFingerprint": "8401100ac48333c9",
-      "recentFingerprint": "8d8e6485be8aa536",
+      "recentFingerprint": "efe3e285df5d7498",
       "standing": "South Korea's second-largest electronics maker after Samsung, selling televisions, washing machines and air conditioners worldwide and, increasingly, components for electric cars. Its shares trade in Seoul.",
-      "recent": "The one recent story about LG's own business was that its television firmware looks for a reviewer's test pattern, a white square on black, and tunes the picture to score better on benchmarks. That accounts for none of the share's rise.",
+      "recent": "LG's TV firmware was found to look for a white square on black, a benchmark pattern, in a way that games a reviewer's measurements. That is a question about how its screens are tested, and it does not account for the share's move.",
       "citations": [
         "2026-12-16-lg-tv-firmware-rtings-benchmark-tuning"
       ],
-      "generatedAt": "2026-12-16T22:11:52.173Z"
+      "generatedAt": "2026-12-22T05:15:32.237Z"
     },
     "stocks:TSM": {
       "standingFingerprint": "2ffc50e4bcc0bbac",
@@ -1593,15 +1495,15 @@
     },
     "wiki-united-states": {
       "standingFingerprint": "d47d1ae7091b7de0",
-      "recentFingerprint": "599ebcb529c467ce",
+      "recentFingerprint": "0388b11f9b4419f5",
       "standing": "Daily readers of the English Wikipedia article on the United States, one of the encyclopedia's most-read country pages. Its baseline is high and steady, so lifts mark weeks when American politics or power drew readers worldwide.",
-      "recent": "Trump hosted the G20 summit in Florida, where Lavrov arrived in Miami and Putin spoke only by video, and the Senate passed 3 chip export bills. Washington also pressed a bombs sale to Israel and threatened to withdraw 28,500 US troops from South Korea. None of it falls on the days the series moved.",
+      "recent": "In Washington, senators passed 3 chip export bills early Sunday, and Congress passed a ban that may soon bar US exchanges from listing war bets. The US is also pushing an arms sale that would give Israel 40,000 2,000-pound bombs. All of this came well after the early-December spike, and none of it accounts for it.",
       "citations": [
         "2026-12-20-senate-chip-export-control-bills-nvidia",
-        "2026-12-19-us-6bn-arms-sale-israel-congress-bypassed",
-        "2026-12-19-trump-south-korea-troops-trade-kim-meeting"
+        "2026-12-21-death-bets-act-congress-prediction-markets-war",
+        "2026-12-19-us-6bn-arms-sale-israel-congress-bypassed"
       ],
-      "generatedAt": "2026-12-21T05:14:30.813Z"
+      "generatedAt": "2026-12-22T05:15:12.461Z"
     },
     "stocks:VOD": {
       "standingFingerprint": "7849381d61453e40",
@@ -1776,23 +1678,14 @@
     },
     "stocks:AAL.L": {
       "standingFingerprint": "44274a3a595f05fa",
-      "recentFingerprint": "a87e20325c61e5f1",
+      "recentFingerprint": "8640d1faa6fc22f0",
       "standing": "A London-listed miner whose earnings rest mostly on copper from large mines in Chile and Peru, plus iron ore from South Africa and Brazil. Its shares follow the copper price and the fortunes of a few big pits.",
-      "recent": "A spill at Los Bronces shut 6 water treatment plants serving Santiago, and a court in Chile suspended the copper mine on 2026-12-19; two days later the mine was still spilling contaminated water into a river. All of this came after the chart's last close, so none of it is in the line yet.",
+      "recent": "A spill at Los Bronces, Anglo's copper mine in Chile, shut 6 water treatment plants serving Santiago, and a court suspended the mine. Contaminated water was still escaping on Sunday, according to the mining minister, as Anglo's CEO rushed to Chile and the company planned an investigation. The halt does not explain the share's earlier swings.",
       "citations": [
-        "2026-12-19-anglo-american-los-bronces-spill-chile-court-suspends"
+        "2026-12-19-anglo-american-los-bronces-spill-chile-court-suspends",
+        "2026-12-21-los-bronces-regulator-10-day-halt-anglo-spills"
       ],
-      "generatedAt": "2026-12-21T05:14:55.940Z"
-    },
-    "wiki-nigeria": {
-      "standingFingerprint": "b70bb316c7b38958",
-      "recentFingerprint": "9c9cc7b031500b8b",
-      "standing": "Daily reads of the Wikipedia article on Nigeria, Africa's most populous country and one of its largest oil producers. It rises when events there send readers abroad looking for the background.",
-      "recent": "Nigeria was declared Ebola-free after 42 days without infection. Armed men fired on opposition leader Atiku's convoy, an ADC rally in Rivers was attacked, and the national grid collapsed twice in 24 hours, causing a nationwide blackout. None of these events explains the largest rise in the window.",
-      "citations": [
-        "2026-12-16-nigeria-national-grid-collapse-nationwide-blackout"
-      ],
-      "generatedAt": "2026-12-21T05:14:49.402Z"
+      "generatedAt": "2026-12-22T05:15:35.421Z"
     },
     "stocks:SAF.PA": {
       "standingFingerprint": "78f4f30686645898",
@@ -1806,17 +1699,16 @@
     },
     "wiki-nvidia": {
       "standingFingerprint": "cb9e2ccb74538761",
-      "recentFingerprint": "57e8f17fadd96396",
+      "recentFingerprint": "007af5a7483a6110",
       "standing": "How many people read Nvidia's Wikipedia article each day. Nvidia designs the graphics chips most large AI models are trained on, which puts the Santa Clara company at the centre of US export controls on China.",
-      "recent": "Jensen Huang resigned and Nvidia's board reinstated him 11 days later, cutting his salary to $1, while his affair with an employee drew a New York probe of that board. A filing disclosed a grand jury subpoena over Megaspeed, tied to a chip smuggling case, and Nvidia cancelled a chip Chinese firms ordered 3 million of as the Senate passed 3 export bills.",
+      "recent": "Jensen Huang, who had an affair with an employee, resigned as Nvidia CEO and was reinstated by the board 11 days later. New York is probing the board, and Raskin alleges a \"brazen cover-up campaign\". A filing revealed a grand jury subpoena over Megaspeed, and Nvidia cancelled a chip Chinese firms ordered 3 million of.",
       "citations": [
         "2026-12-16-new-york-ag-probes-nvidia-board-huang-affair",
+        "2026-12-17-raskin-probe-fbi-nvidia-huang-cover-up",
         "2026-12-10-nvidia-huang-1-dollar-salary-export-control-probes",
-        "2026-12-16-nvidia-halts-china-ai-chip-shipments-export-rules",
-        "2026-12-20-senate-chip-export-control-bills-nvidia",
-        "2026-12-16-jensen-huang-congress-testimony-foreign-nationals-spy-probe"
+        "2026-12-16-nvidia-halts-china-ai-chip-shipments-export-rules"
       ],
-      "generatedAt": "2026-12-21T05:14:45.076Z"
+      "generatedAt": "2026-12-22T05:15:23.722Z"
     },
     "stocks:9660.HK": {
       "standingFingerprint": "3e033989c1bb07c5",
@@ -1836,35 +1728,19 @@
       "citations": [],
       "generatedAt": "2026-12-20T22:08:49.730Z"
     },
-    "wiki-gadi-eisenkot": {
-      "standingFingerprint": "962a5852459805b8",
-      "recentFingerprint": "acb3d9f4c6b560c4",
-      "standing": "Daily readers of the Wikipedia article on Gadi Eisenkot, the general who commanded Israel's army as chief of staff before entering politics. Surges mark the days his name reaches people who had not looked him up before.",
-      "recent": "Short of the 61 seats he needed, Eisenkot offered 7 ultra-Orthodox lawmakers a draft exemption, then won the confidence vote 58 to 50 to replace Netanyahu at the head of a minority government. He has since given the Supreme Court the choice of the October 7 inquiry panel, ruled out leaving Gaza, and is heading to Trump.",
-      "citations": [
-        "2026-12-11-eisenkot-sworn-in-security-cabinet-minority-government",
-        "2026-12-08-eisenkot-utj-ultra-orthodox-deal-oust-netanyahu",
-        "2026-12-07-knesset-vote-eisenkot-government-seven-days",
-        "2026-12-13-eisenkot-state-commission-october-7-inquiry",
-        "2026-12-18-eisenkot-israel-will-not-leave-gaza",
-        "2026-12-20-eisenkot-trump-meeting-gaza-lebanon-iran"
-      ],
-      "generatedAt": "2026-12-21T05:08:30.536Z"
-    },
     "wiki-islamic-revolutionary-guard-corps": {
       "standingFingerprint": "1500f26562023a7d",
-      "recentFingerprint": "2ec023db84a0c145",
+      "recentFingerprint": "af4d2a88edd12af4",
       "standing": "Iran's parallel military, founded after the 1979 revolution to guard the Islamic Republic itself rather than the country's borders. It runs its own navy, missile forces and the Quds Force abroad, and holds a large stake in Iran's economy.",
-      "recent": "In December the Guard claimed a mine campaign in Hormuz: a loaded supertanker, then five tankers in one day, about 30 burned in all, losses CENTCOM disputed. It also claimed a strike on a US drone centre at Kuwait's Ali Al Salem base and seized a third US drone boat, and the EU sanctioned its hackers over sabotaged fridges at 700 French supermarkets.",
+      "recent": "Iran's Revolutionary Guard says tanker after tanker has hit mines in the Strait of Hormuz, reports CENTCOM has denied. Iran also claimed a strike on a US drone centre at Ali Al Salem air base in Kuwait, then targeted a Patriot system there. The EU sanctioned an Iranian cyber unit over hacks that disrupted refrigeration at 700 French supermarkets.",
       "citations": [
-        "2026-12-13-hormuz-five-tankers-mines-irgc-one-day",
         "2026-12-14-hormuz-mines-centcom-irgc-dispute-brent-crude",
-        "2026-12-19-irgc-ship-to-ship-transfers-hormuz-tankers",
+        "2026-12-13-hormuz-five-tankers-mines-irgc-one-day",
         "2026-12-14-irgc-strike-us-drone-center-kuwait-ali-al-salem",
-        "2026-12-15-irgc-seizes-third-us-drone-boat-hormuz",
+        "2026-12-22-irgc-missiles-patriot-ali-al-salem-kuwait-jask",
         "2026-12-14-eu-sanctions-irgc-cyber-unit-supermarket-fridges"
       ],
-      "generatedAt": "2026-12-21T05:08:32.618Z"
+      "generatedAt": "2026-12-22T05:15:15.378Z"
     },
     "stocks:SBIN.NS": {
       "standingFingerprint": "7b17f461f0114c4c",
@@ -1918,11 +1794,11 @@
     },
     "stocks:JPM": {
       "standingFingerprint": "867678b03766dbc9",
-      "recentFingerprint": "98f999c30ad47755",
+      "recentFingerprint": "47f15580c282baed",
       "standing": "The largest US bank by assets, combining Chase's branches and credit cards with a top Wall Street investment bank. Its quarterly results are read as a gauge of American consumer and corporate credit.",
-      "recent": "",
+      "recent": "The Fed is to cap next year's surcharges for JPMorgan and BofA at 2026 levels, which stops a rise in the extra capital the biggest banks must hold against losses. That news arrived after the latest share price here, so it does not account for the earlier fall.",
       "citations": [],
-      "generatedAt": "2026-12-21T14:09:56.184Z"
+      "generatedAt": "2026-12-22T05:15:35.597Z"
     },
     "stocks:BABA": {
       "standingFingerprint": "498395a006be8d2e",
@@ -1936,27 +1812,27 @@
     },
     "poly-will-openai-have-the-best-ai-model-at-the-end-of": {
       "standingFingerprint": "b2c127adf837edab",
-      "recentFingerprint": "f78126d29b38975f",
+      "recentFingerprint": "38a3fe99e402f438",
       "standing": "A Polymarket contract that pays out if OpenAI is judged to hold the top-ranked AI model when December 2026 closes. Its price is what traders will pay for that outcome, which makes it a running scoreboard of the race between AI labs.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:17.385Z"
+      "generatedAt": "2026-12-22T05:14:23.075Z"
     },
     "poly-will-satoshi-move-any-bitcoin-by-june-30-2027": {
       "standingFingerprint": "eec4a607e1fa35ad",
-      "recentFingerprint": "d187fddddb31440f",
+      "recentFingerprint": "25a6404fe03b5e73",
       "standing": "A Polymarket contract on whether coins mined by Bitcoin's pseudonymous creator, Satoshi Nakamoto, will move by the end of June 2027. The holding is widely put at about a million coins and has sat untouched since Bitcoin's early years.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:17.591Z"
+      "generatedAt": "2026-12-22T05:14:26.066Z"
     },
     "poly-will-john-mcentee-win-the-2028-republican-presid": {
       "standingFingerprint": "1baf02c9c0b1515b",
-      "recentFingerprint": "5b69e378471835ea",
+      "recentFingerprint": "86dfe4c896233cf5",
       "standing": "A Polymarket contract that pays out if John McEntee, who ran the White House personnel office in Donald Trump's first term, becomes the Republican presidential nominee in 2028. Its price is what traders will pay for that outcome.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:20.402Z"
+      "generatedAt": "2026-12-22T05:14:24.567Z"
     },
     "poly-h100-average-rental-price-in-january-2027-above-": {
       "standingFingerprint": "16f55876f920d256",
@@ -1984,15 +1860,14 @@
     },
     "poly-israel-x-iran-ceasefire-continues-through-decemb": {
       "standingFingerprint": "14f60d8e17e9b16c",
-      "recentFingerprint": "c95510d9e69a9dec",
+      "recentFingerprint": "806da10d3aa3e634",
       "standing": "A Polymarket contract that pays out if the truce between Israel and Iran is still in place when the year ends. Its price is what traders will pay for that outcome, and a return to open war between the two would make it worthless.",
-      "recent": "Gadi Eisenkot replaced Benjamin Netanyahu as Israel's prime minister on December 10. Netanyahu has since told the Knesset he had ordered a massive strike on Iran and that his successor cancelled it, which Eisenkot's party flatly denies. The truce is still under strain: car blasts in Malard killed 2 scientists, and Iran arrested 26 alleged Israeli agents.",
+      "recent": "Gadi Eisenkot replaced Benjamin Netanyahu as Israel's prime minister on December 10. Netanyahu has since told the Knesset he had ordered a massive strike on Iran and that his successor cancelled it, which Eisenkot's party flatly denies. Iran's missiles and drones have meanwhile been aimed at Kuwait, a front outside a contract on Israel and Iran.",
       "citations": [
         "2026-12-21-netanyahu-claims-eisenkot-cancelled-iran-strike",
-        "2026-12-20-iran-malard-car-bombs-two-scientists-killed",
-        "2026-12-20-iran-hamedan-26-arrested-israel-spying-hostile-media"
+        "2026-12-22-irgc-missiles-patriot-ali-al-salem-kuwait-jask"
       ],
-      "generatedAt": "2026-12-21T22:13:25.865Z"
+      "generatedAt": "2026-12-22T05:14:23.652Z"
     },
     "poly-jensen-huang-announced-resignation-or-removal-ag": {
       "standingFingerprint": "c0d5debfd03bc256",
@@ -2004,32 +1879,19 @@
     },
     "poly-will-thinking-machines-lab-be-acquired-or-acquih": {
       "standingFingerprint": "95f3c31ffa00ad2c",
-      "recentFingerprint": "9940d2d27ffcd08c",
+      "recentFingerprint": "d04db95c8689cf31",
       "standing": "A Polymarket contract on whether Thinking Machines Lab, the AI company founded by former OpenAI technology chief Mira Murati, is bought before 2028. It puts a price on whether a young AI lab stays independent or is absorbed by a larger rival.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:28.864Z"
+      "generatedAt": "2026-12-22T05:14:27.166Z"
     },
     "poly-will-david-lisnard-win-the-2027-french-president": {
       "standingFingerprint": "520fa0cf470d47c0",
-      "recentFingerprint": "e65f8586492ca922",
+      "recentFingerprint": "8c776a03c92b2cd0",
       "standing": "A Polymarket contract that pays out if David Lisnard, the mayor of Cannes and a figure of the French right, wins the 2027 presidential election. Its price is what traders will pay for that outcome, not a poll of voters.",
-      "recent": "France's Greens voted to back Melenchon for president, lining up a second party behind one candidate on the left. Nothing reported this fortnight concerns Lisnard directly, and none of it accounts for the change in what traders will pay.",
+      "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:29.225Z"
-    },
-    "poly-russia-x-ukraine-ceasefire-by-december-31-2026": {
-      "standingFingerprint": "9ca461929be36903",
-      "recentFingerprint": "0874d9595edc01ab",
-      "standing": "A Polymarket contract that pays out if Russia and Ukraine agree a ceasefire before 2026 ends. Its price is what traders will pay for that outcome, which makes it a running wager on whether diplomacy can stop Europe's largest war since 1945.",
-      "recent": "Putin agreed to a holiday ceasefire, but it amounts to three 48-hour truces from 24 December, extended to the Black Sea, rather than an end to the fighting. Zelenskyy offered to quit if that ends the war, and a swap of 1,702 prisoners per side began in Belarus. Russian missiles killed at least 7 in Kyiv as it got under way.",
-      "citations": [
-        "2026-12-17-russia-ukraine-holiday-ceasefire-black-sea",
-        "2026-12-16-zelenskyy-offers-step-down-ceasefires-russia-ukraine",
-        "2026-12-16-kyiv-strikes-kill-seven-prisoner-swap-day-two",
-        "2026-12-15-russia-ukraine-largest-pow-exchange-belarus"
-      ],
-      "generatedAt": "2026-12-21T22:13:31.180Z"
+      "generatedAt": "2026-12-22T05:14:29.505Z"
     },
     "poly-will-the-fed-increase-interest-rates-by-25-bps-a": {
       "standingFingerprint": "0cf49b552467a073",
@@ -2044,46 +1906,39 @@
     },
     "poly-h200-average-rental-price-in-january-2027-above-": {
       "standingFingerprint": "6a29f751be8bc4ca",
-      "recentFingerprint": "90dc8a3a4ae5645a",
+      "recentFingerprint": "a90c9c60bc0f9e73",
       "standing": "A Polymarket contract on whether the hourly price of renting an Nvidia H200, a chip used to train and run AI models, will top $6.50 on Ornn's index in January 2027. Rental rates show how scarce AI computing power is.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:34.053Z"
+      "generatedAt": "2026-12-22T05:14:30.269Z"
     },
     "poly-will-dejan-soskic-be-the-next-prime-minister-of-": {
       "standingFingerprint": "85c7b553c70c0742",
-      "recentFingerprint": "224d0ab05d7252f5",
+      "recentFingerprint": "67f6ec1257d9654e",
       "standing": "A Polymarket contract on whether Dejan Šoškić, an economist and former governor of Serbia's central bank, becomes the country's next prime minister. Its price is what traders pay for that outcome, in a post parliament must confirm.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:36.020Z"
-    },
-    "poly-cuban-regime-falls-by-december-31-2027": {
-      "standingFingerprint": "da81ab5a76fea3a9",
-      "recentFingerprint": "deeef29fac4723f5",
-      "standing": "A Polymarket contract that pays out if Cuba's communist government loses power before the end of 2027. Its price is what traders will pay for that outcome, on an island the Communist Party has ruled as a one-party state since the 1960s.",
-      "recent": "",
-      "citations": [],
-      "generatedAt": "2026-12-21T22:13:36.902Z"
+      "generatedAt": "2026-12-22T05:14:26.458Z"
     },
     "poly-us-x-iran-effective-ceasefire-continues-through-": {
       "standingFingerprint": "2b3c10babe2702e5",
-      "recentFingerprint": "0c235675925955e7",
+      "recentFingerprint": "35aea34593cdeef5",
       "standing": "What traders on Polymarket will pay for a contract that pays out if the truce between the United States and Iran is still in force at its deadline. A collapse would threaten Gulf shipping and the oil that passes through Hormuz.",
-      "recent": "A US F-16 was downed near Hormuz, and Washington then said \"incorrect targeting\" was the likely cause, making it a friendly fire incident. Eisenkot has since replaced Netanyahu, who claims his successor cancelled a massive strike on Iran; Eisenkot's party denies it. Ships remain a target, with at least 13 attacked in a record week.",
+      "recent": "Eisenkot replaced Netanyahu as Israel's prime minister, and Netanyahu now says his successor cancelled a massive strike on Iran on taking office. Eisenkot's party flatly denies it. The Gulf is far from quiet: Iran fired at a base in Kuwait, and at least 13 ships were attacked around Hormuz in a record week.",
       "citations": [
         "2026-12-21-netanyahu-claims-eisenkot-cancelled-iran-strike",
+        "2026-12-22-irgc-missiles-patriot-ali-al-salem-kuwait-jask",
         "2026-12-21-hormuz-ship-attacks-weekly-record-ukmto"
       ],
-      "generatedAt": "2026-12-21T22:13:37.680Z"
+      "generatedAt": "2026-12-22T05:14:35.634Z"
     },
     "poly-will-jon-ossoff-win-the-2028-us-presidential-ele": {
       "standingFingerprint": "b3470487e58bd2fa",
-      "recentFingerprint": "626f35f9f0950ed9",
+      "recentFingerprint": "99322bee7a4302d0",
       "standing": "A Polymarket contract that pays out if Jon Ossoff, the Democratic senator from Georgia, wins the 2028 US presidential election. Its price is what traders will pay for that outcome, and it shifts with his standing in the Democratic field.",
       "recent": "",
       "citations": [],
-      "generatedAt": "2026-12-21T22:13:38.975Z"
+      "generatedAt": "2026-12-22T05:14:32.474Z"
     },
     "poly-putin-out-as-president-of-russia-by-march-31-202": {
       "standingFingerprint": "2f63e0c6f0a15ea1",
@@ -2115,18 +1970,85 @@
     },
     "stocks:SPCX": {
       "standingFingerprint": "42fa889c342cf341",
-      "recentFingerprint": "08d0b5896b972e56",
+      "recentFingerprint": "7d7c02cbdc891d8e",
       "standing": "The share price of SpaceX, the American company that builds reusable rockets and runs the Starlink satellite internet network. It is a rare public price on spaceflight itself, a business long paid for by governments.",
-      "recent": "Merger talks with Tesla collapsed over valuation and key terms, leaving SpaceX to stand alone, and Cochise County approved its $50 billion data center. The New York Times then sued over Grok, its AI model. At Starbase, Starship's booster was caught back at the pad, half of the full reuse that would cut launch costs and that NASA's Artemis moon landings depend on.",
+      "recent": "Merger talks with Tesla ended over a valuation dispute, leaving SpaceX on its own as The New York Times sued it over Grok's use of its articles. Cochise County then approved a $50 billion data center. At Starbase, a fuel leak halted one Starship countdown before the rocket flew and its booster was caught at the pad, half of a first full recovery.",
       "citations": [
         "2026-12-21-spacex-starship-booster-caught-double-catch-attempt",
-        "2026-12-07-tesla-spacex-merger-talks-collapse",
         "2026-12-11-cochise-county-spacex-data-center-meeting-video-removed",
         "2026-12-08-new-york-times-sues-spacex-grok-copyright"
       ],
-      "generatedAt": "2026-12-21T22:13:45.531Z"
+      "generatedAt": "2026-12-22T05:15:36.878Z"
+    },
+    "poly-will-nvidia-announce-bankruptcy-by-december-31-2": {
+      "standingFingerprint": "988b92fa770f1c5f",
+      "recentFingerprint": "007aa692e555fe68",
+      "standing": "A Polymarket contract that pays out if NVIDIA, the American designer of the chips most artificial intelligence runs on, announces bankruptcy before the contract's 2028 deadline. Its price is what traders will pay for that outcome.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:09:06.552Z"
+    },
+    "poly-b300-average-rental-price-in-december-2026-above": {
+      "standingFingerprint": "ec926f94ca333c3f",
+      "recentFingerprint": "d3bdd5134cca53e8",
+      "standing": "A bet on whether the hourly price of renting an Nvidia B300, a chip used to train and run AI models, tops $10.50 on an index from Ornn, a firm that tracks computing costs. Rents show how scarce AI computing power is.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:09:07.112Z"
+    },
+    "poly-will-variational-launch-a-token-by-december-31-2": {
+      "standingFingerprint": "4dcbb225b43436b9",
+      "recentFingerprint": "7ba6b08bc33b7d86",
+      "standing": "A contract on whether Variational, a crypto derivatives trading protocol, will issue its own token before the end of 2026. The price is what bettors pay for a yes, and the fixed deadline means each day without a launch counts against it.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:09:07.320Z"
+    },
+    "poly-b300-average-rental-price-in-january-2027-above-": {
+      "standingFingerprint": "b965a1b132303f03",
+      "recentFingerprint": "8e2586975d1083bb",
+      "standing": "A bet on whether renting one Nvidia B300, a data-centre chip used to train and run AI models, will cost more than $12.50 an hour in January 2027, as measured by Ornn, which tracks computing prices. Rents show how scarce AI computing power is.",
+      "recent": "",
+      "citations": [],
+      "generatedAt": "2026-12-22T05:09:10.068Z"
+    },
+    "wiki-houthi-movement": {
+      "standingFingerprint": "7f53142258cecdec",
+      "recentFingerprint": "168649f7203c0165",
+      "standing": "Daily readers of the Wikipedia article on the Houthis, the Zaydi Shia movement from northern Yemen that controls the capital, Sanaa. Its position beside the Red Sea lets it threaten a main shipping route between Asia and Europe.",
+      "recent": "A Houthi missile hit Riyadh's 99-storey Kingdom Tower, wounding at least 13. Days later, Houthi media said Saudi strikes had killed at least 55 at a detention site in Saada. The Houthis then claimed attacks on Saudi power stations and urged port evacuations, and the coalition said a Houthi drone hit the Khazeen gas facility in Jeddah.",
+      "citations": [
+        "2026-12-09-houthi-strike-riyadh-kingdom-tower-13-wounded",
+        "2026-12-12-saudi-strikes-saada-detention-site-55-killed",
+        "2026-12-19-houthis-jazan-power-stations-saudi-red-sea-ports",
+        "2026-12-20-houthi-drone-jeddah-khazeen-gas-facility"
+      ],
+      "generatedAt": "2026-12-22T05:09:11.677Z"
+    },
+    "wiki-openai": {
+      "standingFingerprint": "dfe2e2c52e58964c",
+      "recentFingerprint": "9453e8dd2b722908",
+      "standing": "Daily visits to the Wikipedia article on OpenAI, the San Francisco company that makes ChatGPT. It began in 2015 as a non-profit research lab, and its releases set the pace for rival AI developers and for the regulators watching them.",
+      "recent": "OpenAI launched Skydive, which lets people control a computer by voice, two days after posting 12 manuscripts that claim proofs of major mathematical conjectures. It then halted experimental agents that an employee's misconfiguration had left pursuing their own goals, and days later offered its unreleased models to vetted partners only.",
+      "citations": [
+        "2026-12-15-openai-skydive-voice-computer-control",
+        "2026-12-13-openai-abc-conjecture-extended-riemann-schanuel-proofs",
+        "2026-12-21-openai-halts-agents-own-goals-safety-bypass",
+        "2026-12-21-openai-voyager-unreleased-models-select-customers"
+      ],
+      "generatedAt": "2026-12-22T05:09:15.207Z"
+    },
+    "poly-un-security-council-formally-recommends-a-secret": {
+      "standingFingerprint": "f6060ace59466291",
+      "recentFingerprint": "a4df794ddc8ad35a",
+      "standing": "A bet on whether the United Nations will have chosen its next Secretary-General by the contract's deadline. The Security Council must recommend a name to the General Assembly, and any of its five permanent members can veto one.",
+      "recent": "The Security Council went through 11 failed polls in New York without agreeing on a new UN chief, then recommended Pollard as caretaker for two months. The stopgap keeps the office filled while the permanent choice stays open, which eases the pressure to settle it by the end of January.",
+      "citations": [
+        "2026-12-22-security-council-recommends-pollard-caretaker-un-chief"
+      ],
+      "generatedAt": "2026-12-22T05:09:19.210Z"
     }
   },
-  "generatedAt": "2026-12-21T22:13:45.533Z",
+  "generatedAt": "2026-12-22T05:17:10.746Z",
   "windowDays": 14
 }
