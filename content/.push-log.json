@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-02T05:14:15.135Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-02-warren-buffett-dies-157-billion-fortune-plan",
-        "title": "Buffett Heirs Become Stewards",
-        "category": "economy",
-        "eventCoverage": 1649,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-mauritania-migrant-boat-capsizes-100-dead",
-        "title": "Senegal Canoe Capsizes",
-        "category": "politics",
-        "eventCoverage": 212,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-paraguay-former-first-lady-arrested-ueno-bank-collapse",
-        "title": "Paraguay Arrests Ex-First Lady",
-        "category": "politics",
-        "eventCoverage": 183,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-russia-daytime-missile-strikes-kyiv-five-killed",
-        "title": "Russia Strikes Kyiv Daytime",
-        "category": "politics",
-        "eventCoverage": 150,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-houthi-missile-strike-kills-60-yemeni-soldiers-saudi-border",
-        "title": "Houthis Hit Yemeni Troops",
-        "category": "politics",
-        "eventCoverage": 57,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-honduras-prospera-us-court-disputed-government-agreement",
-        "title": "Próspera Cites Disowned Deal",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-yen-intervention-risk-dollar-21-month-high-fed-hike-bets",
-        "title": "Yen Nears Intervention Zone",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-pakistan-wheat-import-ceiling-2-5-million-tonnes",
-        "title": "Pakistan Lifts Wheat Imports",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-openai-cash-burn-45-billion-funding-round-stalls",
-        "title": "OpenAI Burns Past Forecast",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-aws-project-c2-800-bugs-open-source-databases",
-        "title": "Amazon Tool Finds Database Bugs",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-02-ant-oceanbase-600-million-china-database-record",
-        "title": "OceanBase Nears Record Round",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-02-warren-buffett-dies-157-billion-fortune-plan",
-      "title": "Buffett Heirs Become Stewards",
-      "category": "economy",
-      "body": "Warren Buffett died at 96, leaving an estimated $157.5",
-      "eventCoverage": 1649,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Warren Buffett dies at 96, leaves $157.5 billion estate to charity",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-02T10:14:48.192Z",
     "candidateCount": 11,
     "candidates": [
@@ -10505,6 +10405,128 @@
         "01a29c2a-974e-77c8-9ab9-df8e06650ac2",
         "01a29c2a-974e-77c8-9ab9-e24b3bcd0c11",
         "01a29c2a-974e-77c8-9ab9-e5396d9d8d61"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-22T10:16:29.184Z",
+      "ok": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-22T10:16:29.345Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-22-kushner-ukraine-security-guarantee-europe-russia-framework",
+        "title": "Kushner Conditions Ukraine Guarantee",
+        "category": "politics",
+        "eventCoverage": 197,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-us-revokes-visas-panama-trinidad-china-influence-hinds",
+        "title": "US Pulls Nine Visas",
+        "category": "politics",
+        "eventCoverage": 130,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-barrick-force-majeure-reko-diq-copper-balochistan",
+        "title": "Barrick Suspends Reko Diq",
+        "category": "economy",
+        "eventCoverage": 108,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-anthropic-claude-5-6-blocks-ai-research-cryptography",
+        "title": "Claude Blocks AI Research",
+        "category": "tech",
+        "eventCoverage": 107,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-india-bans-foreigners-oci-holders-protests",
+        "title": "India Bans Foreigners' Protests",
+        "category": "politics",
+        "eventCoverage": 91,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-australia-cyberattacks-criminals-woolworths-empty-shelves",
+        "title": "Cyberattacks Empty Australian Shelves",
+        "category": "economy",
+        "eventCoverage": 90,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-nigeria-court-inec-delist-opposition-candidates-niger-state",
+        "title": "Court Delists Nigerian Opposition",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-india-wheat-planting-steepest-drop-26-years-el-nino",
+        "title": "India's Wheat Planting Slumps",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-google-android-developer-id-unregistered-apps-f-droid",
+        "title": "Google Gates Android Installs",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-google-brazil-public-universities-free-storage-now-paid",
+        "title": "Google's Free Storage Turns Costly",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-china-electric-heavy-trucks-power-grid-charging-bottleneck",
+        "title": "China's E-Trucks Outrun Grid",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-uk-cities-traffic-nitrogen-dioxide-halved-decade",
+        "title": "Cleaner Cars Clear UK Air",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-22-australia-cyberattacks-criminals-woolworths-empty-shelves",
+      "title": "Cyberattacks Empty Australian Shelves",
+      "category": "economy",
+      "body": "Woolworths shelves stand empty just before",
+      "eventCoverage": 90,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Cyberattacks empty Woolworths shelves in Australia just before Christmas",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6,
+      "tickets": {
+        "ok": 6
+      },
+      "receipts": [
+        "01a29d40-b211-75fe-b76b-189f4b79f081",
+        "01a29d40-b211-75fe-b76b-1d412fc9eeba",
+        "01a29d40-b217-7666-8ee7-6345c32de89d",
+        "01a29d40-b211-75fe-b76b-22be1af895af",
+        "01a29d40-b211-75fe-b76b-259a7329d117",
+        "01a29d40-b211-75fe-b76b-2b676f0efe5a"
       ]
     }
   }
