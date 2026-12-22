@@ -19,6 +19,10 @@
 // makes a first run fill the payload immediately, at the cost of a fingerprint
 // comparison per article.
 //
+// What is already published stays as it is. A cached translation is redone only
+// when its English has changed; a new prompt, model or effort applies to the
+// articles that come after it (`needsTranslation`, lib/sv-payload.js).
+//
 // The fingerprint cache (the pattern `narrate-indicators.js` established) is
 // what makes that affordable: steady state re-translates only what the editor
 // actually changed, so a normal cycle is ~12 articles, not ~110.
@@ -41,7 +45,8 @@
 //                          knowing that `stablecoin` stays English while
 //                          `watchdog` becomes »tillsynsorgan«, is exactly a
 //                          reasoning task about register and false friends
-//   ZUHD_SV_FORCE=1        ignore the cache and re-translate everything
+//   ZUHD_SV_FORCE=1        ignore the cache and re-translate everything, the
+//                          published notices too
 
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -55,6 +60,7 @@ import {
   articleFingerprint,
   eventTime,
   mergeRetry,
+  needsTranslation,
   registerFault,
   translationFault,
 } from './lib/sv-payload.js'
@@ -84,14 +90,13 @@ const PRUNE_MS = 7 * 24 * 60 * 60 * 1000
 const stageT0 = Date.now()
 const basePrompt = readFileSync(PROMPT_PATH, 'utf8')
 
-// How this translation was produced, not what it says. `articleFingerprint`
-// answers "did the English change"; this answers "did we change how we
-// translate it", and without it a sharpened prompt or a raised effort reaches
-// only articles that happen to be new — everything already cached keeps the
-// Swedish that motivated the change, until it ages out of the window two days
-// later. Editing sv-prompt.md and seeing nothing improve is the failure this
-// prevents. The cost of being wrong in the other direction is one cycle that
-// re-translates the whole window, which is minutes and cents.
+// How this translation was produced, not what it says: the prompt, the model and
+// the effort. Kept on each entry as a record, so a notice that reads badly can be
+// traced to the prompt that wrote it. It does not decide what is translated. It
+// did until 2026-12-22, and then every edit to sv-prompt.md rewrote two days of
+// notices that readers had already seen and linked to. A published notice changes
+// when its English does and not otherwise; `ZUHD_SV_FORCE=1` is the way to ask
+// for the rest.
 const RECIPE = sha1Hex(`${basePrompt}\n${MODEL}\n${EFFORT}`, 12)
 
 const cache = readJson(CACHE_PATH, { articles: {} })
@@ -121,9 +126,7 @@ for (const file of readdirSync(CONTENT_DIR)) {
 const pending = candidates.filter((a) => {
   const fp = articleFingerprint(a.title, a.body)
   a.fingerprint = fp
-  if (FORCE) return true
-  const hit = cache.articles[a.slug]
-  return hit?.fingerprint !== fp || hit?.recipe !== RECIPE
+  return FORCE || needsTranslation(cache.articles[a.slug], fp)
 })
 
 console.log(
@@ -191,8 +194,8 @@ let totalCostUsd = 0
 // single write at the end means a run that overshoots loses every translation
 // it paid for — and then overshoots identically on the next cycle, because
 // nothing was cached to shorten it. That is a permanent failure loop, and it is
-// reachable whenever the recipe changes and the whole window goes pending at
-// once (102 articles the day `ZUHD_SV_EFFORT` moved to `high`).
+// reachable whenever the whole window goes pending at once: a lost cache, or a
+// run with `ZUHD_SV_FORCE` (102 articles the day `ZUHD_SV_EFFORT` moved to `high`).
 //
 // Writing as we go makes the stage resumable instead: a kill costs the batches
 // still in flight, and the next cycle starts from what survived. Concurrency is

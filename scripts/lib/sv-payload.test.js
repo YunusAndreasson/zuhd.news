@@ -11,6 +11,7 @@ import {
   countryTargets,
   eventTime,
   mergeRetry,
+  needsTranslation,
   registerFault,
   svFeedItem,
   translationFault,
@@ -122,6 +123,12 @@ test('the fingerprint tracks the English, not the run', () => {
   assert.notEqual(a, articleFingerprint('Title edited', 'Body text'))
 })
 
+test('a published translation is redone when its English changes, never for a new prompt', () => {
+  assert.equal(needsTranslation(undefined, 'f1'), true, 'ny artikel')
+  assert.equal(needsTranslation({ fingerprint: 'f0', recipe: 'r1' }, 'f1'), true, 'rättad engelska')
+  assert.equal(needsTranslation({ fingerprint: 'f1', recipe: 'gammal' }, 'f1'), false, 'gammal prompt')
+})
+
 test('svFeedItem projects the fields islam.se reads', () => {
   const item = svFeedItem(
     {
@@ -217,6 +224,20 @@ test('the source-independent traps need no English at all', () => {
   assert.match(registerFault(EN, svWith('B3 är djupt spekulativ klass.')), /kreditvärdighet/)
   assert.match(registerFault(EN, svWith('nära de övergivna brunnhuvudena.')), /foge-s/)
   assert.match(registerFault(EN, svWith('Ett tillsynsorgan, inte en vakthund.')), /tillsynsorgan/)
+})
+
+test('the house form is checked where it can be counted', () => {
+  const titled = (titel) => ({ ...SV, titel })
+  assert.match(registerFault(EN, titled('Iran överväger anfall mot mål i Europa efter flera dagar av hot mot Bulgarien')), /tecken/)
+  assert.match(registerFault(EN, titled('Iran överväger anfall mot mål i Europa.')), /punkt/)
+  assert.match(registerFault(EN, titled('48 miljoner styrs av algoritmer')), /börjar med siffror/)
+  // The dateline does not hide the figure behind it, and a figure inside a sentence is fine.
+  assert.match(registerFault(EN, svWith('Bryssel — 48 miljoner arbetstagare berörs.')), /börjar med siffror/)
+  assert.equal(registerFault(EN, svWith('Bryssel — Omkring 48 miljoner arbetstagare berörs.')), null)
+  assert.match(registerFault(EN, svWith('»Bra«, säger hon. “Dåligt”, säger han.')), /citattecken/)
+  assert.match(registerFault(EN, svWith('Räntan sjönk under 1,5 %.')), /procent/)
+  assert.match(registerFault(EN, svWith('En våg på 30 fot slog in.')), /mått/)
+  assert.equal(registerFault(EN, svWith('Laget fick 30 fotbollar.')), null)
 })
 
 test('a malformed translation is the other gate\'s problem, not this one', () => {
