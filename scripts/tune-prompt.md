@@ -32,11 +32,16 @@ Parameters in `scripts/fetch-news-api.js`:
 | eventsCount | Q1 fetchEvents | 50 | 30 | 50 | Number of events discovered |
 | minArticlesInEvent | Q1 fetchEvents | 10 | 5 | 20 | Minimum articles for event to qualify |
 | TOP_EVENTS_TO_FETCH | Per-event fetch | 8 | 3 | 10 | Events enriched with direct article fetch. NOTE: each unit is one NewsAPI token/cycle — raising this raises API spend, which is capped; treat 8 as the ceiling in practice |
-| MAX_BODY | Output truncation | 10000 | 3000 | 15000 | Article body chars per source |
-| MAX_PER_SOURCE (standalone) | Standalone cap | 3 | 1 | 5 | Max standalone articles per source |
-| Standalone total cap | Added standalone | 22 | 15 | 35 | Total standalone articles in feed (kept at 22 by experiment 2026-04-26-standalone-cap-22) |
 
-Parameters in `scripts/fetch-news.js`:
+Parameters in `scripts/lib/api-feed.js`:
+
+| Parameter | Location | Current | Min | Max | Purpose |
+|-----------|----------|---------|-----|-----|---------|
+| MAX_BODY | Output truncation | 10000 | 3000 | 15000 | Article body chars per source |
+| perOutlet | `pickStandalone` default | 3 | 1 | 5 | Max standalone articles per outlet |
+| slots | `pickStandalone` default | 22 | 15 | 35 | Total standalone articles in feed (kept at 22 by experiment 2026-04-26-standalone-cap-22) |
+
+Parameters in `scripts/lib/rss-sources.js`:
 
 | Parameter | Location | Current | Min | Max | Purpose |
 |-----------|----------|---------|-----|-----|---------|
@@ -59,9 +64,9 @@ Parameters in `scripts/select-prompt.md`:
 | Politics category floor | Category floors line | 3 | 2 | 4 | Min politics stories per cycle |
 | Economy category floor | Category floors line | 3 | 2 | 4 | Min economy stories per cycle |
 
-A floor change edits two files in the same commit: the "Category floors" line in `scripts/select-prompt.md` and `CATEGORY_FLOORS` in `scripts/lib/dedup.js`, which the dedup warning and the autoresearch scorer read. The constant once lagged the prompt by three months.
+A floor change edits two files in the same commit: the "Category floors" line in `scripts/select-prompt.md` and `CATEGORY_FLOORS` in `scripts/lib/dedup.js`, which the dedup warning and the production quality score (`scripts/lib/rvs.js`) read.
 
-You may also adjust the source lists in `fetch-news-api.js` (CURATED_SOURCES, READER_ALIGNED, GAP_COUNTRIES) to improve diversity. Do not add or remove RSS sources in `fetch-news.js`.
+You may also adjust the source lists in `fetch-news-api.js` (CURATED_SOURCES, READER_ALIGNED, GAP_COUNTRIES) to improve diversity. Do not add or remove RSS sources in `scripts/lib/rss-sources.js`.
 
 </tunable_parameters>
 
