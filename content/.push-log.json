@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-01T22:17:09.896Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-01-lebanon-hezbollah-judicial-council-airport-road-soldier-killed",
-        "title": "Lebanon Refers Hezbollah Case",
-        "category": "politics",
-        "eventCoverage": 309,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-los-angeles-el-nino-storm-flooding-evacuations-burn-scars",
-        "title": "Storm Hits Los Angeles",
-        "category": "politics",
-        "eventCoverage": 270,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-macron-warns-trump-french-election-le-pen",
-        "title": "Macron Warns Trump Off",
-        "category": "politics",
-        "eventCoverage": 262,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-anthropic-lattice-encryption-paper-published-impractical-bitcoin",
-        "title": "Anthropic Encryption Attack Impractical",
-        "category": "tech",
-        "eventCoverage": 245,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-trump-lifts-azerbaijan-aid-restrictions-no-iran-agreement",
-        "title": "Trump Drops Iran Diplomacy",
-        "category": "politics",
-        "eventCoverage": 237,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-faa-ground-stop-router-installation-16000-cancellations",
-        "title": "Aviation Chief Blames Router",
-        "category": "tech",
-        "eventCoverage": 192,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-phala-phala-burglary-ramaphosa-thief-jailed-10-years",
-        "title": "Phala Phala Burglar Jailed",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-schumer-beats-van-hollen-senate-leader-iran-war-funding",
-        "title": "Schumer Beats Van Hollen",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-petrobras-sao-paulo-pipeline-residents-city-challenge",
-        "title": "Petrobras Pipeline Faces Opposition",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-microwave-cement-clinker-seconds-kiln-emissions",
-        "title": "Microwaves Make Cement Clinker",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-01-xerox-printer-qr-codes-hijacked-uk",
-        "title": "Xerox QR Codes Hijacked",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-01-faa-ground-stop-router-installation-16000-cancellations",
-      "title": "Aviation Chief Blames Router",
-      "category": "tech",
-      "body": "One forced router installation cancelled more than 16,000",
-      "eventCoverage": 192,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "FAA chief says faulty router installation cancelled more than 16,000 flights",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-02T05:14:15.135Z",
     "candidateCount": 11,
     "candidates": [
@@ -10490,6 +10390,121 @@
         "01a29ab1-117f-70fa-afa9-edf8435ae714",
         "01a29ab1-117f-70fa-afa9-f1efe7a5b8ae",
         "01a29ab1-117f-70fa-afa9-f47a4a223380"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-22T05:12:42.939Z",
+      "ok": 6
+    }
+  },
+  {
+    "timestamp": "2026-12-22T05:12:43.080Z",
+    "candidateCount": 11,
+    "candidates": [
+      {
+        "slug": "2026-12-22-brent-crude-gulf-attacks-offset-2027-supply-glut",
+        "title": "Attacks Hold Oil Up",
+        "category": "economy",
+        "eventCoverage": 166,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-irgc-missiles-patriot-ali-al-salem-kuwait-jask",
+        "title": "Iran Fires at Kuwait Base",
+        "category": "politics",
+        "eventCoverage": 131,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-security-council-recommends-pollard-caretaker-un-chief",
+        "title": "Council Picks UN Caretaker",
+        "category": "politics",
+        "eventCoverage": 127,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-iraq-dhi-qar-drone-strike-kataib-hezbollah-commander",
+        "title": "Drone Kills 4 in Iraq",
+        "category": "politics",
+        "eventCoverage": 97,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-meta-muse-chats-target-instagram-facebook-ads",
+        "title": "Meta Mines Muse Chats",
+        "category": "tech",
+        "eventCoverage": 77,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-nigeria-closes-niger-border-crossings-mahamid-arabs-borno",
+        "title": "Nigeria Shuts Niger Crossings",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-iran-third-national-shutdown-month-energy-shortage",
+        "title": "Iran Shuts Down Again",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-khyber-pakhtunkhwa-sehat-card-free-healthcare-funds-cut",
+        "title": "Free Healthcare Faces Cuts",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-openai-gpt-6-2-cyber-router-firmware-flaws-no-source-code",
+        "title": "OpenAI Model Hijacks Router",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-moonshot-kimi-k3-2-flash-huawei-ascend-chinese-chips",
+        "title": "Kimi Targets Chinese Chips",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-22-east-kolkata-wetlands-sewage-fish-farms-canal-silt",
+        "title": "Silt Starves Kolkata Fisheries",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-22-irgc-missiles-patriot-ali-al-salem-kuwait-jask",
+      "title": "Iran Fires at Kuwait Base",
+      "category": "politics",
+      "body": "Air raid sirens sounded nationwide amid incoming missiles and",
+      "eventCoverage": 131,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Iran fires missiles at US air base in Kuwait, Guards say",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 6,
+      "tickets": {
+        "ok": 6
+      },
+      "receipts": [
+        "01a29c2a-974e-77c8-9ab9-d5f85673322b",
+        "01a29c2a-974e-77c8-9ab9-db21514dad48",
+        "01a29c2a-9757-7614-bfc4-6ddecaeae4d1",
+        "01a29c2a-974e-77c8-9ab9-df8e06650ac2",
+        "01a29c2a-974e-77c8-9ab9-e24b3bcd0c11",
+        "01a29c2a-974e-77c8-9ab9-e5396d9d8d61"
       ]
     }
   }
