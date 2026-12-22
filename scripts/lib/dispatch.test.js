@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import {
-  coverageRow, dealToSiblings, dryRun, eventSiblings, feedRow, judgeAnswer, loadPrompt, offeredArticles, offeredStories,
+  CAP_NOTE, coverageRow, dealToSiblings, dryRun, eventSiblings, feedRow, judgeAnswer, loadPrompt, offeredArticles, offeredStories,
   openCache, promptWithInput, runDispatch, staleKeys, stampRun, storedStanding, threadsFor,
 } from './dispatch.js'
 import { matchesAnyTag } from './entity-registry.js'
@@ -244,18 +244,20 @@ test('the daily pass stamps whatever it wrote', () => {
 
 // ── The prompt, and the rows the model is shown ───────────────────────────
 
-test('the INPUT wrapper is the text each stage used to spell, byte for byte', () => {
+test('the INPUT wrapper is the same text for every stage, byte for byte', () => {
   // Three scripts carried this template. It is the prompt: a space moved is
   // a different request to the model.
   const bundle = { a: 1 }
   assert.equal(
     promptWithInput('BASE', bundle),
     'BASE\n\n## INPUT (this is the only material `recent` may draw from)\n\n```json\n{\n  "a": 1\n}\n```\n\n' +
+      `${CAP_NOTE}\n\n` +
       'Output ONLY the JSON object `{ "standing": "...", "recent": "...", "citations": [...] }`. No markdown, no fences.',
   )
   assert.equal(
     promptWithInput('BASE', bundle, { note: 'this is the only material you may draw from', shape: '{ "narrative": "..." }' }),
     'BASE\n\n## INPUT (this is the only material you may draw from)\n\n```json\n{\n  "a": 1\n}\n```\n\n' +
+      `${CAP_NOTE}\n\n` +
       'Output ONLY the JSON object `{ "narrative": "..." }`. No markdown, no fences.',
   )
 })

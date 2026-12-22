@@ -72,7 +72,16 @@ export function loadPrompt(path) {
 }
 
 /**
- * A prompt with its INPUT block and the line that says what to hand back.
+ * What Opus 5.6 is told about a length cap. It runs slightly over a stated
+ * character limit where 5.5 did not (dispatch cards, 2026-12-10 to 12-22:
+ * `recent` over 360 went 0.4% to 3.5%, `standing` over 240 0.8% to 7.1%), and
+ * this is the remedy its prompting guide gives: the reason and a lower mark.
+ */
+export const CAP_NOTE = 'Every character cap above is a strict maximum. Aim for about 70% of it, because your text comes out longer than you estimate.'
+
+/**
+ * A prompt with its INPUT block, the note on length (`CAP_NOTE`) and the line
+ * that says what to hand back.
  *
  * Not in any cache key (a key hashes the prompt *file*), so an edit here
  * reaches no paragraph already written. The defaults are the dispatch
@@ -93,6 +102,8 @@ export const promptWithInput = (
 \`\`\`json
 ${JSON.stringify(bundle, null, 2)}
 \`\`\`
+
+${CAP_NOTE}
 
 Output ONLY the JSON object \`${shape}\`. No markdown, no fences.`
 
