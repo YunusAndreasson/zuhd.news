@@ -43,6 +43,16 @@ export const articleFingerprint = (title, body) =>
   sha1Hex(`${title}\n\n${body}`)
 
 /**
+ * Is there anything to translate? Only when the article is new or its English has
+ * changed. How the cached one was made (`recipe`) is not asked: a sharper prompt
+ * is for the notices that come after it, and one that is published stands.
+ *
+ * @param {{ fingerprint?: string, recipe?: string } | undefined} hit the cached translation
+ * @param {string} fingerprint of the English as it is now
+ */
+export const needsTranslation = (hit, fingerprint) => hit?.fingerprint !== fingerprint
+
+/**
  * Does this translation survive contact with the renderer?
  *
  * Returns `null` when it does, and a short reason when it does not. A reason
@@ -127,6 +137,31 @@ export function registerFault(en, sv) {
     if (trap.enNot?.test(enText)) continue
     return trap.why
   }
+  return formFault(sv.titel, sv.stycken)
+}
+
+/** The prompt asks for at most 65 characters; the gate leaves a little room. */
+const TITLE_MAX = 72
+
+/**
+ * The house's form, as far as it can be counted: what sv-prompt.md states under
+ * »Rubriken« and »Skrivregler« and a regex can see without judging.
+ *
+ * @param {string} titel
+ * @param {unknown[]} stycken
+ * @returns {string | null}
+ */
+function formFault(titel, stycken) {
+  const title = titel.trim()
+  if (title.length > TITLE_MAX) return `rubriken är ${title.length} tecken (högst ${TITLE_MAX})`
+  if (/[^.]\.$/.test(title)) return 'rubriken slutar med punkt'
+  const texts = [title, ...stycken.map(String)]
+  // The dateline is not the sentence: »Seoul — 48 miljoner …« opens with a figure.
+  if (texts.some((t) => /^\d/.test(t.replace(/^[^—]{1,60} — /, '')))) return 'mening som börjar med siffror'
+  const all = texts.join('\n')
+  if (/["“”]/.test(all)) return 'raka eller engelska citattecken (ska vara »…«)'
+  if (/\d\s?%/.test(all)) return '»%« i löpande text (ska vara »procent«)'
+  if (/\d (?:fot|engelska mil|pund per|gallon|tunnland|grader Fahrenheit)\b/i.test(all)) return 'brittiska mått som inte räknats om'
   return null
 }
 
