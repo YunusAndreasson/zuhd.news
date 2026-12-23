@@ -1,37 +1,38 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "metrics": {
-    "articles": { "value": 62, "detail": "5 of 5 cycles completed, avg 12/cycle (62 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.5, "target": 1.0, "met": true },
-    "categories": { "politics": 26, "economy": 15, "science": 6, "tech": 15 },
-    "multiSource": { "pct": 34, "target": 30, "met": true },
-    "usDatelines": { "pct": 24, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 8, "target": 5, "met": true },
+    "articles": { "value": 61, "detail": "5 of 5 cycles completed, avg 13/cycle (66 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.5, "target": 1.0, "met": true },
+    "categories": { "politics": 24, "economy": 15, "science": 8, "tech": 14 },
+    "multiSource": { "pct": 41, "target": 30, "met": true },
+    "usDatelines": { "pct": 16, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 5, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 3,
-    "imageUrlPct": 98,
-    "regions": { "count": 6, "target": 4, "met": true, "breakdown": { "AM": 20, "ME": 18, "AS": 11, "EU": 9, "AF": 3, "OC": 1 } },
-    "sciTech": { "ratio": 34, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 13, "target": 20, "met": true },
-    "uniqueSources": 64,
+    "stateOrAdvocacyOnly": 1,
+    "imageUrlPct": 95,
+    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "EU": 16, "AS": 13, "AM": 13, "ME": 12, "AF": 7, "OC": 0 } },
+    "sciTech": { "ratio": 36, "target": 25, "met": true },
+    "topSourceShare": { "source": "Bloomberg Business", "pct": 10, "target": 20, "met": true },
+    "uniqueSources": 70,
     "duplicates": 0,
-    "avgCycleDuration": 876
+    "avgCycleDuration": 911
   },
-  "experiment": "Skipped. Every target is met and no experiment is active. Feed selection also changed twice in two days (the RSS cap and event reading on 12-21, then the choice of events for the paid per-event calls at 10:16 UTC today), so a new experiment now would be confounded.",
-  "weakestArea": "US datelines have the thinnest margin, at 24% against a 25% ceiling (21% yesterday). Below the daily targets, science was under its per-cycle floor (1 of 2) in the first four cycles, with selectors mostly describing the rest of the supply as narrow journal papers, and economy missed its floor of 2 multi-source picks in four of five.",
+  "experiment": "Skipped. Every target is met and no experiment is active. Feed selection changed on 12-21 and 12-22 and the prompts changed late on 12-22, so a new experiment now would be confounded.",
+  "weakestArea": "Latin America has the thinnest margin: 3 of 61 datelines (Bolivia, Argentina, Brazil), which rounds to the 5% target, against 9% yesterday. Below the daily targets, science was under its per-cycle floor of 2 at 05:00 (0) and 14:00 (1), when selectors described the remaining supply as mostly narrow journal papers.",
   "watching": [
-    "Iran and the US: Tehran vows revenge for a strike in Iraq that anonymous US officials say was American, and its Guards say they targeted a US air base in Kuwait.",
-    "Hormuz and Saudi Arabia: Iranian state-affiliated media report four more tanker explosions and Houthi strikes on Riyadh, an Aramco gas plant and Jizan port; both stories rest on state media.",
-    "US and China: Congress passed AI chip export controls, Trump has not said he will sign, and the trade truce expires on January 10.",
-    "UN: the General Assembly must appoint Catherine Pollard as caretaker before Guterres leaves on December 31.",
-    "Malaysia: Anwar has 126 of 222 lawmakers after Barisan Nasional's exit and has named a new finance minister."
+    "Ukraine: Russia attacked Kyiv the day before a holiday truce, and the IMF calls Ukraine's debt unsustainable.",
+    "US and China: Beijing is weighing a rare earth export ban in answer to US chip curbs.",
+    "Iran: Trump says he has no immediate plan to attack, while a US aircraft disabled the M/V Ken G in the Gulf of Oman under the blockade.",
+    "Pakistan and Afghanistan: Afghan officials say Pakistani airstrikes in Paktika killed 12 people.",
+    "South Sudan: the election has been delayed for a third time."
   ],
   "coverageGaps": [
-    "Twelve datelines are countries, not cities (China and United States three times each, and Egypt, Libya, Nicaragua, Israel, Russia and Peru), against eleven yesterday. The app's dateline strip expects a city, and no tunable parameter covers this.",
-    "Africa fell to 3 datelines from 6 yesterday.",
-    "Oceania has one dateline (Sydney). The Panguna copper mine story in Papua New Guinea was picked at 18:00 and 22:00 and dropped both times because its source text stayed under 400 characters.",
-    "The 18:00 cycle picked 15 stories and published 12: two were dropped for lack of usable source text, leaving tech at 2 against a floor of 3, and the Hormuz tanker story was held back for not naming its state-media source. The tanker story ran at 22:00."
+    "Oceania has no dateline today, against one yesterday.",
+    "Seven datelines are countries, not cities (United States twice, and China, Germany, Iran, Lebanon and the Philippines), and one is 'Europe'. That is down from twelve countries yesterday, but the app's dateline strip expects a city.",
+    "Hacker News timed out in four of five cycles (all but 10:00), after one timeout in the 20 cycles of 12-19 to 12-22. The tech floor was still met in every cycle's selection.",
+    "The feed had no report explaining AMD's rise (14.4% at 05:00, 23.6% from 10:00), which selectors noted in all five cycles.",
+    "The 22:00 cycle picked 15 stories and published 14: the Vietnam petrol ban story was dropped because its source text did not match its title."
   ],
-  "context": "The GitHub Checks run on master failed at 10:16 UTC on two type errors in scripts/fetch-news-api.js (lines 599 and 609: 'error' and 'saw' are missing from the log object's type). They arrived with commit f96445eee, and the same warning has appeared in every cycle since. It does not block publishing, but in that run it stopped the dead-code, unit-test, build and contract checks from running. It needs a code fix, which is outside the tuner's scope."
+  "context": "Two faults need a code fix outside the tuner's scope. The type errors in scripts/fetch-news-api.js (lines 599 and 609) appeared in all five cycles, and the last GitHub Checks run on master, at 22:15 UTC on 12-22, failed. The Instagram step failed at 14:00 (media type rejected) and 18:00 (timeout), after the same media type rejection at 18:00 and 22:00 yesterday. The five cycles published 65 stories; four from 05:00 are dated 12-22, so today's count is 61."
 }
