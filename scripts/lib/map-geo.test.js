@@ -49,7 +49,7 @@ const dir = scratchDir('map-geo')
 const bundlePath = await bundleIslands(
   dir,
   [
-    'public/islands/_map/solar.ts',
+    'shared/sun.ts',
     // The prayer lines. Pure geometry, and the one layer on this map whose
     // correctness a reader cannot check by looking at it — a Fajr line in the
     // wrong place is still a plausible Fajr line. Pinned against adhan below.
@@ -85,13 +85,18 @@ const bundlePath = await bundleIslands(
     // `situation-map.ts`, which this suite deliberately does not bundle, so none
     // of it was ever tested. That was the largest hole in the map's coverage.
     'public/islands/_map/places.ts',
+    // The two sheets over the planet and the open story's line, for the
+    // arithmetic in them. What they draw is checked by eye (`shoot.mjs`).
+    'public/islands/_map/sea-light.ts',
+    'public/islands/_map/relief.ts',
+    'public/islands/_map/story-path.ts',
   ],
   'bundle.mjs',
 )
 const M = await import(bundlePath)
 
 // ---------------------------------------------------------------------------
-// Solar geometry and the night polygon
+// The sun, the sea's light, the land's relief and a story's path
 // ---------------------------------------------------------------------------
 
 test('subsolar point tracks the seasons', () => {
@@ -117,92 +122,56 @@ test('subsolar longitude sweeps westward through the day', () => {
   assert.ok(Math.abs(delta - 90) < 3, `6h sweep was ${delta}°`)
 })
 
-test('the night polygon covers the pole that is actually dark', () => {
-  // Northern summer: the Arctic is in permanent daylight, so the night cap must
-  // close over the *south* pole. Getting this backwards shades the wrong half
-  // of the planet and nothing throws.
-  const june = M.nightPolygon(new Date('2026-06-21T12:00:00Z'))
-  assert.ok(june, 'June must produce a polygon')
-  const juneLats = june.geometry.coordinates[0].map(([, lat]) => lat)
-  assert.ok(Math.min(...juneLats) <= -89, 'June night must reach the south pole')
-  assert.ok(Math.max(...juneLats) < 89, 'June night must not reach the north pole')
-
-  const dec = M.nightPolygon(new Date('2026-12-21T12:00:00Z'))
-  assert.ok(dec, 'December must produce a polygon')
-  const decLats = dec.geometry.coordinates[0].map(([, lat]) => lat)
-  assert.ok(Math.max(...decLats) >= 89, 'December night must reach the north pole')
-  assert.ok(Math.min(...decLats) > -89, 'December night must not reach the south pole')
-})
-
-test('the night polygon spans the full longitude range and closes', () => {
-  const f = M.nightPolygon(new Date('2026-08-01T03:00:00Z'))
-  assert.ok(f)
-  const ring = f.geometry.coordinates[0]
-  const lngs = ring.map(([lng]) => lng)
-  assert.equal(Math.min(...lngs), -180)
-  assert.equal(Math.max(...lngs), 180)
-  assert.deepEqual(ring[0], ring[ring.length - 1], 'ring must close')
-})
-
-test('day and night close over opposite poles', () => {
-  // The lit hemisphere exists so the terminator is visible over water: the
-  // night fill is black on a `#080a0d` ocean, which moves it about two values
-  // in 255, so day/night used to stop at the coastline and read as something
-  // that happened to continents. `dayPolygon` is the same terminator ring
-  // closed the other way, drawn under the land so it only reaches the sea.
-  //
-  // Which pole each one closes over is the whole correctness of it, and getting
-  // it backwards renders a perfectly plausible map of the wrong half of the
-  // planet. Nothing throws either way.
-  for (const iso of ['2026-06-21T12:00:00Z', '2026-12-21T12:00:00Z', '2026-03-20T06:00:00Z']) {
-    const when = new Date(iso)
-    const night = M.nightPolygon(when)
-    const day = M.dayPolygon(when)
-    assert.ok(night && day, `both hemispheres must exist at ${iso}`)
-
-    // The closing vertex, not the extreme latitude. `terminatorLat` clamps its
-    // own output to ±89.9, and at an equinox the terminator runs pole to pole —
-    // so both rings contain latitudes above 89 and "whichever end is higher"
-    // calls both of them north. Only the two vertices the polygon is *closed*
-    // with are exactly ±90, and those are the ones that say which cap it is.
-    const poleOf = (f) => {
-      const lats = f.geometry.coordinates[0].map(([, lat]) => lat)
-      if (lats.some((lat) => lat === 90)) return 'north'
-      if (lats.some((lat) => lat === -90)) return 'south'
-      return 'neither'
-    }
-    const nightPole = poleOf(night)
-    const dayPole = poleOf(day)
-    assert.notEqual(nightPole, 'neither', `night reaches no pole at ${iso}`)
-    assert.notEqual(dayPole, 'neither', `day reaches no pole at ${iso}`)
-    assert.notEqual(dayPole, nightPole, `day and night both close over the ${dayPole} pole at ${iso}`)
-
-    // And the sun must be on the day side: whichever pole is lit is the one
-    // the sub-solar latitude points at.
-    const sun = M.subsolarPoint(when)
-    if (Math.abs(sun.lat) > 1) {
-      assert.equal(dayPole, sun.lat > 0 ? 'north' : 'south', `lit pole disagrees with the sun at ${iso}`)
-    }
+test('night on the sea begins at the horizon and is whole at 18° under it', () => {
+  // The ramp the shader draws (`sea-light.ts`), said once in TypeScript beside
+  // it. Day, dusk and night were three layers cut from a polygon, and the wrong
+  // half of the planet could be lit with nothing thrown; there is one sun
+  // vector now, and what is left to get wrong is where the ramp begins and ends.
+  assert.equal(M.nightAt(0), 0, 'the horizon is where night starts')
+  assert.equal(M.nightAt(40), 0, 'the lit side takes none')
+  assert.ok(Math.abs(M.nightAt(-18) - M.NIGHT) < 1e-3, 'the last of the dusk is gone at -18°')
+  assert.equal(M.nightAt(-60), M.NIGHT, 'and deep night is one value')
+  let last = 0
+  for (let h = 0; h >= -18; h--) {
+    assert.ok(M.nightAt(h) >= last, `dusk turns back at ${h}°`)
+    last = M.nightAt(h)
   }
 })
 
-test('the night polygon puts local midnight in darkness', () => {
-  // At 00:00 UTC the antisolar point is near 0° longitude, so Greenwich is
-  // dark and the dateline is lit. Test by latitude band to stay away from the
-  // terminator itself.
-  const when = new Date('2026-08-01T00:00:00Z')
-  const f = M.nightPolygon(when)
-  assert.ok(f)
-  const sun = M.subsolarPoint(when)
-  // The sub-solar longitude must sit outside the night polygon's own edge:
-  // the terminator latitude there is the boundary, and the sun is on the lit
-  // side of it by construction.
-  const edge = M.terminatorLat(sun.lng, sun)
-  assert.ok(edge !== null)
-  // In northern summer night closes south, so the terminator at the sub-solar
-  // longitude must lie south of the sub-solar latitude.
-  if (sun.lat >= 0) assert.ok(edge < sun.lat, `edge ${edge} vs sun ${sun.lat}`)
-  else assert.ok(edge > sun.lat, `edge ${edge} vs sun ${sun.lat}`)
+test('the graticule leaves with the sphere', () => {
+  assert.ok(M.gridInk(1) > 0.3)
+  assert.equal(M.gridInk(M.GLOBE_ZOOM.plane), 0, 'a grid on the plane is a net over a city')
+})
+
+test('relief moves a slope and leaves the plain alone', () => {
+  // 128 is flat ground in the picture, and its compression leaves a plain
+  // within three greys of it. Both have to multiply the tone under them by one,
+  // or the sea and every plain drift off the value they are painted for.
+  for (let grey = 125; grey <= 131; grey++) assert.equal(M.reliefFactor(grey), 1, `grey ${grey} is flat ground`)
+  assert.ok(M.reliefFactor(90) < 1 && M.reliefFactor(150) > 1)
+  // Light and shade weigh the same, which is what keeps a country's average.
+  assert.ok(Math.abs(M.reliefFactor(128 + 20) + M.reliefFactor(128 - 20) - 2) < 1e-9)
+  assert.equal(M.reliefStrength(6.5), 0, 'gone where the picture runs out')
+})
+
+test("a story's path runs through its places in order", () => {
+  const stop = (lng, lat, day, here) => ({ at: [lng, lat], day, here })
+  const legs = M.legsOf([
+    stop(44.2, 15.35, '20 Nov'), // Sanaa
+    stop(44.3, 15.4, '29 Nov'), // the same city, from another desk
+    stop(39.17, 21.54, '20 Dec'), // Jeddah
+    stop(42.55, 16.89, '', true), // Jazan, the open story
+  ])
+  assert.deepEqual(legs.map((l) => l.day), ['20 Nov', '20 Dec', ''], 'a place is one stop for as long as it stays')
+  assert.ok(legs.at(-1).here)
+  // Told twice from one place is a story that has gone nowhere.
+  assert.equal(M.legsOf([stop(2.35, 48.85, '1 Dec'), stop(2.4, 48.9, '', true)]).length, 1)
+
+  // Tokyo to Los Angeles is over the Pacific: a longitude that jumped at 180
+  // would draw the leg back across Asia and the Atlantic.
+  const line = M.lineThrough([stop(139.7, 35.7, 'a'), stop(-118.2, 34, 'b')])
+  for (let i = 1; i < line.length; i++) assert.ok(Math.abs(line[i][0] - line[i - 1][0]) < 10, 'the leg jumps')
+  assert.ok(Math.max(...line.map(([, lat]) => lat)) > 45, 'a great circle bends north')
 })
 
 // ---------------------------------------------------------------------------
@@ -423,18 +392,14 @@ test('a prayer line stops where the prayer has no time', () => {
   assert.ok(asrSouth > -67, `Asr reaches ${asrSouth.toFixed(1)}°S — the spurious limb is back`)
 })
 
-test('the prayer lines survive the equinox, when the terminator does not', () => {
-  // `terminatorLat` bails when |tan δ| < 1e-6, so `nightPolygon`/`dayPolygon`
-  // come back null and the shade blinks out for a few hours twice a year. The
-  // closed form behind these curves has no such singularity: at δ = 0 it
-  // reduces to cos H = sin(alt) / cos φ, defined for every |φ| < 90. So across
-  // that instant the Maghrib line is the only terminator on the map, which is
-  // the more correct of the two and is deliberate.
+test('the prayer lines survive the equinox', () => {
+  // A terminator written as a latitude has no value at δ = 0, when it runs pole
+  // to pole. The closed form behind these curves has no such singularity: there
+  // it reduces to cos H = sin(alt) / cos φ, defined for every |φ| < 90.
   //
-  // The window is narrow enough that it has to be hunted rather than scanned:
-  // the guard trips inside 6e-5° of declination and the sun crosses that in
-  // about twelve seconds, so a per-minute sweep walks straight past it. Bisect
-  // the sign change instead.
+  // The instant has to be hunted rather than scanned: the sun crosses the last
+  // 6e-5° of declination in about twelve seconds, so a per-minute sweep walks
+  // straight past it. Bisect the sign change instead.
   let lo = Date.UTC(2026, 2, 19)
   let hi = Date.UTC(2026, 2, 21)
   assert.ok(
@@ -448,12 +413,7 @@ test('the prayer lines survive the equinox, when the terminator does not', () =>
     else hi = mid
   }
   const found = new Date(lo)
-  assert.equal(
-    M.terminatorLat(0, M.subsolarPoint(found)),
-    null,
-    'the crossing should be inside the degenerate window',
-  )
-  assert.equal(M.nightPolygon(found), null, 'the terminator should be gone here')
+  assert.ok(Math.abs(M.subsolarPoint(found).lat) < 6e-5, 'the crossing should be inside the window')
   assert.equal(M.prayerLines(found).length, 5, 'the prayer lines should not be')
 })
 

@@ -693,8 +693,11 @@ test('every source and layer the island adds passes the style spec', async () =>
         ...base.sources,
         ...Object.fromEntries(Object.entries(map.sources).map(([id, s]) => [id, s.cfg])),
       },
-      layers: [...base.layers, ...map.layers.map(strip)],
+      layers: [...base.layers, ...map.layers.filter((l) => l.type !== 'custom').map(strip)],
     }
+    // A custom layer is a shader, which the spec has no words for. Two, by name:
+    // a third would be a layer nobody validates.
+    assert.deepEqual(map.layers.filter((l) => l.type === 'custom').map((l) => l.id).sort(), ['relief', 'sea-light'])
     assert.ok(map.layers.length > 20, 'the data layers should have been added')
 
     const errors = validateStyleMin(style).map((e) => e.message)
@@ -871,9 +874,7 @@ test('the density wash is a ground, and the place numeral is a droppable mark', 
     // The land's tone is the metric's value: a lighting layer over it moved a
     // country past the terminator down the ramp (India, the top of population,
     // drew darker than Algeria).
-    for (const id of ['day-shade', 'night-shade', 'twilight']) {
-      assert.equal(map.getLayer(id)?.__before, 'land', `${id} lights the sea, never the land`)
-    }
+    assert.equal(map.getLayer('sea-light')?.__before, 'land', 'the light falls on the sea, never the land')
 
     // The wash is the one layer whose kernels are sized in *screen* pixels, so
     // on the sphere they compress toward the limb. Every figure it is calibrated

@@ -33,6 +33,7 @@ const keyWord = (label) => fold(label).split(/\s+/).reduce((best, w) => (w.lengt
  * @property {(set: import('../lib/archive.js').ArchiveStory[]) => import('../lib/archive.js').ArchiveStory} leadOf
  * @property {(slug: string) => ReturnType<typeof threadOf>} threadFor
  * @property {(label: string) => string} place
+ * @property {(location: string) => boolean} isCountry a dateline that names a whole country
  * @property {(iso2: string) => string} countryLabel
  */
 
@@ -56,6 +57,8 @@ export async function buildArchiveIndex({ contentDir, windowStart, countryPages 
     countryNames.set(name, iso)
     countryNames.set(label, iso)
   }
+  /** Before the capitals join them: a dateline that is one of these is a whole country. */
+  const countryLevel = new Set(countryNames.keys())
   for (const [name, { capital }] of Object.entries(COUNTRY_DATA)) {
     const iso = codeFromTopojsonName(name)
     // Al-Quds is a subject of its own, and nobody's shorthand for a government.
@@ -102,6 +105,7 @@ export async function buildArchiveIndex({ contentDir, windowStart, countryPages 
     },
     threadFor: (slug) => threadOf(neighbours(slug), bySlug.get(slug)?.t ?? 0),
     place,
+    isCountry: (location) => countryLevel.has(location) || countryLevel.has(place(location)),
     countryLabel,
   }
 }

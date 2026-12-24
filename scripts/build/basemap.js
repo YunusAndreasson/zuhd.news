@@ -48,6 +48,8 @@ export function basemapVersion(root) {
     join(root, 'shared', 'data', 'seas-50m.json'),
     join(root, 'shared', 'data', 'bathymetry-10m.geojson'),
     join(root, 'shared', 'data', 'regions-50m.geojson'),
+    join(root, 'public', 'basemap', 'relief-2k.webp'),
+    join(root, 'public', 'basemap', 'relief-4k.webp'),
   ]
   const h = createHash('sha256')
   for (const f of inputs) if (existsSync(f)) h.update(readFileSync(f))

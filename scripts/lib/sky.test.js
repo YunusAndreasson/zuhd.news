@@ -26,7 +26,7 @@ const bundlePath = await bundleIslands(
     // deliberately absent: it is the canvas painter, it touches `document`, and
     // everything in it that can be reasoned about was put in `sky.ts` for
     // exactly this reason.
-    'public/islands/_map/solar.ts',
+    'shared/sun.ts',
     'public/islands/_map/sky.ts',
   ],
   'sky.mjs',

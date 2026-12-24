@@ -55,6 +55,13 @@
 /basemap/rivers.geojson
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# The land's relief: the small picture with the map, the large one on zooming in.
+/basemap/relief-2k.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/basemap/relief-4k.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 # Islands split by extension so the two rules never both match: esbuild emits
 # our bundles as .js, MapLibre ships its engine and worker as .mjs. The engine
 # is vendor code that only moves on a version bump, so it must not ride the

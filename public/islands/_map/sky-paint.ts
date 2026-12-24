@@ -24,7 +24,7 @@
 // sky repaints on `move`, which is a frame MapLibre is drawing anyway, and on
 // the 120-second solar tick that already exists for the terminator.
 
-import { daysSinceJ2000, gmstHours, sunEquatorial } from './solar'
+import { daysSinceJ2000, gmstHours, sunEquatorial } from '@shared/sun'
 import {
   directionOf,
   place,

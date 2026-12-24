@@ -32,6 +32,7 @@ import { renderShare } from '../_share'
 import { sparkline } from '../_spark'
 import { CONTESTED_D, type MapPoint } from './types'
 import type { StoryPlace } from './places'
+import type { Stop } from './story-path'
 import { CATEGORY_COLOUR, FALLBACK_CATEGORY_COLOUR, rampColour } from './style'
 import * as fmt from './format'
 
@@ -113,6 +114,9 @@ interface ThreadRow {
   /** `2 Apr`, in the words the row prints. */
   day: string
   href: string
+  /** Where it was told from, when it belongs on the story's path. */
+  at?: [number, number]
+  loc?: string
 }
 
 interface CountryMetric {
@@ -235,6 +239,8 @@ export interface StoryPopupOptions {
    * again once the story has loaded with the series it follows.
    */
   onStory?: (story: ShownStory | null) => void
+  /** The pointer or the keyboard is on a day of the thread, or on none. */
+  onStop?: (stop: { at: [number, number]; loc: string } | null) => void
 }
 
 /** What the island is told about the story on screen. */
@@ -243,6 +249,8 @@ export interface ShownStory {
   title: string
   /** The series the story charts and follows, once it has loaded. */
   series: string[]
+  /** Where its thread has been, oldest first, once it has loaded. */
+  path?: Stop[]
 }
 
 export interface StoryPopup {
@@ -657,7 +665,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
   /** What the island was last told is on screen (`onStory`). */
   let told: string | null = null
   const tell = (story: ShownStory | null) => {
-    const key = story ? `${story.slug}|${story.series.join(' ')}` : null
+    const key = story ? `${story.slug}|${story.series.join(' ')}|${story.path?.length ?? 0}` : null
     if (key === told) return
     told = key
     opts.onStory?.(story)
@@ -1537,6 +1545,11 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       for (const r of rows) {
         const li = el('li')
         li.append(storyLink(r.slug, r.title, r.href), el('time', 'map-country-coverage-time', r.day))
+        const { at, loc = '' } = r
+        if (at) {
+          for (const on of ['pointerenter', 'focusin']) li.addEventListener(on, () => opts.onStop?.({ at, loc }))
+          for (const off of ['pointerleave', 'focusout']) li.addEventListener(off, () => opts.onStop?.(null))
+        }
         ul.append(li)
       }
       nodes.push(el('p', 'map-country-section', label), ul)
@@ -1633,6 +1646,12 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     return [...new Set(ids.filter((id): id is string => !!id))]
   }
 
+  /** Where the story's thread has been, with the open story in its place. */
+  const pathOf = (p: MapPoint, story: Story | null): Stop[] => {
+    const stops = (rows: ThreadRow[] = []): Stop[] => rows.flatMap(({ at, day }) => (at ? [{ at, day }] : []))
+    return [...stops(story?.thread?.before), { at: [p.lng, p.lat], day: '', here: true }, ...stops(story?.thread?.since)]
+  }
+
   /**
    * Fetch a story and the series it charts. A click asks for both and so does
    * a pointer resting on its row or dot, so the card is usually whole on the
@@ -1715,7 +1734,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
           if (pending !== p.slug) return
           toDock(article(p, now, story), true)
         }
-        tell({ slug: p.slug, title: p.title, series: seriesOf(story) })
+        tell({ slug: p.slug, title: p.title, series: seriesOf(story), path: pathOf(p, story) })
         return
       }
 
@@ -1740,7 +1759,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
 
       swap(article(p, now, story))
       attach()
-      tell({ slug: p.slug, title: p.title, series: seriesOf(story) })
+      tell({ slug: p.slug, title: p.title, series: seriesOf(story), path: pathOf(p, story) })
     },
 
     async openCountry(iso, at, standing = null) {

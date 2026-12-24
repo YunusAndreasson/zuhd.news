@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { headlineSpot } from '../build/explore-page.js'
 import { barsHtml, monthAxisHtml } from '../build/pulse-html.js'
+import { storyThreadJson } from '../build/story-thread.js'
 import { archiveStory, readArchive } from './archive.js'
 import { ROOT } from './paths.js'
 import { burst, byWeek, distinct, peakOf, rising, weekStart, weeksBetween, WEEK_MS } from './pulse.js'
@@ -130,6 +131,29 @@ test('a thread is steps of one matter, days apart, and no other matter', () => {
   assert.deepEqual(before.map((s) => s.slug), ['2026-04-02-crack'])
   assert.deepEqual(since.map((s) => s.slug), ['2026-06-20-trial'], 'the same day’s second report is not a step')
   for (const s of noise) assert.ok(![...before, ...since].includes(s))
+})
+
+test('a thread row has a place only where the map can draw a line to it', () => {
+  const story = (slug, location, lng, lat, subject) => ({ slug, title: slug, day: '2026-12-01', t: 0, location, lng, lat, subject })
+  const all = [
+    story('open', 'Jazan', 42.55, 16.89, 'houthis'),
+    story('town', 'Sanaa', 44.2, 15.35, 'houthis'),
+    story('country', 'Yemen', 47.5, 15.9, 'houthis'), // the middle of a desert
+    story('stranger', 'Leeds', -1.55, 53.8, 'nurses'), // paired by its words alone
+    story('nowhere', 'Atlantis', null, null, 'houthis'),
+  ]
+  const bySlug = new Map(all.map((s) => [s.slug, s]))
+  const archive = {
+    bySlug,
+    threadFor: (slug) => ({ before: all.filter((s) => s.slug !== slug), since: [] }),
+    subjectsOf: (slug) => [{ id: bySlug.get(slug).subject, label: '', kind: 'subject' }],
+    hrefOf: (s) => `/a/${s.slug}`,
+    place: (location) => location,
+    isCountry: (location) => location === 'Yemen',
+  }
+  const rows = storyThreadJson(archive, 'open').thread.before
+  assert.deepEqual(rows.map((r) => r.slug), ['town', 'country', 'stranger', 'nowhere'], 'every row is still told')
+  assert.deepEqual(rows.filter((r) => 'at' in r).map((r) => [r.slug, r.at, r.loc]), [['town', [44.2, 15.35], 'Sanaa']])
 })
 
 test('weeks run Monday to Sunday and hold every story once', () => {

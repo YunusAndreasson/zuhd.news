@@ -41,7 +41,7 @@ export function storyThreadHtml(archive, slug) {
 
 /**
  * The same for the map's story card, on `/api/story/{slug}.json`: a row is
- * its day, headline and address. A key only where there is something under it.
+ * its day, headline, address and place. A key only where there is something under it.
  *
  * @param {import('./archive-index.js').Archive} archive
  * @param {string} slug
@@ -51,7 +51,21 @@ export function storyThreadJson(archive, slug) {
   if (!story) return {}
   const { before, since } = archive.threadFor(slug)
   const year = story.day.slice(0, 4)
-  const row = (s) => ({ slug: s.slug, title: s.title, day: shortDay(s.day, year), href: archive.hrefOf(s) })
+  // Where each was, for the path the map draws. Only for a row that names a
+  // country or a subject this story does: the words alone can pair two strikes
+  // by unpaid nurses, which is a fair row in a list and a false line on a map.
+  // And only between towns: `United States` stands in the middle of Kansas, and
+  // a line to it from San Francisco is a journey nobody made.
+  const own = new Set(archive.subjectsOf(slug).map((s) => s.id))
+  const town = (s) => s.lat !== null && s.lng !== null && !archive.isCountry(s.location)
+  const onPath = (s) => town(story) && town(s) && archive.subjectsOf(s.slug).some((x) => own.has(x.id))
+  const row = (s) => ({
+    slug: s.slug,
+    title: s.title,
+    day: shortDay(s.day, year),
+    href: archive.hrefOf(s),
+    ...(onPath(s) ? { at: [s.lng, s.lat], loc: archive.place(s.location) } : {}),
+  })
   // The countries are tagged in the card's prose.
   const subjects = archive.subjectsOf(slug).filter((s) => s.kind !== 'country').slice(0, CARD_ABOUT)
   return {

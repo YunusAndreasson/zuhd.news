@@ -12,6 +12,7 @@
 // (`map.md`), so the chevron points and the reader decides.
 
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { along, arc, bearingTo } from './great-circle'
 
 /** Where the hovered dot stands: its place, and its petal's offset and radius in pixels. */
 export interface HoverTarget {
@@ -31,37 +32,10 @@ export interface HoverMark {
   destroy(): void
 }
 
-const RAD = Math.PI / 180
 /** How far the chevron stands outside the limb, or inside the view's edge, in pixels. */
 const EDGE_GAP = 12
 /** The ring stands this far off the dot's rim, so the dot's own colour still shows. */
 const RING_GAP = 3
-
-/** Degrees of arc between two places. */
-const arc = (a: [number, number], b: [number, number]): number => {
-  const [l1, p1] = [a[0] * RAD, a[1] * RAD]
-  const [l2, p2] = [b[0] * RAD, b[1] * RAD]
-  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2
-  return (2 * Math.asin(Math.min(1, Math.sqrt(h)))) / RAD
-}
-
-/** Initial great-circle bearing from `a` to `b`, radians clockwise from north. */
-const bearingTo = (a: [number, number], b: [number, number]): number => {
-  const [l1, p1] = [a[0] * RAD, a[1] * RAD]
-  const [l2, p2] = [b[0] * RAD, b[1] * RAD]
-  const y = Math.sin(l2 - l1) * Math.cos(p2)
-  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(l2 - l1)
-  return Math.atan2(y, x)
-}
-
-/** The place `deg` degrees along bearing `theta` from `a`. */
-const along = (a: [number, number], theta: number, deg: number): [number, number] => {
-  const [l1, p1] = [a[0] * RAD, a[1] * RAD]
-  const d = deg * RAD
-  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(theta))
-  const l2 = l1 + Math.atan2(Math.sin(theta) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2))
-  return [((((l2 / RAD + 540) % 360) + 360) % 360) - 180, p2 / RAD]
-}
 
 export function createHoverMark(map: MapLibreMap, host: HTMLElement): HoverMark {
   const ring = document.createElement('div')

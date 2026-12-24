@@ -860,6 +860,9 @@ export function buildStyle(v?: string): StyleSpecification {
         source: 'countries',
         'source-layer': COUNTRY_TILES.layer,
         paint: {
+          // `borders` draws every edge over it, so an outline pass smoothed one
+          // nobody sees, at a draw call a tile and every vertex of the coast.
+          'fill-antialias': false,
           // The metric percentile arrives per-country as feature state. A
           // country the metric doesn't cover has no state at all, so the
           // `coalesce` falls through to the off-scale tone rather than to
@@ -909,10 +912,10 @@ export function buildStyle(v?: string): StyleSpecification {
        * the rivers are drawn in — a river running into a lake continues as its
        * edge rather than stopping at an unrelated colour.
        *
-       * Note this sits *after* `day-shade`, which is inserted before `land` so
-       * it only reaches the sea. A lake therefore takes the night wash but not
-       * the day lift. That is deliberate: the alternative is a terminator
-       * visibly crossing Lake Victoria while the country around it is unshaded.
+       * The sea's light is under the land (`sea-light.ts`), so a lake takes
+       * neither the day's lift nor the night. That is deliberate: the
+       * alternative is a terminator visibly crossing Lake Victoria while the
+       * country around it is unshaded.
        */
       {
         id: 'lakes',

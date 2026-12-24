@@ -31,7 +31,7 @@ import {
 // `GeoJSON.*` was being reached for as a UMD global, which @types/geojson only
 // exposes to non-module files — so the namespace never resolved in here.
 // Type-only, so esbuild drops it.
-import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson'
+import type { FeatureCollection } from 'geojson'
 import { pointSourceWriter } from './_map/point-source'
 import {
   basemapUrl,
@@ -72,7 +72,6 @@ import {
 import { createFeed, type Feed } from './_map/feed'
 import { createHoverMark } from './_map/hover-mark'
 import { createSwitcher, type SwitchItem } from './_map/switcher'
-import { graticuleLines } from './_map/graticule'
 import { MAKKAH_AT } from './_map/makkah'
 import { CALLOUT_GAP_PX, callouts, type LostMark, type ScreenMark } from './_map/callouts'
 import { calibrate } from './_map/sky'
@@ -100,7 +99,11 @@ import { createSheet, type AmbientMark, type Sheet } from './_map/sheet'
 import { MAKKAH_LABEL, MAKKAH_TZ, metricName, relativeTime, solarClock, zoneOffset } from './_map/format'
 import { createStoryPopup, type CountryStanding, type ShownStory, type StoryPopup } from './_map/popup'
 import { reducedMotion } from './_disclosure'
-import { dayPolygon, nightPolygon, terminatorBand } from './_map/solar'
+import { subsolarPoint } from '@shared/sun'
+import { createRelief } from './_map/relief'
+import { createSeaLight } from './_map/sea-light'
+import { createStoryPath, SAME_PLACE, type StoryPath } from './_map/story-path'
+import { arc } from './_map/great-circle'
 import { PRAYER_NOTE, PRAYERS, type PrayerId, prayerInstantAt, prayerLines } from './_map/prayer'
 import { HIJRI_NOTE, hijriLabel } from './_map/hijri'
 import {
@@ -134,17 +137,6 @@ import { displayCountryName } from '@shared/place-names'
  * nothing.
  */
 const COUNTRIES = { source: 'countries', sourceLayer: COUNTRY_TILES.layer }
-
-/**
- * The tone the lit side is lifted with, on the water and along the terminator.
- *
- * One constant because `day-shade` and `twilight` are two drawings of one fact
- * — where the sun is. This stays outside `MAP_COLOURS` because
- * that block is what `colour-system.test.js` reads, and a
- * token there is a claim about a *mark* a reader can see and name. This is a
- * wash at 0.055 and 0.07 that never appears at full strength anywhere.
- */
-const DAYLIGHT = '#7f9dc4'
 
 /**
  * The oldest analysis the famine layer draws, in months.
@@ -460,28 +452,6 @@ const json = async <T>(
 }
 
 const empty = { type: 'FeatureCollection' as const, features: [] }
-
-/** The graticule, tagged for the `sphere` source. It never changes. */
-const GRID: Feature[] = graticuleLines().map((f) => ({ ...f, properties: { ...f.properties, kind: 'grid' } }))
-
-/**
- * The `sphere` source: the graticule, and the night, the day and the twilight
- * band when there is a sun to cut them from (all null at the equinox).
- */
-const sphereData = (
-  night: Feature<Polygon> | null,
-  day: Feature<Polygon> | null,
-  band: Feature<LineString> | null,
-): FeatureCollection => {
-  const features: Feature[] = [...GRID]
-  const tag = (f: Feature | null, kind: string) => {
-    if (f) features.push({ ...f, properties: { ...f.properties, kind } })
-  }
-  tag(night, 'night')
-  tag(day, 'day')
-  tag(band, 'band')
-  return { type: 'FeatureCollection', features }
-}
 
 const catColour = (fallback: string) =>
   [
@@ -1761,6 +1731,8 @@ export function mount(
   }
   const sheet: Sheet = createSheet((mark) => writeAmbientMark('selected', mark))
   let popup: StoryPopup | null = null
+  /** The open story's path over the days of its thread (`story-path.ts`). */
+  let storyPath: StoryPath | null = null
   /**
    * The row a keyboard opened the card from. The card is in the map, early in
    * the document: without this its links were a page of Tabs from the row,
@@ -2682,6 +2654,20 @@ export function mount(
 
   const writePoints = pointSourceWriter()
   const src = (id: string) => map.getSource<GeoJSONSource>(id)
+  /** Where the sun stands overhead, on `drawSolar`'s tick. */
+  let sun = subsolarPoint(new Date())
+  const seaLight = createSeaLight({
+    zoom: () => map.getZoom(),
+    ratio: () => map.getPixelRatio(),
+    sun: () => sun,
+  })
+  const relief = createRelief({
+    small: basemapUrl('relief-2k.webp', basemapV),
+    large: basemapUrl('relief-4k.webp', basemapV),
+    zoom: () => map.getZoom(),
+    sun: () => sun,
+    repaint: () => map.triggerRepaint(),
+  })
 
   /** Layer toggles are visibility, not data — no rebuild to turn one off. */
   const applyLayerVisibility = () => {
@@ -2901,11 +2887,6 @@ export function mount(
         ],
       },
     })
-    // The night, the day, the twilight band along the terminator and the
-    // graticule: one source, told apart by `kind` (`sphereData`). The four
-    // layers draw next to each other, so one source is one set of tile masks
-    // and one tile pyramid a frame instead of four.
-    map.addSource('sphere', { type: 'geojson', data: sphereData(null, null, null) })
     // `promoteId` so hover can address a whole prayer by name. The geometry is
     // a MultiLineString cut at the antimeridian and at the poles, so a segment
     // is not a thing a reader would ever mean to point at.
@@ -3025,6 +3006,9 @@ export function mount(
       'lakes',
     )
 
+    // The slopes of the land, over its tone and under its water (`relief.ts`).
+    map.addLayer(relief, 'lakes')
+
     // The country whose card is open, drawn round in the label's ink, above
     // the borders and under every name. A line rather than a fill or a mask:
     // the land's tone is the metric's value, and dimming the rest of the world
@@ -3044,212 +3028,8 @@ export function mount(
       'country-labels',
     )
 
-    // Daylight on the water.
-    //
-    // Inserted before `land`, so the land layer paints over it and this only
-    // ever reaches the ocean — which is the entire point. Night alone moves a
-    // sea this dark by a few values in 255, so the lit side is lifted as well.
-    //
-    // Faint on purpose. It has to be enough to see the boundary sweep across an
-    // empty ocean and not enough to compete with a beacon sitting on it.
-    map.addLayer(
-      {
-        id: 'day-shade',
-        type: 'fill',
-        source: 'sphere',
-        filter: ['==', ['get', 'kind'], 'day'],
-        // No outline pass: on a translucent fill it doubles the alpha along
-        // every edge, the antimeridian cut and the pole closure included.
-        paint: { 'fill-color': DAYLIGHT, 'fill-opacity': 0.055, 'fill-antialias': false },
-      },
-      'land',
-    )
-
-    // Night on the water, and only there: inserted before `land`, like
-    // `day-shade`. The land's tone is the metric's value, and a wash over it
-    // took 28% off every country in the dark. On population, India (the top of
-    // the ramp) rendered darker than Algeria three quarters up it, because one
-    // was past the terminator. The terminator reads on the sea, between this
-    // and `day-shade`.
-    //
-    // It stays a flat 0.28: `twilight` below cuts the ramp *upward* out of
-    // this, so deep night is the same value it has always been.
-    //
-    // **The wash is the sea's colour, not black** (2026-08-03), and the reason
-    // is that black is not a thing this picture contains. Measured off a headed
-    // render: space is `(8,10,13)` and the night sea was `(6,7,9)` — 0.28 of
-    // pure black over `#080a0d` — so **the planet's dark half was darker than
-    // the sky behind it**. A solid body in front of space can be as dark as
-    // space and no darker; that inversion is why the night limb needs a rim
-    // to exist at all, and it is the one measurable thing about this hemisphere
-    // that could not happen.
-    //
-    // Night darkens things toward space, the darkest tone here. Tinting the
-    // wash with `space` makes 0.28 mean "28% of the way to space" rather than
-    // "28% of the way to nothing", so the night sea keeps its blue and never
-    // falls below space.
-    map.addLayer(
-      {
-        id: 'night-shade',
-        type: 'fill',
-        source: 'sphere',
-        filter: ['==', ['get', 'kind'], 'night'],
-        paint: { 'fill-color': MAP_COLOURS.space, 'fill-opacity': 0.28, 'fill-antialias': false },
-      },
-      'land',
-    )
-
-    /**
-     * Twilight — the ramp the terminator never had.
-     *
-     * `night-shade` above is one fill at one opacity with a hard boundary, so
-     * until this layer the map's whole lighting model was a **step function**:
-     * every point on the night side darkened by exactly the same amount, and
-     * the change from day to night happening across zero degrees. That is the
-     * flattest lighting a sphere can be given, and it is a large part of why
-     * the globe read as a disc with a shape on it. The reason it is a blurred
-     * band along the curve rather than the three real twilight caps is in
-     * `terminatorBand`, and it comes down to those caps only existing for part
-     * of the year.
-     *
-     * Everything about the sizing is one expression evaluated three times, so
-     * the band cannot come apart from its own offset. It **doubles per zoom
-     * level** (`['exponential', 2]`) because the twilight zone is a fixed
-     * angular width on the planet and screen pixels are not: anything else
-     * would draw a band that means ~20° at the opening view and something else
-     * at every other. At the zoom the map opens on this is about 60px of width
-     * against 5.78 px/degree, so the visible ramp — width plus blur — spans
-     * roughly the twenty degrees of real twilight.
-     *
-     * Offset by half its own width so the band sits *inside* the night rather
-     * than straddling the boundary; `side` comes from the feature and flips
-     * with the season, which is the one number here that fails silently.
-     *
-     * Before `land`, with the night it lightens: over the land it would lift
-     * the countries near the terminator a step up the ramp.
-     */
-    /**
-     * The two stops both expressions are built from, so the band and the offset
-     * that pushes it off the terminator cannot come apart.
-     *
-     * They are written twice rather than once and divided, and that is not a
-     * style choice: **`['zoom']` is only legal as the direct input of a
-     * top-level `step` or `interpolate`**. The obvious form —
-     * `['*', ['get', 'side'], ['/', width, 2]]` — buries the interpolate two
-     * levels down, and MapLibre rejects the *whole layer* for it. It is the
-     * same trap `story-place-count` records for its own `step`, and it cost
-     * more here: `addLayer` throws from inside `addDataLayers`, so every layer
-     * after this one — the stories, the disasters, the conflict marks — was
-     * never added and the map sat on "Drawing the world…" forever.
-     */
-    const TWILIGHT_PX = { near: 12, far: 96 } as const
-    const twilightWidth: ExpressionSpecification = [
-      'interpolate',
-      ['exponential', 2],
-      ['zoom'],
-      0, TWILIGHT_PX.near,
-      3, TWILIGHT_PX.far,
-    ]
-    map.addLayer(
-      {
-        id: 'twilight',
-        type: 'line',
-        source: 'sphere',
-        filter: ['==', ['get', 'kind'], 'band'],
-        paint: {
-          'line-color': DAYLIGHT,
-          'line-width': twilightWidth,
-          'line-blur': twilightWidth,
-          // Legal because the interpolate is top-level and `['get', 'side']`
-          // rides in its *outputs*, which is the zoom-and-property form.
-          'line-offset': [
-            'interpolate',
-            ['exponential', 2],
-            ['zoom'],
-            0, ['*', ['get', 'side'], TWILIGHT_PX.near / 2],
-            3, ['*', ['get', 'side'], TWILIGHT_PX.far / 2],
-          ],
-          // Lighter than `day-shade`'s 0.055, because this one is spread over a
-          // blur rather than laid flat: the peak is what is quoted and most of
-          // the band is well under it.
-          'line-opacity': 0.07,
-        },
-      },
-      'land',
-    )
-
-    /**
-     * The graticule — what makes the sphere read as one.
-     *
-     * The argument for having it at all is in `_map/graticule.ts`; this is where
-     * it sits and how loud it is, and both are decided by what it must not
-     * disturb.
-     *
-     * **Inserted before `land`, so it only ever reaches the ocean** — the trick
-     * `day-shade` above uses, for a related reason and a different one.
-     *
-     * The related one: there is no tone that works flat for a grid line, which
-     * is the argument `MAP_COLOURS.water` already makes about rivers. A line
-     * quiet enough on the open sea is *darker than every stop of the land ramp*
-     * and vanishes over the continents; anything that survives the ramp's
-     * bright end is loud over water, where the beacons are. Drawn first, the
-     * question does not arise: it has exactly one ground and is tuned against
-     * it.
-     *
-     * The different one is better. Sending the grid under the land means it
-     * **crosses not one country**, so the map gains a curvature cue and loses no
-     * legibility anywhere the data actually is — and the ocean is where the cue
-     * was needed, because it is the empty half of the picture and the half the
-     * limb runs through. A graticule over the continents would have been a net
-     * across every mark this file spends its length rationing.
-     *
-     * It is added after `night-shade` and `twilight`, both also before `land`,
-     * so it sits above them and night does not dim it: the line keeps its tone
-     * on the dark sea, where the wash would have taken 28% of it.
-     *
-     * **Solid, not dashed.** The dash is `prayer-lines`' silhouette and the one
-     * mark nothing else here uses (`MAP_COLOURS.prayer`); a second dashed line
-     * family at a similar weight would make five meaningful curves
-     * indistinguishable from a coordinate grid at a glance. Solid and far
-     * quieter is the pairing that keeps both readable — and those lines are
-     * drawn above the land where this one is below it, so they never share a
-     * ground either.
-     *
-     * **`line-width` is constant** for the reason every other line here is: a
-     * varying width would imply a varying quantity, and one meridian is not more
-     * of anything than another.
-     *
-     * **It fades out with the projection**, and the numbers are the projection's
-     * own: `GLOBE_ZOOM.sphere` (3) to `GLOBE_ZOOM.plane` (5) is where MapLibre
-     * interpolates the sphere into Mercator, so the grid is gone at exactly the
-     * zoom the thing it explains stops existing. On a flat map at street scale a
-     * graticule is a grid over a city, which is noise. Read from the constants
-     * rather than typed, so this cannot drift from the interpolation in
-     * `_map/style.ts` the way `DENSITY_FADE_OUT` was made to match `.plane`.
-     */
-    map.addLayer(
-      {
-        id: 'graticule',
-        type: 'line',
-        source: 'sphere',
-        filter: ['==', ['get', 'kind'], 'grid'],
-        paint: {
-          'line-color': MAP_COLOURS.graticule,
-          // Keep a solid core at 1×. Quiet the grid with opacity.
-          'line-width': 1.2,
-          'line-opacity': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            GLOBE_ZOOM.sphere,
-            0.35,
-            GLOBE_ZOOM.plane,
-            0,
-          ],
-        },
-      },
-      'land',
-    )
+    // Day, dusk, night and the graticule, on the water and nowhere else.
+    map.addLayer(seaLight, 'land')
 
     /**
      * How far the news reaches.
@@ -3636,6 +3416,8 @@ export function mount(
         id: 'callout-leaders',
         type: 'line',
         source: 'callout-leaders',
+        // Until there is one: see where `syncCallouts` writes them.
+        layout: { visibility: 'none' },
         paint: { 'line-color': MAP_COLOURS.labelDim, 'line-width': 1, 'line-opacity': 0.35 },
       },
       'chokepoint-labels',
@@ -4087,6 +3869,10 @@ export function mount(
       },
     })
 
+    // Where the open story has been: its line under the beacons, its days over
+    // every name but Makkah's and the gravest: the card's rows are found by them.
+    storyPath = createStoryPath(map, { before: 'story-contested', daysBefore: 'makkah-label', still: reducedMotion })
+
     layersReady = true
   }
 
@@ -4102,16 +3888,9 @@ export function mount(
   const drawSolar = () => {
     if (!mounted || !layersReady) return
     const now = new Date()
-    // The night, the same boundary from the other side for the water (see
-    // `dayPolygon`), and the boundary itself for the twilight ramp drawn along
-    // it. All three come back null together at the equinox, so the shade, the
-    // lift and the band appear and disappear as one picture.
-    src('sphere')?.setData(sphereData(nightPolygon(now), dayPolygon(now), terminatorBand(now)))
-    // Note these keep drawing at the equinox, when `terminatorLat` degenerates
-    // and the two polygons above come back null: the closed form behind them
-    // has no such singularity. Across that instant — a window about twelve
-    // seconds wide, twice a year — the Maghrib line is the only terminator on
-    // the map, which is the more correct of the two.
+    // The sea's light and the land's relief read this on the next frame, which
+    // the prayer lines' new data asks for.
+    sun = subsolarPoint(now)
     src('prayer')?.setData({ type: 'FeatureCollection', features: prayerLines(now) })
     // Forced, unlike the idle path: the line set changes shape across the year
     // — a prayer with no time at that latitude contributes no feature at all —
@@ -4300,11 +4079,36 @@ export function mount(
     syncAddress()
     dimStories(story?.slug ?? null)
     ringStory(story?.slug ?? null, false, story?.series ?? [])
+    if (layersReady) storyPath?.show(story?.path ?? null, CATEGORY_COLOUR[pointBySlug.get(story?.slug ?? '')?.cat ?? ''] ?? FALLBACK_CATEGORY_COLOUR)
     // What moves out of the docked card's way (the peek) asks this.
     document.body.classList.toggle('map-story-docked', !!popup?.dockBox())
     // The docked card gave its width back: the camera's next move takes it,
     // and nothing on screen moves now (`parkedPadding`).
     if (closing) applyPadding(true)
+  }
+
+  /**
+   * The zoom that holds the open story's path with the story at the centre, or
+   * null for a story that has been nowhere else.
+   *
+   * A strike on Jazan after one on Jeddah is 500 km and was 60 px at the zoom
+   * every story opened on; a trial that moved from Caracas to London ran off
+   * the view. On the globe a stop `d` degrees away stands `R · sin d` from the
+   * centre, `R` being the planet's drawn radius, so the zoom follows from the
+   * farthest. A stop past 70° is at the limb or over it, where the row's
+   * chevron points.
+   */
+  const pathZoom = (p: MapPoint): number | null => {
+    const path = shownStory?.slug === p.slug ? (shownStory.path ?? []) : []
+    const far = Math.max(0, ...path.map((s) => arc(s.at, [p.lng, p.lat])))
+    if (far <= SAME_PLACE) return null
+    const { top = 0, bottom = 0, left = 0, right = 0 } = dockedPadding()
+    const { clientWidth, clientHeight } = map.getContainer()
+    const room = 0.4 * Math.min(clientWidth - left - right, clientHeight - top - bottom)
+    const rad = Math.PI / 180
+    const radius = room / Math.sin(Math.min(far, 70) * rad)
+    const zoom = Math.log2((2 * Math.PI * Math.cos(p.lat * rad) * radius) / 512)
+    return Math.max(HOME_VIEW.zoom, Math.min(4.5, zoom))
   }
 
   /**
@@ -4343,8 +4147,13 @@ export function mount(
     // fills the frame with one country and the reader has lost the continent.
     // 2.5 keeps neighbours and coastline in view; a reader who wants the street
     // can scroll.
+    //
+    // A story that has been elsewhere is framed by how far (`pathZoom`): the
+    // card knows by now if the pointer rested on the row, and otherwise the
+    // camera settles to it on landing.
     const z = map.getZoom()
-    const target = z < 2.5 ? 2.5 : Math.min(z + 0.4, 6)
+    const framed = dock ? pathZoom(p) : null
+    const target = framed ?? (z < 2.5 ? 2.5 : Math.min(z + 0.4, 6))
     const from = map.getCenter()
     const duration = reducedMotion()
       ? 0
@@ -4375,7 +4184,13 @@ export function mount(
         // The strait rings the card already asked for (`syncAddress`) stay:
         // landing with no series would read as "none" and take them away.
         ringStory(p.slug, true, shownStory?.slug === p.slug ? shownStory.series : [])
-        if (dock) return
+        if (dock) {
+          const late = framed === null ? pathZoom(p) : null
+          if (late !== null && Math.abs(late - map.getZoom()) > 0.3) {
+            map.easeTo({ zoom: late, duration: reducedMotion() ? 0 : 700, easing: easeOutQuart })
+          }
+          return
+        }
         void popup?.open(p, scrubNow).then(focusCard)
       },
     )
@@ -4503,6 +4318,9 @@ export function mount(
     if (nextLines === leadersWritten) return
     leadersWritten = nextLines
     src('callout-leaders')?.setData({ type: 'FeatureCollection', features: lines })
+    // Most of the time there are none, and an empty line layer still has every
+    // tile's mask cut for it, in both passes of every frame.
+    map.setLayoutProperty('callout-leaders', 'visibility', lines.length ? 'visible' : 'none')
   }
 
   /**
@@ -6233,6 +6051,36 @@ export function mount(
   }
   map.on('idle', onArrivalIdle)
 
+  /**
+   * A phone that drops the page's graphics context while it is in the
+   * background gives it back empty. MapLibre rebuilds the style, and says it
+   * cannot rebuild two things: a custom layer, and feature state, which is
+   * where every country's tone is kept.
+   */
+  let heldLayers = false
+  map.on('webglcontextlost', () => {
+    // There is no style until it is back, and a feed that lands meanwhile
+    // would be written into nothing.
+    heldLayers ||= layersReady
+    layersReady = false
+  })
+  map.on('webglcontextrestored', () => {
+    const rebuild = () => {
+      if (!mounted || !heldLayers) return
+      heldLayers = false
+      layersReady = true
+      if (!map.getLayer('sea-light')) map.addLayer(seaLight, 'land')
+      if (!map.getLayer('relief')) map.addLayer(relief, 'lakes')
+      setOverlayData()
+      applyRefresh()
+      drawSolar()
+      metricApplied = false
+      scheduleMetric()
+    }
+    if (map.isStyleLoaded()) rebuild()
+    else map.once('style.load', rebuild)
+  })
+
   const applyMetric = () => {
     // `load` means the *style* is ready, not that a source has fetched and
     // parsed its data — the coastline's tiles come over the network. Feature
@@ -6377,6 +6225,10 @@ export function mount(
       // on that same beacon.
       onCountry: writeCountrySelected,
       onStory,
+      // A day of the thread answers as a row of the story list does: its stop
+      // is ringed, or the chevron points to it past the limb.
+      onStop: (stop) =>
+        hoverMark.show(stop ? { lng: stop.at[0], lat: stop.at[1], dx: 0, dy: 0, r: 5, loc: stop.loc } : hoverTarget(hoverSlug)),
       docked,
       onClose: () => {
         returnFocus()
@@ -6995,6 +6847,7 @@ export function mount(
     timeline?.destroy()
     switcher.destroy()
     hoverMark.destroy()
+    storyPath?.destroy()
     feed.destroy()
     popup?.destroy()
     sheet.destroy()
