@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-04T05:14:30.862Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-04-ice-arrests-russian-channel-one-journalist",
-        "title": "Russia Threatens Reciprocity Over Arrest",
-        "category": "politics",
-        "eventCoverage": 288,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-gonzalez-urrutia-returns-venezuela-exile",
-        "title": "González Urrutia Ends Exile",
-        "category": "politics",
-        "eventCoverage": 95,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-rbi-half-point-rate-hike-inflation",
-        "title": "RBI Hikes Rates 50 Points",
-        "category": "economy",
-        "eventCoverage": 91,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-trump-63-pardons-clean-air-act",
-        "title": "Trump Issues 63 Clemencies",
-        "category": "politics",
-        "eventCoverage": 77,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-honduras-hospital-trust-fund-delay-surgeries",
-        "title": "Honduras Hospital Trust Stalled",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-indonesia-illegal-gold-mine-flood-crackdown",
-        "title": "Pongkor Flood Exposes Mine Crackdown",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-03-colombia-electricity-el-nino-hydropower-rationing",
-        "title": "Colombia Cuts Grid Voltage",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-jensen-huang-senate-hearing-megaspeed-board",
-        "title": "Huang Testifies on Megaspeed",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-aws-package-hound-malicious-packages-trainium4",
-        "title": "Trainium4 Target Jumps 10x",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-china-ai-content-farms-traffic-payouts",
-        "title": "AI Content Farms Harvest Payouts",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-03-mars-underground-habitable-niches-review",
-        "title": "Mars May Hide Life Underground",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-04-ice-arrests-russian-channel-one-journalist",
-      "title": "Russia Threatens Reciprocity Over Arrest",
-      "category": "politics",
-      "body": "Immigration agents arrested a Russian state television correspondent",
-      "eventCoverage": 288,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Russia threatens retaliation after US arrests state TV journalist Mikhail Akinchenko",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-04T10:17:08.655Z",
     "candidateCount": 11,
     "candidates": [
@@ -10664,6 +10564,129 @@
         "01a2a679-e74a-77dd-9c88-0cf9122efc02",
         "01a2a679-e74a-77dd-9c88-13eb07caf070",
         "01a2a679-e74b-74ac-b797-3435abbce9df"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-24T10:14:28.495Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-24T10:14:28.619Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-24-boston-judge-blocks-somali-refugee-deportations-january-8",
+        "title": "Judge Pauses Somali Deportations",
+        "category": "politics",
+        "eventCoverage": 94,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-pakistan-khyber-bara-funeral-suicide-bombing",
+        "title": "Bomber Strikes Khyber Funeral",
+        "category": "politics",
+        "eventCoverage": 88,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-turkey-iraq-development-road-resource-financing-accord",
+        "title": "Iraq Resources to Fund Corridor",
+        "category": "economy",
+        "eventCoverage": 56,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-pakistan-haideri-detention-confirmed-parliament-order-ignored",
+        "title": "Detained Lawmaker Misses Parliament",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-argentina-northeast-floods-9000-evacuated-parana-el-nino",
+        "title": "Argentina Floods Displace 9,000",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-iran-says-destroys-us-unmanned-boat-hormuz-ship-escort",
+        "title": "Iran Claims US Drone Boat",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-pakistan-passco-wheat-suspect-reinstated-bahawalnagar",
+        "title": "Wheat Suspect Gets Job Back",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-world-bank-ifc-loan-dreame-southeast-asia-factories",
+        "title": "World Bank Arm Backs Dreame",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-sol-strategies-sells-solana-treasury-repay-lenders",
+        "title": "Crypto Treasury Sells to Repay",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-germany-us-border-partnership-police-biometric-data-access",
+        "title": "US Seeks German Police Data",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-zhipu-releases-glm-5-4-open-weights",
+        "title": "Zhipu Opens Flagship Model",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-unixnu-ipados-macos-native-android-tablets-qualcomm",
+        "title": "Android Tablets Run macOS",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-24-pakistan-khyber-bara-funeral-suicide-bombing",
+      "title": "Bomber Strikes Khyber Funeral",
+      "category": "politics",
+      "body": "A suicide bomber killed at least 13 mourners in",
+      "eventCoverage": 88,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Suicide bomber kills at least 13 mourners at Pakistan funeral",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2a78b-9194-73f2-909e-9fb48f714d3c",
+        "01a2a78b-9194-73f2-909e-a2cfbf5dba20",
+        "01a2a78b-9194-73f2-909e-a7cb0835183e",
+        "01a2a78b-919e-746e-aaca-2bf2e5b10fff",
+        "01a2a78b-9195-72fa-80b9-8abd27383183",
+        "01a2a78b-9195-72fa-80b9-8f3d33dc9b36",
+        "01a2a78b-9195-72fa-80b9-909732ce8dd6"
       ]
     }
   }
