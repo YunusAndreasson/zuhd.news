@@ -1,38 +1,40 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "metrics": {
-    "articles": { "value": 61, "detail": "5 of 5 cycles completed, avg 13/cycle (66 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.5, "target": 1.0, "met": true },
-    "categories": { "politics": 24, "economy": 15, "science": 8, "tech": 14 },
-    "multiSource": { "pct": 41, "target": 30, "met": true },
-    "usDatelines": { "pct": 16, "target": 25, "met": true },
+    "articles": { "value": 59, "detail": "5 of 5 cycles completed, avg 13/cycle (65 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.3, "max": 0.8, "target": 1.0, "met": true },
+    "categories": { "politics": 22, "economy": 16, "science": 5, "tech": 16 },
+    "multiSource": { "pct": 34, "target": 30, "met": true },
+    "usDatelines": { "pct": 25, "target": 25, "met": true },
     "latAmDatelines": { "pct": 5, "target": 5, "met": true },
-    "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
+    "sameEventDuplicates": { "value": 1, "target": 0, "met": false },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 1,
-    "imageUrlPct": 95,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "EU": 16, "AS": 13, "AM": 13, "ME": 12, "AF": 7, "OC": 0 } },
+    "stateOrAdvocacyOnly": 5,
+    "imageUrlPct": 100,
+    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AM": 18, "ME": 16, "AS": 12, "AF": 7, "EU": 6, "OC": 0 } },
     "sciTech": { "ratio": 36, "target": 25, "met": true },
-    "topSourceShare": { "source": "Bloomberg Business", "pct": 10, "target": 20, "met": true },
-    "uniqueSources": 70,
+    "topSourceShare": { "source": "Dawn and TASS (6 each)", "pct": 10, "target": 20, "met": true },
+    "uniqueSources": 66,
     "duplicates": 0,
-    "avgCycleDuration": 911
+    "avgCycleDuration": 882
   },
-  "experiment": "Skipped. Every target is met and no experiment is active. Feed selection changed on 12-21 and 12-22 and the prompts changed late on 12-22, so a new experiment now would be confounded.",
-  "weakestArea": "Latin America has the thinnest margin: 3 of 61 datelines (Bolivia, Argentina, Brazil), which rounds to the 5% target, against 9% yesterday. Below the daily targets, science was under its per-cycle floor of 2 at 05:00 (0) and 14:00 (1), when selectors described the remaining supply as mostly narrow journal papers.",
+  "experiment": "Skipped. No experiment is active, and the only missed target is a false match that no tunable parameter addresses. Feed selection and prompts also changed on 12-21 and 12-22, so a new experiment would be confounded.",
+  "weakestArea": "Same-event duplicates reads 1 against a target of 0, but the pair is two separate Iranian claims: a US drone boat destroyed in Hormuz and an MQ-9 jammed over the Gulf. The real pressure is thin holiday supply. Multi-source fell from 43% to 34%, US datelines rose from 17% to 25%, and science was under its per-cycle floor of 2 at 05:00 (1), 10:00 (0) and 18:00 (1).",
   "watching": [
-    "Ukraine: Russia attacked Kyiv the day before a holiday truce, and the IMF calls Ukraine's debt unsustainable.",
-    "US and China: Beijing is weighing a rare earth export ban in answer to US chip curbs.",
-    "Iran: Trump says he has no immediate plan to attack, while a US aircraft disabled the M/V Ken G in the Gulf of Oman under the blockade.",
-    "Pakistan and Afghanistan: Afghan officials say Pakistani airstrikes in Paktika killed 12 people.",
-    "South Sudan: the election has been delayed for a third time."
+    "Iran and the US: the Revolutionary Guards say mines set three more tankers ablaze around Hormuz and that they jammed a US MQ-9.",
+    "Cuba: US press reports describe attack options from limited strikes to invasion, and Trump has not decided on force.",
+    "Bangladesh: Sheikh Hasina says she will return between December 25 and 27, and cargo trains from India are halted until December 31.",
+    "Turkey: Ankara has begun giving up its S-400s to end US sanctions and regain access to the F-35.",
+    "US and China: the tariff truce now runs to July 2027, while Trump has yet to sign or reject the chip export bill.",
+    "El Niño in South America: a landslide in Peru killed at least 54 people, and floods in northern Argentina forced out more than 2,000 families."
   ],
   "coverageGaps": [
-    "Oceania has no dateline today, against one yesterday.",
-    "Seven datelines are countries, not cities (United States twice, and China, Germany, Iran, Lebanon and the Philippines), and one is 'Europe'. That is down from twelve countries yesterday, but the app's dateline strip expects a city.",
-    "Hacker News timed out in four of five cycles (all but 10:00), after one timeout in the 20 cycles of 12-19 to 12-22. The tech floor was still met in every cycle's selection.",
-    "The feed had no report explaining AMD's rise (14.4% at 05:00, 23.6% from 10:00), which selectors noted in all five cycles.",
-    "The 22:00 cycle picked 15 stories and published 14: the Vietnam petrol ban story was dropped because its source text did not match its title."
+    "Oceania has no dateline for the second day running.",
+    "Five stories rest only on state media or advocacy outlets, against one yesterday; they cover Iran (two), Russia (two) and the Turkey-Iraq road.",
+    "Nine datelines are countries, not cities (United States four times, China three times, Belgium and Canada), up from seven yesterday, and the app's dateline strip expects a city.",
+    "The writer flagged Boston (two stories), Washington and London at 22:00 as datelines that the sources do not name.",
+    "The feed had no usable report explaining AMD's 7.3% rise in any of the five cycles, as was also the case yesterday; Broadcom's 10.8% rise went unexplained too, in the first four cycles.",
+    "The 22:00 cycle picked 14 of 15 stories and published 13: the Mekong scam billions story was dropped because its source text was under 400 characters."
   ],
-  "context": "Two faults need a code fix outside the tuner's scope. The type errors in scripts/fetch-news-api.js (lines 599 and 609) appeared in all five cycles, and the last GitHub Checks run on master, at 22:15 UTC on 12-22, failed. The Instagram step failed at 14:00 (media type rejected) and 18:00 (timeout), after the same media type rejection at 18:00 and 22:00 yesterday. The five cycles published 65 stories; four from 05:00 are dated 12-22, so today's count is 61."
+  "context": "One fault still needs a code fix outside the tuner's scope: the type errors in scripts/fetch-news-api.js (lines 599 and 609) appeared in all five cycles and failed the GitHub Checks run on master at 22:16 UTC. The daily 05:00 indicator dispatch cost $20.20 for 152 new texts, up from $11.11 for 76 on 12-21. Instagram posted in all five cycles after two failures yesterday, and Hacker News timed out once, against four times yesterday. The five cycles published 63 stories, but four from 05:00 carry earlier dates, so today's count is 59."
 }
