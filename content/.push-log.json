@@ -1,119 +1,5 @@
 [
   {
-    "timestamp": "2026-12-04T18:16:31.047Z",
-    "candidateCount": 13,
-    "candidates": [
-      {
-        "slug": "2026-12-04-hezbollah-protests-beirut-army-clashes-weapons-crackdown",
-        "title": "Hezbollah Protesters Clash With Army",
-        "category": "politics",
-        "eventCoverage": 292,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-doordash-ai-assisted-breach-customer-data",
-        "title": "DoorDash Hides Breach Size",
-        "category": "tech",
-        "eventCoverage": 114,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-sudan-rsf-advance-damazin-blue-nile-disease-darfur",
-        "title": "RSF Nears Damazin",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-brasilia-homeless-removal-involuntary-internment",
-        "title": "Brasília Removes Homeless Residents",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-obasanjo-endorses-obi-kwankwaso-tinubu-apc",
-        "title": "Obasanjo Backs Tinubu Rivals",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-opec-denies-iraq-exit-reports-al-ghais",
-        "title": "OPEC Warns Against Its Demise",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-iea-largest-energy-shock-electrification-hormuz",
-        "title": "Hormuz Crisis Speeds Electrification",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-saudi-2027-budget-deficit-cut-debt-costs",
-        "title": "Saudi Arabia Cuts Spending",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-character-ai-bankruptcy-sale-user-chats-privacy",
-        "title": "Character.AI Chats Face Auction",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-tesla-fsd-china-rollout-price",
-        "title": "Tesla Launches Driver-Assist in China",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-kling-ai-animated-feature-film-100000-shots",
-        "title": "Kling AI Makes Feature Film",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-fda-approves-roche-gazyva-lupus",
-        "title": "FDA Approves Roche's Gazyva",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-04-snow-flies-antifreeze-survive-freezing",
-        "title": "Snow Flies Carry Antifreeze Genes",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-04-hezbollah-protests-beirut-army-clashes-weapons-crackdown",
-      "title": "Hezbollah Protesters Clash With Army",
-      "category": "politics",
-      "body": "Hezbollah supporters skirmished with Lebanese troops again",
-      "eventCoverage": 292,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Hezbollah supporters clash with Lebanese army in Beirut, 5 soldiers wounded",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-04T22:16:15.801Z",
     "candidateCount": 12,
     "candidates": [
@@ -10754,6 +10640,136 @@
         "01a2a942-35cc-7326-ad99-19936bdacaca",
         "01a2a942-35cd-77fa-bfca-99c4bbf6442a",
         "01a2a942-35cd-77fa-bfca-9f445e0de9f5"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-24T22:16:34.145Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-24T22:16:34.309Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-24-uae-tahnoon-exits-trump-world-liberty-crypto-bank-stake",
+        "title": "UAE Exits Trump Crypto",
+        "category": "economy",
+        "eventCoverage": 156,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-uk-flu-h1n1-drifted-strain-hospital-beds-no-mystery-virus",
+        "title": "Flu Strain Fills Beds",
+        "category": "science",
+        "eventCoverage": 141,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-broadcom-custom-ai-chips-gain-on-nvidia-credit-downgrade",
+        "title": "Custom Chips Challenge Nvidia",
+        "category": "tech",
+        "eventCoverage": 91,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-judge-orders-ice-restore-detainee-locator-listings",
+        "title": "Judge Restores ICE Locator",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-nigeria-lagos-court-convicts-seven-chinese-illegal-lithium",
+        "title": "Court Convicts Lithium Traders",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-nigeria-afrobeats-concert-prices-naira-dollar-fans-priced-out",
+        "title": "Concerts Price Out Nigerians",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-ai-chatbots-drop-safe-medical-advice-when-users-push-back",
+        "title": "Chatbots Fold Under Pushback",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-pentagon-private-companies-offensive-hacking",
+        "title": "Pentagon Hires Private Hackers",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-jwst-the-bazaar-five-early-galaxies-merging-cluster-core",
+        "title": "Webb Catches Galaxies Merging",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-putin-ukraine-territory-referendum-constitutional-court",
+        "title": "Putin Sets Referendum Condition",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-iran-ambassador-tunis-no-geographic-limits-new-war",
+        "title": "Iran Threatens Wider Response",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-nigeria-north-west-katsina-christmas-security-9452-personnel",
+        "title": "Katsina Drivers Await Passengers",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-24-pakistan-court-bahria-town-navy-foundation-name-malik-riaz",
+        "title": "Bahria Town Loses Suit",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-24-uae-tahnoon-exits-trump-world-liberty-crypto-bank-stake",
+      "title": "UAE Exits Trump Crypto",
+      "category": "economy",
+      "body": "Emirati backers quit Trump's crypto firm before Democrats gain",
+      "eventCoverage": 156,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "UAE investors quit Trump crypto firm before Democrats gain subpoena power",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2aa20-abf2-754e-9f86-dcdff911db70",
+        "01a2aa20-abeb-72e9-b31e-a03c56f3b170",
+        "01a2aa20-abf5-759c-b57c-24a362424dca",
+        "01a2aa20-abbd-75ec-9b87-1e483584aa24",
+        "01a2aa20-abec-7759-9867-d6673408ee08",
+        "01a2aa20-abf6-755b-ba4c-41806b282d3a",
+        "01a2aa20-abf3-771a-8817-a8e44a3703e0"
       ]
     }
   }
