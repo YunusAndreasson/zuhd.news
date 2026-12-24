@@ -17,7 +17,7 @@ import { CARD_VERSION } from '../lib/card-version.js'
 import { buildCountryOgPng } from '../lib/og-image.js'
 import { escHtml } from '../lib/html.js'
 import { footerStatusLine } from '../lib/site-chrome.js'
-import { storyDays } from './story-days.js'
+import { historyHtml, sinceWords, subjectFigures } from './subject-pages.js'
 import { loadShared } from './shared-ts.js'
 import { ROOT } from '../lib/paths.js'
 
@@ -219,6 +219,7 @@ const resolveArticleCountry = (feat, countries, lat, lng) => {
 
 /**
  * @param {{ sorted: any[], distDir: string, template: string,
+ *           archive: import('./archive-index.js').Archive,
  *           metricName: (label: string) => string, skipOg?: boolean,
  *           hazards?: { totals?: any[], conflict?: any, alerts?: any[] },
  *           shareRowHtml?: (target: string, title: string) => string }} opts
@@ -242,6 +243,7 @@ export const buildCountryPages = async ({
   metricName,
   distDir,
   template,
+  archive,
   shareRowHtml = () => '',
   skipOg = false,
   hazards = {},
@@ -403,12 +405,29 @@ export const buildCountryPages = async ({
     )
 
     const recent = articlesByCountry[iso2 ?? name] || []
-    const coverageSection = recent.length
-      ? `<section class="country-coverage">
-          <h2 class="label section-title">Recent coverage · ${recent.length}</h2>
-          <ol class="country-coverage-list">
-            ${storyDays(recent, { heading: 'h3', showCategory: true })}
-          </ol>
+    // Everything since the newsroom opened, as a subject's page tells it. The
+    // stories that name the country, and those of the fortnight that stood in
+    // it without saying so.
+    const named = archive.countries.get(iso2)?.stories ?? []
+    const known = new Set(named.map((s) => s.slug))
+    const history = [...named, ...recent.map((a) => archive.bySlug.get(a.slug)).filter((s) => s && !known.has(s.slug))]
+      .sort((a, b) => a.t - b.t)
+    const subject = { id: iso2, label, kind: /** @type {const} */ ('country'), href: `/country/${iso2}`, stories: history }
+    const figures = history.length ? subjectFigures(archive, subject) : null
+    // The shape of it stands at the top of the page, since a news site's page
+    // for a country is first about its news; the account of it is the longest
+    // thing here and closes the page.
+    const newsSection = figures
+      ? `<section class="country-news">
+          <h2 class="label section-title">In the news · <a href="#coverage">${sinceWords(history)}</a></h2>
+          ${history.length > 2 ? figures.pulse : ''}
+          ${figures.ledger}
+        </section>`
+      : ''
+    const coverageSection = history.length
+      ? `<section class="country-coverage" id="coverage">
+          <h2 class="label section-title">Month by month</h2>
+          <div class="history">${historyHtml(archive, subject, history, 'h3')}</div>
         </section>`
       : ''
 
@@ -447,13 +466,14 @@ export const buildCountryPages = async ({
 
     const html = template
       .replace(/{{name}}/g, () => escHtml(label))
-      .replace(/{{description}}/g, () => escHtml(`${label} country profile: ${metaLine}. ${recent.length} recent articles on zuhd.news.`))
+      .replace(/{{description}}/g, () => escHtml(`${label} country profile: ${metaLine}. ${history.length ? sinceWords(history) : 'No stories yet'} on zuhd.news.`))
       .replace(/{{shareRow}}/g, () => shareRowHtml(`/country/${iso2}`, `${label} — zuhd.news`))
       .replace(/{{iso2}}/g, () => iso2)
       .replace(/{{region}}/g, () => escHtml((data.region || '').toUpperCase()))
       .replace(/{{flag}}/g, () => data.flag || '')
       .replace(/{{metaLine}}/g, () => escHtml(metaLine))
       .replace(/{{hazards}}/g, () => hazardsSection)
+      .replace('{{news}}', () => newsSection)
       .replace(/{{trajectories}}/g, () => trajectoriesSection)
       .replace(/{{metricRows}}/g, () => metricRows)
       .replace(/{{coverageSection}}/g, () => coverageSection)
@@ -499,6 +519,8 @@ export const buildCountryPages = async ({
         dateFormatted: a.dateFormatted,
         category: a.meta.category || '',
       })),
+      // How far back the page's own account goes, for the card's way to it.
+      ...(history.length > Math.min(recent.length, 5) ? { history: sinceWords(history) } : {}),
     }
     mkdirSync(join(distDir, 'api', 'country'), { recursive: true })
     writeFileSync(join(distDir, 'api', 'country', `${iso2}.json`), JSON.stringify(previewJson))

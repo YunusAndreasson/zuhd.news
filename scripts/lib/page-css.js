@@ -6,6 +6,14 @@
  */
 export const KEPT_MAP_CLASSES = ['map-popup-loading']
 
+/**
+ * The classes only the archive's pages wear: a subject, a day, `/explore`, the
+ * index, and the country page that shares their figures. A fifth of the sheet,
+ * and the fortnight's articles, the map and the documents have none of them.
+ */
+export const ARCHIVE_CLASSES =
+  /\.(?:calendar|counted|day|explore|facts|fold|history|index|past|pulse|rising|silence|spells?|subject|tellings?|world)(?:-[\w-]*)?(?![\w-])/
+
 /** Index of the `}` closing the `{` at `open`, past strings. */
 const closingBrace = (css, open) => {
   let depth = 0

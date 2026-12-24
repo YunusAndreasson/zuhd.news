@@ -222,6 +222,14 @@
   Cache-Control: public, max-age=900, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
 
+# The archive's subjects, for the map's switcher, and the world the archive
+# pages draw with. A subject arrives at its eighth story; the coast does not move.
+/api/subjects.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/world.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /api/country/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   Access-Control-Allow-Origin: *

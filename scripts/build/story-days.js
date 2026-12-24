@@ -1,4 +1,4 @@
-// The same UTC day heads the category, country and indicator story lists.
+// The same UTC day heads the category and indicator story lists.
 // The loader can relabel a dated heading Today or Yesterday after midnight.
 import { listRow } from '../lib/list-row.js'
 
@@ -6,7 +6,7 @@ const dayFormat = new Intl.DateTimeFormat('en-GB', {
   weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
 })
 
-export const storyDays = (articles, { heading = 'h2', showCategory = false } = {}) => {
+export const storyDays = (articles, { heading = 'h2' } = {}) => {
   const groups = new Map()
   for (const article of articles) {
     const date = Date.parse(article.meta?.date ?? article.date)
@@ -19,7 +19,6 @@ export const storyDays = (articles, { heading = 'h2', showCategory = false } = {
     const rows = groups.get(day).map(article => `<li>${listRow({
       title: article.title,
       url: `/a/${article.slug}`,
-      category: showCategory ? article.meta?.category : '',
       source: article.sources?.[0]?.name ?? article.source ?? '',
       variant: 'title-source',
     })}</li>`)

@@ -39,6 +39,10 @@
   [Android](https://play.google.com/store/apps/details?id=news.zuhd.app): the
   same stories over a globe you turn with a finger, one story at a time. No
   account.
+- **Back through it**: [Explore](https://zuhd.news/explore) opens the whole
+  archive. Every subject that has come up eight times has a page of its own,
+  every day is a paper to read whole, and a story links to the ones that led
+  to it.
 - **By ear**: a spoken briefing of the day, under the wordmark on the homepage.
 - **By feed**: [RSS](https://zuhd.news/feed.xml), or the JSON the app reads,
   [`/api/feed.json`](https://zuhd.news/api/feed.json).

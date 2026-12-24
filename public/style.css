@@ -958,6 +958,9 @@ body.article-page-body::before {
 }
 
 .article-back-link:hover { color: var(--text); }
+.article-back-link[aria-current] { color: var(--ink-heading); }
+
+.article-page-nav { display: flex; gap: var(--space-md); }
 
 /* Header, body and footer share the reading column. */
 .article-page-main {
@@ -1680,18 +1683,12 @@ body.archetype-page-body {
   .metric-row td:nth-child(3) { width: 12%; }
 }
 
-.country-coverage-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
+.country-news .section-title a { color: inherit; text-decoration-color: var(--line-edge); }
+.country-news .facts { margin-top: var(--space-md); }
 
 /* --- The dated list row ---
-   Date · title (· source) (· category), used by the category page, the
-   country page's coverage section, and the entity page's "Lately" and
-   "Mentioned in" sections. One shape, four variants that differ only in
+   Date · title (· source), used by the category page and the entity page's
+   "Lately" and "Mentioned in" sections. One shape, whose variants differ only in
    which fields are present and how the columns are sized — see
    `scripts/lib/list-row.js`, which is the only place that decides which
    variant a given row is. */
@@ -1724,17 +1721,6 @@ body.archetype-page-body {
   line-height: var(--leading-heading);
 }
 
-.list-row-category {
-  font-variant-caps: all-small-caps;
-  font-weight: var(--weight-semibold);
-  font-feature-settings: "case" 1;
-  letter-spacing: var(--track-caps);
-  color: var(--text-secondary);
-  font-size: var(--type-label);
-  /* A category inside a row shares the title’s baseline. */
-  margin-bottom: 0;
-}
-
 .list-row-source {
   text-align: right;
   white-space: nowrap;
@@ -1743,14 +1729,8 @@ body.archetype-page-body {
 }
 
 .list-row--date-title-source { grid-template-columns: 7em 1fr 11em; }
-.list-row--date-title-category { grid-template-columns: 7em 1fr auto; }
 .list-row--title-source { grid-template-columns: minmax(0, 1fr) minmax(0, 26%); }
-.list-row--title-source:not(:has(.list-row-source, .list-row-category)) { grid-template-columns: 1fr; }
-@media (min-width: 641px) {
-  .list-row--title-source:has(.list-row-category):has(.list-row-source) {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 26%);
-  }
-}
+.list-row--title-source:not(:has(.list-row-source)) { grid-template-columns: 1fr; }
 .list-row:hover .list-row-title { text-decoration: underline; text-underline-offset: 0.2em; }
 .list-row--date-title { grid-template-columns: 7em 1fr; }
 
@@ -1901,6 +1881,729 @@ body.archetype-page-body {
   .category-day-group { grid-template-columns: 1fr; }
   .category-day-heading { position: static; padding: 0 0 var(--space-xs); }
 }
+
+/* --- The archive: subjects, days, /explore and the index ---
+   Four pages and two parts of older ones (the thread under an article, a
+   country's history), drawn from one set of pieces: a dated row, a row of
+   weekly bars, a ledger of counted links, the flat world. */
+
+/* A number beside a name, in the archive's lists: how many stories. */
+.count {
+  font-size: var(--type-label);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+  color: var(--ink-quiet);
+  font-variant-numeric: var(--figure-numerals);
+}
+
+/* A dated row read down as an account: day, headline, first sentence. */
+.story-rows { list-style: none; }
+
+.story-row {
+  display: grid;
+  grid-template-columns: var(--row-gutter, 6.5rem) minmax(0, 1fr);
+  padding-block: 0.7rem;
+}
+
+.story-row + .story-row { border-top: 1px solid var(--line-divider); }
+
+.story-row-date {
+  font-size: var(--type-item);
+  line-height: 1.55;
+  color: var(--ink-quiet);
+  font-variant-numeric: var(--figure-numerals);
+}
+
+.story-row-title {
+  font-size: var(--size-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--track-item);
+  color: var(--ink-heading);
+  text-decoration: none;
+  display: block;
+  width: fit-content;
+}
+
+.story-row-title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.story-row-hook {
+  margin: 0.2rem 0 0;
+  max-width: 38rem;
+  font-size: var(--type-item);
+  line-height: 1.45;
+  color: var(--ink-quiet);
+}
+
+/* A month's lead, over the fold that holds the rest of it. */
+.story-rows--lead > .story-row:first-child .story-row-title {
+  font-size: var(--type-lede);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--track-heading);
+}
+
+.story-rows--lead > .story-row:first-child .story-row-hook {
+  font-size: var(--size-md);
+  color: var(--ink-prose);
+}
+
+.history .story-row:first-child { padding-top: 0; }
+.story-rows--lead > .story-row:first-child { align-items: baseline; }
+.story-rows--index .story-row { padding-block: 0.4rem; }
+.story-rows--index .story-row-title { font-size: var(--type-item); }
+
+/* --- The thread under an article ---
+   The one place on a page where the order of things is the point, so it is
+   drawn: a line down the dates, a mark a story, the gold one where the reader
+   is standing. */
+.story-thread {
+  --row-gutter: clamp(5.5rem, 17vw, 8.125rem);
+  margin: var(--space-md) 0 3rem;
+}
+
+.story-thread-title {
+  margin-bottom: var(--space-xs);
+  font-size: var(--type-copy);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--track-item);
+  color: var(--ink-heading);
+}
+
+.story-rows--thread .story-row { position: relative; }
+.story-rows--thread .story-row + .story-row { border-top: 0; }
+
+.story-rows--thread .story-row::before,
+.story-rows--thread .story-row::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--row-gutter) - 1.4rem);
+}
+
+.story-rows--thread .story-row::before {
+  inset-block: 0;
+  width: 1px;
+  background: var(--line-edge);
+}
+
+.story-rows--thread .story-row:first-child::before { top: 1.35rem; }
+.story-rows--thread .story-row:last-child:not(.story-row--here)::before { bottom: calc(100% - 1.35rem); }
+
+.story-rows--thread .story-row::after {
+  top: 1.1rem;
+  width: 7px;
+  height: 7px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--ink-quiet);
+}
+
+.story-rows--thread .story-row--here::after {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.story-row--here {
+  font-size: var(--size-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  color: var(--ink-heading);
+}
+
+.article-ledger .article-about {
+  position: relative;
+  margin: 0;
+  padding: 0.875rem 0 0.875rem var(--ledger-gutter);
+  font-size: var(--type-item);
+  line-height: 1.5;
+  color: var(--ink-quiet);
+}
+
+.article-about a {
+  color: var(--ink-prose);
+  text-decoration-color: var(--ink-quiet);
+  text-underline-offset: 0.2em;
+}
+
+/* --- A subject's weeks ---
+   A bar a week in ink, the busiest in gold. The current week is as tall as it
+   has got to. */
+.pulse { margin: 0; }
+
+.pulse-bars,
+.pulse-months {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  column-gap: clamp(1px, 0.3vw, 3px);
+}
+
+.pulse-bars {
+  height: 7rem;
+  align-items: end;
+  border-bottom: 1px solid var(--line-edge);
+}
+
+.pulse-bars i {
+  height: calc(var(--h, 0) * 100%);
+  min-height: 2px;
+  background: color-mix(in srgb, var(--ink-prose) 62%, var(--bg));
+  border-radius: 1px 1px 0 0;
+}
+
+.pulse-bars i:not([style]) { min-height: 0; }
+.pulse-bars .peak { background: var(--brand); }
+
+.pulse-months {
+  margin-top: var(--space-xxs);
+  font-size: var(--type-label);
+  line-height: 1.4;
+  color: var(--ink-quiet);
+}
+
+/* Wider than its week: a month's name runs on over the three after it. */
+.pulse-months span { width: max-content; }
+
+.pulse-readout {
+  margin-top: var(--space-xs);
+  min-height: 1.5em;
+  font-size: var(--type-item);
+  line-height: 1.5;
+  color: var(--ink-quiet);
+}
+
+.pulse-readout a { color: var(--ink-prose); text-decoration-color: var(--ink-quiet); }
+
+/* With the script, the figure is a scale to run a finger along. */
+.pulse.is-live .pulse-bars { cursor: crosshair; touch-action: pan-y; }
+.pulse.is-live .pulse-bars i { transition: background-color var(--dur-fast) var(--ease-out); }
+/* The week being read, marked on the rule under it as well: most of a
+   subject's weeks have no bar to darken. */
+.pulse.is-live .pulse-bars .at { background: var(--ink-heading); box-shadow: 0 3px 0 var(--ink-heading); }
+
+/* --- The flat world --- */
+.world {
+  position: relative;
+  aspect-ratio: 1000 / 444;
+}
+
+.world::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--text) 13%, var(--bg));
+  mask: url('/world.svg') center / contain no-repeat;
+}
+
+.world svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.world circle {
+  fill: color-mix(in srgb, var(--brand) 55%, transparent);
+  stroke: var(--brand);
+  stroke-width: 1;
+}
+
+/* --- A ledger of counted links --- */
+.facts { margin: 0; border-bottom: 1px solid var(--line-divider); }
+
+.facts-row {
+  display: grid;
+  grid-template-columns: 8.125rem minmax(0, 1fr);
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line-divider);
+  font-size: var(--type-item);
+  line-height: 1.5;
+}
+
+.facts-row dt { color: var(--ink-quiet); }
+.facts-row :is(ul, ol) { list-style: none; }
+.facts-row p { margin: 0; }
+.counted { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; }
+
+.facts a, .day-about a, .index-letter a, .silence-list a {
+  color: var(--ink-prose);
+  text-decoration: none;
+}
+
+:is(.facts, .day-about, .index-letter, .silence-list) a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+/* --- A subject's page --- */
+.subject-page { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.subject-header,
+.explore-header,
+.day-header {
+  display: block;
+  margin: 0;
+}
+
+.subject-header .t-display,
+.explore-header .t-display,
+.day-header .t-display { margin: 0; }
+
+.subject-since,
+.explore-header p,
+.day-about {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--type-copy);
+  line-height: 1.5;
+  color: var(--ink-quiet);
+  text-wrap: balance;
+}
+
+.subject-where { display: grid; gap: var(--space-md); }
+.subject-page .world { max-width: 46rem; }
+
+@media (min-width: 900px) {
+  .subject-where { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--space-lg); }
+  .subject-where .facts-row { grid-template-columns: 6rem minmax(0, 1fr); }
+}
+
+.history-month {
+  display: grid;
+  grid-template-columns: 8.125rem minmax(0, 1fr);
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line-edge);
+  scroll-margin-top: var(--space-sm);
+}
+
+.history { --row-gutter: 5rem; }
+
+.history-month-name {
+  position: sticky;
+  top: var(--space-sm);
+  align-self: start;
+  margin: 0;
+  font-size: var(--type-copy);
+  line-height: 1.6;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--track-item);
+  color: var(--ink-heading);
+}
+
+/* The rest of a month. The mark is the site's one fold mark (`.article-framing`). */
+/* It stands under the headlines, not under their dates. */
+.fold { margin-top: 0; }
+.history .fold > summary { margin-left: var(--row-gutter, 6.5rem); }
+
+.fold > summary {
+  width: max-content;
+  padding-block: var(--space-xxs);
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--type-item);
+  color: var(--ink-quiet);
+}
+
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '+'; margin-right: 0.45em; font-variant-numeric: var(--figure-numerals); }
+.fold[open] > summary::before { content: '−'; }
+.fold > summary:hover { color: var(--ink-heading); }
+
+@media (max-width: 640px) {
+  .history-month { grid-template-columns: 1fr; padding-block: 1.25rem; }
+  .history-month-name { position: static; margin-bottom: var(--space-xs); }
+  .history { --row-gutter: 4rem; }
+  .history .story-rows--lead > .story-row:first-child { grid-template-columns: 1fr; }
+  .history .fold > summary { margin-left: 0; }
+  .facts-row { grid-template-columns: 1fr; gap: 0.15rem; }
+  .pulse-bars { height: 5.5rem; }
+}
+
+/* --- A day's page ---
+   The one page set as a paper: a lead across the top, then each desk in
+   columns, every story whole. The columns are the browser's own, so a story
+   is never cut and the desks end where their news does. */
+body.day-page-body { --page-column: 82rem; }
+
+.day-about a { color: var(--ink-prose); }
+.day-about span { white-space: nowrap; }
+.day-about .count { margin-right: 0.6em; }
+
+.day-lead {
+  display: grid;
+  gap: var(--space-md) var(--space-lg);
+  margin-top: var(--space-md);
+  padding-block: var(--space-md);
+  border-block: 1px solid var(--ink-heading);
+}
+
+@media (min-width: 900px) {
+  .day-lead { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+}
+
+.day-desk { margin-top: 2.5rem; }
+
+.day-desk-name {
+  margin-bottom: var(--space-sm);
+  font-size: var(--type-lede);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-heading);
+}
+
+.day-desk-name::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  vertical-align: 0.12em;
+  background: var(--cat);
+}
+
+.day-columns {
+  columns: 19rem 3;
+  column-gap: 2.25rem;
+  column-rule: 1px solid var(--line-divider);
+}
+
+.day-story {
+  break-inside: avoid;
+  padding-bottom: 1.75rem;
+  font-size: var(--size-sm);
+  line-height: 1.5;
+  scroll-margin-top: var(--space-md);
+}
+
+.day-story p { margin-bottom: 0.5rem; }
+
+.day-story :is(h2, h3) {
+  margin-bottom: 0.35rem;
+  font-size: var(--size-base);
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  letter-spacing: var(--track-heading);
+  text-wrap: balance;
+}
+
+.day-story :is(h2, h3) a { color: var(--ink-heading); text-decoration: none; }
+.day-story :is(h2, h3) a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.day-story-hook { color: var(--ink-heading); }
+.day-story-hook strong { font-weight: var(--weight-semibold); }
+
+.day-story .day-story-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  margin: 0;
+  font-size: var(--type-label);
+  line-height: 1.6;
+  color: var(--ink-quiet);
+}
+
+.day-story-foot a { color: inherit; text-decoration-color: var(--line-edge); }
+.day-story-foot a:hover { color: var(--ink-prose); text-decoration-color: currentColor; }
+
+.day-lead .day-story { padding-bottom: 0; font-size: var(--size-md); }
+.day-lead .day-story h2 {
+  margin-bottom: var(--space-sm);
+  font-size: clamp(var(--type-heading), 4vw, var(--size-d1));
+  line-height: 1.03;
+  letter-spacing: var(--track-display);
+}
+.day-lead .day-story-hook { font-size: var(--type-lede); line-height: 1.35; letter-spacing: var(--track-heading); }
+
+/* The story an old link asked for, among fifty. */
+.day-story:target > :first-child {
+  text-decoration: underline 2px var(--brand);
+  text-underline-offset: 0.25em;
+}
+
+.day-turn-lead { color: var(--ink-quiet); }
+
+/* --- /explore --- */
+body.explore-page-body { --page-column: 78rem; }
+
+.explore-header p { max-width: 40rem; }
+
+.explore-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  margin-top: var(--space-sm);
+  font-size: var(--type-copy);
+}
+
+.explore-ways a { color: var(--ink-heading); font-weight: var(--weight-medium); }
+
+.explore-section { margin-top: var(--space-xl); scroll-margin-top: var(--space-md); }
+.explore-section > header { display: block; margin-bottom: var(--space-md); }
+
+.explore-section > header h2 {
+  font-size: var(--type-heading);
+  font-weight: var(--weight-title);
+  line-height: 1.1;
+  color: var(--ink-heading);
+}
+
+.explore-section > header p {
+  margin: var(--space-xs) 0 0;
+  max-width: 40rem;
+  font-size: var(--type-copy);
+  line-height: 1.45;
+  color: var(--ink-quiet);
+  text-wrap: balance;
+}
+
+/* What came and went. A row a subject, in the order they peaked, so the gold
+   runs down the figure from corner to corner; and beside each peak the
+   headline it was, in the space the subject left when it went. */
+.spells { --name: 12rem; }
+.spells ol { list-style: none; }
+.spells > .pulse-months { margin: 0 0 var(--space-xs) var(--name); }
+
+.spell {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: end;
+}
+
+.spell-name {
+  padding: 0 var(--space-sm) 0.1rem 0;
+  font-size: var(--size-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  color: var(--ink-heading);
+  text-decoration: none;
+}
+
+.spell-name:hover, .spell-lead:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+
+.spell-track { position: relative; padding-top: 0.6rem; }
+.spells .pulse-bars { height: 2.1rem; border-bottom-color: var(--line-divider); }
+
+.spell-lead {
+  position: absolute;
+  bottom: 1.05rem;
+  max-width: 55%;
+  padding-inline: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-item);
+  line-height: 1.3;
+  color: var(--ink-quiet);
+  text-decoration: none;
+}
+
+.spell:hover .spell-lead { color: var(--ink-prose); }
+
+/* Under this a week is narrower than the headline's letters need, so the
+   headline stands over its bars. `LETTERS_A_WEEK` in `explore-page.js` is it. */
+@media (max-width: 999px) {
+  .spells { --name: 0rem; }
+  .spell { grid-template-columns: 1fr; padding-top: var(--space-sm); }
+  .spell-track { padding: 0; display: flex; flex-direction: column-reverse; }
+  .spell-lead { position: static; max-width: none; padding: 0 0 var(--space-xxs); white-space: normal; }
+}
+
+.rising {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-md) var(--space-lg);
+  list-style: none;
+}
+
+.rising li { display: grid; align-content: start; }
+
+.rising-name {
+  font-size: var(--type-lede);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--track-heading);
+  color: var(--ink-heading);
+  text-decoration: none;
+}
+
+.rising-name:hover, .rising-lead:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.rising-lead { margin-top: var(--space-xs); font-size: var(--size-sm); line-height: 1.35; color: var(--ink-prose); text-decoration: none; }
+
+.tellings { display: grid; gap: var(--space-lg); }
+
+.telling { padding-top: var(--space-sm); border-top: 1px solid var(--ink-heading); }
+
+.telling h3 {
+  font-size: var(--type-lede);
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+}
+
+.telling h3 a { color: var(--ink-heading); text-decoration: none; }
+.telling h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.telling-hook { margin: var(--space-xxs) 0 var(--space-sm); font-size: var(--size-md); line-height: 1.4; color: var(--ink-prose); }
+
+.telling dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-sm) var(--space-md);
+}
+
+.telling dt { font-size: var(--type-item); font-weight: var(--weight-semibold); line-height: 1.3; color: var(--ink-heading); }
+.telling dt span { display: block; font-weight: var(--weight-regular); color: var(--ink-quiet); }
+.telling dd { margin: var(--space-xxs) 0 0; font-size: var(--type-item); line-height: 1.45; color: var(--ink-prose); }
+
+/* Darker is nearer: a country in this week's news is ink, one with no story
+   is an outline. One scale, five steps. */
+.silence-map svg { display: block; width: 100%; height: auto; }
+.silence-map path { stroke: var(--bg); stroke-width: 0.7; }
+.silence-0 { fill: var(--silence); --silence: color-mix(in srgb, var(--ink-heading) 78%, var(--bg)); }
+.silence-1 { fill: var(--silence); --silence: color-mix(in srgb, var(--ink-heading) 48%, var(--bg)); }
+.silence-2 { fill: var(--silence); --silence: color-mix(in srgb, var(--ink-heading) 27%, var(--bg)); }
+.silence-3 { fill: var(--silence); --silence: color-mix(in srgb, var(--brand) 60%, var(--bg)); }
+.silence-4 { fill: var(--silence); --silence: var(--brand); }
+.silence-none { fill: var(--line-edge); }
+.silence-map a:hover path { stroke: var(--ink-heading); }
+
+.silence-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxs) var(--space-md);
+  margin: var(--space-sm) 0 var(--space-md);
+  list-style: none;
+  font-size: var(--type-item);
+  color: var(--ink-quiet);
+}
+
+.silence-key i {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.45em;
+  vertical-align: -0.08em;
+  background: var(--silence);
+}
+
+.silence-list li {
+  display: grid;
+  grid-template-columns: 11rem 8rem minmax(0, 1fr);
+  gap: 0 var(--space-sm);
+}
+
+.silence-list time { color: var(--ink-quiet); font-variant-numeric: var(--figure-numerals); }
+.silence-list .silence-story { color: var(--ink-quiet); }
+
+@media (max-width: 640px) {
+  .silence-list li { grid-template-columns: 1fr auto; padding-block: var(--space-xxs); }
+  .silence-list .silence-story { grid-column: 1 / -1; }
+}
+
+.past {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  list-style: none;
+  font-size: var(--type-item);
+  line-height: 1.4;
+}
+
+.past a { display: block; color: var(--ink-quiet); text-decoration: none; }
+.past a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.past time { margin-left: 0.5em; }
+.past .past-lead { margin-top: var(--space-xxs); font-size: var(--size-base); font-weight: var(--weight-semibold); line-height: 1.2; letter-spacing: var(--track-heading); color: var(--ink-heading); }
+
+.calendar > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  border-top: 1px solid var(--line-divider);
+}
+
+.calendar dt { font-size: var(--type-item); font-weight: var(--weight-medium); color: var(--ink-heading); }
+.calendar dd { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); }
+
+.calendar a {
+  grid-column: var(--d);
+  padding-block: 0.5rem;
+  text-align: center;
+  font-size: var(--type-item);
+  line-height: 1.3;
+  color: var(--ink-prose);
+  text-decoration: none;
+  font-variant-numeric: var(--figure-numerals);
+}
+
+.calendar a:hover { background: var(--ink-heading); color: var(--bg); }
+
+/* On a phone thirty-one across is ten pixels each: ten, so a date's last digit
+   is its column. */
+@media (max-width: 760px) {
+  .calendar > div { grid-template-columns: 1fr; padding-block: var(--space-xs); }
+  .calendar dd { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .calendar a { grid-column: calc(mod(var(--d) - 1, 10) + 1); padding-block: 0.7rem; }
+}
+
+/* --- /subjects: the index at the back of the book --- */
+.index-letters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.2rem;
+  margin: var(--space-md) 0;
+  padding-block: var(--space-xs);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-edge);
+}
+
+.index-letters a {
+  min-width: 1.75rem;
+  padding: 0.25rem 0.3rem;
+  text-align: center;
+  font-size: var(--type-item);
+  font-weight: var(--weight-medium);
+  color: var(--ink-prose);
+  text-decoration: none;
+}
+
+.index-letters a:hover { color: var(--ink-heading); text-decoration: underline; }
+
+.index-filter {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.3rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--ink-heading);
+}
+
+/* Safari on an iPhone zooms the page into a field set under 16px. */
+@media (pointer: coarse) {
+  .index-filter { font-size: 1rem; }
+}
+
+.index-filter::placeholder { color: var(--ink-quiet); }
+
+.index-letter {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  padding-block: var(--space-sm);
+  scroll-margin-top: 4rem;
+}
+
+.index-letter + .index-letter { border-top: 1px solid var(--line-divider); }
+.index-letter h2 { font-size: var(--type-lede); line-height: 1; color: var(--ink-heading); }
+.index-letter ul { columns: 15rem; column-gap: var(--space-md); list-style: none; font-size: var(--type-item); line-height: 1.35; }
+.index-letter li { break-inside: avoid; padding: 0.2rem 0 0.2rem 1rem; text-indent: -1rem; }
+.index-letter[hidden], .index-letter li[hidden] { display: none; }
+.index-none { padding-block: var(--space-md); color: var(--ink-quiet); }
+.index-none:empty { padding: 0; }
 
 /* The underline stays visible across wraps, in both reader schemes. */
 .country-link {
@@ -2816,6 +3519,7 @@ body.map-page {
   --map-masthead-size: calc((var(--type-copy) + var(--type-lede)) / 2);
   --map-masthead-h: 4rem;
   --map-foot-h: 2.4rem;
+  --map-explore-h: 2.6rem;
   --map-gutter-x: clamp(0.9rem, 1.4vw, 1.15rem);
   --map-band-h: var(--map-masthead-h);
   --map-block-gap: 1.25rem;
@@ -3284,7 +3988,7 @@ body.map-page.map-rail-off .map-seam[data-side='left'] .map-seam-toggle {
    5.2:1 (inactive ink 4.6:1). The fixed footer occupies the reserved foot. */
 body.map-wide .map-feed {
   margin: var(--map-inset-gap) 0 var(--map-inset-gap) var(--map-inset-gap);
-  padding-bottom: var(--map-foot-h);
+  padding-bottom: calc(var(--map-foot-h) + var(--map-explore-h));
   overflow: hidden;
   container-type: inline-size;
 }
@@ -4061,6 +4765,24 @@ body.map-wide > footer {
   }
 
   a { font-size: var(--type-label); font-weight: var(--weight-regular); }
+
+  /* The list above is a few days; this is the rest of it. It stands on the
+     foot, where the list ends, and not among the footnotes. */
+  .map-explore {
+    position: absolute;
+    inset: auto 0 100%;
+    display: block;
+    padding: 0 var(--map-gutter-x);
+    line-height: var(--map-explore-h);
+    border-top: 1px solid var(--map-line-divider);
+    font-size: var(--type-item);
+    color: var(--map-ink-muted);
+    text-decoration: none;
+    white-space: nowrap;
+
+    b { margin-right: 0.35em; font-weight: var(--weight-semibold); color: var(--map-ink-strong); }
+    &:hover, &:hover b { color: var(--map-ink-heading); }
+  }
 
   :is(.footer-links a + a, .footer-social a)::before {
     content: '·' / '';
@@ -7927,6 +8649,28 @@ body.map-page {
   font-variant-numeric: var(--figure-numerals);
 }
 
+.map-explore-chip { display: none; }
+
+/* A thread reads down its dates, so they stand first and on one line each. */
+.map-popup-thread {
+  li { grid-template-columns: 3.4rem minmax(0, 1fr); align-items: baseline; }
+  time { order: -1; }
+}
+
+.map-popup-subjects {
+  margin: 0.7rem 0 0;
+  font-size: var(--type-item);
+  line-height: 1.45;
+  color: var(--map-ink-muted);
+
+  a {
+    color: var(--map-ink-body);
+    text-decoration-color: var(--map-underline);
+    text-underline-offset: 0.2em;
+  }
+  a:hover { color: var(--map-ink); }
+}
+
 /* --- The story card's indicator strip ---
    The same row the article page carries, at the card's scale. A chip unfolds
    the series inside this card rather than navigating, so the reader keeps the
@@ -9085,6 +9829,26 @@ body.doc-page .chart {
   /* Bigger than the desktop chip: 0.2rem of padding is a mouse target, not a
      thumb one. */
   .map-range { padding: 0.42rem 0.62rem; }
+
+  /* The archive's door on a phone, at the other end of the strip from "More"
+     and in the same box: the foot that holds it on a desktop is inside the
+     closed drawer here. */
+  .map-explore { display: none; }
+  .map-explore-chip {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0.42rem 0.6rem;
+    font-size: var(--type-item);
+    line-height: 1.35;
+    letter-spacing: var(--track-caps);
+    color: var(--map-ink-soft);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--map-panel) 85%, transparent);
+    border: 1px solid var(--map-line);
+    border-radius: 3px;
+    backdrop-filter: blur(6px);
+  }
 
   /* Louder than the desktop's. There it is a quiet word at the end of a strip
      of quiet words and reveals a legend; here it is the only route to every

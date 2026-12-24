@@ -168,6 +168,13 @@ const STATES = [
   { label: 'category /c/politics · desktop 1440', path: '/c/politics', width: 1440, height: 900 },
   { label: 'country /country/PS · desktop 1440', path: '/country/PS', width: 1440, height: 900 },
   { label: 'indicator page · desktop 1440', path: null, width: 1440, height: 900, entity: true },
+  { label: 'explore · desktop 1440', path: '/explore', width: 1440, height: 900 },
+  { label: 'explore · phone 390', path: '/explore', width: 390, height: 844 },
+  { label: 'subject /t/donald-trump · desktop 1440', path: '/t/donald-trump', width: 1440, height: 900, drive: (page) => page.hover('.pulse-bars') },
+  { label: 'subject /t/donald-trump · phone 390', path: '/t/donald-trump', width: 390, height: 844 },
+  { label: 'day /day/2026-07-14 · desktop 1440', path: '/day/2026-07-14', width: 1440, height: 900 },
+  { label: 'day /day/2026-07-14 · phone 390', path: '/day/2026-07-14', width: 390, height: 844 },
+  { label: 'index /subjects · desktop 1440 · a name typed that is not there', path: '/subjects', width: 1440, height: 900, drive: (page) => page.fill('.index-filter', 'zzzz') },
   { label: 'about · desktop 1440', path: '/about', width: 1440, height: 900 },
   // The article state's own doc-sheet attempt tries `[data-island="share-bar"]
   // button` and `.doc-link` first — neither selector exists anywhere in the

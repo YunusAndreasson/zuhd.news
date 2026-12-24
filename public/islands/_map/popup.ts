@@ -101,6 +101,18 @@ interface Story {
   /** The one series the prose cites (`chart:` in frontmatter), by indicator id. */
   chart?: string
   threadLabel?: string
+  /** What came before it and since, from the whole archive (`story-thread.js`). */
+  thread?: { before: ThreadRow[]; since: ThreadRow[] }
+  /** What it is about, each a page of its own. */
+  subjects?: Array<{ label: string; href: string }>
+}
+
+interface ThreadRow {
+  slug: string
+  title: string
+  /** `2 Apr`, in the words the row prints. */
+  day: string
+  href: string
 }
 
 interface CountryMetric {
@@ -147,6 +159,8 @@ interface CountryProfile {
   /** Every metric, in page order. Read when the card expands in place. */
   metrics?: CountryMetric[]
   coverage: Array<{ slug: string; title: string; dateFormatted: string; category: string }>
+  /** `52 stories since 23 March`, where the page lists more than `coverage` does. */
+  history?: string
   /** From `/api/country-hazards.json`, joined on by `fetchCountry`. Absent where no source counts anything. */
   hazards?: CountryHazards
 }
@@ -903,9 +917,9 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
    * this map, and pretending otherwise would be a click that does nothing —
    * the row stays exactly what it is, a link to the page that does hold it.
    */
-  const storyLink = (slug: string, title: string): HTMLAnchorElement => {
+  const storyLink = (slug: string, title: string, href = `/a/${slug}`): HTMLAnchorElement => {
     const a = el('a', 'map-popup-story-link', title)
-    a.href = `/a/${slug}`
+    a.href = href
     if (!opts.openStory) return a
     a.addEventListener('click', (ev) => {
       const e = ev as MouseEvent
@@ -1062,6 +1076,12 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
         list.append(li)
       }
       root.append(list)
+    }
+    // A fortnight is what the map holds; the page has the year.
+    if (data.history) {
+      const all = el('a', 'map-popup-link', `${data.history} →`)
+      all.href = `/country/${data.iso2}#coverage`
+      root.append(all)
     }
 
     /**
@@ -1500,6 +1520,43 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
   }
 
   /**
+   * What came before this story and what has happened since.
+   *
+   * The card holds no list of other stories because the map is one. These are
+   * the exception, and the reason is that the map does not draw them: they are
+   * the same matter in April and in June, and a fortnight of beacons cannot
+   * say that this is the fifth act. A row whose story is on the map flies to
+   * it; the rest open the day they were printed.
+   */
+  const threadBlock = (story: Story): Node[] => {
+    const nodes: Node[] = []
+    const { before = [], since = [] } = story.thread ?? {}
+    const list = (label: string, rows: ThreadRow[]) => {
+      if (!rows.length) return
+      const ul = el('ul', 'map-country-coverage map-popup-thread')
+      for (const r of rows) {
+        const li = el('li')
+        li.append(storyLink(r.slug, r.title, r.href), el('time', 'map-country-coverage-time', r.day))
+        ul.append(li)
+      }
+      nodes.push(el('p', 'map-country-section', label), ul)
+    }
+    list('The story so far', before)
+    list('Since then', since)
+    if (story.subjects?.length) {
+      const p = el('p', 'map-popup-subjects', 'More on ')
+      story.subjects.forEach((s, i) => {
+        if (i) p.append(', ')
+        const a = el('a', undefined, s.label)
+        a.href = s.href
+        p.append(a)
+      })
+      nodes.push(p)
+    }
+    return nodes
+  }
+
+  /**
    * The whole story: headline, chart, prose, tags, strip, sources and foot.
    * The same nodes in the dock and in the popup.
    */
@@ -1552,6 +1609,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       strip = entityStrip(story, folds)
       if (charted && chartId) strip.without(chartId)
       root.append(...strip.nodes)
+      root.append(...threadBlock(story))
       root.append(...sourceBlock(story, p))
       // Only on a card that rendered. A story that failed to load is not one
       // the reader has read, so it must not count towards the app line and

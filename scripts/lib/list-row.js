@@ -1,4 +1,4 @@
-// One row in a dated article list: date · title (· source) (· category).
+// One row in a dated article list: date · title (· source).
 //
 // This was four independent copies — the category page, the country page's
 // coverage section, and the entity page's "Lately"/"Mentioned in" sections —
@@ -12,10 +12,10 @@ import { escHtml } from './html.js'
 
 /**
  * @param {{ title: string, url: string, date?: string, dateFormatted?: string,
- *           source?: string, category?: string,
- *           variant: 'date-title-source'|'date-title-category'|'title-source'|'date-title' }} row
+ *           source?: string,
+ *           variant: 'date-title-source'|'title-source'|'date-title' }} row
  */
-export const listRow = ({ title, url, date, dateFormatted, source, category, variant }) => {
+export const listRow = ({ title, url, date, dateFormatted, source, variant }) => {
   const parts = []
   if (dateFormatted) {
     parts.push(
@@ -23,7 +23,6 @@ export const listRow = ({ title, url, date, dateFormatted, source, category, var
     )
   }
   parts.push(`<span class="list-row-title">${escHtml(title)}</span>`)
-  if (category) parts.push(`<span class="category list-row-category">${escHtml(category)}</span>`)
   if (source) parts.push(`<span class="t-source-host list-row-source">${escHtml(source)}</span>`)
   return `<a class="list-row list-row--${variant}" href="${escHtml(url)}">${parts.join('\n  ')}</a>`
 }

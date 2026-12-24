@@ -149,6 +149,49 @@ export const STATE_OUTLETS = new Set(
 const isStateOutlet = (name) => STATE_OUTLETS.has(String(name || '').trim().toLowerCase())
 
 /**
+ * The chain's outlets, nearest first, each a link: what `renderIsnad` prints
+ * under an article and a day's page prints under each of its stories.
+ *
+ * @param {{ name?: string, url?: string, country?: string }[]} sources
+ * @param {Iterable<string>} countries where the story is, ISO 3166-1 alpha-2
+ * @returns {string[]}
+ */
+export const isnadLinks = (sources, countries) => {
+  const storyCountries = new Set(countries)
+
+  const nearness = (s) =>
+    storyCountries.size &&
+    s.country &&
+    storyCountries.has(String(s.country).toUpperCase()) &&
+    // Nearness is a claim about access, and `adalah` is the check on it. See
+    // STATE_OUTLETS: a state agency's proximity to its own state is the one
+    // case where being closest is not evidence of being better placed.
+    !isStateOutlet(s.name)
+      ? 0
+      : 1
+
+  // One entry per outlet, in the order its first article sorts. Two articles
+  // from one outlet printed its name twice, which read as a mistake.
+  const byName = new Map()
+  for (const { s } of sources
+    .map((s, i) => ({ s, i, near: nearness(s) }))
+    .sort((a, b) => a.near - b.near || a.i - b.i)) {
+    const name = s.name || ''
+    if (!name) continue
+    byName.set(name, [...(byName.get(name) ?? []), s])
+  }
+  // A source without a URL is still part of the chain and still named. It just
+  // cannot be followed, and a dead `<a>` would imply it could.
+  const link = (url, text) => `<a href="${escHtml(url)}" rel="noopener nofollow" target="_blank">${text}</a>`
+  return [...byName].map(([raw, group]) => {
+    const name = escHtml(raw)
+    const urls = group.map((s) => s.url).filter(Boolean)
+    if (urls.length < 2) return urls.length ? link(urls[0], name) : `<span>${name}</span>`
+    return `${name} (${urls.map((u, n) => link(u, String(n + 1))).join(', ')})`
+  })
+}
+
+/**
  * The chain of sources, ordered by how close each one stood to the event.
  *
  * `about.md` states the principle this implements — *isnad*, every article
@@ -185,42 +228,10 @@ export const renderIsnad = (sources, body, framing = null, meta = null) => {
 
   // Where the story is, as the article itself declares it — the same
   // `[Name](country:XX)` tags the markets layer joins on.
-  const storyCountries = new Set(
-    Array.from(String(body || '').matchAll(/\(country:([A-Za-z]{2})\)/g), (m) =>
-      m[1].toUpperCase(),
-    ),
+  const links = isnadLinks(
+    sources,
+    Array.from(String(body || '').matchAll(/\(country:([A-Za-z]{2})\)/g), (m) => m[1].toUpperCase()),
   )
-
-  const nearness = (s) =>
-    storyCountries.size &&
-    s.country &&
-    storyCountries.has(String(s.country).toUpperCase()) &&
-    // Nearness is a claim about access, and `adalah` is the check on it. See
-    // STATE_OUTLETS: a state agency's proximity to its own state is the one
-    // case where being closest is not evidence of being better placed.
-    !isStateOutlet(s.name)
-      ? 0
-      : 1
-
-  // One entry per outlet, in the order its first article sorts. Two articles
-  // from one outlet printed its name twice, which read as a mistake.
-  const byName = new Map()
-  for (const { s } of sources
-    .map((s, i) => ({ s, i, near: nearness(s) }))
-    .sort((a, b) => a.near - b.near || a.i - b.i)) {
-    const name = s.name || ''
-    if (!name) continue
-    byName.set(name, [...(byName.get(name) ?? []), s])
-  }
-  // A source without a URL is still part of the chain and still named. It just
-  // cannot be followed, and a dead `<a>` would imply it could.
-  const link = (url, text) => `<a href="${escHtml(url)}" rel="noopener nofollow" target="_blank">${text}</a>`
-  const links = [...byName].map(([raw, group]) => {
-    const name = escHtml(raw)
-    const urls = group.map((s) => s.url).filter(Boolean)
-    if (urls.length < 2) return urls.length ? link(urls[0], name) : `<span>${name}</span>`
-    return `${name} (${urls.map((u, n) => link(u, String(n + 1))).join(', ')})`
-  })
 
   if (!links.length) return ''
   const chain = `<p class="article-sources-flat">Sources: ${links.join(', ')}</p>`

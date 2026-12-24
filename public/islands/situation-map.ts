@@ -1492,7 +1492,13 @@ export function mount(
    * there is. `order: 1` keeps that first placement under the clock, which is
    * where it used to live, rather than somewhere a reader has to re-find.
    */
-  hud.append(status, rangeHead, more, moreBtn)
+  // The way to the archive, on a phone, where the rail's foot is inside a
+  // closed drawer. The desktop has the foot's (`templates/index.html`).
+  const explore = document.createElement('a')
+  explore.className = 'map-explore-chip'
+  explore.href = '/explore'
+  explore.textContent = 'Explore'
+  hud.append(status, rangeHead, explore, more, moreBtn)
 
   /**
    * Back to the whole world.
@@ -6880,9 +6886,37 @@ export function mount(
         },
       })
     }
+    for (const s of subjects ?? []) {
+      items.push({
+        kind: 'subject',
+        label: s.label,
+        sub: `${s.n.toLocaleString('en-GB')} stories`,
+        href: s.href,
+        run: () => location.assign(s.href),
+      })
+    }
     return items
   }
-  const switcher = createSwitcher({ items: switchItems })
+
+  /**
+   * The archive's subjects, asked for the first time the switcher opens: seven
+   * hundred names that most visits never type at. A page and not a place, so
+   * choosing one leaves the map.
+   */
+  let subjects: Array<{ label: string; href: string; n: number }> | null = null
+  const loadSubjects = () => {
+    if (subjects) return undefined
+    subjects = []
+    return fetch('/api/subjects.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((d: { subjects: Array<[label: string, id: string, n: number]> }) => {
+        subjects = d.subjects.map(([label, id, n]) => ({ label, href: `/t/${id}`, n }))
+      })
+      .catch(() => {
+        subjects = null
+      })
+  }
+  const switcher = createSwitcher({ items: switchItems, onOpen: loadSubjects })
 
   const onKeyDown = (e: KeyboardEvent) => {
     // `e.target` is only an Element when something focusable has focus — a key

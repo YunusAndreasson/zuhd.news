@@ -28,7 +28,7 @@ import {
   renderIsnad,
 } from './lib/article-chain.js'
 import { escHtml, escXml, smartQuotes } from './lib/html.js'
-import { dropRulesNeedingClass, KEPT_MAP_CLASSES } from './lib/page-css.js'
+import { ARCHIVE_CLASSES, dropRulesNeedingClass, KEPT_MAP_CLASSES } from './lib/page-css.js'
 import { ARCHETYPE_HEADER, siteFooter, WORDMARK, footerStatusLine } from './lib/site-chrome.js'
 import { dayLabel } from './lib/period.js'
 import { storyDays } from './build/story-days.js'
@@ -40,6 +40,13 @@ import { companiesPayload } from './lib/companies.js'
 import { onVenueList } from './lib/stock-mentions.js'
 import { aiModelsPayload } from './lib/ai-models.js'
 import { ROOT } from './lib/paths.js'
+import { buildArchiveIndex } from './build/archive-index.js'
+import { buildDayPages } from './build/day-pages.js'
+import { buildExplorePage, buildSubjectIndex } from './build/explore-page.js'
+import { dayWords } from './lib/story-rows.js'
+import { aboutRowHtml, storyThreadHtml, storyThreadJson } from './build/story-thread.js'
+import { buildSubjectPages } from './build/subject-pages.js'
+import { worldSvg } from './build/world-map.js'
 
 const CONTENT_DIR = join(ROOT, 'content', 'articles')
 const DIST_DIR = join(ROOT, 'dist')
@@ -206,7 +213,7 @@ const groupByWindow = (sorted, cutoff) => {
 // The homepage is the situational map, which loads its own data from
 // /api/map.json. The only server-rendered content left is the <noscript>
 // list — the sole text a crawler or a JS-less client gets from `/`.
-const buildHomepage = (sorted, cutoff, homepageTemplate) => {
+const buildHomepage = (sorted, cutoff, homepageTemplate, archiveSince) => {
   const grouped = groupByWindow(sorted, cutoff)
   const includedSlugs = new Set(Object.values(grouped).flat().map(a => a.slug))
   const fallbackArticleList = sorted
@@ -219,7 +226,9 @@ const buildHomepage = (sorted, cutoff, homepageTemplate) => {
       </article>`)
     .join('\n')
 
-  return homepageTemplate.replace(/{{fallbackArticleList}}/g, () => fallbackArticleList)
+  return homepageTemplate
+    .replace(/{{fallbackArticleList}}/g, () => fallbackArticleList)
+    .replace('{{archiveSince}}', () => archiveSince)
 }
 
 // Extract a clean OG/meta description from body: first 1-2 sentences, ≤170 chars.
@@ -320,6 +329,8 @@ const appHandoffHtml = () =>
  * @param {string} [extras.locator] the globe beside the hook (`locatorHtml`)
  * @param {string} [extras.chart] the story's series (`storyChartHtml`)
  * @param {boolean} [extras.onMap] whether `/s/{slug}` can open it on the map
+ * @param {string} [extras.thread] what came before it and since (`storyThreadHtml`)
+ * @param {string} [extras.about] the subjects it belongs to (`aboutRowHtml`)
  */
 const buildArticlePage = (article, prev, next, thread, template, indicatorMap, extras = {}) => {
   const { slug, meta, body, title, dateFormatted, addedAt, correctedAt } = article
@@ -410,6 +421,8 @@ const buildArticlePage = (article, prev, next, thread, template, indicatorMap, e
     .replace('{{sourceRows}}', () => sourceRows + mapLink)
     .replace(/{{entityStrip}}/g, () => entityStripHtml(meta.entities, indicatorMap))
     .replace(/{{threadBlock}}/g, () => threadBlockHtml(thread?.threadContext))
+    .replace('{{storyThread}}', () => extras.thread ?? '')
+    .replace('{{aboutRow}}', () => extras.about ?? '')
     // The map, not this page. A reader on the article is looking at the
     // canonical surface and sharing the front door — see `shareUrl` in
     // shared/share.ts for why both surfaces send the same link.
@@ -511,7 +524,10 @@ for (const page of ['404.html', 'get.html']) {
 // class cannot match where no element has one, and they were over half of what
 // each article re-downloaded. `KEPT_MAP_CLASSES` are the ones another island
 // borrows; `island-css.test.js` fails when a new one appears in those bundles.
-const pageCss = dropRulesNeedingClass(cssContent, /\.map-[\w-]+/, KEPT_MAP_CLASSES)
+const archiveCss = dropRulesNeedingClass(cssContent, /\.map-[\w-]+/, KEPT_MAP_CLASSES)
+// And every page but the archive's own, without the archive's.
+const pageCss = dropRulesNeedingClass(archiveCss, ARCHIVE_CLASSES)
+const mapCss = dropRulesNeedingClass(cssContent, ARCHIVE_CLASSES)
 
 /**
  * The head every page shares.
@@ -710,15 +726,35 @@ const loadTemplate = (name, head = headCommon, css = pageCss) =>
 // The map and the document pages carry `body.map-page` / `body.doc-page`, which
 // pin `color-scheme: dark` — so they take the dark head. Everything else
 // follows the reader.
-const homepageTemplate = loadTemplate('index.html', headCommonDark, cssContent)
+const homepageTemplate = loadTemplate('index.html', headCommonDark, mapCss)
 
 const articleTemplate = loadTemplate('article.html')
 
 const staticPageTemplate = loadTemplate('static-page.html', headCommonDark)
 
-const countryTemplate = loadTemplate('country.html')
+const countryTemplate = loadTemplate('country.html', headCommon, archiveCss)
 
 const entityTemplate = loadTemplate('entity.html')
+
+const archiveTemplate = loadTemplate('archive.html', headCommon, archiveCss)
+
+/**
+ * A page of the archive: the subjects, the days, `/explore` and the index. One
+ * template for the four, since what differs between them is their content.
+ *
+ * @param {{ path: string, title: string, description: string, content: string, bodyClass?: string }} opts
+ */
+const archivePage = ({ path, title, description, content, bodyClass = '' }) =>
+  archiveTemplate
+    .replaceAll('{{title}}', () => escHtml(title))
+    .replaceAll('{{description}}', () => escHtml(description.length > 200 ? `${description.slice(0, 200).replace(/\s+\S*$/, '')}…` : description))
+    .replaceAll('{{path}}', () => escHtml(path))
+    .replace('{{bodyClass}}', () => bodyClass)
+    // The way to the page one is on says so instead of going there.
+    .replace(`<a href="${path}" class="article-back-link"`, (link) => `${link} aria-current="page"`)
+    .replace('{{shareRow}}', () => shareRowHtml(path, `${title} — zuhd.news`))
+    // Last: what it puts in is prose, and prose may hold a brace.
+    .replace('{{content}}', () => content)
 
 // Story thread lookup — maps article slugs to their thread info from the ledger
 const ledgerPath = join(ROOT, 'content', '.story-ledger.json')
@@ -838,6 +874,19 @@ console.log(`  Built: ${articles.length} articles (last ${BUILD_WINDOW_DAYS}d wi
 // they read in is a question about the news.
 const sorted = articles.sort((a, b) => eventTime(b) - eventTime(a))
 const cutoff = Date.now() - WINDOW_MS
+
+// Everything ever published, for the pages that are about more than a
+// fortnight: the thread under an article, a country's history, the subjects,
+// the days and `/explore`.
+const archiveStart = Date.now()
+const archive = await buildArchiveIndex({
+  contentDir: CONTENT_DIR,
+  windowStart: buildCutoffDate,
+  countryPages: ROUTABLE_COUNTRIES,
+})
+console.log(
+  `  Archive: ${archive.stories.length} stories, ${archive.days.size} days, ${archive.subjects.size} subjects (${((Date.now() - archiveStart) / 1000).toFixed(1)}s)`,
+)
 
 // Generate audio briefing player HTML
 //
@@ -2173,6 +2222,7 @@ for (const a of sorted) {
         return id && (indicatorMap.has(id) || companyChartIds.has(id) || aiChartIds.has(id)) ? { chart: id } : {}
       })(),
       ...(thread?.threadLabel ? { threadLabel: thread.threadLabel } : {}),
+      ...storyThreadJson(archive, a.slug),
     }),
   )
   storyCount++
@@ -2318,7 +2368,7 @@ writeFileSync(join(DIST_DIR, 'api', 'meta.json'), JSON.stringify({
 console.log('  Built: api/meta.json')
 
 // Homepage and static pages
-const homepage = buildHomepage(sorted, cutoff, homepageTemplate)
+const homepage = buildHomepage(sorted, cutoff, homepageTemplate, dayWords(archive.stories[0]?.day ?? new Date().toISOString().slice(0, 10)))
   .replace(/{{audioBriefing}}/g, () => audioBriefingHtml)
   .replace(/{{mapFeeds}}/g, () => mapFeeds.join(' '))
 writeFileSync(join(DIST_DIR, 'index.html'), homepage)
@@ -2557,6 +2607,8 @@ for (let i = 0; i < sorted.length; i++) {
     }),
     chart: storyChartHtml(storyChartId(article.meta, indicatorMap, canonicalIndicatorId), DIST_DIR),
     onMap: onMapSlugs.has(article.slug),
+    thread: storyThreadHtml(archive, article.slug),
+    about: aboutRowHtml(archive, article.slug),
   })
   writeFileSync(join(DIST_DIR, 'a', `${article.slug}.html`), html)
 }
@@ -2573,6 +2625,7 @@ const countryResult = await buildCountryPages({
   template: countryTemplate,
   hazards: hazardSources,
   shareRowHtml,
+  archive,
   skipOg: process.env.SKIP_OG === '1',
 })
 console.log(
@@ -2593,6 +2646,28 @@ console.log(`  Built: api/country-hazards.json (${Object.keys(countryResult.haza
 const metricResult = await buildCountryMetrics({ distDir: DIST_DIR })
 console.log(`  Built: api/metric/ (${metricResult.count} metrics)`)
 
+// The archive's own pages: a subject, a day, and the two that lead to them. An
+// edition with nothing published yet has none of them.
+if (archive.stories.length) {
+  const archivePagesStart = Date.now()
+  writeFileSync(join(DIST_DIR, 'world.svg'), worldSvg())
+  const subjectResult = buildSubjectPages({ archive, page: archivePage, distDir: DIST_DIR })
+  const dayResult = buildDayPages({ archive, page: archivePage, distDir: DIST_DIR, categoryColour: CATEGORY_COLOUR })
+  const { codeFromTopojsonName } = await loadShared('countries/iso.ts')
+  buildExplorePage({
+    archive,
+    page: archivePage,
+    distDir: DIST_DIR,
+    now: Date.now(),
+    codeOf: codeFromTopojsonName,
+    countryPages: ROUTABLE_COUNTRIES,
+  })
+  buildSubjectIndex({ archive, page: archivePage, distDir: DIST_DIR })
+  console.log(
+    `  Built: t/ (${subjectResult.count} subjects), day/ (${dayResult.count} days), explore, subjects (${((Date.now() - archivePagesStart) / 1000).toFixed(1)}s)`,
+  )
+}
+
 // sitemap.xml covers homepage, static pages, and all article pages.
 // Cloudflare Pages serves /a/{slug}.html at /a/{slug} (extensionless).
 const staticPages = ['about', 'contact', 'privacy', 'mcp']
@@ -2611,6 +2686,10 @@ const sitemapEntries = [
   ...sorted.map(a => `  <url><loc>https://zuhd.news/a/${a.slug}</loc><lastmod>${lastChanged(a)}</lastmod><priority>0.8</priority></url>`),
   ...(countryResult.codes || []).map(cc => `  <url><loc>https://zuhd.news/country/${cc}</loc><lastmod>${buildIso}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`),
   ...CATEGORY_ORDER.filter(c => (byCategory[c]||[]).length > 0).map(c => `  <url><loc>https://zuhd.news/c/${c}</loc><lastmod>${buildIso}</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>`),
+  ...['explore', 'subjects'].map(p => `  <url><loc>https://zuhd.news/${p}</loc><lastmod>${buildIso}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>`),
+  // Their own dates: a day is as old as itself, a subject as its last story.
+  ...[...archive.subjects.values()].map(s => `  <url><loc>https://zuhd.news${s.href}</loc><lastmod>${s.stories.at(-1)?.day}</lastmod><priority>0.6</priority></url>`),
+  ...[...archive.days.keys()].map(day => `  <url><loc>https://zuhd.news/day/${day}</loc><lastmod>${day}</lastmod><priority>0.4</priority></url>`),
   ...(entityResult.ids || []).map(id => `  <url><loc>https://zuhd.news/e/${id}</loc><lastmod>${buildIso}</lastmod><changefreq>daily</changefreq><priority>0.5</priority></url>`),
 ]
 writeFileSync(join(DIST_DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

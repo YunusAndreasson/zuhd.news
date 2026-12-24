@@ -56,6 +56,9 @@ const samples = () => {
     country: first('country'),
     category: first('c'),
     entity: first('e'),
+    subject: first('t'),
+    day: first('day'),
+    explore: existsSync(join(DIST, 'explore.html')) ? join(DIST, 'explore.html') : null,
     static: existsSync(join(DIST, 'about.html')) ? join(DIST, 'about.html') : null,
   }
 }

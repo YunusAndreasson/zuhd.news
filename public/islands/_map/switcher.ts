@@ -12,7 +12,7 @@
 
 import { el } from '../_dom'
 
-export type SwitchKind = 'story' | 'place' | 'country' | 'data'
+export type SwitchKind = 'story' | 'place' | 'country' | 'subject' | 'data'
 
 export interface SwitchItem {
   kind: SwitchKind
@@ -39,19 +39,25 @@ export interface SwitcherOptions {
    * so it is always the current edition, range and rail.
    */
   items: () => SwitchItem[]
+  /**
+   * Called as it opens, to fetch what the page did not come with. The list is
+   * drawn again when it resolves.
+   */
+  onOpen?: () => Promise<void> | undefined
 }
 
 const HEADINGS: Record<SwitchKind, string> = {
   story: 'Stories',
   place: 'Places',
   country: 'Countries',
+  subject: 'Subjects',
   data: 'Data',
 }
 
-const KINDS: SwitchKind[] = ['story', 'place', 'country', 'data']
+const KINDS: SwitchKind[] = ['story', 'place', 'country', 'subject', 'data']
 
 /** How many of each kind a query lists. A switcher, not a results page. */
-const LIMIT: Record<SwitchKind, number> = { story: 8, place: 5, country: 5, data: 6 }
+const LIMIT: Record<SwitchKind, number> = { story: 8, place: 5, country: 5, subject: 6, data: 6 }
 
 /** With nothing typed: the newest stories, so the field is useful at once. */
 const IDLE_STORIES = 6
@@ -144,14 +150,14 @@ export function createSwitcher(opts: SwitcherOptions): Switcher {
 
   const field = el('input', 'map-switcher-input')
   field.type = 'text'
-  field.placeholder = 'Stories, places, countries, markets'
+  field.placeholder = 'Stories, places, people, markets'
   field.autocomplete = 'off'
   field.spellcheck = false
   field.setAttribute('role', 'combobox')
   field.setAttribute('aria-expanded', 'true')
   field.setAttribute('aria-autocomplete', 'list')
   field.setAttribute('aria-controls', 'map-switcher-list')
-  field.setAttribute('aria-label', 'Find a story, place, country or market')
+  field.setAttribute('aria-label', 'Find a story, place, country, subject or market')
 
   const list = el('div', 'map-switcher-list')
   list.id = 'map-switcher-list'
@@ -302,6 +308,9 @@ export function createSwitcher(opts: SwitcherOptions): Switcher {
     render()
     root.classList.add('is-open')
     field.focus({ preventScroll: true })
+    void opts.onOpen?.()?.then(() => {
+      if (open && field.value) render()
+    })
     document.addEventListener('pointerdown', onOutside, true)
   }
 

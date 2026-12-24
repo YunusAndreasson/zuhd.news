@@ -34,12 +34,14 @@ export const WORDMARK =
  * The header every page but the map wears — article, country, category,
  * entity and the documents. The map has its own (the wordmark is its reset).
  * The way home is `← Map`: `/` is the map, and this link said `All stories`
- * for the list the homepage used to be.
+ * for the list the homepage used to be. `Explore` is beside it because the
+ * two are the two ways to go on: by where things are, and by what they are
+ * part of.
  */
 export const ARCHETYPE_HEADER = `<a class="skip-link" href="#content">Skip to content</a>
   <header class="article-page-header">
     ${WORDMARK}
-    <a href="/" class="article-back-link" aria-label="Back to the map">← Map</a>
+    <nav class="article-page-nav" aria-label="Site"><a href="/explore" class="article-back-link">Explore</a><a href="/" class="article-back-link" aria-label="Back to the map">← Map</a></nav>
   </header>`
 
 /**

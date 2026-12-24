@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { dropRulesNeedingClass, KEPT_MAP_CLASSES } from './page-css.js'
+import { ARCHIVE_CLASSES, dropRulesNeedingClass, KEPT_MAP_CLASSES } from './page-css.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const drop = (css, kept) => dropRulesNeedingClass(css, /\.map-[\w-]+/, kept)
@@ -52,4 +52,26 @@ test('every map class outside the map is on the kept list', () => {
     for (const m of readFileSync(f, 'utf8').matchAll(/['"` .]map-[a-z][a-z0-9-]*/g)) seen.add(m[0].slice(1))
   }
   assert.deepEqual([...seen].filter((c) => !KEPT_MAP_CLASSES.includes(c)), [])
+})
+
+test('no page sent without the archive rules wears an archive class', () => {
+  // What these pages are made of: their templates, the modules that write
+  // markup into them, and every island but the archive's three.
+  const archiveOnly = new Set(['pulse.ts', 'any-day.ts', 'index-filter.ts'])
+  const islands = join(ROOT, 'public', 'islands')
+  const files = [
+    ...readdirSync(islands).filter((f) => f.endsWith('.ts') && !archiveOnly.has(f)).map((f) => join(islands, f)),
+    ...readdirSync(join(islands, '_map')).map((f) => join(islands, '_map', f)),
+    ...['index', 'article', 'category', 'entity', 'static-page'].map((t) => join(ROOT, 'templates', `${t}.html`)),
+    ...['site-chrome.js', 'list-row.js', 'article-chain.js', 'story-rows.js'].map((f) => join(ROOT, 'scripts', 'lib', f)),
+    join(ROOT, 'scripts', 'build', 'story-thread.js'),
+  ]
+  const worn = []
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8')
+    for (const [, list] of text.matchAll(/(?:class=|className = |el\('[a-z0-9]+', )["'`]([^"'`]+)["'`]/g)) {
+      for (const c of list.split(/\s+/)) if (ARCHIVE_CLASSES.test(`.${c}`)) worn.push(`${c} in ${f.slice(ROOT.length)}`)
+    }
+  }
+  assert.deepEqual(worn, [])
 })
