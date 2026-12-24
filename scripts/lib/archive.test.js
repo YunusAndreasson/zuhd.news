@@ -143,6 +143,7 @@ test('a thread row has a place only where the map can draw a line to it', () => 
     story('nowhere', 'Atlantis', null, null, 'houthis'),
   ]
   const bySlug = new Map(all.map((s) => [s.slug, s]))
+  /** Only what a thread asks of an archive. @type {any} */
   const archive = {
     bySlug,
     threadFor: (slug) => ({ before: all.filter((s) => s.slug !== slug), since: [] }),
