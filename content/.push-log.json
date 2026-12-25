@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-05T10:13:12.500Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-05-jensen-huang-transcript-security-clearance-willful-blindness",
-        "title": "Huang Transcript Released",
-        "category": "tech",
-        "eventCoverage": 2679,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-trump-waltz-press-secretary-un-seat-vacant",
-        "title": "Trump Moves Waltz to Podium",
-        "category": "politics",
-        "eventCoverage": 465,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-le-pen-meloni-rome-far-right-axis-russia",
-        "title": "Le Pen Courts Meloni",
-        "category": "politics",
-        "eventCoverage": 171,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-judge-lets-trump-close-kennedy-center",
-        "title": "Judge Clears Kennedy Center Closure",
-        "category": "politics",
-        "eventCoverage": 143,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-houthi-missile-strike-saudi-farasan-port",
-        "title": "Houthis Hit Saudi Port",
-        "category": "politics",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-zaporizhzhia-nuclear-plant-ninth-iaea-ceasefire-power-repair",
-        "title": "Ninth Truce Reaches Zaporizhzhia",
-        "category": "politics",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-nigeria-child-nutrition-fund-15-states-forfeit-donor-match",
-        "title": "States Forfeit Nutrition Match",
-        "category": "economy",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-china-car-exports-car-carrier-shipping-profits",
-        "title": "Korean Fleet Ships China's Cars",
-        "category": "economy",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-china-humanoid-robots-pivot-from-factory-to-amusement",
-        "title": "Humanoid Robots Lose Replacement Case",
-        "category": "tech",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-gold-price-drop-uae-buyers-jewellers",
-        "title": "Dubai Gold Buyers Hesitate",
-        "category": "economy",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-china-state-media-uyghur-atush-cup-football",
-        "title": "Uyghur Football Becomes Showcase",
-        "category": "politics",
-        "eventCoverage": 1,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-05-jensen-huang-transcript-security-clearance-willful-blindness",
-      "title": "Huang Transcript Released",
-      "category": "tech",
-      "body": "Huang believed he held a [US](country:US) clearance during the",
-      "eventCoverage": 2679,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "House chairmen accuse Nvidia CEO Huang of willful blindness over China chips",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-05T14:11:55.992Z",
     "candidateCount": 11,
     "candidates": [
@@ -10809,6 +10709,129 @@
         "01a2acb4-bc82-75ae-bdc0-219ef173dd85",
         "01a2acb4-bc82-75ae-bdc0-27c42109bcd6",
         "01a2acb4-bc82-75ae-bdc0-285294c56278"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-25T14:14:02.562Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-25T14:14:02.722Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-25-ukraine-russia-christmas-truce-deaths-violations-no-extension",
+        "title": "Christmas Truce Turns Deadly",
+        "category": "politics",
+        "eventCoverage": 170,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-crimean-bridge-cars-return-railway-track-trucks-banned",
+        "title": "Crimea Bridge Reopens to Cars",
+        "category": "politics",
+        "eventCoverage": 87,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-openai-agents-full-report-eim-1-resumed-goal-drift",
+        "title": "OpenAI Resumes Wayward Model",
+        "category": "tech",
+        "eventCoverage": 73,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-yemen-taiz-army-claims-140-houthis-killed-coalition-strikes",
+        "title": "Yemen Army Presses Taiz",
+        "category": "politics",
+        "eventCoverage": 62,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-sudan-rsf-crosses-from-ethiopia-gadarif-abiy-warning",
+        "title": "Paramilitaries Attack From Ethiopia",
+        "category": "politics",
+        "eventCoverage": 56,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-turkey-kaan-1-fighter-prototype-first-flight-production",
+        "title": "Turkey Flies New KAAN",
+        "category": "tech",
+        "eventCoverage": 54,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-nigeria-kano-diphtheria-118-deaths-hospital-antitoxin-shortage",
+        "title": "Kano Antitoxin Supply Fails",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-nigeria-calabar-rice-distribution-stampede-19-dead-senator",
+        "title": "Rice Handout Kills 19",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-sberbank-bitcoin-ether-trading-all-clients-rubles",
+        "title": "Sberbank Opens Bitcoin Trading",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-iran-russia-banks-letters-of-credit-digital-rial-ruble-hemmati",
+        "title": "Iran Seeks Russian Bank Credit",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-ripple-xrp-ledger-quantum-safe-signatures-nsa-warning-2027",
+        "title": "Ripple Advances Quantum Deadline",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-insect-trackers-bumblebee-mississippi-monarch-migration",
+        "title": "Tiny Tags Track Insects",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-25-ukraine-russia-christmas-truce-deaths-violations-no-extension",
+      "title": "Christmas Truce Turns Deadly",
+      "category": "politics",
+      "body": "Ukrainian police say Russian attacks killed 2 in Donetsk",
+      "eventCoverage": 170,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Russian attacks kill 2 in Ukraine during Christmas truce, police say",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2ad8d-438d-77e7-afc7-05fc7e7b64a8",
+        "01a2ad8d-438d-77e7-afc7-0b809a8560ce",
+        "01a2ad8d-438d-77e7-afc7-0da18d1371cc",
+        "01a2ad8d-4391-777e-85ab-999f5fbfc61d",
+        "01a2ad8d-438d-77e7-afc7-111a60be0f0c",
+        "01a2ad8d-438e-718b-b799-dbf0aefcf220",
+        "01a2ad8d-438e-718b-b799-dcc6ec9dc20d"
       ]
     }
   }
