@@ -302,6 +302,7 @@ test('an account that says it explains nothing is not printed', () => {
     'Nothing reported ties it to the index.',
     'The strike began on Monday. That does not by itself explain the fall.',
     'Both reports postdate the drop.',
+    'That is its direction, but no specific event here accounts for the share’s swings.',
     'It was reported on 25 December, too late to account for the earlier moves.',
   ]) {
     assert.equal(withoutDisclaimer('brent', recent), '', recent)
@@ -309,6 +310,7 @@ test('an account that says it explains nothing is not printed', () => {
   for (const recent of [
     'Brent fell 4% after OPEC agreed to pump more on 20 December.',
     'Nothing has moved through the strait since the mines were laid on 3 December.',
+    'Iran gave no warning, which explains the scramble for tankers.',
     'Neither side has accepted the ceasefire, and tankers are waiting off Fujairah.',
     '',
   ]) {

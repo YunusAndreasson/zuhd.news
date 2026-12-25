@@ -357,7 +357,8 @@ export function storedStanding(items, key, fingerprint, { shared = false, prompt
 
 /** A sentence that says the news does not explain the line. */
 const DISCLAIMS = new RegExp(
-  '\\b(?:neither|none|nothing|no report)\\b[^.]*\\b(?:accounts? for|explains?|ties?|tied)\\b' +
+  // "No" with its noun close by: "gave no warning, which explains" is a cause.
+  '\\b(?:neither|none|nothing|no report|no(?: \\w+){1,4}(?= (?:accounts? for|explains?|ties?)))\\b[^.]*\\b(?:accounts? for|explains?|ties?|tied)\\b' +
     '|\\bdo(?:es)? not (?:by (?:itself|themselves) )?(?:account for|explain)\\b' +
     '|\\btoo late to (?:account for|explain)\\b' +
     '|\\bpostdates? the\\b',
