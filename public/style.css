@@ -2618,6 +2618,15 @@ body.explore-page-body { --page-column: 78rem; }
   border-bottom: 1px solid var(--line-divider, var(--line-divider));
   font-size: var(--type-item);
 }
+.country-preview-standout {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.country-preview-standout-note {
+  grid-column: 1 / -1;
+  color: var(--ink-quiet);
+  font-variant-numeric: var(--figure-numerals);
+}
 .country-preview-metric:last-child {
   border-bottom: none;
 }
@@ -8537,6 +8546,66 @@ body.map-page {
   gap: 0.3rem;
 }
 
+/* The figures that stand out: a name, in words what is remarkable, the figure.
+   Each is a control, so each has a box, filled while the land is shaded by it. */
+.map-country-standouts {
+  list-style: none;
+  margin: 0.55rem 0 0.2rem;
+  padding: 0.25rem 0 0;
+  border-top: 1px solid var(--map-line-divider);
+}
+
+.map-country-standout {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.55rem;
+  width: 100%;
+  padding: 0.28rem 0;
+  font: inherit;
+  font-size: var(--type-item);
+  line-height: 1.35;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    align-self: center;
+    border: 1px solid var(--map-line-edge);
+  }
+  &[aria-pressed='true']::before {
+    background: var(--map-ink-heading);
+    border-color: var(--map-ink-heading);
+  }
+
+  & .map-country-metric-label { color: var(--map-ink-prose); }
+  &:is(:hover, [aria-pressed='true']) .map-country-metric-label { color: var(--map-ink-heading); }
+}
+
+.map-country-standout-note {
+  margin-left: 0.25em;
+  color: var(--map-ink-quiet);
+  font-variant-numeric: var(--figure-numerals);
+}
+
+/* A row of the full profile is the same control, in one line. */
+button.map-country-metric-label {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:is(:hover, [aria-pressed='true']) { color: var(--map-ink-heading); }
+  &[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
 /* What the hazard sources count in the country (`hazardBlock`): the country
    page's `.country-fact` rows at the card's scale, label over figure, because
    the card has no 6rem to give a label column. Above the rankings, with the
@@ -8664,7 +8733,8 @@ body.map-page {
   font-variant-numeric: var(--figure-numerals);
 }
 
-.map-explore-chip { display: none; }
+.map-explore-chip,
+.map-ground-chip { display: none; }
 
 /* A thread reads down its dates, so they stand first and on one line each. */
 .map-popup-thread {
@@ -9851,6 +9921,26 @@ body.doc-page .chart {
     backdrop-filter: blur(6px);
   }
 
+  /* What shades the land, once it is the reader's own choice. */
+  .map-ground-chip:not([hidden]) {
+    display: block;
+    align-self: stretch;
+    min-width: 0;
+    padding: 0.42rem 0.6rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: inherit;
+    font-size: var(--type-item);
+    line-height: 1.35;
+    color: var(--map-ink-heading);
+    background: color-mix(in srgb, var(--map-panel) 85%, transparent);
+    border: 1px solid var(--map-line-edge);
+    border-radius: 3px;
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+  }
+
   /* Louder than the desktop's. There it is a quiet word at the end of a strip
      of quiet words and reveals a legend; here it is the only route to every
      control except the time range, and 0.22rem of padding is a mouse target,
@@ -10245,6 +10335,7 @@ body.doc-page .chart {
      164px. The story card came out as a ribbon of two-word lines and the
      country card was narrower than the name of the country on it. */
   .map-popup-body.map-popup-country { width: min(22rem, 86vw); }
+  .map-country-standout { padding: 0.36rem 0; }
 
   .map-popup-body.map-popup-article,
   .map-popup-body.map-popup-preview { width: min(30rem, 88vw); }

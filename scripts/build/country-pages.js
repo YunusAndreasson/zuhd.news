@@ -205,6 +205,7 @@ export const buildCountryPages = async ({
   const [
     { COUNTRY_DATA },
     { METRICS, getMetricValue, getRanking },
+    { countryStandouts },
     { codeFromTopojsonName },
     { displayCountryName },
     { rankStrip },
@@ -219,6 +220,7 @@ export const buildCountryPages = async ({
     // imports it directly, and the only thing this module ever did with it was
     // bind a variable that nothing read.
     loadShared('countries/country-ranking.ts'),
+    loadShared('countries/country-standouts.ts'),
     loadShared('countries/iso.ts'),
     loadShared('place-names.ts'),
     loadShared('chart/rank-strip.ts'),
@@ -440,7 +442,9 @@ export const buildCountryPages = async ({
       flag: data.flag || '',
       region: data.region || '',
       metaLine,
-      // Top 6 metrics where this country has a meaningful rank (top quartile
+      // What the cards open on: `country-standouts.ts` says how they are picked.
+      standouts: countryStandouts(name),
+      // For the pages cached before `standouts`. Top 6 metrics where this country has a meaningful rank (top quartile
       // bias), formatted for at-a-glance reading.
       highlights: metricResults
         .filter((r) => r.rank != null)
@@ -458,6 +462,7 @@ export const buildCountryPages = async ({
       // view that prompted the question. This is what that card reads; the
       // standalone page stays canonical for shared links and crawlers.
       metrics: metricResults.map((r) => ({
+        key: r.key,
         label: r.meta.label,
         value: r.value,
         rank: r.rank,

@@ -86,3 +86,14 @@ test('a country that cannot be fetched says so', async () => {
   await settle()
   assert.match(body.textContent, /Couldn’t load country preview/)
 })
+
+test('it opens on what stands out, in words, where the payload says so', async () => {
+  const standouts = [{ key: 'fertilityRate', label: 'fertility rate', value: '4.3', note: '15th highest of 168' }]
+  const { press, body } = await setup(() => ok({ ...SUDAN, standouts }))
+  press({ iso: 'SD', href: '/country/SD' })
+  await settle()
+  assert.deepEqual(
+    [...body.querySelectorAll('.country-preview-metric')].map((row) => [...row.children].map((c) => c.textContent)),
+    [['Fertility rate', '4.3', '15th highest of 168']],
+  )
+})

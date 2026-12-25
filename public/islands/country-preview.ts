@@ -11,6 +11,7 @@
 //     modifier keys; only plain primary clicks open this sheet.
 
 import { rankStrip } from '@shared/chart/rank-strip'
+import type { Standout } from '@shared/countries/country-standouts'
 import { el } from './_dom'
 import { metricName, rank } from './_map/format'
 
@@ -20,6 +21,8 @@ interface CountryPreviewData {
   flag: string
   region: string
   metaLine: string
+  /** Absent from a payload cached before it, which has `highlights`. */
+  standouts?: Standout[]
   highlights: Array<{ label: string; value: string | number; rank: number | null; total: number }>
   coverage: Array<{ slug: string; title: string; dateFormatted: string; category: string }>
 }
@@ -66,6 +69,20 @@ const highlightsOf = (data: CountryPreviewData): HTMLElement => {
       strip,
     )
     if (h.rank != null) row.append(el('span', 'country-preview-metric-rank t-tabular', rank(h.rank, h.total)))
+    list.append(row)
+  }
+  return section('country-preview-highlights', 'Highlights', list)
+}
+
+const standoutsOf = (rows: Standout[]): HTMLElement => {
+  const list = el('ul', 'country-preview-metric-list')
+  for (const s of rows) {
+    const row = el('li', 'country-preview-metric country-preview-standout')
+    row.append(
+      el('span', 'country-preview-metric-label', metricName(s.label)),
+      el('span', 'country-preview-metric-value t-tabular', s.value),
+    )
+    if (s.note) row.append(el('span', 'country-preview-standout-note', s.note))
     list.append(row)
   }
   return section('country-preview-highlights', 'Highlights', list)
@@ -133,7 +150,7 @@ export function mount(container: HTMLElement, { iso, href }: Props): () => void 
       footer.append(full)
       inner.replaceChildren(
         headerOf(data),
-        ...(data.highlights.length ? [highlightsOf(data)] : []),
+        ...(data.standouts?.length ? [standoutsOf(data.standouts)] : data.highlights.length ? [highlightsOf(data)] : []),
         ...(data.coverage.length ? [coverageOf(data)] : []),
         footer,
       )

@@ -445,6 +445,48 @@ const openCountryCard = async (iso, hazards) => {
   return globalThis.__card
 }
 
+test('a country card opens on what stands out, and a press shades the land by it', async () => {
+  await openCard(storyOf({}))
+  const chad = {
+    ...profile('TD', 'Chad'),
+    standouts: [
+      { key: 'lifeExpectancy', label: 'life expectancy', value: '55.1 yr', note: '2nd shortest of 175' },
+      { key: 'literacyPct', label: 'adult literacy', value: '31%', note: '2nd lowest of 109' },
+    ],
+    metrics: [{ key: 'gdp', label: 'gdp', value: '$18B', rank: 130, total: 170 }],
+  }
+  globalThis.fetch = /** @type {any} */ (async (url) => ({ ok: true, json: async () => (String(url).includes('hazards') ? { countries: {} } : chad) }))
+  const { createStoryPopup } = await import(`${bundlePath}?${Math.random()}`)
+  let shaded = 'population'
+  const asked = []
+  const standingFor = () => ({ key: shaded, label: shaded, value: '1', rank: 5, total: 10, p: 0.5, description: '' })
+  const popup = createStoryPopup(fakeMap(), { standingFor, shadeBy: (key) => asked.push(key) })
+  await popup.openCountry('TD', [19, 15], standingFor())
+  const card = globalThis.__card
+  const rows = [...card.querySelectorAll('.map-country-standout')]
+  assert.deepEqual(rows.map((b) => b.textContent), ['Life expectancy 2nd shortest of 175 55.1 yr', 'Adult literacy 2nd lowest of 109 31%'])
+  assert.equal(card.querySelector('.map-country-standing'), null, 'nobody picked the opening metric')
+  assert.equal(card.querySelector('.map-country-metrics'), null, 'no second list of figures')
+
+  rows[0].click()
+  assert.deepEqual(asked, ['lifeExpectancy'])
+  // The land has changed under the open card.
+  globalThis.__box = card.parentNode ?? document.createElement('div')
+  if (!card.parentNode) globalThis.__box.append(card)
+  try {
+    shaded = 'lifeExpectancy'
+    popup.restand()
+    assert.deepEqual(rows.map((b) => b.getAttribute('aria-pressed')), ['true', 'false'])
+    rows[0].click()
+    assert.deepEqual(asked, ['lifeExpectancy', null], 'a second press gives the land back')
+    shaded = 'giniIndex'
+    popup.restand()
+    assert.ok(card.querySelector('.map-country-standing'), 'a metric picked elsewhere is told, since no row does')
+  } finally {
+    globalThis.__box = null
+  }
+})
+
 test('a country card states what the hazard sources count there, above its rankings', async () => {
   const card = await openCountryCard('SD', {
     SD: {

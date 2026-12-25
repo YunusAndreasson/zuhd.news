@@ -26,11 +26,12 @@ import {
   fetchEntity,
 } from '../_entity-panel'
 import { shareUrl } from '@shared/share'
+import type { Standout } from '@shared/countries/country-standouts'
 import { hazardFacts, type ConflictCount, type HungerTotal } from '@shared/countries/country-facts'
 import { TONE_LABELS, divergenceNote, toneOf } from '@shared/source-framing'
 import { renderShare } from '../_share'
 import { sparkline } from '../_spark'
-import { CONTESTED_D, type MapPoint } from './types'
+import { CONTESTED_D, DEFAULT_METRIC, type MapPoint } from './types'
 import type { StoryPlace } from './places'
 import type { Stop } from './story-path'
 import { CATEGORY_COLOUR, FALLBACK_CATEGORY_COLOUR, rampColour } from './style'
@@ -106,6 +107,8 @@ interface ThreadRow {
 }
 
 interface CountryMetric {
+  /** `/api/metric/{key}.json`, which shades the land by it. */
+  key?: string
   label: string
   value: string | number
   rank: number | null
@@ -126,6 +129,7 @@ interface CountryMetric {
  * figure. That is what closes the loop: this shade, this number, this rank.
  */
 export interface CountryStanding {
+  key: string
   label: string
   /** Formatted as the country pages print it, or null where there is no figure. */
   value: string | null
@@ -144,7 +148,9 @@ interface CountryProfile {
   flag: string
   region: string
   metaLine: string
-  /** The six best-ranked metrics — what the card opens on. */
+  /** What stands out about the country, which the card opens on. */
+  standouts?: Standout[]
+  /** The six best-ranked metrics: what a payload cached before `standouts` has. */
   highlights: CountryMetric[]
   /** Every metric, in page order. Read when the card expands in place. */
   metrics?: CountryMetric[]
@@ -190,6 +196,8 @@ export interface StoryPopupOptions {
    * fixed for.
    */
   standingFor?: (iso: string) => CountryStanding | null
+  /** Shade the land by a figure pressed in a card; null is the opening metric. */
+  shadeBy?: (key: string | null) => void
   /**
    * Open another story's card on the map, from a list inside this one.
    *
@@ -270,6 +278,8 @@ export interface StoryPopup {
    * fly, one story at a time, through `openStory`.
    */
   openPlace(place: StoryPlace, now: number): void
+  /** The land is shaded by another metric: an open country card says so. */
+  restand(): void
   /**
    * The edges a card must keep off: the rails and the timeline float over the
    * canvas, and MapLibre otherwise fits the card to the canvas alone.
@@ -959,10 +969,71 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     return strip
   }
 
-  const metricRow = (m: CountryMetric) => {
+  /**
+   * A figure as the control that shades the land by it: the picker in the
+   * corner of the map holds the same twenty-seven, and few readers open it.
+   * A second press gives the land back to the metric the map opens on.
+   */
+  const shades = (button: HTMLButtonElement, key: string, iso: string) => {
+    button.type = 'button'
+    button.dataset.metric = key
+    markShade(button, opts.standingFor?.(iso) ?? null)
+    button.addEventListener('click', () => {
+      opts.shadeBy?.(button.getAttribute('aria-pressed') === 'true' ? null : key)
+    })
+    return button
+  }
+  const markShade = (button: HTMLButtonElement, standing: CountryStanding | null) => {
+    button.setAttribute('aria-pressed', String(standing?.key === button.dataset.metric))
+  }
+
+  /** The figures that stand out about a country, and in words why (`country-standouts.ts`). */
+  const standoutList = (rows: Standout[], iso: string) => {
+    const list = el('ul', 'map-country-standouts')
+    for (const s of rows) {
+      const button = shades(el('button', 'map-country-standout'), s.key, iso)
+      const name = el('span', 'map-country-standout-name')
+      name.append(el('span', 'map-country-metric-label', fmt.metricName(s.label)))
+      // On the name's line where it fits: all five are read without a scroll.
+      if (s.note) name.append(' ', el('span', 'map-country-standout-note', s.note))
+      button.append(name, ' ', el('span', 'map-country-metric-value', s.value))
+      const li = el('li')
+      li.append(button)
+      list.append(li)
+    }
+    return list
+  }
+
+  /**
+   * The metric on the land, where the card has no row that says it: the one
+   * picked in the corner. The opening metric is nobody's pick, and the
+   * population is in the line under the name.
+   */
+  const standingSlot = () => el('div', 'map-country-standing-slot')
+  const fillStanding = (root: ParentNode, standing: CountryStanding | null) => {
+    const slot = root.querySelector('.map-country-standing-slot')
+    const told = !standing || standing.key === DEFAULT_METRIC || !!root.querySelector(`[data-metric="${standing.key}"]`)
+    slot?.replaceChildren(...(told ? [] : [standingBlock(standing)]))
+  }
+
+  /** The land changed its metric with a card open: its rows and its slot follow. */
+  const restand = () => {
+    for (const box of [dock, popup.getElement()]) {
+      for (const root of box?.querySelectorAll<HTMLElement>('[data-figures-of]') ?? []) {
+        const standing = opts.standingFor?.(root.dataset.figuresOf ?? '') ?? null
+        for (const b of root.querySelectorAll<HTMLButtonElement>('button[data-metric]')) markShade(b, standing)
+        fillStanding(root, standing)
+      }
+    }
+  }
+
+  const metricRow = (m: CountryMetric, iso: string) => {
     const li = el('li', 'map-country-metric')
+    const name = fmt.metricName(m.label)
     li.append(
-      el('span', 'map-country-metric-label', fmt.metricName(m.label)),
+      m.key
+        ? shades(el('button', 'map-country-metric-label', name), m.key, iso)
+        : el('span', 'map-country-metric-label', name),
       el('span', 'map-country-metric-value', String(m.value)),
     )
     // The percentile strip, from the arithmetic the country page uses — the
@@ -1040,29 +1111,23 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
 
     if (data.metaLine) root.append(el('p', 'map-popup-meta', data.metaLine))
 
-    // First, and above the highlights, because it is the question the reader
-    // asked by clicking. The highlights are what else is interesting about the
-    // country; this is what they were looking at.
-    if (standing) root.append(standingBlock(standing))
+    // The metric the reader picked is the question the click asked, so it leads.
+    root.dataset.figuresOf = data.iso2
+    root.append(standingSlot())
+    const five = data.standouts ?? []
+    if (five.length) root.append(standoutList(five, data.iso2))
 
-    // Before the rankings: what is happening to the country now outranks where
-    // it sits on a table of slow figures.
     const facts = hazardBlock(data.hazards)
     if (facts) root.append(facts)
 
-    const shown = expanded ? (data.metrics ?? data.highlights) : data.highlights
-    if (shown?.length) {
-      // The shading metric is already stated above in full. Repeating it inside
-      // the list would read as two different facts about the same country, and
-      // on the expanded card it would sit twenty rows below the copy that
-      // matters.
-      const rows = shown.filter((m) => !standing || m.label !== standing.label)
-      if (rows.length) {
-        const list = el('ul', 'map-country-metrics')
-        for (const m of rows) list.append(metricRow(m))
-        root.append(list)
-      }
+    const told = new Set(five.map((s) => s.label))
+    const rows = (expanded ? (data.metrics ?? []) : five.length ? [] : (data.highlights ?? [])).filter((m) => !told.has(m.label))
+    if (rows.length) {
+      const list = el('ul', 'map-country-metrics')
+      for (const m of rows) list.append(metricRow(m, data.iso2))
+      root.append(list)
     }
+    fillStanding(root, standing)
 
     if (data.coverage?.length) {
       root.append(el('p', 'map-country-section', 'Recent coverage'))
@@ -1091,7 +1156,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
      * JS-less browser still reach the canonical page — the same bargain the
      * rail rows and the wordmark already make.
      */
-    if (!expanded && (data.metrics?.length ?? 0) > (data.highlights?.length ?? 0)) {
+    if (!expanded && (data.metrics?.length ?? 0) > (five.length || (data.highlights?.length ?? 0))) {
       const full = el('a', 'map-popup-link', 'Full profile →')
       full.href = `/country/${data.iso2}`
       full.addEventListener('click', (e) => {
@@ -1224,7 +1289,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
   }
 
   const countryInline = (data: CountryProfile | null, iso: string, box: HTMLElement): Node => {
-    const body = document.createDocumentFragment()
+    const body = el('div')
     if (!data) {
       body.append(el('p', 'map-popup-loading', 'No profile'))
       return body
@@ -1236,36 +1301,36 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     body.append(head)
     if (data.metaLine) body.append(el('p', 'map-popup-meta', data.metaLine))
 
-    const standing = opts.standingFor?.(iso) ?? null
-    if (standing) body.append(standingBlock(standing))
+    body.dataset.figuresOf = iso
+    body.append(standingSlot())
+    const five = data.standouts ?? []
+    if (five.length) body.append(standoutList(five, iso))
     const facts = hazardBlock(data.hazards)
     if (facts) body.append(facts)
-
-    // Four, not the full 27: this is an aside inside a story, and the rest is
-    // one press away in the same panel for a reader who wants the table.
-    const notStanding = (m: CountryMetric) => !standing || m.label !== standing.label
-    const shown = (data.highlights ?? []).filter(notStanding).slice(0, 4)
+    // A payload cached before `standouts`: four of its highlights.
+    const shown = five.length ? [] : (data.highlights ?? []).slice(0, 4)
     if (shown.length) {
       const list = el('ul', 'map-country-metrics')
-      for (const m of shown) list.append(metricRow(m))
+      for (const m of shown) list.append(metricRow(m, iso))
       body.append(list)
     }
+    fillStanding(body, opts.standingFor?.(iso) ?? null)
 
     /**
-     * The rest of the profile, under the four — not at `/country/{ISO2}`.
+     * The rest of the profile, under the five — not at `/country/{ISO2}`.
      *
-     * The four highlights are an aside inside a story and the twenty-seven are
+     * The five figures are an aside inside a story and the twenty-seven are
      * the profile; a reader who wants the second was being sent off the map to
      * get it, which is the disclosure this panel *is* undone at its own last
      * line. `coverage` stays out of it for the reason it was dropped from the
      * panel in the first place: it is a list of other stories to go and read,
      * offered while the reader is reading one, on a map already drawing them.
      *
-     * The remainder rather than the whole table, so the four the panel opened
-     * on are not restated four rows below themselves.
+     * The remainder rather than the whole table, so the five the panel opened
+     * on are not restated five rows below themselves.
      */
-    const seen = new Set(shown.map((m) => m.label))
-    const rest = (data.metrics ?? []).filter(notStanding).filter((m) => !seen.has(m.label))
+    const seen = new Set([...five, ...shown].map((m) => m.label))
+    const rest = (data.metrics ?? []).filter((m) => !seen.has(m.label))
     if (rest.length) {
       body.append(
         ...moreLink({
@@ -1276,7 +1341,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
           moreClass: 'map-popup-more',
           fill: (into) => {
             const list = el('ul', 'map-country-metrics')
-            for (const m of rest) list.append(metricRow(m))
+            for (const m of rest) list.append(metricRow(m, iso))
             into.append(list)
           },
         }),
@@ -1789,6 +1854,8 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       attach()
       fit([place.lng, place.lat])
     },
+
+    restand,
 
     setPadding(edges) {
       padding = { ...padding, ...edges }

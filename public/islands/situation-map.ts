@@ -1030,9 +1030,15 @@ export function mount(
     groundSelect.value = metricKey
   }
 
+  const groundChip = document.createElement('button')
+
   /** Restates the scale for whichever metric is showing. */
   const renderMetricKey = () => {
     if (!metric) return
+    const chosen = metricName(metric.label)
+    groundChip.hidden = metric.key === DEFAULT_METRIC
+    groundChip.textContent = `${chosen} \u00d7`
+    groundChip.setAttribute('aria-label', `${chosen}, remove`)
     // Before the index arrives the select has no options, so the current metric
     // would have nothing to display. Seed it with the one we actually have.
     if (!groundSelect.options.length) {
@@ -1441,7 +1447,13 @@ export function mount(
   explore.className = 'map-explore-chip'
   explore.href = '/explore'
   explore.textContent = 'Explore'
-  hud.append(status, rangeHead, explore, more, moreBtn)
+  // On a phone the picker is in a closed panel, so what shades the land is named
+  // here once it is something the reader chose, and a press lets go of it.
+  groundChip.type = 'button'
+  groundChip.className = 'map-ground-chip'
+  groundChip.hidden = true
+  groundChip.addEventListener('click', () => void loadMetric(DEFAULT_METRIC))
+  hud.append(status, rangeHead, explore, groundChip, more, moreBtn)
 
   /**
    * Back to the whole world.
@@ -6144,6 +6156,7 @@ export function mount(
     if (!metric) return null
     const entry = metric.values[iso]
     return {
+      key: metric.key,
       label: metric.label,
       value: entry?.v ?? null,
       rank: entry?.r ?? null,
@@ -6174,6 +6187,7 @@ export function mount(
     // Legend first. It describes the metric, not the paint, so it should not be
     // hostage to whether the source happens to have finished loading.
     renderMetricKey()
+    popup?.restand()
     metricApplied = false
     scheduleMetric()
   }
@@ -6213,6 +6227,7 @@ export function mount(
       // with whatever the land is shaded by — the same rule the map's own
       // country card follows.
       standingFor,
+      shadeBy: (key) => void loadMetric(key ?? DEFAULT_METRIC),
       /**
        * A row naming another story flies to it instead of leaving for it.
        *
