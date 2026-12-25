@@ -229,7 +229,7 @@ test('a chart prints no decimal its source did not', () => {
 test('two points state the move between them, whichever was picked first', async () => {
   const model = seriesModel({ values: [100, 80, 120], periods: ['a', 'b', 'c'], unit: '$/bbl' })
   const [, b, c] = model.points
-  assert.equal(series.spanReadout(model, b, c), 'b to c · 80 to 120 $/bbl · +50.0%')
+  assert.equal(series.spanReadout(model, b, c), 'b to c · $80 to $120/bbl · +50.0%')
   assert.equal(series.spanReadout(model, c, b), series.spanReadout(model, b, c))
   const rate = seriesModel({ values: [5, 4], periods: ['a', 'b'], unit: '%' })
   assert.match(series.spanReadout(rate, ...rate.points), /−1 pts$/)

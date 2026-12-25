@@ -20,6 +20,7 @@ import { join } from 'node:path'
 import { tryReadArticle } from './lib/article.js'
 import { articleFilesSince } from './lib/article-files.js'
 import { pathOf } from './lib/datasets.js'
+import { namedShare } from './lib/company-names.js'
 import { canonicalIndicatorId } from './lib/entity-registry.js'
 import { INDICATORS, SOURCES } from './lib/trends-registry.js'
 import { fetchFredReleaseCalendar } from './lib/trends-sources/fred.js'
@@ -119,7 +120,7 @@ if (fetched === 0) {
 // where that stage appends them, so the registry's rows and the contracts
 // keep their order.
 const stocks = carriedStocks(priorSnapshot, new Set(indicators.map((i) => i.id)), Date.now(), charted)
-for (const row of stocks.kept) indicators.push(row)
+for (const row of stocks.kept) indicators.push(namedShare(row))
 if (stocks.kept.length + stocks.lapsed > 0) {
   console.log(
     `  · stocks: ${stocks.kept.length} row(s) carried from the previous snapshot, ` +

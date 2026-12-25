@@ -35,6 +35,9 @@ export interface TrajectoryCard {
   eyebrow: string
   headline: string
   subtitle: string
+  /** The change since the year it is measured from, and nothing else: what a
+   *  page prints that has the chart and its label beside it. */
+  since?: string
   source: string
   /** One label a year, first to last, with no year left out. */
   periods: string[]
@@ -124,9 +127,11 @@ function complexity(data: CountryCardData, world: GlobalBenchmarks): TrajectoryC
 
   const was = near(data.complexity?.eciRank, 1995)
   let subtitle = 'Rank among the world’s exporters by how sophisticated the export basket is.'
+  let since = ''
   if (was && was[0] !== rank[0]) {
     const climbed = was[1] - rank[1]
     const from = `from #${was[1]} in ${was[0]}`
+    since = from
     if (climbed >= 20) subtitle = `A major climb in export sophistication, ${from}.`
     else if (climbed >= 8) subtitle = `Climbing the complexity rankings, ${from}.`
     else if (climbed <= -20) subtitle = `Slipping in export sophistication, ${from}.`
@@ -139,6 +144,7 @@ function complexity(data: CountryCardData, world: GlobalBenchmarks): TrajectoryC
     eyebrow: 'economic complexity',
     headline: `#${rank[1]}`,
     subtitle,
+    since,
     source: 'Harvard Growth Lab',
     ...line,
     format: 'index',
@@ -176,6 +182,7 @@ function momentum(data: CountryCardData, world: GlobalBenchmarks): TrajectoryCar
     eyebrow: 'economic momentum',
     headline: usd(now[1]),
     subtitle: trend ? `${trend} ${basis}` : basis,
+    since: trend.replace(/\.$/, ''),
     source: 'World Bank',
     ...line,
     format: 'usd',
@@ -228,14 +235,17 @@ function demography(data: CountryCardData, world: GlobalBenchmarks): TrajectoryC
   else if (shown >= 1.5) subtitle = 'Below replacement: shrinking in the long run unless migration offsets it.'
   else subtitle = 'Far below replacement: rapid ageing ahead.'
   const then = near(series, 1980)
+  let since = ''
   if (then && then[0] !== now[0] && Math.abs(then[1] - rate) > 1) {
-    subtitle += ` ${rate < then[1] ? 'Fell' : 'Rose'} from ${then[1].toFixed(1)} in ${then[0]}.`
+    since = `${rate < then[1] ? 'Fell' : 'Rose'} from ${then[1].toFixed(1)} in ${then[0]}`
+    subtitle += ` ${since}.`
   }
   return {
     key: 'demography',
     eyebrow: 'demographic curve',
     headline: `${rate.toFixed(1)} children per woman`,
     subtitle,
+    since,
     source: 'World Bank',
     ...line,
     format: 'births',

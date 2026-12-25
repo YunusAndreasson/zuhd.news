@@ -19,6 +19,7 @@ import { stripDateline, tryReadArticle, visibleText } from './article.js'
 import { parseCorrections } from './article-chain.js'
 import { splitBlocks } from './blocks.js'
 import { smartQuotes } from './html.js'
+import { outletName } from './outlet-names.js'
 import { CATEGORIES } from './schema.js'
 
 /**
@@ -100,7 +101,7 @@ export function archiveStory({ slug, meta, body }) {
     sources: (Array.isArray(meta.sources) ? meta.sources : [])
       .filter((s) => s?.name)
       .map((s) => ({
-        name: String(s.name),
+        name: outletName(String(s.name)),
         url: String(s.url || ''),
         country: String(s.country || '').toUpperCase(),
         sentiment: finite(s.sentiment),

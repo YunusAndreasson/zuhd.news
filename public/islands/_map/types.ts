@@ -344,10 +344,7 @@ export interface IpcArea {
  * like it is drawing one thing and is drawing two.
  */
 export const FAMINE_NOTE =
-  'IPC acute food insecurity, as classified by national Technical Working ' +
-  'Groups. Areas at Phase 4 (Emergency) or above, plus any area where the IPC ' +
-  'counts people in Phase 5 (Catastrophe). Each mark carries the date of the ' +
-  'analysis behind it, which can be months old.'
+  'IPC Phase 4 or worse, or anyone in Phase 5. Can be months old.'
 
 /**
  * On the chip's `title`, the way `PRAYER_NOTE` and `HIJRI_NOTE` sit on theirs.
@@ -358,9 +355,7 @@ export const FAMINE_NOTE =
  * one claim this layer must never make.
  */
 export const THERMAL_NOTE =
-  'Infrared heat measured by NASA VIIRS in 375 m pixels, within 75 km of a ' +
-  'story we published. The instrument sees heat, not its cause. Sources ' +
-  'burning steadily for days — flares, furnaces, volcanoes — are filtered out.'
+  'Satellite heat within 75 km of a story. Heat, not its cause.'
 
 /** One country's standing on a metric, from `/api/metric/{key}.json`. */
 export interface MetricEntry {

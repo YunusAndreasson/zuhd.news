@@ -780,9 +780,9 @@ test('generated prose replaces the description and never the provenance', () => 
   assert.equal(row.note, 'A market on whether the thing happens by the deadline.')
   assert.ok(row.caveat?.includes('not a forecast'), 'the disclosure survives a written description')
 
-  // And with no `standing` the row still says something rather than nothing.
+  // And with no `standing` the row describes nothing, and still discloses.
   const [bare] = oddsEntries([poly('poly-2', 'Will it?', steady(20, 10, 30))], 30, NOW)
-  assert.ok(bare.note && bare.note.length > 0, 'a payload without the stage still describes the row')
+  assert.ok(!bare.note)
   assert.ok(bare.caveat?.includes('not a forecast'))
 })
 

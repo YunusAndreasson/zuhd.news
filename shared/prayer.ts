@@ -91,10 +91,7 @@ export type PrayerId = (typeof PRAYERS)[number]['id']
 
 /** On the legend's `title`, the way `HIJRI_NOTE` sits on the Hijri date. */
 export const PRAYER_NOTE =
-  'Fajr, Dhuhr, Asr, Maghrib and Isha where each is entering now, by ' +
-  'Umm al-Qura — the calendar this map already keeps. Asr at a shadow length ' +
-  'of one. A line stops where the prayer has no time: beyond it the sun never ' +
-  'reaches that angle.'
+  'Where each prayer is entering now, by Umm al-Qura'
 
 /**
  * Where the curve is walked, and how finely.

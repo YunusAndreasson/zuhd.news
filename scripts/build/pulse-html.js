@@ -45,10 +45,10 @@ export const monthAxisHtml = (weeks) => {
   return `<div class="pulse-months" style="--weeks:${weeks.length}" aria-hidden="true">${marks.map((m) => `<span style="grid-column:${m.i + 1}">${m.label}</span>`).join('')}</div>`
 }
 
-/** The sentence under the bars. */
+/** The line under the bars. */
 export const weekSentence = ({ start, n, lead, href }, busiest) =>
-  `${busiest ? 'Busiest in the' : 'The'} week of ${dayWords(isoDay(start))}, ${stories(n)}` +
-  (lead ? `, among them <a href="${escHtml(href)}">${escHtml(lead)}</a>` : '')
+  `${busiest ? 'Peak: week' : 'Week'} of ${dayWords(isoDay(start))}, ${stories(n)}` +
+  (lead ? ` · <a href="${escHtml(href)}">${escHtml(lead)}</a>` : '')
 
 /** JSON for an inline `<script>`: `<` escaped, so no value can close the tag. */
 const inlineJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c')

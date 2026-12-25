@@ -131,7 +131,7 @@ test('the card ends on one folded line of names, with no promise of framing when
   const line = details.querySelector('summary.map-popup-sources-flat')
   assert.equal(line.querySelector('.map-popup-sources-label').textContent, 'Sources')
   assert.equal(line.querySelector('.map-popup-sources-names').textContent, 'one, two')
-  assert.equal(line.querySelector('.map-popup-sources-more'), null, 'no angle, no "how each framed it"')
+  assert.equal(line.querySelector('.map-popup-sources-more'), null, 'no angle, no "framing"')
   assert.equal(line.querySelector('a'), null, 'no link inside the summary: a control in a control')
   // The links are in the rows, with the date line, behind the fold.
   assert.deepEqual([...details.querySelectorAll('a.map-popup-source-name')].map((a) => a.textContent), ['one', 'two'])
@@ -142,11 +142,11 @@ test('one outlet with an angle is folded like any other, with no note', async ()
   const card = await openCard(
     storyOf({ sources: [outlet('one', { sentiment: -0.4, angle: 'emphasizes the casualty count' })] }),
   )
-  // What the outlet made of the story is the reader's to ask for, on every
-  // card: the article page folds a single outlet under the same words.
+  // What the outlet made of the story is in the fold; the line does not
+  // promise a comparison, since there is nothing to compare.
   const details = card.querySelector('details.map-popup-framing')
   assert.equal(details.open, false)
-  assert.equal(details.querySelector('.map-popup-sources-more').textContent, 'how each framed it')
+  assert.equal(details.querySelector('.map-popup-sources-more'), null)
   // Nothing to compare, so no sentence about outlets differing.
   assert.equal(card.querySelector('.map-popup-framing-note'), null)
   // The card still ends on who reported it, in the one line.
@@ -171,7 +171,7 @@ test('several outlets are folded under the article page’s words, and a neutral
   const details = card.querySelector('details.map-popup-framing')
   assert.equal(details.open, false, 'an ordinary story keeps its rows folded')
   assert.equal(details.querySelector('.map-popup-sources-names').textContent, 'one, two, three')
-  assert.equal(details.querySelector('.map-popup-sources-more').textContent, 'how each framed it')
+  assert.equal(details.querySelector('.map-popup-sources-more').textContent, 'framing')
   assert.equal(details.querySelector('.map-popup-framing-note'), null)
   const rows = [...details.querySelectorAll('.map-popup-source')]
   // The order the story lists them in: nothing is contested, so nothing is ranked.

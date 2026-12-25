@@ -313,24 +313,24 @@ export function buildExplorePage({ archive, page, distDir, now, codeOf, countryP
   const content =
     `<div class="explore-page">` +
     `<header class="explore-header"><h1 class="t-display">Explore</h1>` +
-    `<p>zuhd.news has published ${count(archive.stories.length)} stories since ${dayWords(first.day)}. These are the ways through them.</p>` +
-    `<nav class="explore-ways" aria-label="Ways in"><a href="/subjects">All ${count(archive.subjects.size)} subjects, A to Z</a><a href="/day/${today}">Today’s paper</a><a href="#days" data-island-auto="any-day">Any day at random</a></nav></header>` +
+    `<p>${count(archive.stories.length)} stories since ${dayWords(first.day)}</p>` +
+    `<nav class="explore-ways" aria-label="Ways in"><a href="/subjects">All ${count(archive.subjects.size)} subjects</a><a href="/day/${today}">Today</a><a href="#days" data-island-auto="any-day">Random day</a></nav></header>` +
     section(
       'gone',
-      'What came and went',
-      'One bar a week, each row to the height of its own busiest week, with the story that led it.',
+      'Peaks',
+      'Stories a week, each row to its own scale',
       `<div class="spells">${monthAxisHtml(rowWeeks(archive))}<ol>${gone.map((s) => spellRow(archive, s)).join('')}</ol></div>`,
     ) +
     section(
       'stayed',
-      'What never left',
-      'In the news every week, or all but one or two.',
+      'Constant',
+      '',
       `<div class="spells"><ol>${steady.map(steadyRow).join('')}</ol></div>`,
     ) +
     (up.length
       ? section(
           'now',
-          'More than usual this week',
+          'Rising',
           '',
           `<ol class="rising">${up
             .map(
@@ -343,21 +343,21 @@ export function buildExplorePage({ archive, page, distDir, now, codeOf, countryP
     (told.length
       ? section(
           'tellings',
-          'One event, several tellings',
-          'What each outlet led with, on the stories where they stood farthest apart this fortnight.',
+          'Framing',
+          '',
           `<div class="tellings">${told.map((t) => tellingHtml(archive, t)).join('')}</div>`,
         )
       : '') +
     section(
       'silence',
-      'Where the news has not been',
-      'Each country by how long since it was last in one of our stories. The gaps are ours as much as the world’s.',
+      'Least covered',
+      'Each country’s last story',
       silenceHtml(archive, now, codeOf, countryPages),
     ) +
     section(
       'days',
-      'Every day',
-      `Each is that day’s paper, whole.`,
+      'By day',
+      '',
       `<ol class="past">${past
         .map(({ months, day, lead }) => `<li><a href="/day/${day}"><span>${word[months]}</span><time datetime="${day}">${dayWords(day)}</time></a><a class="past-lead" href="${escHtml(archive.hrefOf(lead))}">${escHtml(lead.title)}</a></li>`)
         .join('')}</ol>${calendarHtml(archive)}`,
@@ -369,7 +369,7 @@ export function buildExplorePage({ archive, page, distDir, now, codeOf, countryP
     page({
       path: '/explore',
       title: 'Explore',
-      description: `${count(archive.stories.length)} stories since ${dayWords(first.day)}: what came and went, what never left, one event told several ways, and where the news has not been.`,
+      description: `${count(archive.stories.length)} stories since ${dayWords(first.day)}, by subject, country and day.`,
       bodyClass: 'explore-page-body',
       content,
     }),
@@ -416,12 +416,12 @@ export function buildSubjectIndex({ archive, page, distDir }) {
     page({
       path: '/subjects',
       title: 'Subjects',
-      description: `An index of the ${count(entries.length)} subjects and countries zuhd.news has returned to, with how many stories each has.`,
+      description: `${count(entries.length)} subjects and countries in the news, and how many stories each has.`,
       bodyClass: 'explore-page-body',
       content:
         `<div class="index-page" data-island-auto="index-filter">` +
         `<header class="explore-header"><h1 class="t-display">Subjects</h1>` +
-        `<p>Every subject and country with a page, and how many stories each has had.</p></header>` +
+        `<p>${count(entries.length)} subjects and countries, by number of stories</p></header>` +
         `<nav class="index-letters" aria-label="Letters">${[...letters.keys()].map((l) => `<a href="#${l}">${l}</a>`).join('')}</nav>` +
         [...letters]
           .map(

@@ -85,7 +85,7 @@ export function buildDayPages({ archive, page, distDir, categoryColour }) {
           `<div class="day-page">` +
           `<header class="day-header"><h1 class="t-display"><time datetime="${day}">${longDay(day)}</time></h1>` +
           (about.length
-            ? `<p class="day-about">${storiesWord(set.length)}, many of them on ${about.map(({ subject, n }) => `<span><a href="${subject.href}">${escHtml(subject.label)}</a> <span class="count">${n}</span></span>`).join(' ')}</p>`
+            ? `<p class="day-about">${storiesWord(set.length)} · ${about.map(({ subject, n }) => `<span><a href="${subject.href}">${escHtml(subject.label)}</a> <span class="count">${n}</span></span>`).join(' ')}</p>`
             : `<p class="day-about">${storiesWord(set.length)}</p>`) +
           `</header>` +
           `<div class="day-lead">${storyHtml(archive, lead, 'h2')}${worldMapHtml(placesOf(set, archive.place))}</div>` +

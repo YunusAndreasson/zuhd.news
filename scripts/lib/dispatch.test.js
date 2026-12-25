@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import {
   CAP_NOTE, coverageRow, dealToSiblings, dryRun, eventSiblings, feedRow, judgeAnswer, loadPrompt, offeredArticles, offeredStories,
-  openCache, promptWithInput, runDispatch, staleKeys, stampRun, storedStanding, threadsFor,
+  openCache, promptWithInput, publishedItems, runDispatch, staleKeys, stampRun, storedStanding, threadsFor, withoutDisclaimer,
 } from './dispatch.js'
 import { matchesAnyTag } from './entity-registry.js'
 import { haversineKm } from './firms.js'
@@ -291,6 +291,44 @@ test('a prompt file gives its text and its own worked examples; a missing one sa
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+// ── withoutDisclaimer, publishedItems ─────────────────────────────────────
+
+test('an account that says it explains nothing is not printed', () => {
+  for (const recent of [
+    'Riyadh airport was attacked on 21 December. Neither event accounts for the price move.',
+    'The bank held rates; none of this explains the slide.',
+    'Nothing reported ties it to the index.',
+    'The strike began on Monday. That does not by itself explain the fall.',
+    'Both reports postdate the drop.',
+    'It was reported on 25 December, too late to account for the earlier moves.',
+  ]) {
+    assert.equal(withoutDisclaimer('brent', recent), '', recent)
+  }
+  for (const recent of [
+    'Brent fell 4% after OPEC agreed to pump more on 20 December.',
+    'Nothing has moved through the strait since the mines were laid on 3 December.',
+    'Neither side has accepted the ceasefire, and tankers are waiting off Fujairah.',
+    '',
+  ]) {
+    assert.equal(withoutDisclaimer('brent', recent), recent)
+  }
+})
+
+test('a subject keeps what happened to it when the disclaimer goes', () => {
+  assert.equal(
+    withoutDisclaimer('wiki-fiji', 'Fiji left the forum on 18 December. No report ties the readership to it.'),
+    'Fiji left the forum on 18 December.',
+  )
+})
+
+test('an account taken out of the published items takes its citations, and never the definition', () => {
+  const quiet = { standing: 'North Sea crude.', recent: 'Neither accounts for the move.', citations: ['a'] }
+  const told = { standing: 'US shares.', recent: 'It fell on the rate rise.', citations: ['b'] }
+  const out = publishedItems({ brent: quiet, vix: told })
+  assert.deepEqual(out.brent, { standing: 'North Sea crude.', recent: '', citations: [] })
+  assert.equal(out.vix, told)
 })
 
 // ── judgeAnswer ───────────────────────────────────────────────────────────

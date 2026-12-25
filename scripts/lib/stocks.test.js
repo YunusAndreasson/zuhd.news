@@ -243,7 +243,7 @@ test('a share quoted in pence is published in pounds, and any other as it is', (
   const data = { name: 'Anglo American plc', currency: 'GBp', exchange: 'LSE', values: [3157, 3194], periods: ['Dec 23', 'Dec 24'], asOf: '2026-12-24' }
   const row = stockRow('AAL.L', data, 'Anglo American')
   assert.deepEqual([row.unit, row.values, row.latest, row.previous], ['GBP', [31.57, 31.94], 31.94, 31.57])
-  assert.deepEqual([row.id, row.label, row.topicTags], ['stocks:AAL.L', 'Anglo American plc', ['anglo american', 'aal.l']])
+  assert.deepEqual([row.id, row.label, row.topicTags], ['stocks:AAL.L', 'Anglo American', ['anglo american', 'aal.l']])
   const dollars = stockRow('COIN', { ...data, currency: 'USD' }, 'Coinbase')
   assert.deepEqual([dollars.unit, dollars.values], ['$', data.values])
 })

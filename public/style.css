@@ -8042,7 +8042,7 @@ body.map-page > footer .footer-social a[rel~='me'] { display: none; }
 
 /* --- Story card attribution ---
    One line at the card's foot: `Sources`, the outlets' names cut to the line,
-   and `how each framed it`. The line is the summary of a fold holding the
+   and `framing`. The line is the summary of a fold holding the
    outlets' rows, a contested story's note and the date line, so the card
    spends one line on who reported it and the rest is a press away. */
 .map-popup-framing { margin: 0.5rem 0 0.35rem; }
@@ -9085,9 +9085,16 @@ body.map-page {
   color: var(--ink-quiet);
 }
 
+/* What the thing is, under what happened to it: the foot of a card whose
+   account has taken its place at the top. */
+.map-sheet-foot:not(:empty),
+.map-sheet-more + .map-sheet-standing {
+  margin-top: var(--space-sm);
+}
+
 /* Where the indicator card grows once `/api/entity/{id}.json` lands: the
-   account of what moved, the stories it was read from, and the route to the
-   full record.
+   stories its account was read from. The account itself takes the place of the
+   definition above the chart.
 
    It reserves no height on purpose. The card is a `<dialog>` the reader has
    just opened and the fetch is `force-cache`, so on any repeat press it is

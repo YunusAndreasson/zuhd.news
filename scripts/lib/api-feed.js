@@ -5,6 +5,7 @@
 // of an answer the API gave.
 
 import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './feed-age.js'
+import { outletName } from './outlet-names.js'
 import { slugify, zuhdCategory } from './utils.js'
 
 /** @param {unknown} v */
@@ -135,7 +136,7 @@ const NATURE_JOURNALS = {
 }
 export function sourceName(a) {
   const m = /nature\.com\/articles\/(s\d{5})-/.exec(a?.url || '')
-  return (m && NATURE_JOURNALS[m[1]]) || a?.source?.title || ''
+  return (m && NATURE_JOURNALS[m[1]]) || outletName(a?.source?.title || '')
 }
 
 export function extractConcepts(articles) {

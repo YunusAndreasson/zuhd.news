@@ -336,7 +336,7 @@ const sourceRow = (s: StorySource): HTMLElement => {
  * Attribution, and how each outlet framed the story, in one line.
  *
  * The card is for the story, so its foot takes one line: `Sources` and the
- * outlets' names, then `how each framed it` where an angle is recorded or the
+ * outlets' names, then `framing` where there is more than one and an angle is recorded or the
  * map has ringed the story. The line is the summary of a fold holding the
  * outlets' rows (linked, with country, lean and angle), the sentence a
  * contested story earns (`divergenceNote`), and the date, coverage and where
@@ -368,7 +368,7 @@ const sourceBlock = (story: Story, p: MapPoint): Node[] => {
     // One name per outlet: the rows below keep each article.
     el('span', 'map-popup-sources-names', [...new Set(sources.map((s) => s.name))].join(', ')),
   )
-  if (framed || contested) summary.append(el('span', 'map-popup-sources-more', 'how each framed it'))
+  if (sources.length > 1 && (framed || contested)) summary.append(el('span', 'map-popup-sources-more', 'framing'))
   details.append(summary)
 
   const note = contested ? divergenceNote(divergence, sources.length) : null

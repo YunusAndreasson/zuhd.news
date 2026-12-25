@@ -40,7 +40,7 @@ export function mount(page: HTMLElement): void {
       }
       section.hidden = !any
     }
-    none.textContent = shown ? '' : `No subject called “${field.value.trim()}”. A subject gets a page at its eighth story.`
+    none.textContent = shown ? '' : `No match for “${field.value.trim()}”`
   }
   field.addEventListener('input', apply)
   // One match and Enter is a wish to go there.

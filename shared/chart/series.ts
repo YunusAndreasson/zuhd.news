@@ -33,6 +33,8 @@
 // closes, an FX reciprocal, a Wikipedia pageview count — and a second shape
 // should get a second module rather than a `type` field here.
 
+import { priced } from '../currency'
+
 /**
  * One SVG element, as data.
  *
@@ -942,11 +944,8 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
   }
 }
 
-/** A bare currency sign, which is written before the figure it prices. */
-const leadsItsFigure = (unit: string | undefined): boolean => !!unit && /^[$€£¥]$/.test(unit)
-
 /**
- * A value with its unit, as it is read: `$229.28`, `125.44 $/bbl`, `4.2%`.
+ * A value with its unit, as it is read: `$229.28`, `$125.44/bbl`, `4.2%`.
  *
  * Every unit used to follow its figure, and a bare `$` is the one that does
  * not: a company's close read `229.28 $` in its card's readout, its table and
@@ -954,10 +953,18 @@ const leadsItsFigure = (unit: string | undefined): boolean => !!unit && /^[$€�
  */
 export const withUnit = (shown: string, unit: string | undefined): string => {
   if (!unit) return shown
-  if (leadsItsFigure(unit)) return `${unit}${shown}`
+  const price = priced(unit)
+  // A minus sign stays in front of the currency's.
+  if (price) return shown.replace(/^[−-]?/, (minus) => minus + price.sign) + price.per
   // Closed up, as every figure around a chart sets it.
   return unit === '%' ? `${shown}%` : `${shown} ${unit}`
 }
+
+/** Two values and their unit: `80 to 135 index`, `$80 to $135/bbl`. */
+const pairWithUnit = (low: string, high: string, unit: string | undefined): string =>
+  // A unit that follows is said once, after the pair; a sign that leads is
+  // said on each, or the pair reads `80 to $135`.
+  `${withUnit(low, priced(unit)?.sign)} to ${withUnit(high, unit)}`
 
 /**
  * A difference in points, as printed: `−18.4 pts`. `value` is the signed
@@ -1023,9 +1030,7 @@ const changeText = (model: SeriesModel, from: number, to: number): string | null
 export const spanReadout = (model: SeriesModel, a: SeriesPoint, b: SeriesPoint): string => {
   const [from, to] = a.i <= b.i ? [a, b] : [b, a]
   const [low, high] = [model.formatExact(from.value), model.formatExact(to.value)]
-  const levels = leadsItsFigure(model.unit)
-    ? `${withUnit(low, model.unit)} to ${withUnit(high, model.unit)}`
-    : `${low} to ${withUnit(high, model.unit)}`
+  const levels = pairWithUnit(low, high, model.unit)
   const dates = [from.period, to.period].filter(Boolean).join(' to ')
   return [dates, levels, changeText(model, from.value, to.value)].filter(Boolean).join(' · ')
 }
@@ -1052,11 +1057,7 @@ export const spanReadout = (model: SeriesModel, a: SeriesPoint, b: SeriesPoint):
 export const chartDescription = (model: SeriesModel, interactive: boolean): string => {
   const low = model.formatExact(model.trough?.value ?? model.lo)
   const high = model.formatExact(model.peak?.value ?? model.hi)
-  // A unit that follows is said once, after the pair; a sign that leads is
-  // said on each, or the range reads `81 to $135`.
-  const range = leadsItsFigure(model.unit)
-    ? `${withUnit(low, model.unit)} to ${withUnit(high, model.unit)}`
-    : `${low} to ${withUnit(high, model.unit)}`
+  const range = pairWithUnit(low, high, model.unit)
   const parts = [
     model.label ?? 'Series chart',
     `line chart, ${model.points.length} ${model.step}`,

@@ -102,7 +102,7 @@ export const hijriLabel = (at: Date | number, timeZone = 'UTC'): string => {
  * uses for its own gaps.
  */
 export const HIJRI_NOTE =
-  'Umm al-Qura, calculated rather than sighted. The Hijri day turns at maghrib, so it is not the same everywhere at once.'
+  'Umm al-Qura, calculated rather than sighted'
 
 // --- Eid ------------------------------------------------------------------
 

@@ -138,6 +138,21 @@ test('a tenth of a point is a move, and a held rate is not', () => {
   assert.equal(rates.meta, 'median of 2 · Sep against Aug')
 })
 
+test('a list with no month to compare states what it stands at', () => {
+  const missing = (id, label, values, periods) => ({ ...monthly(id, label, values), periods, asOf: '2026-11-01' })
+  // US inflation has no October 2026, so nobody can say what it did in November.
+  const [inflation] = economyBlocks([
+    missing('us-cpi', 'US inflation', [3.6, 3.7, 3.7], ['Aug 2026', 'Sep 2026', 'Nov 2026']),
+    missing('ez-cpi', 'Eurozone inflation', [3.3, 3.5, 3.6], ['Sep 2026', 'Oct 2026', 'Nov 2026']),
+  ]).filter((b) => b.key === 'inflation')
+  assert.equal(inflation.own, null, 'no change is made up across the gap')
+  assert.equal(inflation.level, '3.7%', '3.65, at the places its series are published to')
+  // Where there is a change, the row states that and not the level.
+  const [moved] = economyBlocks([monthly('us-cpi', 'US inflation', [3.1, 3.2]), monthly('ez-cpi', 'Eurozone inflation', [3.0, 3.1])])
+  assert.ok(moved.own)
+  assert.equal(moved.level, undefined)
+})
+
 // --- AI labs -----------------------------------------------------------------
 
 const NOW = Date.UTC(2026, 9, 11)
@@ -269,7 +284,7 @@ test('companies run from the largest rise to the largest fall, on one edge', () 
   assert.deepEqual(entries.map((e) => e.id), ['co:up', 'co:flat', 'co:down'])
   assert.ok(entries.every((e) => e.edge === Date.UTC(2026, 9, 9)))
   assert.equal(entries[0].unit, '$')
-  assert.equal(entries[1].unit, 'KRW')
+  assert.equal(entries[1].unit, '₩')
   assert.deepEqual(entries[0].facts, ['Market value · $5.5 trillion'])
   assert.deepEqual(entries[1].facts, ['Market value · $880 billion'])
   // Two figures of a trillion, never `$1000 billion`.

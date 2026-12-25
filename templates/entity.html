@@ -27,14 +27,13 @@
   <main id="content" class="article-page-main">
     <article class="entity-page">
       <header class="entity-header">
-        <span class="label">{{kind}} · {{source}}</span>
         <h1 class="t-display entity-label">{{label}}</h1>
         <div class="entity-hero">
           <span class="t-data-numeral entity-current">{{current}}</span>
           <span class="entity-delta t-tabular {{deltaTone}}">{{delta}}</span>
         </div>
       </header>
-      {{standing}}
+      {{lead}}
       <!--
         The static chart is complete on its own; the island swaps in the
         interactive one on top of it. The series travels in a JSON script
@@ -46,6 +45,7 @@
         {{spark}}
         <script type="application/json" class="chart-source">{{series}}</script>
       </div>
+      {{definition}}
       {{recent}}
       {{mentioned}}
     </article>

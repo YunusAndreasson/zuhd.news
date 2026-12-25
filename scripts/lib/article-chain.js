@@ -291,7 +291,8 @@ const renderFraming = (sources, framing, meta) => {
 
   // Nothing is drawn unless at least one outlet actually said something
   // distinctive; a disclosure over a list of bare names opens onto nothing.
-  if (!rows.some(r => r.includes('<dd>'))) return ''
+  // And nothing under one outlet: there is no other telling to set it against.
+  if (rows.length < 2 || !rows.some(r => r.includes('<dd>'))) return ''
 
   const notes = [coverageNote(meta?.eventCoverage), divergenceNote(meta?.sentimentDivergence, sources.length)]
     .filter(Boolean)
@@ -300,7 +301,7 @@ const renderFraming = (sources, framing, meta) => {
 
   return (
     `<details class="article-framing">` +
-    `<summary>${rows.length} ${rows.length === 1 ? 'outlet' : 'outlets'}</summary>` +
+    `<summary>${rows.length} outlets</summary>` +
     `${caption}<dl class="framing-list">${rows.join('')}</dl>` +
     `</details>`
   )

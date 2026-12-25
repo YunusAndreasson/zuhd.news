@@ -207,8 +207,8 @@ const FRAMING = await loadShared('source-framing.ts')
 const withAngle = (name, angle, sentiment = 0) => ({ name, country: 'GB', url: `https://example.com/${name}`, angle, sentiment })
 
 test('the isnad stays last — about.md says every article ends with its chain', () => {
-  const html = renderIsnad([withAngle('The Guardian', 'foregrounds the setback')], '', FRAMING, {})
-  assert.ok(html.includes('<summary>1 outlet</summary>'))
+  const html = renderIsnad([withAngle('The Guardian', 'foregrounds the setback'), withAngle('AP', 'leads with the vote')], '', FRAMING, {})
+  assert.ok(html.includes('<summary>2 outlets</summary>'))
   assert.ok(
     html.indexOf('article-framing') < html.indexOf('article-sources-flat'),
     'the source chain must be the last thing on the page',
@@ -249,10 +249,11 @@ test('one source cannot diverge from itself', () => {
   // sentence is plural. The app guarded this; the first web version did not.
   const solo = renderIsnad([withAngle('A', 'x')], '', FRAMING, { sentimentDivergence: 0.9 })
   assert.ok(!solo.includes('differently'), 'a single-source article makes no claim about outlets disagreeing')
+  assert.ok(!solo.includes('article-framing'), 'and has no other telling to set its own against')
 })
 
 test('angles are escaped, not injected', () => {
-  const html = renderIsnad([withAngle('Outlet', '<script>alert(1)</script>')], '', FRAMING, {})
+  const html = renderIsnad([withAngle('Outlet', '<script>alert(1)</script>'), withAngle('Other', 'y')], '', FRAMING, {})
   assert.ok(!html.includes('<script>'))
   assert.ok(html.includes('&lt;script&gt;'))
 })

@@ -7,6 +7,7 @@
 //
 // Everything here is pure and DOM-free.
 
+import { priced } from '@shared/currency'
 import { eidClosure } from './hijri'
 
 /**
@@ -349,7 +350,7 @@ export const quoteLevel = (n: number, unit?: string): string => {
       ? grouped(n)
       : n.toLocaleString('en-US', { maximumFractionDigits: abs >= 100 ? 1 : 2 })
   if (unit === '%') return `${body}%`
-  return unit?.startsWith('$') ? `$${body}` : body
+  return `${priced(unit)?.sign ?? ''}${body}`
 }
 
 

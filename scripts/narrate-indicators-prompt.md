@@ -33,7 +33,8 @@ this file as a new example, it is the wrong sentence.
 
 ### `standing` — what this instrument is
 
-1–2 sentences. **Hard cap 240 characters.** Timeless: it must still be true in a
+One sentence, or two where the second is the fact worth watching. **Hard cap 240
+characters**, and shorter is better: it is set small, under the chart. Timeless: it must still be true in a
 year, so it contains no current level, no recent move, no date and no event.
 
 This is the one field where your general knowledge is the source. Say what the
@@ -71,6 +72,25 @@ a precise one you are reconstructing. If you do not know how an index is
 constituted, name the exchange and the country and stop — that is still the
 thing the reader was missing.
 
+**A prediction market is not explained as a market.** The card says it is a
+market price. So never write "a Polymarket contract", "a bet on", "pays out",
+"traders" or "its price is what": say what the question turns on, who decides
+it, and what hangs on the answer.
+
+> ✗ *"A Polymarket contract that pays out if Fiji leaves the Pacific Islands
+> Forum. Its price is what traders will pay for that outcome."*
+> ✓ *"Fiji hosts the Pacific Islands Forum's secretariat. Leaving takes a cabinet
+> decision and a year's notice, and would split the region's only common body."*
+
+**A `wiki-*` item is its subject, not its readership.** Say who or what the
+subject is and why it matters. Never mention Wikipedia, articles, readers,
+views, visits, attention or spikes: the card's own label says what is counted.
+
+> ✗ *"How many people open the Wikipedia article on Fiji each day. It jumps when
+> the country is in the news."*
+> ✓ *"An island state of 900,000 in the South Pacific, whose army has removed
+> four governments since 1987."*
+
 ### `recent` — what has happened, and why
 
 2–3 sentences. **Hard cap 360 characters.** This is the educational payload and
@@ -100,12 +120,12 @@ the `series` block does not appear in `recent`.** Not the latest reading, not
 the high, not the low, not the percentage change. If you find yourself typing
 one, you are describing the line.
 
-If the input does not explain the move, **do not describe the move instead** —
-that is padding with the chart. Say in one sentence what the fortnight's
-coverage did carry about this subject and that none of it accounts for the
-price; or, if it carries nothing relevant, return `recent` as an empty string.
-An empty field is honest. A description of the line is not. Never manufacture a
-cause.
+If the input does not explain the move, **return `recent` as an empty string.**
+Do not describe the move instead, and never say that nothing explains it:
+"neither event accounts for the price", "none of this explains the slide" and
+"nothing reported ties it to the index" are a card talking about itself. Nor
+list what else happened: under a price chart, a story reads as its cause. An
+empty field prints nothing, which is right. Never manufacture a cause.
 
 > ✗ *"The peso firmed through the window, reaching 902 on Sep 3 from its Aug 20
 > high of 947. Chile's economy grew 2.4% in the June quarter."*
@@ -189,7 +209,7 @@ three rows shipped that opener on one run.
   news." See above.
 - **Attributing to sentiment.** "Markets were cautious", "investors weighed
   risks", "sentiment soured" — these are what you write when you do not know the
-  cause. If you do not know it, say what moved and stop.
+  cause. If you do not know it, return an empty string.
 - **Speculating forward.** "Could rise further", "may continue if". You describe
   what is.
 - **Editorial flourishes.** "Dramatic", "stunning", "in a stark reminder".

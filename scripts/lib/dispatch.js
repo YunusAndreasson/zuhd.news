@@ -355,6 +355,53 @@ export function storedStanding(items, key, fingerprint, { shared = false, prompt
   return ''
 }
 
+/** A sentence that says the news does not explain the line. */
+const DISCLAIMS = new RegExp(
+  '\\b(?:neither|none|nothing|no report)\\b[^.]*\\b(?:accounts? for|explains?|ties?|tied)\\b' +
+    '|\\bdo(?:es)? not (?:by (?:itself|themselves) )?(?:account for|explain)\\b' +
+    '|\\btoo late to (?:account for|explain)\\b' +
+    '|\\bpostdates? the\\b',
+  'i',
+)
+
+/**
+ * An account without the card talking about itself.
+ *
+ * "Neither event accounts for the price move" stood on 57 of 148 cards on
+ * 2026-12-25: the prompt offered it as one of two honest answers. It tells a
+ * reader what the desk failed to find. Taking out the sentence alone would be
+ * worse, since a story left bare under a price chart reads as its cause, so
+ * an account that disclaims itself is no account and the card prints none.
+ * A `wiki-*` row's account is about its subject and not about a price, so
+ * there the rest stands.
+ *
+ * @param {string} key the item
+ * @param {string} recent
+ * @returns {string}
+ */
+export function withoutDisclaimer(key, recent) {
+  if (!recent) return ''
+  const sentences = recent.split(/(?<=[.!?]["”’]?)\s+/)
+  const kept = sentences.filter((s) => !DISCLAIMS.test(s))
+  if (kept.length === sentences.length) return recent
+  return key.startsWith('wiki-') ? kept.join(' ') : ''
+}
+
+/**
+ * A dispatch cache's items as they are published: see `withoutDisclaimer`.
+ * An account taken out takes its citations with it, as in `judgeAnswer`.
+ *
+ * @param {Record<string, any>} items
+ * @returns {Record<string, any>}
+ */
+export const publishedItems = (items) =>
+  Object.fromEntries(
+    Object.entries(items).map(([key, d]) => {
+      const recent = withoutDisclaimer(key, d.recent ?? '')
+      return [key, recent === (d.recent ?? '') ? d : { ...d, recent, citations: recent ? d.citations : [] }]
+    }),
+  )
+
 /**
  * What to keep of one answer, and what was noticed on the way.
  *

@@ -37,7 +37,7 @@ export function mount(figure: HTMLElement): void {
   const sentence = (i: number) => {
     const week = weeks[i]
     const n = week ? week[0] : 0
-    return `The week of ${weekWords(first, i)}, ${n === 0 ? 'no stories' : n === 1 ? '1 story' : `${n} stories`}`
+    return `Week of ${weekWords(first, i)}, ${n === 0 ? 'no stories' : n === 1 ? '1 story' : `${n} stories`}`
   }
 
   const show = (i: number) => {
@@ -50,7 +50,7 @@ export function mount(figure: HTMLElement): void {
     if (week) {
       const link = el('a', undefined, week[1])
       link.href = week[2]
-      readout.append(week[0] === 1 ? ': ' : ', among them ', link)
+      readout.append(' · ', link)
     }
     plot.setAttribute('aria-valuenow', String(i + 1))
     plot.setAttribute('aria-valuetext', week ? `${sentence(i)}: ${week[1]}` : sentence(i))

@@ -544,7 +544,7 @@ function renderFallback(container: HTMLElement): () => void {
   note.className = 'map-fallback-note'
   note.setAttribute('role', 'status')
   note.textContent =
-    'The map needs WebGL2, which this browser has not made available, most often because hardware acceleration is switched off. The latest stories are below.'
+    'The map needs WebGL2. Turning on hardware acceleration usually brings it back.'
   const rail = container.querySelector('.map-feed')
   if (rail) rail.querySelector('ol')?.before(note)
   else container.append(note)
@@ -712,19 +712,19 @@ export function mount(
     {
       id: 'size',
       label: 'Coverage',
-      hint: 'Beacon size shows how widely a story was covered, ranked across the window',
+      hint: 'Larger: more widely covered',
       svg: '<circle cx="4" cy="8" r="1.7"/><circle cx="12" cy="8" r="4"/>',
     },
     {
       id: 'age',
       label: 'Recency',
-      hint: 'Beacons fade as the story ages — half-light every three days',
+      hint: 'Fades with age',
       svg: '<circle cx="4" cy="8" r="3" opacity="0.28"/><circle cx="12" cy="8" r="3"/>',
     },
     {
       id: 'flower',
       label: 'Newest at centre',
-      hint: 'Several stories at one place open into a flower: the newest in the middle, each older one further out',
+      hint: 'Stories at one place, older ones further out',
       svg:
         '<circle cx="8" cy="8" r="2.6"/><circle cx="12.6" cy="8" r="1.3"/><circle cx="5.2" cy="11.2" r="1.3"/>' +
         '<circle cx="6.3" cy="3.6" r="1.3"/><circle cx="11.4" cy="12.6" r="1.3"/><circle cx="2.8" cy="6.6" r="1.3"/>',
@@ -732,7 +732,7 @@ export function mount(
     {
       id: 'contested',
       label: 'Contested',
-      hint: 'A ring marks a story the sources covering it disagree sharply about',
+      hint: 'Sources disagree sharply',
       svg: '<circle cx="8" cy="8" r="2.4"/><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1"/>',
     },
   ]
@@ -779,7 +779,7 @@ export function mount(
   const densityKey = document.createElement('span')
   densityKey.className = 'map-key-item'
   densityKey.title =
-    'A wash where stories crowd together — how far the news reaches, not how much of it there is'
+    'Where stories crowd together'
   densityKey.innerHTML =
     `<span class="map-key-field" style="--ramp:${densityCssRamp()}"></span>` +
     '<span>Density</span>'
@@ -795,7 +795,7 @@ export function mount(
   const heatKey = document.createElement('span')
   heatKey.className = 'map-key-item'
   heatKey.title =
-    'A glow under a place with several stories: brighter where more of the world’s press is on fresh news'
+    'Brighter: more of the world’s press on fresh news'
   heatKey.innerHTML = `<span class="map-key-glow" style="--ramp:${bloomCssRamp()}"></span><span>Heat</span>`
   keyItems.set('heat', heatKey)
   key.append(heatKey)
@@ -879,7 +879,7 @@ export function mount(
   genocideChip.dataset.kind = 'layer'
   genocideChip.dataset.key = 'genocide'
   genocideChip.title =
-    'A situation a named UN body has determined to be genocide'
+    'Determined to be genocide by a UN body'
   // The hue reaches the mark and not the word, which is what `--cat` does on
   // every other chip. As `color` on the whole item it made the gravest thing on
   // the map read as an alert about the interface.
@@ -908,8 +908,6 @@ export function mount(
   const groundSelect = document.createElement('select')
   groundSelect.className = 'map-ground-select'
   groundSelect.setAttribute('aria-label', 'Shade countries by')
-  // The heading's job, for a pointer, now that the heading is gone.
-  groundSelect.title = 'Shade the land by'
   groundSelect.addEventListener('change', () => {
     void loadMetric(groundSelect.value)
   })
@@ -1080,7 +1078,7 @@ export function mount(
       swatch.setAttribute(
         'title',
         missing > 0
-          ? `Hatched: no figure for this metric — ${covered} countries shaded, ${missing} without data`
+          ? `Hatched: no data (${missing} of ${covered + missing})`
           : `${covered} countries shaded`,
       )
     }
@@ -1301,7 +1299,6 @@ export function mount(
   layersTrigger.className = 'map-filter map-layers-open'
   layersTrigger.setAttribute('aria-expanded', 'false')
   layersTrigger.setAttribute('aria-controls', 'map-layer-filters')
-  layersTrigger.title = 'Choose what is drawn over the map'
   layersTrigger.innerHTML =
     '<span class="map-filter-mark">' +
     '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" ' +
@@ -5638,7 +5635,7 @@ export function mount(
     const days = Math.round((Date.now() - conflictNewest) / 86_400_000)
     if (days < 14) return null
     const months = Math.round(days / 30)
-    return months >= 2 ? `feed trails by ~${months} months` : `feed trails by ~${days} days`
+    return months >= 2 ? `~${months} months behind` : `~${days} days behind`
   }
 
   /** Runs work once the main thread is free, with a deadline so it still runs. */

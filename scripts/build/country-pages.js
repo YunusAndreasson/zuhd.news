@@ -103,7 +103,8 @@ const chartSource = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
 const trajectoriesHtml = (cards, TRAJECTORIES, CHART) => {
   const { seriesModel, staticFigure, renderMarkup } = CHART
   const drawn = cards
-    .map((card) => {
+    .map((card, i) => {
+      const first = i === 0
       // One set of options for the figure here and the chart the island draws
       // over it. `format` is a name on both sides: a function cannot travel.
       const options = {
@@ -132,22 +133,23 @@ const trajectoriesHtml = (cards, TRAJECTORIES, CHART) => {
       if (!model.ok) return ''
       const caption = [
         card.source,
-        'thin line is the world’s median',
-        card.reference ? `rule marks ${card.reference.label} (${card.reference.value})` : '',
+        // Said once: it is the same line on every card.
+        first ? 'thin line: world median' : '',
+        card.reference ? `${card.reference.label}: ${card.reference.value}` : '',
       ]
         .filter(Boolean)
         .join(' · ')
       const last = model.latest
       const move = CHART.rowChange(model, last.i)
       const comparisonYear = model.windowPeriods[last.i - 1]
-      const rank = card.key === 'complexity' ? `Rank ${card.headline}. ` : ''
+      const note = [card.key === 'complexity' ? `Rank ${card.headline}` : '', card.since].filter(Boolean).join(', ')
       return `<article class="country-trajectory">
           <div class="article-chart-head">
             <h3 class="article-chart-label">${escHtml(card.label)}</h3>
             <span class="article-chart-reading">${escHtml(model.formatExact(last.value))}</span>
             ${move ? `<span class="article-chart-move">${escHtml(move.text)} vs ${escHtml(comparisonYear)}</span>` : ''}
           </div>
-          <p class="t-caption country-trajectory-subtitle">${escHtml(rank + card.subtitle)}</p>
+          ${note ? `<p class="t-caption country-trajectory-subtitle">${escHtml(note)}</p>` : ''}
           <div class="country-trajectory-chart" data-island-auto="series-chart">
             ${renderMarkup(staticFigure(model, { caption }))}
             <script type="application/json" class="chart-source">${chartSource({

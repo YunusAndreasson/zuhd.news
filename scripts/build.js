@@ -29,7 +29,9 @@ import {
 } from './lib/article-chain.js'
 import { escHtml, escXml, smartQuotes } from './lib/html.js'
 import { cssToken, pageCss, writePage } from './lib/page-css.js'
-import { ARCHETYPE_HEADER, siteFooter, WORDMARK, footerStatusLine } from './lib/site-chrome.js'
+import { publishedItems } from './lib/dispatch.js'
+import { namedOutlets } from './lib/outlet-names.js'
+import { ARCHETYPE_HEADER, siteFooter, WORDMARK } from './lib/site-chrome.js'
 import { dayLabel, fullDay } from './lib/period.js'
 import { storyDays } from './build/story-days.js'
 import { bundleIslands, scratchDir } from './lib/island-bundle.js'
@@ -166,7 +168,7 @@ const buildArticle = (filename, dir = CONTENT_DIR) => {
   const raw = readFileSync(join(dir, filename), 'utf-8')
   const { meta, body } = parseFrontmatter(raw)
 
-  const sources = Array.isArray(meta.sources) ? meta.sources : []
+  const sources = namedOutlets(Array.isArray(meta.sources) ? meta.sources : [])
 
   const corrections = parseCorrections(meta)
   const sourcemark = renderCorrections(corrections) + renderIsnad(sources, body, FRAMING, meta)
@@ -219,7 +221,7 @@ const groupByWindow = (sorted, cutoff) => {
 
 // Extract a clean OG/meta description from body: first 1-2 sentences, ≤170 chars.
 const buildDescription = (body) => {
-  if (!body) return 'Global news, no noise. Concise world news from 40 sources, curated by AI.'
+  if (!body) return 'Global news, no noise. Concise world news, curated by AI.'
   const firstPara = body.trim().split(/\n{2,}/)[0] || body.trim()
   const plain = smartQuotes(firstPara.replace(/[*_`#>]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')).trim()
   if (plain.length <= 170) return plain
@@ -403,10 +405,7 @@ const buildArticlePage = (article, prev, next, thread, template, indicatorMap, e
     .replace(/{{dateFormatted}}/g, () => dateFormatted)
     .replace(/{{isoDate}}/g, () => isoDate)
     .replace(/{{kickerDate}}/g, () => escHtml(kickerDate))
-    .replace(
-      /{{footerStatus}}/g,
-      footerStatusLine({ dateLabel: 'Published', dateHtml: `<time datetime="${isoDate}">${dateFormatted}</time>` }),
-    )
+    .replace(/{{longDate}}/g, () => escHtml(dateFormatted))
     // In the kicker, beside the timestamp, because a correction a reader has to
     // scroll to find is not issued openly — it is filed. The link goes to the
     // block itself, so the mark is both the notice and the way to read it.
@@ -1149,7 +1148,7 @@ writeFileSync(join(DIST_DIR, 'api', 'market-signals.json'), JSON.stringify(marke
 
 const dispatchSrc = join(ROOT, 'content', '.indicator-dispatch.json')
 const dispatchFile = existsSync(dispatchSrc) ? JSON.parse(readFileSync(dispatchSrc, 'utf8')) : {}
-const dispatch = dispatchFile.items || {}
+const dispatch = publishedItems(dispatchFile.items || {})
 if (Object.keys(dispatch).length) {
   console.log(`  Loaded: indicator dispatch (${Object.keys(dispatch).length} items)`)
 }

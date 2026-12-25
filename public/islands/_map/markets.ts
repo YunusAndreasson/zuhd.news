@@ -18,6 +18,7 @@ import { signedPct } from '@shared/chart/series'
 import { pointsFigure } from '@shared/chart/spark'
 import { CHOKEPOINT_DISRUPTED } from '@shared/chokepoint-thresholds'
 import { weekMeanSeries } from '@shared/chart/smooth'
+import { currencySign } from '@shared/currency'
 import { el } from '../_dom'
 import { sparkPct, sparkline } from '../_spark'
 import { FRESH_DAYS, fullDate, isTrading, quoteLevel, shortDate, staleLabel } from './format'
@@ -26,7 +27,14 @@ import { glyphSvg } from './glyphs'
 import type { GLYPHS } from './glyphs'
 import { MAP_COLOURS, OVERLAY_COLOUR } from './style'
 import { patternLine, signalFor, type MarketSignal } from './signals'
-import { AI_CHANGE_DAYS, aiScoreChange, aiSummary, economyGroups, type SlowMove } from './slow'
+import {
+  AI_CHANGE_DAYS,
+  aiScoreChange,
+  aiSummary,
+  type EconomyGroup,
+  economyGroups,
+  type SlowMove,
+} from './slow'
 import type { AiLab, AiModels, MapChokepoint, MapCompany, MapExchange } from './types'
 import type { ExpressionSpecification, SymbolLayerSpecification } from 'maplibre-gl'
 
@@ -600,7 +608,7 @@ const TICKER: Array<{
       {
         id: 'brent',
         label: 'BRENT',
-        note: 'The price of a barrel of North Sea crude, and the benchmark most of the world’s oil is sold against. It moves on supply — a strike, a sanction, a strait — and fuel, freight and fertiliser move after it.',
+        note: 'A barrel of North Sea crude, the benchmark for most of the world’s oil.',
       },
       { id: 'wti', label: 'WTI' },
       { id: 'natgas-hh', label: 'US GAS' },
@@ -630,12 +638,12 @@ const WORLD: TickerItem[] = [
     // "The price of fear" is the phrase this block's own docblock uses, and it
     // is a nickname rather than a definition — the card has room to say what
     // the number actually measures, which is where the nickname comes from.
-    note: 'How much movement traders are paying to insure against in US stocks over the coming month. It rises when the market expects turbulence, not when prices fall, which is why a calm decline can leave it flat.',
+    note: 'The swing in US stocks that option prices imply for the coming month.',
   },
   {
     id: 'us-10y',
     label: 'US 10Y',
-    note: 'What it costs the US government to borrow for ten years, as a yearly percentage. It is the rate most other borrowing on earth is priced against, so mortgages, corporate debt and the currencies above all take their cue from it.',
+    note: 'What the US government pays to borrow for ten years, which sets most other rates.',
   },
 ]
 
@@ -1668,10 +1676,10 @@ const oddsShort = (label: string): string =>
  * drop it and the reason it is here is not editorial taste.
  */
 const ODDS_CAVEAT =
-  'The price of a bet, not a forecast: what traders on Polymarket are currently paying for this outcome, read as a probability. It moves with money and attention, and nobody has put their name to it.'
+  'Market price, not a forecast'
 
 /** The fallback description, for a payload built before the dispatch stage. */
-const ODDS_NOTE = 'What traders are paying for one outcome of an open question, read as a probability.'
+const ODDS_NOTE = ''
 
 export const oddsEntries = (
   indicators: TrendIndicator[],
@@ -1724,8 +1732,7 @@ const attentionShort = (label: string): string => label.replace(/\s*—\s*Wikipe
  * readers rather than restating that readers arrived. This string survives only
  * for a payload built before that stage first ran.
  */
-const ATTENTION_NOTE =
-  'Daily readership of one Wikipedia article, as a gauge of where public attention is going.'
+const ATTENTION_NOTE = ''
 
 export const attentionEntries = (
   indicators: TrendIndicator[],
@@ -1900,7 +1907,7 @@ export const tickerEntries = (indicators: TrendIndicator[]): TickerEntry[] => {
       periods,
       asOf: basketAsOf,
       sourceLabel: basketSource
-        ? `Derived from ${basketSource} — not DXY, and not trade-weighted`
+        ? `From ${basketSource} · not DXY`
         : undefined,
       // Derived here, so there is no record behind it: its card asked for
       // `/api/entity/usd-index.json` and got a 404 on every open.
@@ -1957,7 +1964,7 @@ export const companyEntries = (companies: readonly MapCompany[]): TickerEntry[] 
         about: c.about,
         note: c.blurb,
         pct,
-        unit: c.currency === 'USD' ? '$' : c.currency,
+        unit: currencySign(c.currency),
         level: c.level,
         values,
         periods: c.series?.periods ?? [],
@@ -2014,6 +2021,13 @@ export interface SlowBlock {
   /** What `own` is of, and over which period, for the list's first line. */
   meta: string
   own: OwnReading | null
+  /**
+   * What the list stands at, where `own` has no month before to measure from.
+   *
+   * US inflation has no October 2026, so on 2026-12-25 the two rates averaged
+   * into no change and the row printed nothing, with both readings in hand.
+   */
+  level?: string | undefined
   entries: Array<TickerEntry & { stamp?: string | undefined }>
 }
 
@@ -2025,6 +2039,17 @@ const risenFirst = <T extends { own?: OwnReading | undefined }>(
   const moved = rows.filter((r) => r.own?.figure)
   const rest = rows.filter((r) => !r.own?.figure)
   return [...moved.sort((a, b) => size(b) - size(a)), ...rest]
+}
+
+/** A list of rates as one level: its rows' newest readings, if they are of one month. */
+const standsAt = (g: EconomyGroup): string | undefined => {
+  const [first] = g.rows
+  if (!first || !g.rows.every((r) => r.ind.unit === '%' && r.month === first.month)) return undefined
+  const levels = g.rows.map((r) => r.level).sort((a, b) => a - b)
+  const mid = levels.length >> 1
+  const middle = levels.length % 2 ? levels[mid] : ((levels[mid - 1] ?? 0) + (levels[mid] ?? 0)) / 2
+  const value = g.measure === 'median' ? middle : levels.reduce((a, b) => a + b, 0) / levels.length
+  return value === undefined ? undefined : `${value.toFixed(g.places)}%`
 }
 
 /**
@@ -2075,6 +2100,7 @@ export const economyBlocks = (indicators: readonly TrendIndicator[]): SlowBlock[
         ? `${g.rows.length > 1 ? `${g.measure} of ${g.rows.length} · ` : ''}${own.period}`
         : '',
       own: own && { pct: own.pct, figure: own.figure, period: own.period },
+      level: own ? undefined : standsAt(g),
       entries: risenFirst(entries, (e) => deltas.get(e.id) ?? 0),
     }
   })
@@ -3959,8 +3985,12 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
   const slowGroupRow = (block: SlowBlock) => {
     const summary = el('button', 'map-markets-group map-markets-summary')
     const move = el('span', 'map-markets-move')
-    ownInto(move, block.own)
-    summary.append(el('span', 'map-markets-label', block.label), move)
+    if (!block.level) ownInto(move, block.own)
+    summary.append(
+      el('span', 'map-markets-label', block.label),
+      ...(block.level ? [el('span', 'map-markets-level', block.level)] : []),
+      move,
+    )
     trigger(
       summary,
       block.title,
@@ -3970,7 +4000,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     summary.setAttribute(
       'aria-label',
       `${block.title}${
-        block.own ? ` — ${block.own.figure}, ${block.own.period}` : ''
+        block.own ? ` — ${block.own.figure}, ${block.own.period}` : block.level ? `, ${block.level}` : ''
       }, show detail`,
     )
     return moneyItem(summary)
@@ -3995,7 +4025,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
         entry.own?.figure ? ` — ${entry.own.figure}, ${entry.own.period}` : ''
       }, show detail`,
     )
-    item.title = entry.note ? `${entry.name} — ${entry.note}` : entry.name
+    item.title = entry.name
     item.addEventListener('click', () => {
       closePanel()
       opts.onQuote(entry, item)
@@ -4198,11 +4228,10 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
         pct == null ? '' : ` — ${figure} over ${rangeLabel()}${note}`
       }, show detail`,
     )
-    // The same sentence the card leads with, where a pointer can find it
-    // without committing to a press — the treatment `PRAYER_NOTE` and
-    // `THERMAL_NOTE` already get on their chips. The full name goes with it,
-    // because these labels are codes and a `title` is where a code is expanded.
-    item.title = entry.note ? `${entry.name} — ${entry.note}` : entry.name
+    // The full name, because these labels are codes and a `title` is where a
+    // code is expanded. The card's own sentence stood here with it until
+    // 2026-12-25: a paragraph over the pointer, one press from the same one.
+    item.title = entry.name
     item.addEventListener('click', () => {
       closePanel()
       onClick(entry, item)

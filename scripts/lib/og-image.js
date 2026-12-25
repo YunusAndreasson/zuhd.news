@@ -397,7 +397,7 @@ export const buildSiteOgSvg = (variant = 'light') => {
   const theme = themeFor(variant)
   // The homepage's own `og:description`, minus the clause the picture makes
   // redundant — a card that draws a globe does not need to say "a live map".
-  const lines = ['The last 14 days of world news,', 'from 40 sources, curated by AI.']
+  const lines = ['The last 14 days of world news,', 'curated by AI.']
   const titleY = 300
 
   return `<?xml version="1.0" encoding="UTF-8"?>

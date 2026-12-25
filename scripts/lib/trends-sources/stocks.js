@@ -19,6 +19,7 @@
 
 import { pathOf } from '../datasets.js'
 import { readJson, writeJson } from '../json-file.js'
+import { namedShare } from '../company-names.js'
 import { dayLabel, isoDay } from '../period.js'
 
 const YAHOO_HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']
@@ -420,7 +421,7 @@ export function stockRow(ticker, data, name) {
   const major = MINOR_UNITS.get(data.currency)
   const values = major ? data.values.map((v) => Number((v / 100).toFixed(4))) : data.values
   const currency = major ?? data.currency
-  return {
+  return namedShare({
     id: `stocks:${ticker}`,
     label: data.name,
     unit: currency === 'USD' ? '$' : currency,
@@ -436,5 +437,5 @@ export function stockRow(ticker, data, name) {
     latest: values[values.length - 1],
     previous: values[values.length - 2],
     points: values.length,
-  }
+  })
 }

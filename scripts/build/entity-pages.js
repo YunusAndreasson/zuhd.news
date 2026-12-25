@@ -16,6 +16,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { currencySign } from '../../shared/currency.ts'
 import { formatDate } from '../lib/article-chain.js'
 import { labelDay } from '../lib/period.js'
 import { escHtml, smartQuotes } from '../lib/html.js'
@@ -28,7 +29,7 @@ import { latestTrendsPath } from '../lib/trends-snapshot.js'
 
 
 /**
- * A level in the hero's short form: `$83.04K`, `125 $/bbl`, `4.20 %`.
+ * A level in the hero's short form: `$83.04K`, `$125/bbl`, `4.20%`.
  *
  * `withUnit` is the chart's own (`shared/chart/series.ts`), handed in because
  * that module is loaded at build: the hero and the readout under it then put a
@@ -188,6 +189,8 @@ export const stepMoveLabel = ({ last, prev, unit, cadence, change }) => {
 const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
   const values = ind.values
   const periods = Array.isArray(ind.periods) ? ind.periods : []
+  // A share's price by its sign. Not an exchange's: its level is not money.
+  const unit = /^(?:stocks|co):/.test(ind.id) ? currencySign(ind.unit || '') : ind.unit || ''
   const last = values[values.length - 1]
   const prev = values[values.length - 2]
   // The step the series moves by, for everything on the page that names one:
@@ -196,7 +199,7 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
   const { label: deltaLabel, tone: deltaTone } = stepMoveLabel({
     last,
     prev,
-    unit: ind.unit,
+    unit,
     cadence,
     change: ind.change,
   })
@@ -209,8 +212,8 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
     label: ind.label,
     kind: (cadence || 'indicator').toUpperCase(),
     sourceLabel: ind.sourceLabel || ind.source || '',
-    unit: ind.unit || '',
-    currentFormatted: formatValue(last, ind.unit, withUnit),
+    unit,
+    currentFormatted: formatValue(last, unit, withUnit),
     current: last ?? null,
     deltaLabel,
     deltaTone,
@@ -337,40 +340,31 @@ export const buildEntityPages = async ({
     const record = buildEntityRecord(ind, mentions.slice(0, 30), dispatch[ind.id], bySlug, chart.withUnit)
 
     /**
-     * The two pieces of prose, in the two places their jobs put them.
+     * What happened comes before the chart; what the thing is comes after it.
      *
-     * `standing` sits above the chart because a reader who cannot name the
-     * instrument cannot read the line either — the same ordering `_map/sheet.ts`
-     * already argues for. `recent` sits below it, because it is a claim *about*
-     * the shape the reader has just looked at and reads as a caption to it
-     * rather than as an introduction.
+     * The definition stood first until 2026-12-25, so a page under Brent opened
+     * by explaining oil and closed on the tankers. It still opens the page of an
+     * instrument with no account, where it is the only sentence there is.
      */
-    const standingSection = record.standing
-      ? `<p class="entity-standing">${escHtml(record.standing)}</p>`
-      : ''
+    const standingLine = record.standing ? `<p class="entity-standing">${escHtml(record.standing)}</p>` : ''
+    const lead = record.recent ? `<p class="entity-recent-body">${escHtml(record.recent)}</p>` : standingLine
+    const definition = record.recent ? standingLine : ''
 
     /**
-     * `recent`, and under it the stories it was actually built from.
+     * The stories `recent` was built from.
      *
-     * This list is not "articles mentioning this indicator" — that is
-     * `Mentioned in` below, and it is a tag match. These are the slugs the
-     * dispatch stage returned as the sources of the sentence above them, which
-     * is why the heading is a claim about the prose and not about the
-     * instrument. Filtered against the corpus so a slug that has since been
+     * Not "articles mentioning this indicator" — that is `Mentioned in` below,
+     * and it is a tag match. These are the slugs the dispatch stage returned as
+     * its sources. Filtered against the corpus so a slug that has since been
      * renamed or dropped cannot render a dead link.
      */
-    const cited = record.cited || []
-    const recentSection = record.recent
+    const cited = record.recent ? record.cited || [] : []
+    const recentSection = cited.length
       ? `<section class="entity-recent">
-          <h2 class="section-title">Lately</h2>
-          <p class="entity-recent-body">${escHtml(record.recent)}</p>
-          ${
-            cited.length
-              ? `<ol class="archive-article-list entity-recent-sources">
+          <h2 class="section-title">Read from</h2>
+          <ol class="archive-article-list entity-recent-sources">
             ${storyDays(cited, { heading: 'h3' })}
-          </ol>`
-              : ''
-          }
+          </ol>
         </section>`
       : ''
 
@@ -403,8 +397,6 @@ export const buildEntityPages = async ({
             `${ind.label} — ${ind.sourceLabel || ind.source}. ${mentions.length} related articles on zuhd.news.`,
         ).slice(0, 300),
       )
-      .replaceAll('{{kind}}', () => escHtml(record.kind))
-      .replaceAll('{{source}}', () => escHtml(record.sourceLabel))
       .replaceAll('{{current}}', () => escHtml(record.currentFormatted))
       .replaceAll('{{delta}}', () => escHtml(record.deltaLabel))
       .replaceAll('{{deltaTone}}', () => record.deltaTone)
@@ -425,13 +417,13 @@ export const buildEntityPages = async ({
           caption: record.caption,
         }).replace(/</g, '\\u003c'),
       )
-      .replaceAll('{{standing}}', () => standingSection)
+      .replaceAll('{{lead}}', () => lead)
+      .replaceAll('{{definition}}', () => definition)
       .replaceAll('{{recent}}', () => recentSection)
       .replaceAll('{{mentioned}}', () => mentionedSection)
       .replaceAll(
         '{{footerStatus}}',
         footerStatusLine({
-          sources: record.sourceLabel,
           dateHtml: asOfHtml(record.asOf || trends.asOf || today, record.kind === 'MONTHLY'),
         }),
       )

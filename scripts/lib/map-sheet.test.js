@@ -450,11 +450,12 @@ test('a card’s chart draws the month, lights the range, and states the hero’
       const stated = Number.parseFloat(card.readout.match(/([+−][\d.]+)% since/)[1].replace('−', '-'))
       assert.ok(Math.abs(stated - card.hero) <= 0.051, `${range}d: the chart says ${stated}, the hero ${card.hero}`)
       assert.ok(card.before > card.lit, `${range}d: the range stands in at least as much again`)
-      assert.match(card.caption, new RegExp(`^Daily closes · the past ${range} days lit`))
+      // The light is not explained: the readout names the date it runs from.
+      assert.equal(card.caption, 'Daily closes')
       // In the page's own words, and only the steps that would cut something.
       assert.deepEqual(card.ranges, ['30d', '90d', 'all'])
     }
-    assert.match(open(1).caption, /the past day lit/)
+    assert.equal(open(1).caption, 'Daily closes')
   } finally {
     Date.now = realNow
     env.restore()
@@ -978,7 +979,7 @@ test('a card’s table states each step the way its hero does', async () => {
     }
     assert.match(priced({ ...bare, unit: '$' }), /· \$156/, 'a bare sign leads its figure')
     assert.doesNotMatch(priced({ ...bare, unit: '$' }), /\d \$/)
-    assert.match(priced({ ...bare, unit: '$/mt' }), /156(\.\d+)? \$\/mt/, 'a compound unit still follows it')
+    assert.match(priced({ ...bare, unit: '$/mt' }), /\$156(\.\d+)?\/mt/, 'and what it is priced per follows')
   } finally {
     env.restore()
   }

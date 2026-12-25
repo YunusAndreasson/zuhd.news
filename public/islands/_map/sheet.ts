@@ -20,6 +20,7 @@
 // is clipped rather than scrolled.
 
 import { detailKey, displaySourceName, EVENT_TYPE_EYEBROW, parseSeverityHero } from '@shared/gdacs'
+import { priced } from '@shared/currency'
 import { el } from '../_dom'
 import { appPrompt } from '../_app-prompt'
 import { createChart, type ChartOptions, type RangeChoice } from '../_chart'
@@ -229,11 +230,13 @@ const cardRanges = (periods: string[] | undefined, asOf: string | undefined): Ra
   return steps.length ? [...steps, { label: 'all', points: 0, name: 'the whole series' }] : []
 }
 
-/** What part of the chart is lit, for its caption. */
-const litCaption = (cadence: string, lit: number | undefined, days: number | undefined): string =>
-  lit === undefined || days === undefined
-    ? cadence
-    : `${cadence} · ${days <= 1 ? 'the past day' : `the past ${days} days`} lit`
+/** A card's opening paragraph: what happened, or what the thing is where nothing did. */
+const ledBy = (recent: string | undefined, definition: string | undefined): Node[] =>
+  recent
+    ? [el('p', 'map-sheet-lead', recent)]
+    : definition
+      ? [el('p', 'map-sheet-standing', definition)]
+      : []
 
 /**
  * Fire radiative power, in the precision the figure deserves.
@@ -717,7 +720,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
         el(
           'p',
           'map-sheet-note',
-          `${makkahTime(now)} in Makkah. Times and dates by Umm al-Qura, calculated rather than sighted.`,
+          `${makkahTime(now)} in Makkah · Umm al-Qura, calculated`,
         ),
       )
     }
@@ -824,11 +827,11 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
       }
 
       if (pin) {
-        // The blurb *is* this card's `standing` — `narrate-indicators.js` seeds
-        // it as one and never regenerates it — so it takes the class the
-        // stylesheet reserves for a definition. It sat at lead weight, which
-        // is the size that file reserves for a claim about the world, while the
-        // claim about the world sat on the payload unrendered.
+        // What happened leads, and the blurb — which *is* this card's
+        // `standing` — closes the card, or leads where there is no account.
+        // The order `showIndicator` keeps. No fetch, unlike there: the account
+        // rides `/api/chokepoints.json`.
+        nodes.push(...ledBy(cp.recent, cp.blurb))
         // The week's mean, which is the series the label on the map, the rail's
         // row and the indicator page all read: a day's count is noise.
         const week = straitSeries(cp)
@@ -844,7 +847,6 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
         nodes.push(movesRow((days) => straitReading(cp, days)))
         if (week) nodes.push(...recordNote(week.values, week.periods, cp.asOf, TRAFFIC_RECORD))
 
-        if (cp.blurb) nodes.push(el('p', 'map-sheet-standing', cp.blurb))
 
         // The week's mean of transits, with the baseline drawn across them. The
         // sheet could already state the delta; the line is what shows whether
@@ -930,12 +932,8 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
               .join(' · '),
           ),
         )
-        // Why the traffic moved. It has ridden `/api/chokepoints.json` since the
-        // dispatch stage existed and nothing here read it, so this card drew 86
-        // days of transits and never said a word about what happened in them.
-        // No fetch, unlike `showIndicator`: this one already has it.
-        if (cp.recent) nodes.push(el('p', 'map-sheet-lead', cp.recent))
         nodes.push(...relatedList(cp.relatedArticles ?? [], 'Related coverage', cited?.numbers))
+        if (cp.recent && cp.blurb) nodes.push(el('p', 'map-sheet-standing', cp.blurb))
       }
       render(nodes, pin, docked)
     },
@@ -1013,20 +1011,21 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
           )
         }
 
+        // One account per card. A flagged run's `commentary` is written about
+        // that run from the stories it cites, so where there is one it is the
+        // account and its citations are the list; the two are a pair. It is
+        // often empty (the desk writes a cause only where the coverage carries
+        // one), and then the card is the exchange's own, as before.
+        const account = signal?.commentary || ex.recent
+        // The dispatch's `standing` first, the catalog blurb behind it: the
+        // hero prints `BIST 100`, `standing` is written against the index, and
+        // the blurb answers about Borsa İstanbul.
+        const definition = ex.standing || ex.blurb
+        nodes.push(...ledBy(account, definition))
         nodes.push(movesRow((days) => exchangeReading(ex, days), heroDays))
         nodes.push(
           ...recordNote(ex.series?.values ?? [], ex.series?.periods ?? [], ex.asOf, PRICE_RECORD),
         )
-
-        // A definition, at the definition's weight — same reasoning as the
-        // chokepoint card above. The dispatch's `standing` first, the catalog
-        // blurb behind it: those were the same string until the exchange
-        // standing started being written against the *index*, and the hero
-        // directly above this prints `BIST 100` while every blurb answers
-        // about Borsa İstanbul. A reader who does not know the ticker was
-        // being handed the exchange's biography instead.
-        const definition = ex.standing || ex.blurb
-        if (definition) nodes.push(el('p', 'map-sheet-standing', definition))
 
         // A quarter of closes, with a rule where the drawn window started — the
         // same job the 90-day baseline does on a chokepoint. A day's move says
@@ -1082,9 +1081,8 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             step: 'sessions',
             label: `${ex.indexName} daily closes`,
             // The change and its dates are the readout's and the axis's, which
-            // state them for whatever is actually drawn. The caption says what
-            // the light is on, which no range press moves.
-            caption: litCaption('Daily closes', lit, heroDays),
+            // state them for whatever is actually drawn.
+            caption: 'Daily closes',
           }),
         )
 
@@ -1097,21 +1095,12 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
               .join(' · '),
           ),
         )
-        // The domestic event behind the move, carried on `/api/markets.json`
-        // and, until now, read by nothing.
-        //
-        // One account per card. A flagged run's `commentary` is written about
-        // that run from the stories it cites, so where there is one it is the
-        // account and its citations are the list; the two are a pair. It is
-        // often empty (the desk writes a cause only where the coverage carries
-        // one), and then the card is the exchange's own, as before.
-        if (signal?.commentary) {
-          nodes.push(el('p', 'map-sheet-lead', signal.commentary))
-          nodes.push(...relatedList(signal.citations, 'Read from', cited?.numbers))
-        } else {
-          if (ex.recent) nodes.push(el('p', 'map-sheet-lead', ex.recent))
-          nodes.push(...relatedList(ex.relatedArticles ?? [], 'Related coverage', cited?.numbers))
-        }
+        nodes.push(
+          ...(signal?.commentary
+            ? relatedList(signal.citations, 'Read from', cited?.numbers)
+            : relatedList(ex.relatedArticles ?? [], 'Related coverage', cited?.numbers)),
+        )
+        if (account && definition) nodes.push(el('p', 'map-sheet-standing', definition))
       }
       render(nodes, pin, docked)
     },
@@ -1208,7 +1197,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             [focal, level].find((figure) => figure && figure !== leads) ?? null,
             // `%` is already on the level, and so is a bare `$`; anything else
             // says what the level is measured in and is worth the characters.
-            entry.unit === '%' || entry.unit === '$' ? null : entry.unit,
+            entry.unit === '%' || priced(entry.unit)?.per === '' ? null : entry.unit,
             own?.period,
             // A weekly series has no pair of observations inside a range under
             // two weeks, and the figure above is then its last step: a week.
@@ -1232,7 +1221,23 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
       // and table below — is what the card exists to show. Full body weight on
       // a paragraph of background reads as though the definition outranks the
       // data it is only there to make legible.
-      if (entry.note) nodes.push(el('p', 'map-sheet-standing', entry.note))
+      //
+      // **What happened takes this place where there is an account of it**, and
+      // the definition goes to the card's foot (2026-12-25). It stood here
+      // always, so a card on Iran opened by explaining Wikipedia readership and
+      // ended on the blockade. The one paragraph is swapped for the other, so
+      // an account that arrives after the card is open moves nothing below it
+      // by more than a line.
+      const about = entry.note ? el('p', 'map-sheet-standing', entry.note) : null
+      const lead = el('div', 'map-sheet-account')
+      const foot = el('div', 'map-sheet-foot')
+      if (about) lead.append(about)
+      nodes.push(lead)
+      const tell = (recent: string | undefined): void => {
+        if (!recent) return
+        lead.replaceChildren(el('p', 'map-sheet-lead', recent))
+        if (about) foot.replaceChildren(about)
+      }
 
       if (pin) {
         // A monthly row's reading is its last month against the one before, so
@@ -1279,8 +1284,10 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             step: entry.step ?? 'days',
             label: entry.name,
             caption: own
-              ? `${STEP_CAPTION[entry.step ?? ''] ?? ''}${lastStep ? ' · the past month lit' : ''}`
-              : litCaption(entry.step === 'weeks' ? 'Weekly' : 'Daily', lit, days),
+              ? (STEP_CAPTION[entry.step ?? ''] ?? '')
+              : entry.step === 'weeks'
+                ? 'Weekly'
+                : 'Daily',
           }),
         )
 
@@ -1300,8 +1307,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             el(
               'p',
               'map-sheet-note',
-              `The ${n.grams[0]}–${n.grams[1]} g of ${n.metal} at which zakat falls due. ` +
-                'The spread is the schools’ conversions of the classical weight, not a market range.',
+              `${n.grams[0]}–${n.grams[1]} g of ${n.metal}: the schools differ on the weight`,
             ),
           )
         }
@@ -1337,12 +1343,12 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
          */
         const seq = ++indicatorSeq
         const host = el('div', 'map-sheet-dispatch')
-        nodes.push(host)
+        nodes.push(host, foot)
         // An account carried on the row's own payload (a company's) is printed
         // as it stands. There is no entity record behind such a row, so the
         // fetch below would be a request that can only miss.
         const account = entry.account
-        if (account?.recent) host.append(el('p', 'map-sheet-lead', account.recent))
+        tell(account?.recent)
         if (account?.related?.length) {
           // `Read from` only where the build says the list is that account's
           // citations: an account can outlive them, and then the list is the
@@ -1359,7 +1365,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
           // Same guard, and for the same reason, as `_disclosure.ts`'s.
           if (!record || seq !== indicatorSeq || !host.isConnected) return
           const grown: Node[] = []
-          if (record.recent) grown.push(el('p', 'map-sheet-lead', record.recent))
+          tell(record.recent)
           // The cited stories, which are the ones the sentence above was built
           // from — not every article mentioning the instrument. `mentions` is
           // that, and this card does not carry it: a "Full record →" link used
@@ -1412,11 +1418,13 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
       // decision *is* stays true for years, and is not why a reader opened
       // this card today. `entry.recent` — why *this* occurrence matters — is
       // the actual claim about the world, so it keeps full weight below.
-      if (entry.standing) nodes.push(el('p', 'map-sheet-standing', entry.standing))
-
+      // So on the open card it follows the account, and stands alone on a peek.
+      const definition = entry.standing ? el('p', 'map-sheet-standing', entry.standing) : null
+      if (pin && entry.recent) nodes.push(el('p', 'map-sheet-lead', entry.recent))
+      else if (definition) nodes.push(definition)
       if (pin) {
-        if (entry.recent) nodes.push(el('p', 'map-sheet-lead', entry.recent))
         nodes.push(...relatedList(entry.relatedArticles ?? [], 'Related coverage'))
+        if (entry.recent && definition) nodes.push(definition)
       }
       render(nodes, pin, docked)
     },
@@ -1440,7 +1448,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
         nodes.push(el('p', 'map-sheet-meta', meta.filter(Boolean).join(' · ')))
         // The conflict feed trails real time by months. Saying so in the sheet is
         // the difference between a dated record and a false "now".
-        nodes.push(el('p', 'map-sheet-note', 'Conflict records publish on a lag and are not live.'))
+        nodes.push(el('p', 'map-sheet-note', 'Not live: records are published on a lag'))
       }
       render(nodes, pin, docked, { source: 'conflict', id: event.id })
     },
@@ -1541,12 +1549,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
           el(
             'p',
             'map-sheet-lead',
-            'A satellite pass measured infrared radiance above the background here. ' +
-              'The instrument records heat, not its cause: a strike, a wildfire, ' +
-              'burning cropland and an industrial flare are the same reading. ' +
-              'Places alight steadily for days are filtered out as installations, ' +
-              'which is why this one is drawn — and why a fire the satellite has ' +
-              'watched all week only appears once it burns harder than it has been.',
+            'Heat, not its cause: a strike, a wildfire and a gas flare read the same',
           ),
         )
         nodes.push(
@@ -1658,23 +1661,10 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             el(
               'p',
               'map-sheet-lead',
-              `The IPC classifies this area at Phase ${area.phase} — an area phase is a ` +
-                'threshold on the whole assessed population, so a place can hold a ' +
-                'Catastrophe caseload and still classify below it. This area is drawn ' +
-                'because of that caseload, not because of its phase.',
+              `Phase ${area.phase} is the area as a whole. Some people in it are in Phase 5.`,
             ),
           )
         }
-        nodes.push(
-          el(
-            'p',
-            'map-sheet-lead',
-            'A national IPC Technical Working Group classified this area from ' +
-              'evidence it publishes. The classification describes the window above ' +
-              'and stands until the next analysis replaces it — it is not a reading ' +
-              'taken today.',
-          ),
-        )
         // Whether the same analysis has a forward statement covering now. This is
         // the difference between a classification that ran out and one that was
         // extended, which is exactly what a reader weighing an old vintage needs.
@@ -1685,10 +1675,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             ` through ${fmt.monthLabel(area.supersededBy.to)} by the same analysis`,
           )
         } else {
-          forward.append(
-            el('strong', undefined, 'No current projection'),
-            ' — the last window this analysis published has closed',
-          )
+          forward.append(el('strong', undefined, 'No current projection'))
         }
         nodes.push(forward)
 
