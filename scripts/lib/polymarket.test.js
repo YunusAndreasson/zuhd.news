@@ -4,6 +4,7 @@ import { claudeArgs } from './claude-envelope.js'
 import { modelFor } from './models.js'
 import {
   deckIds,
+  fetchPolymarketTop,
   historyPoints,
   isUsableShortTitle,
   marketsFromEvents,
@@ -363,4 +364,36 @@ test('the data API\'s price history is read as the points the CLOB used to give'
   assert.deepEqual(historyPoints({ data: [{ timestamp: 1797724800, price: 0.09 }, { timestamp: 1797781570, price: 0.083 }] }), [{ t: 1797781570, p: 0.083 }], 'a day\'s bucket and the price now are one point')
   assert.deepEqual(historyPoints({ error: 'CLOB price history has been retired' }), [])
   assert.deepEqual(historyPoints(null), [])
+})
+
+test('a contract a story draws is read again once the deck drops it, to its answer', async (t) => {
+  const slug = (n) => `question-${n}-by-december-31`
+  const day = Date.parse('2026-12-25T00:00:00Z') / 1000
+  /** What each market last traded at, and the last of its thirty days. */
+  const last = { [slug(1)]: 0.02, [slug(2)]: 0.4 }
+  t.mock.method(globalThis, 'fetch', async (/** @type {any} */ input) => {
+    const url = new URL(String(input))
+    const reply = (/** @type {unknown} */ body) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
+    if (url.pathname === '/events') return reply([])
+    if (url.pathname === '/markets') {
+      const s = url.searchParams.get('slug') ?? ''
+      if (!(s in last)) return new Response('no', { status: 500 })
+      return reply([{ slug: s, question: `${s}?`, active: true, closed: false, lastTradePrice: last[s], endDate: '2027-01-31T00:00:00Z', outcomes: '["Yes","No"]', clobTokenIds: JSON.stringify([s, 'no']), events: [{ slug: 'e', title: 'e', tags: [] }] }])
+    }
+    const p = last[url.searchParams.get('token_id') ?? '']
+    return reply({ data: Array.from({ length: 30 }, (_, i) => ({ timestamp: day - (29 - i) * 86400, price: i < 5 ? 0.3 : p })) })
+  })
+  const row = (/** @type {number} */ n, over = {}) => ({ id: `poly-q${n}`, seriesId: slug(n), source: 'polymarket', label: `Question ${n}?`, countryTags: ['EG'], values: [30, 30], ...over })
+  const rows = await fetchPolymarketTop({
+    incumbents: [row(1), row(2, { settled: true }), row(3, { storyContract: true }), row(4)],
+    charted: new Set(['poly-q1', 'poly-q2', 'poly-q3']),
+  })
+  assert.deepEqual(rows?.map((r) => [r.id, r.label, r.values.at(-1), Boolean(r.settled), Boolean(r.storyContract)]), [
+    // Decided: the line runs on to 2%, for the story alone.
+    ['poly-q1', 'Question 1?', 2, true, false],
+    // Settled once and trading again: a live row.
+    ['poly-q2', 'Question 2?', 40, false, true],
+    // The third was not answered for, and stands as last read (`settledRows`).
+    // The fourth is under no story.
+  ])
 })

@@ -739,6 +739,9 @@ export interface TrendsSnapshot {
    *  snapshots written before this field existed. */
   events?: TrendEvent[];
   indicators: Indicator[];
+  /** Contracts that closed or were decided while a published story draws them:
+   *  its chart, and no part of any list. Absent when there are none. */
+  settled?: Indicator[];
 }
 
 // ── IPC / Cadre Harmonisé acute food insecurity ────────────────────────────

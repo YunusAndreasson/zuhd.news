@@ -49,3 +49,19 @@ test('a tag matches as a whole tag, phrases included', () => {
   assert.equal(matchesAnyTag(['red sea'], 'ships avoid the red sea, again'), true)
   assert.equal(matchesAnyTag(undefined, 'anything'), false)
 })
+
+test('a word standing in for something else is not the thing it names', () => {
+  assert.deepEqual(found('Kenyans farm gold for Chinese players; gold farming pays $154.'), [])
+  assert.deepEqual(found('She won a gold medal.'), [])
+  assert.deepEqual(found('A gold medal, as gold hit a record.'), [['paxg', 'gold']])
+  assert.deepEqual(extractEntities('Surgeons fitted a 780-pound pump.').pending, [])
+  assert.equal(extractEntities('The pound fell again.').pending.length, 1)
+})
+
+test('natural gas is the American price only in a story that could be American', () => {
+  const gas = (body) => extractEntities(body).resolved.map((e) => e.indicatorId)
+  assert.deepEqual(gas('Natural gas hit a high.'), ['natgas-hh'])
+  assert.deepEqual(gas('[Nigeria](country:NG) will pipe natural gas north.'), ['natgas-ttf'])
+  assert.deepEqual(gas('[Iran](country:IR) and the [United States](country:US) both need natural gas.'), ['natgas-hh'])
+  assert.deepEqual(gas('[Germany](country:DE) paid more as natural gas at Henry Hub rose.'), ['natgas-hh'])
+})

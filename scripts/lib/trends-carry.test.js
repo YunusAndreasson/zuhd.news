@@ -172,3 +172,10 @@ test('the calendar is asked for once a day, and again after a call that failed',
   assert.equal(calendarIsFrom({ asOf: '2026-10-09', releaseCalendarAsOf: '2026-10-09', releaseCalendar: [] }, '2026-10-09'), false)
   assert.equal(calendarIsFrom(null, '2026-10-09'), false)
 })
+
+test('a share a published story draws stands whatever its age', () => {
+  const left = prior(stock('OLD', '2026-09-20'), stock('GONE', '2026-09-20'))
+  const { kept, lapsed } = carriedStocks(left, new Set(), NOW, new Set(['stocks:OLD']))
+  assert.deepEqual(ids(kept), ['stocks:OLD'])
+  assert.equal(lapsed, 1)
+})

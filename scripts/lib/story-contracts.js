@@ -25,6 +25,12 @@ import { marketsFromEvents } from './trends-sources/polymarket.js'
  *  forecast. The day's deck is cut from events in the millions. */
 export const MIN_EVENT_VOLUME = 10_000
 
+/** And on the one outcome offered. An event's money can all be on its other
+ *  dates: "Ukraine peace referendum scheduled by December 31" stood under a
+ *  story at 26% on $1,196, in an event of $598,000, with fourteen points
+ *  between the bid and the ask (2026-12-25). */
+export const MIN_MARKET_VOLUME = 5_000
+
 /** A question closing sooner than this is no forecast of what comes next
  *  (`closingSoon` holds the deck to the same). */
 export const MIN_DAYS_OPEN = 3
@@ -91,7 +97,7 @@ export function contractsFromSearch(events, now) {
     const end = Date.parse(m.endDate ?? '')
     if (Number.isFinite(end) && end < now + MIN_DAYS_OPEN * 86_400_000) continue
     const price = Number(m.lastTradePrice)
-    if (!m.slug || !Number.isFinite(price)) continue
+    if (!m.slug || !Number.isFinite(price) || Number(m.volume) < MIN_MARKET_VOLUME) continue
     out.push({ slug: m.slug, question: String(m.question || m.slug), price: Math.round(price * 100), endDate: typeof m.endDate === 'string' ? m.endDate : null })
     if (out.length >= PER_STORY) break
   }

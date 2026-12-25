@@ -39,6 +39,7 @@ export interface EntityRecord {
   id: string
   label: string
   kind: string
+  change?: 'percent' | 'points'
   sourceLabel?: string | null
   unit?: string
   currentFormatted: string

@@ -509,6 +509,7 @@ export function staleKeys(cached, live, sourceOf = () => '') {
  * @property {{ items: Record<string, any> } & Record<string, any>} cache `openCache(cachePath)`, already read: a stage
  *   chooses its items from it
  * @property {{ key: string }[]} items every item the sources carry: what the prune keeps
+ * @property {string[]} [keep] keys beside the items' that the prune leaves alone
  * @property {any[]} selected the items of this pass
  * @property {(item: any) => any} bundleOf what the model is given for one
  * @property {(item: any, bundle: any) => { standing: string, recent: string }} fingerprintsOf the stage's two keys
@@ -566,7 +567,7 @@ export function dryRun({ cache, selected, bundleOf, fingerprintsOf, force = fals
  */
 export async function runDispatch({
   cachePath, cache, items, selected, bundleOf, fingerprintsOf, ask, examples, standingOf,
-  entryExtra = {}, force = false, newOnly = false, sourceOf, windowDays = WINDOW_DAYS,
+  entryExtra = {}, force = false, newOnly = false, sourceOf, keep = [], windowDays = WINDOW_DAYS,
 }) {
   const counts = { generated: 0, cacheHits: 0, rejected: 0, failed: 0, recentDropped: 0, chartEchoes: 0, promptEchoes: 0, costUsd: 0 }
   const save = () => writeJson(cachePath, cache)
@@ -647,7 +648,7 @@ export async function runDispatch({
   // things the site no longer shows. The full pass only: a `--new-only` pass
   // has nothing to gain from bookkeeping the daily run does anyway.
   if (!newOnly) {
-    const { drop, held } = staleKeys(Object.keys(cache.items), items.map((i) => i.key), sourceOf)
+    const { drop, held } = staleKeys(Object.keys(cache.items), [...items.map((i) => i.key), ...keep], sourceOf)
     for (const key of drop) delete cache.items[key]
     if (drop.length > 0) console.log(`  pruned ${drop.length} stale entries`)
     for (const [source, n] of Object.entries(held)) {

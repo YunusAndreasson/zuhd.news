@@ -261,7 +261,7 @@ test('a story that names a chart draws it between its title and its prose', asyn
   assert.deepEqual([...block.querySelector('.map-popup-chart-span').children].map((n) => n.textContent), ['Jul 13', 'Oct 6'])
 })
 
-test('a story that names no chart draws the first series it follows, and that chip leaves', async () => {
+test('a story that names no chart draws none, and keeps what it follows as chips', async () => {
   const story = storyOf({
     entities: [
       { id: 'co:aramco', label: 'Aramco' },
@@ -270,10 +270,8 @@ test('a story that names no chart draws the first series it follows, and that ch
     ],
   })
   const card = await openCard(story, point, { brent: series() })
-  const block = card.querySelector('a.map-popup-chart')
-  assert.ok(block, 'a series it follows is drawn, not left behind a chip')
-  assert.equal(block.getAttribute('href'), '/e/brent', 'the first with a record: a company has none')
-  assert.deepEqual([...card.querySelectorAll('.map-entity-chip')].map((c) => c.textContent), ['Aramco', 'US 10Y'])
+  assert.equal(card.querySelector('.map-popup-chart'), null, 'the desk read it and set no chart')
+  assert.deepEqual([...card.querySelectorAll('.map-entity-chip')].map((c) => c.textContent), ['Aramco', 'Brent', 'US 10Y'])
 })
 
 test('a rate moves in points', async () => {
@@ -334,7 +332,7 @@ test('the chart’s own series leaves the follows strip, and the two folds take 
   assert.equal(alone.querySelector('.map-popup-entities'), null)
 })
 
-test('a chart that does not arrive leaves its chip, and a company’s is never asked for', async () => {
+test('a chart that does not arrive leaves its chip, and a company’s is drawn like any other', async () => {
   // The strip gives up the charted series' chip because the chart is the way
   // in. When the chart fails, the chip is the only way in.
   const entities = [{ id: 'brent', label: 'Brent' }, { id: 'us-10y', label: 'US 10Y' }]
@@ -353,22 +351,13 @@ test('a chart that does not arrive leaves its chip, and a company’s is never a
   assert.ok(again.querySelector('.map-popup-chart svg.spark'), 'the second opening draws from the cache')
   assert.equal(again.querySelector('.map-popup-entities'), null, 'and places no empty strip')
 
-  // A company has a card in the app and no series page here. The block held
-  // its height, the fetch 404ed on every open, and the prose jumped.
-  let asked = 0
-  const company = await openCard(storyOf({ chart: 'co:aramco' }))
-  const realFetch = globalThis.fetch
-  globalThis.fetch = /** @type {typeof fetch} */ (
-    (input, init) => {
-      asked++
-      return realFetch(input, init)
-    }
-  )
-  await globalThis.__popup.open(point, Date.now())
-  await settle()
-  assert.equal(company.querySelector('.map-popup-chart'), null)
-  assert.equal(globalThis.__card.querySelector('.map-popup-chart'), null)
-  assert.equal(asked, 0, 'no request for a record that cannot exist')
+  const company = await openCard(storyOf({ chart: 'co:aramco' }), point, {
+    'co:aramco': series({ id: 'co:aramco', label: 'Aramco', unit: 'SAR', currentFormatted: '27.4 SAR', values: [25, 27.4], periods: ['Sep 28', 'Oct 6'] }),
+  })
+  const share = company.querySelector('a.map-popup-chart')
+  assert.equal(share.getAttribute('href'), '/e/co%3Aaramco')
+  assert.equal(share.querySelector('.map-popup-chart-label').textContent, 'Aramco')
+  assert.equal(share.querySelector('.map-popup-chart-move').textContent, '+9.6%')
 })
 
 test('no chart, no block; and a series that cannot be drawn takes its block away', async () => {

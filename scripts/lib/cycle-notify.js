@@ -8,6 +8,11 @@
 /** Cycles between two mails about the same failure: about a day, at five a day. */
 export const REMIND_EVERY = 5
 
+/** Cycles a data source is wrong before it is mailed about, since one is often
+ *  a timeout, and between two mails about it: about three days. */
+export const DATA_AFTER = 2
+export const DATA_REMIND_EVERY = 15
+
 /** Lines of the cycle's log a mail carries, and the width each is cut to. */
 const TAIL_LINES = 30
 const TAIL_WIDTH = 240
@@ -20,6 +25,7 @@ const TAIL_WIDTH = 240
  * @property {number} [count] how many cycles that failure has lasted, as last seen
  * @property {number} [mailedAt] the count the last mail about it was sent at
  * @property {string} [reason] what the last mail said was wrong
+ * @property {Record<string, { count: number, mailedAt?: number }>} [data] the data sources that have been failing, each with its cycles so far
  * @property {string} [loginWarnedOn] the UTC date the login warning was last mailed
  */
 
@@ -33,12 +39,13 @@ const TAIL_WIDTH = 240
  * @param {MailState} seen.state
  * @param {string | undefined} seen.result systemd's `SERVICE_RESULT`; undefined outside systemd
  * @param {string | undefined} seen.loginWarning the CLI's warning that its login is ending, as the log printed it
+ * @param {Record<string, string>} [seen.dataAlerts] what the cycle's log said is wrong with a data source, by source (`dataAlertsIn`)
  * @param {string} seen.logTail the end of the cycle's log
  * @param {string | undefined} seen.log the cycle's log file
  * @param {number} seen.now
  * @returns {{ mails: Mail[], state: MailState }}
  */
-export function decide({ alert, state, result, loginWarning, logTail, log, now }) {
+export function decide({ alert, state, result, loginWarning, dataAlerts = {}, logTail, log, now }) {
   const at = new Date(now).toISOString()
   /** @type {Mail[]} */
   const mails = []
@@ -79,6 +86,24 @@ export function decide({ alert, state, result, loginWarning, logTail, log, now }
     mails.push(loginMail(loginWarning))
     next.loginWarnedOn = today
   }
+  // A cycle that failed may have stopped before the data was fetched, and says
+  // nothing about it either way.
+  if (!alert && !stopped) {
+    /** @type {NonNullable<MailState['data']>} */
+    const data = {}
+    /** @type {string[]} */
+    const due = []
+    for (const [source, wrong] of Object.entries(dataAlerts)) {
+      const was = state.data?.[source]
+      const count = (was?.count ?? 0) + 1
+      const mail = count >= (was?.mailedAt === undefined ? DATA_AFTER : was.mailedAt + DATA_REMIND_EVERY)
+      data[source] = { count, ...(mail ? { mailedAt: count } : was?.mailedAt === undefined ? {} : { mailedAt: was.mailedAt }) }
+      if (mail) due.push(`${source}, ${count} cycles in a row: ${wrong}`)
+    }
+    if (due.length > 0) mails.push(dataMail(due, log))
+    delete next.data
+    if (Object.keys(data).length > 0) next.data = data
+  }
   return { mails, state: next }
 }
 
@@ -99,6 +124,17 @@ export function tailOf(text) {
 /** The CLI's own line when its login is about to end, as the cycle's log printed it. */
 export function loginWarningIn(text) {
   return /^Warning: this sign-in (?:ends|can end)[^\n]*/m.exec(text)?.[0]
+}
+
+/** The line a stage prints about a data source that has stopped answering. */
+export const dataAlert = (/** @type {string} */ source, /** @type {string} */ wrong) => `DATA ALERT: ${source}: ${wrong}`
+
+/** Those lines, as the cycle's log printed them: source to what is wrong. */
+export function dataAlertsIn(/** @type {string} */ text) {
+  /** @type {Record<string, string>} */
+  const out = {}
+  for (const [, source, wrong] of text.matchAll(/^DATA ALERT: ([^:\n]+): ([^\n]+)$/gm)) out[source] = wrong
+  return out
 }
 
 const AUTH_HINT =
@@ -129,6 +165,18 @@ function recoveredMail({ since, count, reason, at }) {
   return {
     subject: 'zuhd.news: cycles are publishing again',
     text: [`A cycle published at ${at}, after ${cycles} that did not (since ${since}).`, reason ? `The last reason given: ${reason}` : ''].filter(Boolean).join('\n'),
+  }
+}
+
+/**
+ * @param {string[]} due one line a source
+ * @param {string | undefined} log
+ * @returns {Mail}
+ */
+function dataMail(due, log) {
+  return {
+    subject: `zuhd.news: data has stopped arriving: ${due.map((d) => d.split(',')[0]).join(', ')}`,
+    text: ['Cycles are publishing, and some of the data behind the charts is not arriving.', '', ...due, '', `Log: ${log || 'none'}`].join('\n'),
   }
 }
 

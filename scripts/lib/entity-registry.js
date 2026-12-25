@@ -28,6 +28,10 @@ import { MARKET_CATALOG } from './market-metadata.js'
  *        Match the mention's own capitalisation. For a proper noun that is also
  *        an ordinary word or fragment: `Fed` is the central bank and "fed up"
  *        is not, `ECB` is a bank and no lowercase text is.
+ *  @property {RegExp} [except]
+ *        Phrases the word stands in for something else, taken out of the text
+ *        before it is looked for. A chip under a story is a claim that the
+ *        story is about the thing.
  *  @property {EntityCandidate[]} [candidates]
  *        The ordered options an ambiguous mention resolves between; the first
  *        is the fallback when Haiku errors out. Present on every `ambiguous`
@@ -56,7 +60,7 @@ const EXCHANGE_ALIASES = {
 /** @type {EntityRule[]} */
 export const ENTITY_RULES = [
   // ── Commodities ────────────────────────────────────────────────────────────
-  { mention: 'gold',           indicatorId: 'paxg',       kind: 'commodity' },
+  { mention: 'gold',           indicatorId: 'paxg',       kind: 'commodity', except: /\bgold[- ](?:farm\w*|medal\w*|standards?|visas?|cards?|rush)\b|\bfarm\w* gold\b/gi },
   { mention: 'bullion',        indicatorId: 'paxg',       kind: 'commodity' },
   { mention: 'Brent crude',    indicatorId: 'brent',      kind: 'commodity' },
   { mention: 'Brent',          indicatorId: 'brent',      kind: 'commodity' },
@@ -163,6 +167,8 @@ export const ENTITY_RULES = [
     mention: 'pound',
     indicatorId: 'fx-egp',
     kind: 'currency',
+    // A weight: "a 780-pound pump".
+    except: /\d-pounds?\b/gi,
     ambiguous: true,
     candidates: [
       { id: 'fx-egp', label: 'Egyptian pound (EGP)' },
@@ -385,7 +391,7 @@ export function extractEntities(body, concepts = []) {
 
   for (const rule of ENTITY_RULES_SORTED) {
     const re = mentionToRegex(rule.mention, rule)
-    const match = re.exec(haystack)
+    const match = re.exec(rule.except ? haystack.replace(rule.except, ' ') : haystack)
     if (!match) continue
     if (rule.ambiguous) {
       // Defer — Haiku resolves with article context in the batch pass.
@@ -403,6 +409,15 @@ export function extractEntities(body, concepts = []) {
         kind: rule.kind,
       })
     }
+  }
+  // "Natural gas" is a price for each side of the ocean. A story that links
+  // countries and not the United States is not about the American one: that
+  // chip stood under a Nigerian pipeline and Iranian power cuts (2026-12).
+  const american = resolved.get('natgas-hh')
+  const linked = [...haystack.matchAll(/\]\(country:([A-Z]{2})\)/g)].map((m) => m[1])
+  if (american && linked.length > 0 && !linked.includes('US') && !/\bHenry Hub\b/i.test(haystack)) {
+    resolved.delete('natgas-hh')
+    if (!resolved.has('natgas-ttf')) resolved.set('natgas-ttf', { ...american, indicatorId: 'natgas-ttf' })
   }
   return { resolved: [...resolved.values()], pending }
 }

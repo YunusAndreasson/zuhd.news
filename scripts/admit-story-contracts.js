@@ -47,7 +47,7 @@ export async function main() {
     return { counts: { wanted: 0, admitted: 0, dropped: 0 } }
   }
 
-  const contracts = (snapshot.indicators || []).filter((i) => i?.source === 'polymarket')
+  const contracts = [...(snapshot.indicators || []), ...(snapshot.settled || [])].filter((i) => i?.source === 'polymarket')
   const slugs = [...new Set(wanted.map((w) => w.find.slug))]
   const rows = await storyContractRows(slugs, contracts)
   const bySlug = new Map(rows.map((r) => [r.seriesId, r]))

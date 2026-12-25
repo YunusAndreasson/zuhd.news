@@ -38,14 +38,15 @@ test('the place’s own country is drawn a step darker, found on the 1:50m outli
   assert.doesNotMatch(locatorHtml({ lat: 0, lng: -140, place: 'Pacific' }), /article-locator-home/)
 })
 
-test('the chart is the card’s series: the one named, else the first followed with a record', () => {
-  const known = new Map([['cp:hormuz', {}], ['brent', {}], ['co:aapl', {}]])
-  const id = (x) => x
+test('the chart is the one the desk set, and a tag in the prose never stands in for it', () => {
+  const known = new Map([['cp:hormuz', {}], ['brent', {}], ['co:aapl', {}], ['rice', {}]])
+  const id = (x) => (x === 'oil' ? 'brent' : x)
   assert.equal(storyChartId({ chart: 'brent', entities: [{ indicatorId: 'cp:hormuz' }] }, known, id), 'brent')
-  // A company's id has no /api/entity file (`hasSeriesRecord`), so the card
-  // falls through to what the story follows.
-  assert.equal(storyChartId({ chart: 'co:aapl', entities: [{ indicatorId: 'cp:hormuz' }] }, known, id), 'cp:hormuz')
-  assert.equal(storyChartId({ chart: 'nope', entities: [{ indicatorId: 'nope2' }, { indicatorId: 'brent' }] }, known, id), 'brent')
+  assert.equal(storyChartId({ chart: 'oil' }, known, id), 'brent', 'an id since renamed')
+  assert.equal(storyChartId({ chart: 'co:aapl' }, known, id), 'co:aapl')
+  // The price of rice stood under nineteen people killed at a rice handout.
+  assert.equal(storyChartId({ entities: [{ indicatorId: 'rice' }] }, known, id), null)
+  assert.equal(storyChartId({ chart: 'nope', entities: [{ indicatorId: 'brent' }] }, known, id), null, 'nor for one no longer published')
   assert.equal(storyChartId({}, known, id), null)
 })
 
@@ -61,6 +62,9 @@ test('the chart prints the line’s own move, in points for a rate', () => {
   assert.match(lvl, /<span>Jul 1<\/span><span>Jul 3<\/span>/)
   assert.match(lvl, /article-chart-source">IMF PortWatch</)
   assert.match(storyChartHtml('rate', dir), /article-chart-move">−1\.25 pts</)
+  // An index has no percentage of its own: the record says it moves in points.
+  write({ id: 'ai:lab', label: 'Lab’s top model score', unit: 'index points', currentFormatted: '158 index points', change: 'points', values: [100, 120, 158], periods: ['14 Mar 2023', '2 Jan 2025', '3 Sep 2026'] })
+  assert.match(storyChartHtml('ai:lab', dir), /article-chart-move">\+58 pts</)
   assert.equal(storyChartHtml('missing', dir), '')
 })
 

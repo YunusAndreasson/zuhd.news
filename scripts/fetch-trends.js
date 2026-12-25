@@ -23,9 +23,11 @@ import { pathOf } from './lib/datasets.js'
 import { canonicalIndicatorId } from './lib/entity-registry.js'
 import { INDICATORS, SOURCES } from './lib/trends-registry.js'
 import { fetchFredReleaseCalendar } from './lib/trends-sources/fred.js'
+import { CHART_RANGE, fetchYahooStock, stockRow } from './lib/trends-sources/stocks.js'
 import { EVENT_CATALOG, matchFredRelease } from './lib/event-catalog.js'
 import { ROOT } from './lib/paths.js'
 import { readJson, writeJson } from './lib/json-file.js'
+import { dataAlert } from './lib/cycle-notify.js'
 import { calendarIsFrom, carriedCalendar, carriedStocks } from './lib/trends-carry.js'
 import { collectRows } from './lib/trends-collect.js'
 import { latestTrendsPath } from './lib/trends-snapshot.js'
@@ -49,6 +51,12 @@ const priorSnapshot = (() => {
   const latest = latestTrendsPath()
   return latest ? readJson(latest) : null
 })()
+
+/** The most shares quoted again for the stories that draw them. */
+const CHARTED_STOCKS = 15
+
+/** Fewer contracts than this and the day's deck of twenty has collapsed. */
+const THIN_DECK = 8
 
 /** How long an article is published for (`BUILD_WINDOW_DAYS`, `build.js`). */
 const CHARTED_DAYS = 14
@@ -78,11 +86,12 @@ console.log(`Fetching trends for ${today}`)
 // The snapshot's rows: each source in turn, a row carried from the previous
 // snapshot where its fetch returned nothing, and a source that throws costing
 // only itself (`collectRows`, `lib/trends-collect.js`).
-const { indicators, carried } = await collectRows({
+const charted = chartedIds()
+const { indicators, carried, settled, silent } = await collectRows({
   sources: SOURCES,
   registry: INDICATORS,
   prior: priorSnapshot,
-  charted: chartedIds(),
+  charted,
   fxCache: FX_CACHE,
 })
 
@@ -107,7 +116,7 @@ if (fetched === 0) {
 // (`carriedStocks`), or the chip under a story resolves for one cycle. Last,
 // where that stage appends them, so the registry's rows and the contracts
 // keep their order.
-const stocks = carriedStocks(priorSnapshot, new Set(indicators.map((i) => i.id)))
+const stocks = carriedStocks(priorSnapshot, new Set(indicators.map((i) => i.id)), Date.now(), charted)
 for (const row of stocks.kept) indicators.push(row)
 if (stocks.kept.length + stocks.lapsed > 0) {
   console.log(
@@ -115,6 +124,31 @@ if (stocks.kept.length + stocks.lapsed > 0) {
       `${stocks.lapsed} left behind (last close over a week old)`,
   )
 }
+
+// A share a published story draws is asked for again every run, one at a time
+// as the entity stage asks: its story is up for a fortnight, and nothing else
+// brings the price forward until another story names the company. One Yahoo
+// does not answer for stands as it was.
+const chartedStocks = [...charted].filter((id) => id.startsWith('stocks:')).slice(0, CHARTED_STOCKS)
+let requoted = 0
+for (const id of chartedStocks) {
+  const ticker = id.slice('stocks:'.length)
+  const at = indicators.findIndex((i) => i.id === id)
+  const data = await fetchYahooStock(ticker, { range: CHART_RANGE })
+  if (!data || data.stale) continue
+  const row = stockRow(ticker, data, indicators[at]?.topicTags?.[0] ?? data.name)
+  if (at < 0) indicators.push(row)
+  else indicators[at] = row
+  requoted++
+}
+if (chartedStocks.length > 0) console.log(`  · stocks: ${requoted} of ${chartedStocks.length} drawn under a story quoted again`)
+
+// What `cycle/notify.js` mails about once it has lasted two cycles
+// (`dataAlertsIn`, `lib/cycle-notify.js`). Every contract was gone from
+// 2026-12-10 to the 21st, and the cycles in between all succeeded.
+for (const name of silent) console.log(dataAlert(name, 'no fresh row this cycle; the last ones read are shown'))
+const deck = indicators.filter((i) => i.source === 'polymarket' && !i.storyContract).length
+if (deck < THIN_DECK && !silent.includes('polymarket')) console.log(dataAlert('polymarket', `only ${deck} contracts in the day's deck`))
 
 // Catch silent ID collisions early: every reader joins on the id, and one that
 // finds by it takes the first match, so a dupe is a chart drawn from the wrong
@@ -190,6 +224,9 @@ const snapshot = {
   ...(releaseCalendarAsOf ? { releaseCalendarAsOf } : {}),
   events,
   indicators,
+  // Contracts a published story still draws after they closed or were decided
+  // (`settledRows`, `lib/trends-carry.js`): drawn there, listed nowhere.
+  ...(settled.length > 0 ? { settled } : {}),
 }
 
 writeJson(SNAPSHOT_PATH, snapshot)

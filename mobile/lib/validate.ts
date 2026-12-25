@@ -372,6 +372,9 @@ export const isTrendsSnapshot = (v: unknown): v is TrendsSnapshot => {
   if (v.events !== undefined) {
     if (!Array.isArray(v.events) || !v.events.every(isTrendEvent)) return false;
   }
+  if (v.settled !== undefined) {
+    if (!Array.isArray(v.settled) || !v.settled.every(isIndicator)) return false;
+  }
   return true;
 };
 

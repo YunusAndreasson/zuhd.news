@@ -1335,8 +1335,11 @@ export interface IndicatorSeries {
   values?: Array<number | null> | undefined
   periods?: string[] | undefined
   unit?: string | undefined
-  /** `DAILY`, `WEEKLY`, `MONTHLY`: a weekly series is carried as daily and named at build. */
+  /** `DAILY`, `WEEKLY`, `MONTHLY`: a weekly series is carried as daily and named at build.
+   *  `RELEASE`: one reading per model a lab released. */
   kind?: string | undefined
+  /** How the series states a move, where its unit does not say. */
+  change?: ChangeKind | undefined
   label?: string | undefined
 }
 
@@ -1352,6 +1355,8 @@ export const indicatorOptions = (record: IndicatorSeries): SeriesOptions => ({
   direction: 'window',
   palette: 'signed',
   unit: record.unit || '',
-  step: record.kind === 'MONTHLY' ? 'months' : record.kind === 'WEEKLY' ? 'weeks' : 'days',
+  step:
+    record.kind === 'MONTHLY' ? 'months' : record.kind === 'WEEKLY' ? 'weeks' : record.kind === 'RELEASE' ? 'releases' : 'days',
+  ...(record.change ? { change: record.change } : {}),
   label: record.label,
 })

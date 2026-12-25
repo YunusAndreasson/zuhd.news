@@ -1117,7 +1117,7 @@ function completeBeliefTitle(indicator: Indicator): string {
  */
 const BELIEF_SHARP_MOVE_POINTS = 10;
 
-function beliefCards(
+export function beliefCards(
   snapshot: TrendsSnapshot,
   analysis: AnalysisById,
   articles: Article[],

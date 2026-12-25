@@ -183,6 +183,11 @@ test('a symbol Yahoo holds for some other company is not the company named', () 
   assert.equal(sameCompany('Tanaka Kikinzoku Kogyo', 'Sincere Co., LTD.'), false)
   assert.equal(sameCompany('Boyd', 'Boyd Gaming Corporation'), true)
   assert.equal(sameCompany('BYD', 'Boyd Gaming Corporation'), false)
+  // What both of them deal in is not a name they share.
+  assert.equal(sameCompany('Barrick Gold', 'Gold.com, Inc.'), false)
+  assert.equal(sameCompany('Norse Atlantic Airways', 'Norwegian Air Shuttle ASA'), false)
+  assert.equal(sameCompany('General Motors', 'General Motors Company'), true)
+  assert.equal(sameCompany('Bank of America', 'Bank of America Corporation'), true)
   for (const [named, yahoo] of [
     ['Alphabet', 'Alphabet Inc.'],
     ['SpaceX', 'Space Exploration Technologies Corp.'],

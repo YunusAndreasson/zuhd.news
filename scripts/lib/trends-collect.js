@@ -7,7 +7,7 @@
 // what one source's failure costs the others. The sources and the registry
 // are parameters, so a test hands it its own.
 
-import { carriedRow } from './trends-carry.js'
+import { carriedDeck, carriedRow, settledRows } from './trends-carry.js'
 
 /** @typedef {import('./trends-registry.js').SourceDef} SourceDef */
 /**
@@ -89,21 +89,28 @@ function buildIndicatorEntry(ind, data) {
  * @param {string} [o.fxCache] where the batched currency source keeps its history
  * @param {number} [o.now]
  * @param {Pick<Console, 'log' | 'warn' | 'error'>} [o.say]
- * @returns {Promise<{ indicators: any[], carried: any[] }>} the rows in
- *   snapshot order, and those among them that were carried
+ * @returns {Promise<{ indicators: any[], carried: any[], settled: any[], silent: string[] }>}
+ *   the rows in snapshot order; those among them that were carried; the rows
+ *   kept for the stories that draw them (`settledRows`); and the sources that
+ *   gave no fresh row, where the previous snapshot holds one
  */
 export async function collectRows({ sources, registry, prior, charted = new Set(), env = process.env, fxCache, now = Date.now(), say = console }) {
   const indicators = []
   const carried = []
+  /** @type {any[]} */
+  const settled = []
+  /** @type {string[]} */
+  const silent = []
 
   for (const [name, def] of Object.entries(sources)) {
     const matched = registry.filter((i) => i.source === name)
     /** The source's registry rows already answered for: by a fetch, a carry or a refusal. */
-    const settled = new Set()
+    const answered = new Set()
+    const before = indicators.length - carried.length
     /** The registry rows this source has put in the snapshot, fetched or carried. */
     const own = []
     const settle = (ind, data) => {
-      settled.add(ind.id)
+      answered.add(ind.id)
       const row = data ? buildIndicatorEntry(ind, data) : carriedRow(ind, prior, now)
       if (!row) return
       indicators.push(row)
@@ -125,9 +132,20 @@ export async function collectRows({ sources, registry, prior, charted = new Set(
         // The previous snapshot's rows for this source, so a sticky fetcher
         // can recognise them. A fetcher that ignores the argument (Wikipedia)
         // is unaffected.
-        const incumbents = (prior?.indicators ?? []).filter((i) => i?.source === name)
-        const results = await def.fetcher({ incumbents, charted })
-        if (results) for (const r of results) indicators.push(r)
+        const incumbents = [...(prior?.indicators ?? []), ...(prior?.settled ?? [])].filter((i) => i?.source === name)
+        /** @type {any[]} */
+        let rows = []
+        try {
+          rows = (await def.fetcher({ incumbents, charted })) ?? []
+        } catch (err) {
+          say.error(`  ✗ ${name}: ${/** @type {Error} */ (err)?.stack ?? err} — the previous snapshot's rows stand`)
+        }
+        if (rows.length === 0) {
+          rows = carriedDeck(prior, name, now)
+          carried.push(...rows)
+        }
+        indicators.push(...rows.filter((r) => !r.settled))
+        settled.push(...rows.filter((r) => r.settled), ...settledRows(prior, name, charted, new Set(rows.map((r) => r.id))))
         continue
       }
 
@@ -150,12 +168,12 @@ export async function collectRows({ sources, registry, prior, charted = new Set(
         for (const ind of matched) {
           const data = map?.[ind.seriesId]
           if (data || !map) settle(ind, data)
-          else settled.add(ind.id)
+          else answered.add(ind.id)
         }
       }
     } catch (err) {
       say.error(`  ✗ ${name}: ${/** @type {Error} */ (err)?.stack ?? err} — its unanswered rows fall to the previous snapshot`)
-      for (const ind of matched) if (!settled.has(ind.id)) settle(ind, null)
+      for (const ind of matched) if (!answered.has(ind.id)) settle(ind, null)
     } finally {
       // Last, and over the carried rows too: a row carried beside a fresh one
       // is a session short of it. In `finally`, because the modes above leave
@@ -166,8 +184,9 @@ export async function collectRows({ sources, registry, prior, charted = new Set(
       } catch (err) {
         say.error(`  ✗ ${name}: ${/** @type {Error} */ (err)?.stack ?? err} — its rows stand as fetched`)
       }
+      if (indicators.length - carried.length === before && (prior?.indicators ?? []).some((/** @type {any} */ r) => r?.source === name)) silent.push(name)
     }
   }
 
-  return { indicators, carried }
+  return { indicators, carried, settled, silent }
 }

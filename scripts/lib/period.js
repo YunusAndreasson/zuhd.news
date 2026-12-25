@@ -20,6 +20,12 @@
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+/** `2026-09-03` as `3 Sep 2026`: a day on an axis that runs over years. */
+export const fullDay = (iso) => {
+  const [y, m, d] = String(iso).split('-').map(Number)
+  return MONTHS[m - 1] && d ? `${d} ${MONTHS[m - 1]} ${y}` : String(iso)
+}
+
 /** What both labels were for a time that is not one: the runtime's own words. */
 const NOT_A_DATE = 'Invalid Date NaN'
 

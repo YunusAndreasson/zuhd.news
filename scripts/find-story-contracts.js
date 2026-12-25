@@ -74,7 +74,8 @@ export async function main() {
   console.log(`  · story contracts: ${queries.size} of ${articles.length} stories leave a question, named in ${(res.elapsedMs / 1000).toFixed(1)}s${callCost(res)}`)
 
   const trendsPath = latestTrendsPath()
-  const held = (trendsPath ? readJson(trendsPath)?.indicators || [] : []).filter((i) => i?.source === 'polymarket')
+  const snapshot = trendsPath ? readJson(trendsPath) : null
+  const held = [...(snapshot?.indicators || []), ...(snapshot?.settled || [])].filter((i) => i?.source === 'polymarket')
   const now = Date.now()
   /** @type {Map<string, any[]>} */
   const answers = new Map()

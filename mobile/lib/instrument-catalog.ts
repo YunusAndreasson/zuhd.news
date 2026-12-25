@@ -4,6 +4,7 @@ import { ccToFlag } from './article-utils';
 import { movesInPoints } from './cards/format';
 import {
   type AnalysisById,
+  beliefCards,
   calendarCards,
   coinKicker,
   currencyCard,
@@ -269,9 +270,10 @@ const SERIES_ORDER = new Map(SERIES.map((s, i) => [s.id, i]));
  * - `wikipedia` — pageviews measure readers, not the world; the web keeps
  *   them in their own `attention` block, and the app has no such group.
  * - `portwatch` — a strait's vessel classes, already figures on its card.
- * - `stocks` — a company a story named, published without a paragraph. The
- *   twenty largest have a list of their own, from their own payload
- *   (`lib/companies.ts`), each with the catalog's standing sentence.
+ * - `stocks` — a company a story named, here for the fortnight that story is.
+ *   The twenty largest have a list of their own, from their own payload
+ *   (`lib/companies.ts`). The story about the company draws its share all
+ *   the same (`instrumentCardFor`).
  * Contracts (`polymarket`) come from the pool, where `beliefCards` already
  * built every one.
  */
@@ -336,11 +338,12 @@ function seriesCard(
  *
  * Ids are the article namespace (`Entity.indicatorId`, `Article.chart`):
  * `cp:<id>` is a strait, whose card is `strait-<id>`; `mkt:<id>` an
- * exchange; `co:<id>` a company in the menu's list; `poly-…` a contract,
- * which only the pool builds; anything else a published series. Null for an
- * id nothing publishes, a series the menu does not list (a company a story
- * named, pageviews), and a card that fails the deck's gate — a chart without
- * a paragraph under it is not drawn anywhere.
+ * exchange; `co:<id>` a company in the menu's list, `stocks:<ticker>` one
+ * that is not; `poly-…` a contract, from the pool, or from the snapshot's
+ * `settled` once the question is decided; anything else a published series.
+ * Null for an id nothing publishes, a series that is no story's chart
+ * (pageviews), and a card that fails the deck's gate — a chart without a
+ * paragraph under it is not drawn anywhere.
  */
 export function instrumentCardFor(id: string, inputs: CatalogInputs): SwipeCard | null {
   const {
@@ -382,7 +385,14 @@ export function instrumentCardFor(id: string, inputs: CatalogInputs): SwipeCard 
   }
   const pooled = take(id);
   if (pooled?.kind === 'belief') return gate(pooled);
+  const settled = trends?.settled?.find((i) => i.id === id);
+  if (trends && settled) {
+    return gate(beliefCards({ ...trends, indicators: [settled] }, analysis, articles)[0]);
+  }
   const indicator = trends?.indicators.find((i) => i.id === id);
+  if (trends && indicator?.source === 'stocks') {
+    return gate(indicatorCard(trends, analysis, articles, id, 'share price'));
+  }
   const group = indicator ? seriesGroup(indicator) : null;
   if (!trends || !indicator || !group) return null;
   return gate(seriesCard(indicator, group, { trends, analysis, articles }, take));

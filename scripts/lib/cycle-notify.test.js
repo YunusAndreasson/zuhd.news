@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { REMIND_EVERY, decide, loginWarningIn, tailOf } from './cycle-notify.js'
+import { DATA_REMIND_EVERY, REMIND_EVERY, dataAlert, dataAlertsIn, decide, loginWarningIn, tailOf } from './cycle-notify.js'
 import { mailConfig } from './mail.js'
 
 const NOW = Date.parse('2026-11-15T18:05:00Z')
@@ -104,4 +104,26 @@ test('mail is off without an account, Gmail and the support address by default',
   })
   const other = mailConfig({ SMTP_USER: 'u', SMTP_PASS: 'p', SMTP_HOST: 'mail.example.com', SMTP_PORT: '465', ALERT_EMAIL_TO: 'ops@example.com', ALERT_EMAIL_FROM: 'Ops <u@example.com>' })
   assert.deepEqual([other?.host, other?.port, other?.to, other?.from], ['mail.example.com', 465, 'ops@example.com', 'Ops <u@example.com>'])
+})
+
+test('a data source that stops answering is mailed in its second cycle, then every three days', () => {
+  const wrong = { polymarket: 'no fresh row this cycle; the last ones read are shown' }
+  assert.deepEqual(dataAlertsIn(`Wrote it\n${dataAlert('polymarket', wrong.polymarket)}\nDone\n`), wrong)
+  assert.deepEqual(dataAlertsIn('no DATA ALERT: here'), {})
+
+  let { mails, state } = decide(seen({ dataAlerts: wrong }))
+  assert.equal(mails.length, 0, 'one cycle is often a timeout')
+  ;({ mails, state } = decide(seen({ dataAlerts: wrong, state })))
+  assert.equal(mails.length, 1)
+  assert.match(mails[0].subject, /data has stopped arriving: polymarket/)
+  let sent = 0
+  for (let i = 0; i < DATA_REMIND_EVERY; i++) {
+    ;({ mails, state } = decide(seen({ dataAlerts: wrong, state })))
+    sent += mails.length
+  }
+  assert.equal(sent, 1)
+  // A failed cycle may never have reached the fetch, and clears nothing.
+  assert.deepEqual(decide(seen({ alert: alertOf(1), result: 'exit-code', state })).state.data, state.data)
+  // It answered: the count starts over.
+  assert.equal(decide(seen({ state })).state.data, undefined)
 })

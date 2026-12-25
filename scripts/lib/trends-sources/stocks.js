@@ -28,6 +28,10 @@ const USER_AGENT =
 const CACHE_MAX_AGE_MS = 7 * 86400_000
 const DEFAULT_RANGE = '1mo'
 
+/** The window a share is asked for when a story may draw it: the quarter the
+ *  tracked companies are drawn over (`fetch-companies.js`). */
+export const CHART_RANGE = '3mo'
+
 /** An exchange whose last completed close is older than this is published as
  *  `stale`, whichever path produced it. */
 export const STALE_AFTER_DAYS = 7
@@ -399,4 +403,32 @@ export async function fetchYahooStock(symbol, opts = {}) {
   }
   console.error(`  ✗ yahoo:${symbol}: ${lastErr?.message}`)
   return null
+}
+
+/**
+ * A listed company's share as a trends snapshot row.
+ *
+ * @param {string} ticker
+ * @param {{ name: string, currency: string, exchange?: string, values: number[], periods: string[], asOf: string }} data `fetchYahooStock`
+ * @param {string} name the company as the article named it
+ */
+export function stockRow(ticker, data, name) {
+  const { values } = data
+  return {
+    id: `stocks:${ticker}`,
+    label: data.name,
+    unit: data.currency === 'USD' ? '$' : data.currency,
+    source: 'stocks',
+    seriesId: ticker,
+    cadence: 'daily',
+    topicTags: [...new Set([name.toLowerCase(), ticker.toLowerCase()])],
+    defaultHighlight: 'last',
+    sourceLabel: `Yahoo Finance · ${data.exchange || ticker}`,
+    values,
+    periods: data.periods,
+    asOf: data.asOf,
+    latest: values[values.length - 1],
+    previous: values[values.length - 2],
+    points: values.length,
+  }
 }

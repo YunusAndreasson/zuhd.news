@@ -65,9 +65,41 @@ const inputs = (over: Partial<CatalogInputs> = {}): CatalogInputs => ({
   ...over,
 });
 
+const share = indicator({
+  id: 'stocks:CATL',
+  label: 'Contemporary Amperex',
+  source: 'stocks',
+  sourceLabel: 'Yahoo Finance · Shenzhen',
+  unit: 'CNY',
+});
+
 const story = (slug: string, chart?: string) => ({ slug, chart }) as Article;
 
 describe('instrumentCardFor', () => {
+  it('draws the share of a company outside the twenty, which no list holds', () => {
+    const trends = snapshot([share]);
+    const card = instrumentCardFor('stocks:CATL', inputs({ trends }));
+    expect(card?.title).toBe('Contemporary Amperex');
+    expect(card?.kicker).toBe('share price');
+    // The desk's paragraph is the gate, as for every other card.
+    const bare = snapshot([{ ...share, standing: undefined }]);
+    expect(instrumentCardFor('stocks:CATL', inputs({ trends: bare }))).toBeNull();
+  });
+
+  it('draws a contract that has settled, which the pool no longer holds', () => {
+    const decided = indicator({
+      id: 'poly-truce-by-december',
+      label: 'Truce by December 31?',
+      source: 'polymarket',
+      unit: '%',
+      values: [40, 2],
+    });
+    const trends = { ...snapshot([]), settled: [decided] };
+    const card = instrumentCardFor('poly-truce-by-december', inputs({ trends }));
+    expect(card?.kind).toBe('belief');
+    expect(card?.kind === 'belief' && card.reading).toBe('2%');
+  });
+
   it('reads a strait’s article id as its card, with the 90-day average to draw', () => {
     const card = instrumentCardFor('cp:hormuz', inputs());
     expect(card?.id).toBe('strait-hormuz');

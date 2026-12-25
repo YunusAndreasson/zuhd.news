@@ -110,7 +110,7 @@ Each block is one markdown paragraph and **exactly one sentence**. The word ceil
 
 **Directness.** Caveats and uncertainty get a named subject and an active verb too. "No one has verified this" not "no independent assessment of the claim exists." An abstract noun standing in for a person or action ("assessment exists," "confirmation is pending") is a hedge in a lab coat — write who did or didn't do what.
 
-**Precision.** Lead with the specific: "14,500 newborns" not "thousands." "49% recession odds" not "growing risk." If a sentence's sharpest number sits inside a subordinate clause, move it to the front or give it its own sentence — a number the reader has to dig for might as well not be there. Every article teaches one mechanism the reader didn't know.
+**Precision.** Lead with the specific: "14,500 newborns" not "thousands." "49% recession odds" not "growing risk." If a sentence's sharpest number sits inside a subordinate clause, move it to the front or give it its own sentence — a number the reader has to dig for might as well not be there. A number needs its yardstick: when the source gives what it was before, what it is out of, or what a rival has, give that in place of a second fact. "Now" and "new" must be new in the source. Every article teaches one mechanism the reader didn't know.
 
 **Neutrality.** Center the affected, not the powerful. Consistent terminology for all states ("government" for all, never "regime" for some). Name the actor in violence. Attribute all labels symmetrically.
 
@@ -317,6 +317,11 @@ Read each article once more before saving, and fix what you find. Each pair belo
   ✗ Title "Microsoft Pause Threatens Carbon Removal" / hook "Microsoft is pausing carbon removal purchases."
   ✓ "Microsoft has bought 80% of all contracted carbon removal."
   The reader has already read the title. Give the hook a number, a name or a consequence the title does not carry.
+
+- **The number with nothing beside it.** The reader cannot tell whether it is a lot, and the source said.
+  ✗ "A jeepney driver now clears 500 pesos on a good day."
+  ✓ "A good day now brings a jeepney driver 500 pesos, down from 1,800."
+  Only a comparison the source gives. Never work one out, and never go looking for one it lacks.
 
 - **The restating mechanism.** Block 3 says block 1 again with more words.
   ✗ "14 people died." / "The death toll from the attack reached 14."

@@ -27,10 +27,10 @@ import { canonicalIndicatorId, matchesAnyTag } from './entity-registry.js'
 import { ageDays, closingSoon, exchangeRow, oddsRow, seriesRow, sig4, straitRow, weekMove } from './indicator-offer.js'
 
 /**
- * Trends sources the app draws no story chart for (`NOT_LISTED`,
- * mobile/lib/instrument-catalog.ts): pageviews, a strait's vessel classes,
- * and a company outside the twenty, which has no paragraph to open onto.
- * Contracts are read apart (`contractRows`).
+ * Trends sources read apart or not at all: pageviews and a strait's vessel
+ * classes are no story's chart; a share is offered only under a story about
+ * its company (`shareRow`), never for a name in the text; contracts are
+ * `contractRows`'.
  */
 const NOT_DRAWN = new Set(['wikipedia', 'portwatch', 'stocks', 'polymarket'])
 
@@ -119,6 +119,28 @@ function companyRow(c, now) {
 }
 
 /**
+ * The share of a company outside the tracked twenty, as a row for a story that
+ * is about it, or null with no quote from this week.
+ *
+ * The entity stage has just asked for the quote, so the row is there whenever
+ * Yahoo answered. Its paragraph is not: that is written after the desk, for
+ * whatever the snapshot then holds (Stage 3.67), so none is asked for here.
+ * An installed app older than the card for these draws nothing for the id.
+ *
+ * @param {any} ind  a `stocks:` row of the trends snapshot
+ * @param {number} now
+ */
+function shareRow(ind, now) {
+  if (ind?.source !== 'stocks') return null
+  const row = seriesRow(ind, { now })
+  if (!row || row === 'stale' || row.ageDays == null || row.ageDays > QUOTE_DAYS) return null
+  return { ...row, kind: 'company', label: `${ind.label} share price`, unit: `${ind.unit === '$' ? 'dollars' : ind.unit} a share` }
+}
+
+/** Offered beside a series a story names: what its central bank steers by. */
+const BESIDE = new Map([['ecb-rate', 'ez-cpi']])
+
+/**
  * The words a headline names an AI lab by: its own name, and the family name
  * of each model on its line (`Claude`, `GPT`, `Muse`), which a story about a
  * release leads with and often without the lab's.
@@ -200,6 +222,13 @@ export function candidatesFor(article, { trends, chokepoints = [], markets = [],
   for (const c of companies) {
     if (isAboutCompany(facts, companyMatcher(c))) add(companyRow(c, now), 'about')
   }
+  // And a listed company outside the twenty, where the scan judged it the
+  // story's subject. A tracked one is offered above or, its quote stale, not.
+  const tracked = new Set(companies.flatMap((c) => c.tickers || []))
+  for (const raw of Array.isArray(meta.subjects) ? meta.subjects : []) {
+    const id = canonicalIndicatorId(String(raw))
+    if (!tracked.has(id.slice('stocks:'.length))) add(shareRow(byId.get(id), now), 'about')
+  }
   // The AI labs its headline names: their line is a story's only when it is
   // about a model, which is the desk's to judge.
   for (const lab of aiModels?.labs || []) {
@@ -207,7 +236,11 @@ export function candidatesFor(article, { trends, chokepoints = [], markets = [],
   }
 
   // What it names.
-  for (const e of Array.isArray(meta.entities) ? meta.entities : []) addId(e?.indicatorId, 'named')
+  for (const e of Array.isArray(meta.entities) ? meta.entities : []) {
+    addId(e?.indicatorId, 'named')
+    const beside = BESIDE.get(e?.indicatorId)
+    if (beside) addId(beside, 'named')
+  }
 
   // The contracts found for it: read as the deck reads one where the snapshot
   // already holds it, and from the search's own price where it does not yet.

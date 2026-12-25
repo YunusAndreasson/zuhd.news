@@ -5,7 +5,7 @@ import { storyContractId } from './trends-sources/polymarket.js'
 
 const NOW = Date.parse('2026-10-16T12:00:00Z')
 const market = (slug, over = {}) => ({
-  slug, question: `${slug}?`, active: true, closed: false, lastTradePrice: '0.3', endDate: '2026-12-31T00:00:00Z', ...over,
+  slug, question: `${slug}?`, active: true, closed: false, lastTradePrice: '0.3', endDate: '2026-12-31T00:00:00Z', volume: '50000', ...over,
 })
 const event = (slug, markets, over = {}) => ({ slug, title: slug, volume: MIN_EVENT_VOLUME * 2, closed: false, tags: [{ slug: 'politics' }], markets, ...over })
 
@@ -24,6 +24,7 @@ test('a search keeps live questions with money on them, not about to close, a fe
       event('thin', [market('thin-market')], { volume: MIN_EVENT_VOLUME - 1 }),
       event('sport', [market('sport-market')], { tags: [{ slug: 'sports' }] }),
       event('closing', [market('closing-market', { endDate: '2026-10-18T00:00:00Z' })]),
+      event('elsewhere', [market('no-money-on-this-date', { volume: '1196' })]),
       event('decided', [market('decided-market', { lastTradePrice: '0.995' })]),
       event('shut', [market('shut-market')], { closed: true }),
       event('ceasefire', [market('ceasefire-by-december', { lastTradePrice: '0.214' })]),

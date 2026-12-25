@@ -274,6 +274,15 @@ const LEGAL_WORDS = new Set([
   'corp', 'corporation', 'company', 'limited', 'group', 'holding', 'holdings', 'technologies', 'technology', 'international', 'industries',
 ])
 
+/** What a company deals in, which its rivals' names say too: enough to match on
+ *  only where it is all a name has. Barrick, listed as `B` since 2025, was
+ *  charted as `GOLD`, now Gold.com, Inc. (2026-12-22). */
+const TRADE_WORDS = new Set([
+  'gold', 'silver', 'copper', 'steel', 'oil', 'gas', 'petroleum', 'energy', 'power', 'electric', 'mining', 'mines', 'resources',
+  'bank', 'banking', 'financial', 'capital', 'insurance', 'motor', 'motors', 'auto', 'airlines', 'airways', 'air',
+  'foods', 'food', 'pharma', 'pharmaceutical', 'pharmaceuticals', 'telecom', 'communications', 'media', 'entertainment', 'systems', 'solutions', 'global', 'national', 'american', 'united',
+])
+
 /** @param {string} name */
 function nameWords(name) {
   return String(name || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
@@ -299,7 +308,10 @@ export function sameCompany(named, yahooName) {
   const all = nameWords(yahooName)
   const theirs = all.filter((w) => !LEGAL_WORDS.has(w))
   if (ours.length === 0 || theirs.length === 0) return true
-  if (ours.some((a) => theirs.some((b) => a === b || (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a)))))) return true
+  const shared = ours.filter((a) => theirs.some((b) => a === b || (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a)))))
+  const own = (/** @type {string} */ w) => !TRADE_WORDS.has(w)
+  // On a trade's word alone only where one of the two names is nothing else.
+  if (shared.some(own) || (shared.length > 0 && (shared.length === ours.length || !theirs.some(own)))) return true
   const initials = all.filter((w) => !['inc', 'co', 'the', 'and', 'of'].includes(w)).map((w) => w[0]).join('')
   return ours.some((w) => w.length >= 2 && initials.startsWith(w))
 }

@@ -32,6 +32,7 @@ interface Source {
   kind?: string
   label?: string
   caption?: string
+  change?: 'percent' | 'points'
   options?: {
     comparison?: { values: Array<number | null>; label: string }
     domain?: [number, number]

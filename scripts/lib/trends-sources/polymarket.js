@@ -355,14 +355,16 @@ const CHARTED_LOOKUPS = 6
  * election it prices still three weeks off. `GET /markets?slug=` answers with
  * the market and its parent event; probed 2026-10-10.
  *
- * A lookup that fails costs that contract its row for this run and nothing else.
+ * A lookup that fails costs that contract its fresh reading and nothing else:
+ * the row last read stands for the story (`settledRows`, `lib/trends-carry.js`).
  *
  * @param {string[]} slugs
  * @param {number} [now]
  * @param {number} [cap] how many are asked for
- * @returns {Promise<any[]>} markets in `marketsFromEvents`' shape
+ * @returns {Promise<any[]>} markets in `marketsFromEvents`' shape, the ones no
+ *   longer a live question marked `_settled`
  */
-async function fetchChartedMarkets(slugs, now = Date.now(), cap = CHARTED_LOOKUPS) {
+async function lookUpMarkets(slugs, now = Date.now(), cap = CHARTED_LOOKUPS) {
   const markets = []
   for (const slug of slugs.slice(0, cap)) {
     try {
@@ -371,8 +373,9 @@ async function fetchChartedMarkets(slugs, now = Date.now(), cap = CHARTED_LOOKUP
       const data = await fetchJson(url, { timeoutMs: 10_000 })
       const m = (Array.isArray(data) ? data : []).find((x) => x?.slug === slug)
       const ev = m?.events?.[0]
-      if (!m || !pickOutcome({ markets: [m], endDate: ev?.endDate }, new Set([slug]), now)) continue
-      markets.push({ ...m, endDate: m.endDate || ev?.endDate, events: [{ slug: ev?.slug, title: ev?.title }], _eventTags: ev?.tags || [] })
+      if (!m) continue
+      const live = pickOutcome({ markets: [m], endDate: ev?.endDate }, new Set([slug]), now)
+      markets.push({ ...m, _settled: !live, endDate: m.endDate || ev?.endDate, events: [{ slug: ev?.slug, title: ev?.title }], _eventTags: ev?.tags || [] })
     } catch (err) {
       console.error(`  ✗ polymarket charted ${slug}: ${err.message}`)
     }
@@ -843,10 +846,13 @@ function parseOutcomeTokens(market) {
  *        looked up by name once the table drops them.
  */
 export async function fetchPolymarketTop({ incumbents: prior = [], charted = new Set() } = {}) {
-  // A story's contract (`storyContract`) is held apart from the deck: it takes
-  // none of its places, and is kept for as long as a story draws it.
-  const incumbents = prior.filter((i) => !i?.storyContract)
-  const storyHeld = prior.filter((i) => i?.storyContract && i.id && charted.has(i.id) && typeof i.seriesId === 'string')
+  // A story's contract (`storyContract`) is held apart from the deck, as is one
+  // that has settled: it takes none of its places, and is kept for as long as
+  // a story draws it.
+  const apart = (/** @type {any} */ i) => Boolean(i?.storyContract || i?.settled)
+  const incumbents = prior.filter((i) => !apart(i))
+  const chartedRows = prior.filter((i) => i?.id && charted.has(i.id) && typeof i.seriesId === 'string')
+  const storyHeld = chartedRows.filter(apart)
   // Before the fetch: which outcome stands for an event depends on who the
   // incumbents are (`pickOutcome`).
   const incumbentBySlug = new Map(
@@ -868,8 +874,12 @@ export async function fetchPolymarketTop({ incumbents: prior = [], charted = new
     return null
   }
   const lost = [...chartedSlugs].filter((slug) => !seen.has(slug))
+  /** @type {any[]} */
+  const ended = []
   if (lost.length) {
-    const found = await fetchChartedMarkets(lost)
+    const looked = await lookUpMarkets(lost)
+    const found = looked.filter((m) => !m._settled)
+    ended.push(...looked.filter((m) => m._settled))
     for (const m of found) {
       markets.push(m)
       seen.add(m.slug)
@@ -919,7 +929,10 @@ export async function fetchPolymarketTop({ incumbents: prior = [], charted = new
     )
   }
 
-  const ids = deckIds(results.map((r) => ({ slug: r._slug, incumbentId: r._incumbent?.id })))
+  // The ids of the stories' own contracts are set aside first: a newcomer whose
+  // slug is alike for 48 characters would take a story's chart over.
+  const aside = chartedRows.filter((i) => !results.some((r) => r._slug === i.seriesId)).map((i) => ({ slug: i.seriesId, incumbentId: i.id }))
+  const ids = deckIds([...aside, ...results.map((r) => ({ slug: r._slug, incumbentId: r._incumbent?.id }))]).slice(aside.length)
   for (let i = 0; i < results.length; i++) results[i].id = ids[i]
   const parted = ids.filter((id, i) => id !== `poly-${sanitizeSlug(results[i]._slug)}`)
   if (parted.length > 0) {
@@ -953,7 +966,7 @@ export async function fetchPolymarketTop({ incumbents: prior = [], charted = new
     console.log(`  · polymarket: ${held.length} label(s) reused from the previous snapshot`)
   }
   await labelNew(fresh)
-  const stories = await keepStoryRows(storyHeld, results, markets)
+  const stories = await keepStoryRows(chartedRows, results, [...markets, ...ended])
   for (const r of [...results, ...stories]) {
     delete r.rawTitle
     delete r._incumbent
@@ -968,13 +981,13 @@ export async function fetchPolymarketTop({ incumbents: prior = [], charted = new
 const STORY_KEEP = 30
 
 /**
- * The story contracts a published story still draws, each refreshed by its own
- * slug and kept under the id and label it was admitted with
- * (`storyContractRows`). One the deck now carries is the deck's; one that has
- * closed or been decided goes, and the story draws nothing, as with any id
- * nothing publishes.
+ * The contracts a published story draws that this run's deck does not carry,
+ * each read again by its own slug and kept under the id and label it was
+ * admitted with. A question still open is a live row, listed with the deck.
+ * One that has closed or been decided is `settled`: its line runs on to the
+ * answer, for the story and for nothing else.
  *
- * @param {any[]} held  the previous snapshot's story rows that an article charts
+ * @param {any[]} held  the previous snapshot's rows that an article charts
  * @param {any[]} deck  this run's deck
  * @param {any[]} markets  this run's markets, by which one already fetched is reused
  */
@@ -984,21 +997,23 @@ async function keepStoryRows(held, deck, markets, now = Date.now()) {
   if (wanted.length === 0) return []
   const bySlug = new Map(markets.map((m) => [m.slug, m]))
   const missing = wanted.map((i) => i.seriesId).filter((slug) => !bySlug.has(slug))
-  for (const m of await fetchChartedMarkets(missing, now, STORY_KEEP)) bySlug.set(m.slug, m)
+  for (const m of await lookUpMarkets(missing, now, STORY_KEEP)) bySlug.set(m.slug, m)
   const rows = []
   for (const i of wanted) {
     const m = bySlug.get(i.seriesId)
-    const row = m ? await marketRow(m) : null
+    const row = m ? await marketRow(m, { decided: true }) : null
     if (!row) continue
+    const settled = m._settled || isDecidedSeries(row.values)
     rows.push({
       ...row,
       id: i.id,
       label: typeof i.label === 'string' && i.label ? i.label : row.label,
       countryTags: [...new Set([...(row.countryTags || []), ...(i.countryTags || [])])],
-      storyContract: true,
+      ...(settled ? { settled: true } : { storyContract: true }),
     })
   }
-  console.log(`  · polymarket: ${rows.length} of ${wanted.length} story contract(s) kept`)
+  const settled = rows.filter((r) => 'settled' in r).length
+  console.log(`  · polymarket: ${rows.length} of ${wanted.length} story contract(s) kept${settled ? `, ${settled} of them settled` : ''}`)
   return rows
 }
 
@@ -1029,8 +1044,8 @@ export function storyContractId(slug, existing) {
  */
 export async function storyContractRows(slugs, existing, now = Date.now()) {
   const rows = []
-  for (const m of await fetchChartedMarkets(slugs, now, slugs.length)) {
-    const row = await marketRow(m)
+  for (const m of await lookUpMarkets(slugs, now, slugs.length)) {
+    const row = m._settled ? null : await marketRow(m)
     if (row) rows.push(row)
   }
   for (const r of rows) r.id = storyContractId(r._slug, [...existing, ...rows.filter((o) => o.id)])
@@ -1048,8 +1063,9 @@ export async function storyContractRows(slugs, existing, now = Date.now()) {
  * a story's contracts alike. `id` is left empty, for `deckIds` to give.
  *
  * @param {any} m  a market in `marketsFromEvents`' shape
+ * @param {{ decided?: boolean }} [opts] `decided`: keep a line already at 0 or 100
  */
-async function marketRow(m) {
+async function marketRow(m, { decided = false } = {}) {
   // A market decided by its last price never gets here: `pickOutcome` passes
   // over it before any history is paid for. `isDecidedSeries` below is for
   // the one whose line has sat at an extreme while its last trade has not.
@@ -1066,7 +1082,7 @@ async function marketRow(m) {
   if (history.length < MIN_HISTORY_POINTS) return null
 
   const values = history.map((h) => Math.round((h.p || 0) * 100))
-  if (isDecidedSeries(values)) return null
+  if (!decided && isDecidedSeries(values)) return null
 
   const periods = history.map((h) => dayLabel(h.t * 1000))
   const asOf = isoDay((history[history.length - 1].t || 0) * 1000)

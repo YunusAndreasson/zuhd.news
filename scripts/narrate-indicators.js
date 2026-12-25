@@ -246,6 +246,10 @@ for (const ind of trends.indicators || []) {
   })
 }
 
+/** The contracts settled since a story drew them: nothing more is written about
+ *  one, and the card a press on its chart opens keeps what was. */
+const settledIds = (trends.settled || []).map((/** @type {any} */ i) => i?.id).filter(Boolean)
+
 for (const cp of chokepoints) {
   if (!cp?.id) continue
   const values = (cp.series?.total || []).filter(Number.isFinite)
@@ -543,6 +547,7 @@ const counts = await runDispatch({
   force: FORCE,
   newOnly: NEW_ONLY,
   sourceOf,
+  keep: settledIds,
 })
 
 const elapsed = ((Date.now() - stageT0) / 1000).toFixed(1)

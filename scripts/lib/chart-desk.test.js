@@ -218,3 +218,23 @@ test('a series runs once a day unless the story is about it', () => {
   const none = applyCaps(['a', 'b'], new Map([['a', { chart: null }]]), {})
   assert.deepEqual([...none.kept], [['a', { chart: null }]])
 })
+
+test('a company outside the twenty is offered under the story about it, and no other', () => {
+  // Its quote is on file from the entity stage; its paragraph is written after the desk.
+  const about = candidatesFor(article({ subjects: ['stocks:ARGX'], entities: [entity('stocks:ARGX')] }), { ...sources, dispatch: {} })
+  assert.deepEqual(ids(about), ['stocks:ARGX'])
+  assert.equal(about[0].kind, 'company')
+  assert.match(about[0].label, /share price$/)
+  assert.deepEqual(ids(candidatesFor(article({ subjects: [], entities: [entity('stocks:ARGX')] }), sources)), [], 'named in passing')
+  // A tracked company is offered as `co:`, and not a second time by its ticker.
+  const both = { ...sources, trends: { ...trends, indicators: [series('stocks:NVDA', 'stocks')] } }
+  assert.deepEqual(ids(candidatesFor(article({ subjects: ['stocks:NVDA'], entities: [entity('stocks:NVDA')] }, 'A body.', 'Nvidia Beats'), both)), ['co:nvidia'])
+  // Last week's price is not the news's chart.
+  const old = { ...sources, trends: { ...trends, indicators: [series('stocks:ARGX', 'stocks', { asOf: '2026-10-01' })] } }
+  assert.deepEqual(ids(candidatesFor(article({ subjects: ['stocks:ARGX'] }), old)), [])
+})
+
+test('a story of the ECB is offered the inflation it steers by', () => {
+  const eu = { ...sources, trends: { ...trends, indicators: [series('ecb-rate', 'fred'), series('ez-cpi', 'fred')] }, dispatch: standing('ecb-rate', 'ez-cpi') }
+  assert.deepEqual(ids(candidatesFor(article({ entities: [entity('ecb-rate')] }), eu)), ['ecb-rate', 'ez-cpi'])
+})

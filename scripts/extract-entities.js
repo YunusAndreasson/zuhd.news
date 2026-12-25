@@ -23,7 +23,7 @@ import { callClaudeJson, callCost } from './lib/claude-envelope.js'
 import { pathOf } from './lib/datasets.js'
 import { replaceFrontmatterKey, yamlString } from './lib/frontmatter.js'
 import { extractEntities } from './lib/entity-registry.js'
-import { fetchYahooStock } from './lib/trends-sources/stocks.js'
+import { CHART_RANGE, fetchYahooStock, stockRow } from './lib/trends-sources/stocks.js'
 import { chartsUntil, companyEntries, parseStockMentions, parseStoryReadings, readingBlocks, sameCompany, secondListings, stockMentionsPrompt, subjectsBlock } from './lib/stock-mentions.js'
 import { writeJson, writeText } from './lib/json-file.js'
 import { modelFor } from './lib/models.js'
@@ -330,9 +330,13 @@ if (files.length > 0) {
 
   // Collect unique tickers across all articles; skip duplicates.
   const uniqueTickers = new Map() // ticker → { name, mentionExample }
+  // A story's own company may be drawn under it (`chart-desk.js`), and is
+  // asked for the quarter; one it only names opens from a chip, on a month.
+  const subjectTickers = new Set()
   for (const [, companies] of stocksHits) {
     for (const c of companies) {
       const norm = c.ticker.toUpperCase()
+      if (c.subject) subjectTickers.add(norm)
       if (!uniqueTickers.has(norm)) {
         uniqueTickers.set(norm, { name: c.name, mention: c.mention })
       }
@@ -341,9 +345,10 @@ if (files.length > 0) {
 
   if (uniqueTickers.size > 0) {
     console.log(`  · stocks: fetching ${uniqueTickers.size} ticker(s) from Yahoo`)
+    const quote = (/** @type {string} */ ticker) => fetchYahooStock(ticker, subjectTickers.has(ticker) ? { range: CHART_RANGE } : {})
     // Fetch sequentially — parallel would likely trip Yahoo's rate limit on
     // a shared IP. Each call is ~200-400ms so 10 tickers = ~3s.
-    const { charts, unasked } = await chartsUntil(uniqueTickers.keys(), (ticker) => fetchYahooStock(ticker), { until: YAHOO_UNTIL })
+    const { charts, unasked } = await chartsUntil(uniqueTickers.keys(), quote, { until: YAHOO_UNTIL })
     if (unasked.length > 0) {
       console.log(`  · stocks: out of time, ${unasked.length} ticker(s) not asked for: ${unasked.join(' ')}`)
     }
@@ -372,7 +377,7 @@ if (files.length > 0) {
     }
     const heldUnfetched = [...new Set(relisted.values())].filter((t) => !charts.has(t))
     if (heldUnfetched.length > 0) {
-      const again = await chartsUntil(heldUnfetched, (ticker) => fetchYahooStock(ticker), { until: YAHOO_UNTIL })
+      const again = await chartsUntil(heldUnfetched, quote, { until: YAHOO_UNTIL })
       for (const [ticker, data] of again.charts) charts.set(ticker, data)
     }
     for (const [, companies] of stocksHits) {
@@ -383,30 +388,7 @@ if (files.length > 0) {
     for (const held of relisted.values()) {
       if (!charts.has(held) && tracked.some((/** @type {{ id?: string }} */ r) => r.id === `stocks:${held}`)) carriedHeld.add(`stocks:${held}`)
     }
-    for (const [ticker, data] of charts) {
-      const meta = uniqueTickers.get(ticker)
-      const values = data.values
-      const latest = values[values.length - 1]
-      const previous = values[values.length - 2]
-      const unit = data.currency === 'USD' ? '$' : data.currency
-      newStockIndicators.push({
-        id: `stocks:${ticker}`,
-        label: data.name,
-        unit,
-        source: 'stocks',
-        seriesId: ticker,
-        cadence: 'daily',
-        topicTags: [meta.name.toLowerCase(), ticker.toLowerCase()],
-        defaultHighlight: 'last',
-        sourceLabel: `Yahoo Finance · ${data.exchange || ticker}`,
-        values,
-        periods: data.periods,
-        asOf: data.asOf,
-        latest,
-        previous,
-        points: values.length,
-      })
-    }
+    for (const [ticker, data] of charts) newStockIndicators.push(stockRow(ticker, data, uniqueTickers.get(ticker)?.name ?? data.name))
     appendIndicatorsToSnapshot(newStockIndicators)
   }
 

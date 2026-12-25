@@ -153,12 +153,12 @@ export const stepOf = (ind) => {
  * no sign, and the tone is the figure's as printed, so a move that rounds to
  * nothing is not set in green.
  *
- * @param {{ last?: number | null, prev?: number | null, unit?: string, cadence?: string }} step
+ * @param {{ last?: number | null, prev?: number | null, unit?: string, cadence?: string, change?: string }} step
  * @returns {{ label: string, tone: '' | 'pos' | 'neg' }}
  */
-export const stepMoveLabel = ({ last, prev, unit, cadence }) => {
+export const stepMoveLabel = ({ last, prev, unit, cadence, change }) => {
   const word = { daily: 'day', weekly: 'week', monthly: 'month' }[String(cadence || '').toLowerCase()]
-  const inPoints = unit === '%'
+  const inPoints = change === 'points' || unit === '%'
   const move = (() => {
     if (typeof last !== 'number' || typeof prev !== 'number') return null
     if (!Number.isFinite(last) || !Number.isFinite(prev)) return null
@@ -198,6 +198,7 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
     prev,
     unit: ind.unit,
     cadence,
+    change: ind.change,
   })
   // No date range: the chart's x-axis prints its own start and end, and unlike
   // this string it reprints them when the reader changes the range.
@@ -217,11 +218,14 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
     periods,
     caption,
     asOf: ind.asOf || '',
+    // Said only where the unit does not: a score moves in points, not per cent.
+    ...(ind.change ? { change: ind.change } : {}),
     // Spread-conditionally, the way `corrections` is added to the article
     // payloads: absent on any indicator the dispatch stage has not reached, so
     // the published shape is unchanged and every existing consumer keeps
     // parsing.
-    ...(dispatch?.standing ? { standing: smartQuotes(dispatch.standing) } : {}),
+    // A company's and a lab's sentence is its catalog's (`ind.standing`).
+    ...(dispatch?.standing || ind.standing ? { standing: smartQuotes(dispatch?.standing || ind.standing) } : {}),
     ...(dispatch?.recent ? { recent: smartQuotes(dispatch.recent) } : {}),
     /**
      * The cited stories, **resolved here rather than as bare slugs**.
@@ -313,6 +317,13 @@ export const buildEntityPages = async ({
       const id = canonicalIndicatorId(e.indicatorId)
       // biome-ignore lint/suspicious/noAssignInExpressions: the (x ??= []) group-by idiom, in statement position. The rule is here for `if (a = b)`.
       ;(mentionsByEntity[id] ??= []).push(a)
+    }
+    // And the series drawn under it, which a contract's, a company's and a
+    // lab's stories name nowhere else.
+    const drawn = typeof a.meta.chart === 'string' ? canonicalIndicatorId(a.meta.chart.trim()) : ''
+    if (drawn && !mentionsByEntity[drawn]?.includes(a)) {
+      // biome-ignore lint/suspicious/noAssignInExpressions: as above.
+      ;(mentionsByEntity[drawn] ??= []).push(a)
     }
   }
 
@@ -409,6 +420,7 @@ export const buildEntityPages = async ({
           periods: record.periods,
           unit: record.unit || '',
           kind: record.kind,
+          ...(record.change ? { change: record.change } : {}),
           label: record.label,
           caption: record.caption,
         }).replace(/</g, '\\u003c'),

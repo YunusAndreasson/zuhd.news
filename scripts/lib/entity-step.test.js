@@ -77,3 +77,8 @@ test('a series carried as daily is named for the step its own dates keep', () =>
   assert.equal(stepOf({ cadence: 'daily', asOf: '2026-10-05', periods: ['Sep 28', 'Oct 5'] }), 'daily')
   assert.equal(stepOf({}), '')
 })
+
+test('a score moves in points where its series says so', () => {
+  assert.deepEqual(stepMoveLabel({ last: 177.3, prev: 174.7, unit: 'points', cadence: 'release', change: 'points' }), { label: '+2.6 pts', tone: 'pos' })
+  assert.equal(stepMoveLabel({ last: 110, prev: 100, unit: '$', cadence: 'daily' }).label, '+10.00% day')
+})

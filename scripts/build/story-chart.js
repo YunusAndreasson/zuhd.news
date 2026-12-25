@@ -5,8 +5,7 @@
 // draws `sparkline` over the whole record. This reads the same file, as the
 // build has just written it, and draws the same geometry from the same module
 // (`shared/chart/spark.ts`): the figures cannot disagree because neither
-// surface computes them. Which series is `chartOf`'s rule, restated below
-// over the same filtered inputs the story payload gets.
+// surface computes them.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -16,13 +15,15 @@ import { loadShared } from './shared-ts.js'
 const { SPARK_H, SPARK_W, sparkAreaPath, sparkDot, sparkGeometry, sparkLinePoints, sparkMove } =
   await loadShared('chart/spark.ts')
 
-/** A company's and an AI lab's series have no `/api/entity` file (`hasSeriesRecord`). */
-const hasSeriesRecord = (id) => !/^(?:co|ai):/.test(id)
-
 /**
- * The series a story's card draws: the one it names (`chart:`), else the
- * first it follows that has a record. Both through `indicatorMap`, as the
- * story payload filters them.
+ * The series drawn under a story: the one the chart desk set (`chart:`), and
+ * nothing where it set none or this build does not publish it.
+ *
+ * It fell back to the first series the prose was tagged with, and a tag is a
+ * word: the price of rice stood under nineteen people killed at a rice
+ * handout, gold under a story about "gold farming" gamers, the Egyptian pound
+ * under a 780-pound pump. 188 of 887 pages carried a chart the desk had read
+ * the story and left off (2026-12-25).
  *
  * @param {Record<string, any>} meta the article's frontmatter
  * @param {Map<string, unknown>} indicatorMap
@@ -31,12 +32,7 @@ const hasSeriesRecord = (id) => !/^(?:co|ai):/.test(id)
  */
 export const storyChartId = (meta, indicatorMap, canonical) => {
   const named = typeof meta.chart === 'string' ? canonical(meta.chart.trim()) : ''
-  if (named && indicatorMap.has(named) && hasSeriesRecord(named)) return named
-  for (const e of Array.isArray(meta.entities) ? meta.entities : []) {
-    const id = e?.indicatorId ? canonical(e.indicatorId) : ''
-    if (id && indicatorMap.has(id) && hasSeriesRecord(id)) return id
-  }
-  return null
+  return named && indicatorMap.has(named) ? named : null
 }
 
 const records = new Map()
@@ -68,7 +64,7 @@ export const storyChartHtml = (id, distDir) => {
   const g = values.length ? sparkGeometry({ values, window: values.length }) : null
   if (!g) return ''
 
-  const move = sparkMove(g, record.unit)
+  const move = sparkMove(g, record.unit, record.change)
   const tone = move.delta > 0 ? ' is-pos' : move.delta < 0 ? ' is-neg' : ''
   const periods = Array.isArray(record.periods) ? record.periods : []
   const dated = periods.filter((_, i) => Number.isFinite(values[i]))

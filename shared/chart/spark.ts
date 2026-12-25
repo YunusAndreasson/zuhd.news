@@ -6,7 +6,7 @@
 // arithmetic is here and each surface is an adapter: the island appends DOM
 // nodes, the build writes a string. No DOM in this file.
 
-import { pointsChange, type SeriesModel, seriesModel, signedPct } from './series'
+import { type ChangeKind, pointsChange, type SeriesModel, seriesModel, signedPct } from './series'
 
 /** The spark's own box: a proportion the stylesheet stretches, not a size. */
 export const SPARK_W = 100
@@ -121,13 +121,16 @@ export const pointsFigure = (delta: number, places: number): string => {
 /**
  * The move a story's line prints beside it: the line's own, never the
  * record's last step. A series quoted in percent moves in points, as its
- * chart states them (a cut of 1.25 is not `−1 pts`).
+ * chart states them (a cut of 1.25 is not `−1 pts`), and so does one whose
+ * record says so: a model's score is on a scale with no zero that means
+ * anything.
  */
 export const sparkMove = (
   g: Pick<SparkGeometry, 'windowPct' | 'ends' | 'places'>,
   unit: string | undefined,
+  change?: ChangeKind,
 ): { delta: number; text: string } => {
-  const points = unit === '%'
+  const points = (change ?? (unit === '%' ? 'points' : 'percent')) === 'points'
   const delta = points ? g.ends[1] - g.ends[0] : g.windowPct
   return {
     delta,

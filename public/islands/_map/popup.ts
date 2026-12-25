@@ -37,25 +37,11 @@ import { CATEGORY_COLOUR, FALLBACK_CATEGORY_COLOUR, rampColour } from './style'
 import * as fmt from './format'
 
 /**
- * Whether a story's `chart` id has a record at `/api/entity/{id}.json`.
- *
- * A company's (`co:`) and an AI lab's (`ai:`) are published on a story and
- * have a card in the app and no series file here. One test, for the block
- * that draws the series and the prefetch that warms it: they had one each,
- * and the prefetch had none.
+ * The series a story's card draws under its title: the one the chart desk set
+ * and this build publishes (`story.chart`), or none. Never a tag: see
+ * `storyChartId`, `scripts/build/story-chart.js`.
  */
-const hasSeriesRecord = (id: string): boolean => !/^(?:co|ai):/.test(id)
-
-/**
- * The series a story's card draws under its title: the one it names
- * (`chart:`), else the first it follows that has a record. A story about the
- * Hormuz strait that named no chart still shows the strait's line; its other
- * series stay chips.
- */
-const chartOf = (story: Story): string | null => {
-  if (story.chart && hasSeriesRecord(story.chart)) return story.chart
-  return story.entities?.find((e) => hasSeriesRecord(e.id))?.id ?? null
-}
+const chartOf = (story: Story): string | null => story.chart ?? null
 
 /** How the map paints the indicator panel. The article page's copy of this
  *  table is in `entity-strip.ts`; the panel itself is `_entity-panel.ts`. */
@@ -1341,9 +1327,6 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     /** Called once the block has its line, at once or when the record lands. */
     onDrawn: () => void,
   ): Node[] => {
-    // A company and an AI lab have a card in the app and no series page here:
-    // `/api/entity/co:*.json` does not exist. Asked for anyway, the block held
-    // its height, the fetch failed on every open, and the prose jumped up.
     const id = chartOf(story)
     if (!id) return []
 
@@ -1360,7 +1343,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
 
       // A series quoted in percent moves in points: a yield going 4.62 to 5.22
       // rose 0.60, not 13%. `sparkMove` is the article page's figure too.
-      const move = sparkMove(spark, record.unit)
+      const move = sparkMove(spark, record.unit, record.change)
       block.classList.toggle('is-pos', move.delta > 0)
       block.classList.toggle('is-neg', move.delta < 0)
 
@@ -1637,8 +1620,6 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
    * Fetch a story and the series it charts. A click asks for both and so does
    * a pointer resting on its row or dot, so the card is usually whole on the
    * click's own frame.
-   * Only a series with a record behind it, as `storyChart` draws: a company's
-   * or a lab's id is published on a story and has no `/api/entity` file.
    */
   const prefetch = (slug: string) => {
     void fetchStory(slug).then((story) => {

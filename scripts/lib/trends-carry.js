@@ -76,6 +76,55 @@ export function carriedRow(ind, prior, now = Date.now()) {
 }
 
 /**
+ * A dynamic source's rows for a run its fetch answered nothing for: the
+ * previous snapshot's, each while it may stand (`carriedRow`), and no contract
+ * past its own date.
+ *
+ * Such a source chooses its rows, so there was no registry row to carry by and
+ * a failed fetch took all of them: every contract on 2026-12-10, when
+ * Polymarket retired an endpoint, under the stories that drew one too, until
+ * the 21st.
+ *
+ * @param {any} prior the snapshot being replaced, as it was read
+ * @param {string} source
+ * @param {number} [now]
+ * @returns {any[]}
+ */
+export function carriedDeck(prior, source, now = Date.now()) {
+  return (prior?.indicators ?? [])
+    .filter((/** @type {any} */ r) => r?.source === source && !(Date.parse(r.endDate ?? '') < now))
+    .map((/** @type {any} */ r) => carriedRow(r, prior, now))
+    .filter(Boolean)
+}
+
+/**
+ * The rows of a dynamic source that a published story draws and this run no
+ * longer carries: kept as last read, apart from the live ones.
+ *
+ * A contract leaves the deck when it closes, when its price passes 97 or 3 per
+ * cent, or when a lookup fails, and the story written around it lost its chart
+ * on that day: 4 of 14 on 2026-12-25, each still trading. How the question
+ * came out is the end of that story's line, and not a reason to take it down.
+ * They go in the snapshot's `settled`, which nothing offers, ranks or lists.
+ *
+ * @param {any} prior
+ * @param {string} source
+ * @param {Set<string>} charted
+ * @param {Set<string>} held the ids this run carries, live or settled
+ * @returns {any[]}
+ */
+export function settledRows(prior, source, charted, held) {
+  const seen = new Set(held)
+  const out = []
+  for (const r of [...(prior?.indicators ?? []), ...(prior?.settled ?? [])]) {
+    if (r?.source !== source || !charted.has(r.id) || seen.has(r.id) || !drawable(r)) continue
+    seen.add(r.id)
+    out.push({ ...r, settled: true })
+  }
+  return out
+}
+
+/**
  * The previous snapshot's release calendar, for a run whose own call for it
  * failed: the entries still ahead. They are dated, so nothing else has to
  * bound it.
@@ -130,19 +179,24 @@ export function calendarIsFrom(prior, day) {
  * and the entity stage no longer writes it, so carried it would only be a page
  * with nothing pointing at it.
  *
+ * One a published story draws as its chart (`charted`) stands whatever its
+ * age: `fetch-trends.js` asks for its price again, and a story keeps its line
+ * for as long as it is published. 8 of 22 were gone within a week (2026-12).
+ *
  * @param {any} prior the snapshot being replaced, as it was read: any JSON, or none
  * @param {Set<string>} held ids this run already has
  * @param {number} [now]
+ * @param {Set<string>} [charted] the ids published stories draw
  * @returns {{ kept: any[], lapsed: number }} the rows to append, in their
  *   order, and how many were left behind for age
  */
-export function carriedStocks(prior, held, now = Date.now()) {
+export function carriedStocks(prior, held, now = Date.now(), charted = new Set()) {
   const kept = []
   let lapsed = 0
   for (const row of prior?.indicators ?? []) {
     if (row?.source !== 'stocks' || typeof row.id !== 'string' || held.has(row.id)) continue
     if (canonicalIndicatorId(row.id) !== row.id) continue
-    if (!drawable(row) || isStaleAsOf(row.asOf, now)) lapsed++
+    if (!drawable(row) || (isStaleAsOf(row.asOf, now) && !charted.has(row.id))) lapsed++
     else kept.push(row)
   }
   return { kept, lapsed }

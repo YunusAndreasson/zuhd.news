@@ -30,7 +30,7 @@ import {
 import { escHtml, escXml, smartQuotes } from './lib/html.js'
 import { cssToken, pageCss, writePage } from './lib/page-css.js'
 import { ARCHETYPE_HEADER, siteFooter, WORDMARK, footerStatusLine } from './lib/site-chrome.js'
-import { dayLabel } from './lib/period.js'
+import { dayLabel, fullDay } from './lib/period.js'
 import { storyDays } from './build/story-days.js'
 import { bundleIslands, scratchDir } from './lib/island-bundle.js'
 import { publishedTimesSoon } from './lib/published-at.js'
@@ -249,14 +249,8 @@ const threadBlockHtml = (threadCtx) => {
 // entries whose indicatorId actually corresponds to a trends snapshot
 // get rendered — anything else (e.g. the old `stocks:MRNA` shape we
 // don't ship series for) is silently dropped.
-const entityStripHtml = (entities, indicatorMap) => {
-  if (!Array.isArray(entities) || !entities.length) return ''
-  // Through the alias table first: a published article names the id that was
-  // current when it was written, and the chip has to point at the page that
-  // exists now.
-  const rendered = entities
-    .map((e) => (e?.indicatorId ? { ...e, indicatorId: canonicalIndicatorId(e.indicatorId) } : e))
-    .filter((e) => e?.indicatorId && indicatorMap?.has(e.indicatorId))
+const entityStripHtml = (meta, indicatorMap) => {
+  const rendered = followedSeries(meta, indicatorMap)
     .map((e) => {
       const ind = indicatorMap.get(e.indicatorId)
       return `<a class="article-entity-chip" href="/e/${escHtml(e.indicatorId)}" data-id="${escHtml(e.indicatorId)}"><span class="article-entity-chip-label">${escHtml(ind.label || e.mention || e.indicatorId)}</span></a>`
@@ -265,6 +259,23 @@ const entityStripHtml = (entities, indicatorMap) => {
   // The island mounts on the wrapper and appends its panel there, so the chart
   // opens as a sibling *below* the chip row rather than inside a flex line.
   return `<div class="article-entities-block" data-island-auto="entity-strip"><aside class="article-entities" aria-label="Related entities"><span class="label article-entities-label">Follows</span>${rendered.join('')}</aside></div>`
+}
+
+/**
+ * The series a story follows that this build publishes, for the article's strip
+ * and the map card's.
+ *
+ * Through the alias table first: a published article names the id that was
+ * current when it was written, and the chip has to point at the page that
+ * exists now. Less the share of the company its chart already draws, which is
+ * tagged by its ticker and would stand beside the chart as a second one.
+ */
+const followedSeries = (meta, indicatorMap) => {
+  const drawn = typeof meta.chart === 'string' ? canonicalIndicatorId(meta.chart.trim()) : ''
+  return (Array.isArray(meta.entities) ? meta.entities : [])
+    .map((e) => (e?.indicatorId ? { ...e, indicatorId: canonicalIndicatorId(e.indicatorId) } : e))
+    .filter((e) => e?.indicatorId && indicatorMap?.has(e.indicatorId))
+    .filter((e) => !drawn || companyByTicker.get(e.indicatorId) !== drawn)
 }
 
 // When the story happened.
@@ -405,7 +416,7 @@ const buildArticlePage = (article, prev, next, thread, template, indicatorMap, e
     .replace('{{bodyHtml}}', () => (extras.locator ?? '') + article.prose)
     .replace('{{storyChart}}', () => extras.chart ?? '')
     .replace('{{sourceRows}}', () => sourceRows + mapLink)
-    .replace(/{{entityStrip}}/g, () => entityStripHtml(meta.entities, indicatorMap))
+    .replace(/{{entityStrip}}/g, () => entityStripHtml(meta, indicatorMap))
     .replace(/{{threadBlock}}/g, () => threadBlockHtml(thread?.threadContext))
     .replace('{{storyThread}}', () => extras.thread ?? '')
     .replace('{{aboutRow}}', () => extras.about ?? '')
@@ -1161,16 +1172,17 @@ if (Object.keys(eventsDispatch).length) {
 const articleBySlug = new Map(sorted.map((a) => [a.slug, a]))
 
 /**
- * Chokepoints and exchanges, shaped as indicators so they get `/e/{id}` pages.
+ * Chokepoints, exchanges, companies and AI labs, shaped as indicators so they
+ * get `/e/{id}` pages.
  *
- * Both are series with a label, a unit, a date axis and an article join — every
- * property `/e/{id}` renders — and both were absent from it only because they
+ * All are series with a label, a unit, a date axis and an article join — every
+ * property `/e/{id}` renders — and all were absent from it only because they
  * arrive in their own payloads rather than in the trends snapshot. The cost of
  * that accident was not cosmetic: `entity-registry.js` resolved a mention of the
  * Strait of Hormuz to a chokepoint id, `indicatorMap` found no page for it, and
  * **305 articles carried a chokepoint entity that rendered no chip at all**.
  *
- * Filled by the two blocks below, read by `indicatorMap` and `buildEntityPages`.
+ * Filled by the blocks below, read by `indicatorMap` and `buildEntityPages`.
  */
 const extraIndicators = []
 
@@ -1354,19 +1366,37 @@ if (existsSync(marketsSrc)) {
  *  the map's shell: the island fetches the ones named and no others. */
 const mapFeeds = []
 const companiesSrc = join(ROOT, 'content', '.companies.json')
-/** `co:<id>` for every company published: a story's chart may name one, and
- *  it has no `/e/` page to be in `indicatorMap` by. */
-const companyChartIds = new Set()
+/** `co:<id>` by the ticker its share is tagged with (`stocks:<ticker>`), so a
+ *  story that draws the company does not offer the same share again as a chip. */
+const companyByTicker = new Map()
 if (existsSync(companiesSrc)) {
   try {
-    const payload = companiesPayload(JSON.parse(readFileSync(companiesSrc, 'utf8')), sorted, {
+    const snapshot = JSON.parse(readFileSync(companiesSrc, 'utf8'))
+    const payload = companiesPayload(snapshot, sorted, {
       dispatch,
     })
     writeFileSync(
       join(DIST_DIR, 'api', 'companies.json'),
       JSON.stringify(apiStamps.hold('companies', payload)),
     )
-    for (const c of payload.companies) companyChartIds.add(`co:${c.id}`)
+    for (const c of snapshot.companies ?? []) {
+      for (const t of c.tickers ?? []) companyByTicker.set(`stocks:${t}`, `co:${c.id}`)
+    }
+    for (const c of payload.companies) {
+      if (!(c.series?.values?.length >= 2)) continue
+      extraIndicators.push({
+        id: `co:${c.id}`,
+        label: `${c.name} shares`,
+        unit: c.currency === 'USD' ? '$' : c.currency,
+        source: 'company',
+        sourceLabel: c.sourceLabel,
+        cadence: 'daily',
+        values: c.series.values,
+        periods: c.series.periods,
+        asOf: c.asOf,
+        standing: c.blurb,
+      })
+    }
     mapFeeds.push('companies')
     const withCoverage = payload.companies.filter((c) => c.relatedArticles.length).length
     console.log(
@@ -1386,8 +1416,6 @@ if (existsSync(companiesSrc)) {
 //
 // Caught, for the companies' reason.
 const aiModelsSrc = join(ROOT, 'content', '.ai-models.json')
-/** `ai:<id>` for every lab published, which a story's chart may name. */
-const aiChartIds = new Set()
 if (existsSync(aiModelsSrc)) {
   try {
     const payload = aiModelsPayload(JSON.parse(readFileSync(aiModelsSrc, 'utf8')))
@@ -1396,7 +1424,23 @@ if (existsSync(aiModelsSrc)) {
       join(DIST_DIR, 'api', 'ai-models.json'),
       JSON.stringify(apiStamps.hold('ai-models', payload)),
     )
-    for (const l of payload.labs) aiChartIds.add(`ai:${l.id}`)
+    for (const l of payload.labs) {
+      if (!(l.series?.values?.length >= 2)) continue
+      extraIndicators.push({
+        id: `ai:${l.id}`,
+        label: `${l.name}’s top model score`,
+        unit: 'points',
+        source: 'epoch',
+        sourceLabel: 'Epoch AI capability index',
+        cadence: 'release',
+        // A score is on a scale with no zero that means anything.
+        change: 'points',
+        values: l.series.values,
+        periods: l.series.periods.map(fullDay),
+        asOf: l.asOf,
+        standing: l.blurb,
+      })
+    }
     mapFeeds.push('ai-models')
     console.log(`  Built: api/ai-models.json (${payload.labs.length} labs)`)
   } catch (err) {
@@ -1491,12 +1535,15 @@ if (trendsSrc && existsSync(trendsSrc)) {
   // and every rail row went on printing the hardcoded block constant while
   // `/e/{id}` and the cards had prose. `recent` deliberately stays off it: it
   // is only wanted when a card opens, and it rides `/api/entity/{id}.json`.
+  const described = (ind) => {
+    const s = dispatch[ind.id]?.standing
+    return s ? { ...ind, standing: s } : ind
+  }
+  const settled = (snapshot.settled ?? []).map(described)
   const withStanding = {
     ...snapshot,
-    indicators: (snapshot.indicators ?? []).map((ind) => {
-      const s = dispatch[ind.id]?.standing
-      return s ? { ...ind, standing: s } : ind
-    }),
+    indicators: (snapshot.indicators ?? []).map(described),
+    ...(settled.length > 0 ? { settled } : {}),
     events: (snapshot.events ?? []).map((ev) => {
       const d = eventsDispatch[ev.id]
       if (!d) return ev
@@ -1509,14 +1556,17 @@ if (trendsSrc && existsSync(trendsSrc)) {
     }),
   }
   writeFileSync(join(DIST_DIR, 'api', 'trends.json'), JSON.stringify(withStanding))
-  liveIndicatorIds = new Set(withStanding.indicators.map((i) => i.id))
+  // A settled contract has no row in the lists and keeps its page and its
+  // paragraph, for the story that draws it (`settledRows`, lib/trends-carry.js).
+  extraIndicators.push(...settled)
+  liveIndicatorIds = new Set([...withStanding.indicators, ...settled].map((i) => i.id))
   liveSnapshotAsOf = snapshot.asOf ?? null
   const n = withStanding.indicators.length
-  const described = withStanding.indicators.filter((i) => i.standing).length
+  const withProse = withStanding.indicators.filter((i) => i.standing).length
   const eventsN = withStanding.events.length
   const eventsDescribed = withStanding.events.filter((e) => e.standing).length
   console.log(
-    `  Built: api/trends.json (${n} indicators, ${described} described, ` +
+    `  Built: api/trends.json (${n} indicators, ${withProse} described, ` +
       `${eventsN} events, ${eventsDescribed} described, ${snapshot.asOf ?? 'undated'})`,
   )
 } else {
@@ -2121,11 +2171,11 @@ const indicatorMap = new Map()
       }
     }
   }
-  // The chokepoint and exchange series get pages too, so a chip naming one is a
-  // chip that resolves.
+  // The straits, exchanges, companies and AI labs get pages too, so a chip or a
+  // chart naming one resolves.
   for (const ind of extraIndicators) {
     if (!indicatorMap.has(ind.id)) {
-      indicatorMap.set(ind.id, { label: ind.label, kind: ind.cadence || 'indicator', values: ind.values, unit: ind.unit })
+      indicatorMap.set(ind.id, { label: ind.label, kind: ind.cadence || 'indicator', values: ind.values, unit: ind.unit, change: ind.change })
     }
   }
 }
@@ -2181,11 +2231,7 @@ for (const a of sorted) {
        * opens an empty sheet.
        */
       ...(() => {
-        const entities = (Array.isArray(a.meta.entities) ? a.meta.entities : [])
-          .map((e) =>
-            e?.indicatorId ? { ...e, indicatorId: canonicalIndicatorId(e.indicatorId) } : e,
-          )
-          .filter((e) => e?.indicatorId && indicatorMap.has(e.indicatorId))
+        const entities = followedSeries(a.meta, indicatorMap)
           .map((e) => ({
             id: e.indicatorId,
             label: indicatorMap.get(e.indicatorId).label || e.mention || e.indicatorId,
@@ -2193,12 +2239,10 @@ for (const a of sorted) {
         return entities.length ? { entities } : {}
       })(),
       // The story's chart, filtered like the strip: an id this build does not
-      // publish would open an empty panel. A company's is published on
-      // `/api/companies.json` and a lab's on `/api/ai-models.json`, and neither
-      // is in `indicatorMap`.
+      // publish would open an empty panel.
       ...(() => {
         const id = typeof a.meta.chart === 'string' ? canonicalIndicatorId(a.meta.chart.trim()) : ''
-        return id && (indicatorMap.has(id) || companyChartIds.has(id) || aiChartIds.has(id)) ? { chart: id } : {}
+        return id && indicatorMap.has(id) ? { chart: id } : {}
       })(),
       ...(thread?.threadLabel ? { threadLabel: thread.threadLabel } : {}),
       ...storyThreadJson(archive, a.slug),
@@ -2213,10 +2257,7 @@ console.log(`  Built: api/story/ (${storyCount} story cards)`)
  * `place · age` line (`Tehran · 14h ago · Hormuz −46.5%`).
  *
  * Only for a story whose prose names its series (`chart:`), the one the card
- * draws first (`chartOf` in `_map/popup.ts`). The card also falls back to the
- * first tagged entity, and on a row that fallback printed `Rice −6.1%` under
- * a fossil flower: a tag match is a guess the card can show its dates for and
- * a row cannot. The same model as the card's sparkline (`seriesModel` over
+ * draws (`chartOf` in `_map/popup.ts`). The same model as the card's sparkline (`seriesModel` over
  * the whole published series), so the row and the card cannot state two
  * moves. Raw numbers only: the island formats them with the card's own
  * `signedPct` and `pointsFigure`. An optional key on `map.json`, which is the
@@ -2244,7 +2285,7 @@ console.log(`  Built: api/story/ (${storyCount} story cards)`)
     if (!model.ok) return null
     const open = model.points[0]
     const close = model.points[model.points.length - 1]
-    const points = ind.unit === '%'
+    const points = ind.change === 'points' || ind.unit === '%'
     const move = points ? close.value - open.value : model.windowPct
     const l = shortLabel(ind.label)
     if (!l || l.length > 24 || !Number.isFinite(move)) return null

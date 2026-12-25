@@ -147,10 +147,41 @@ test('a dynamic source is handed its own rows of the previous snapshot, and a th
       },
     },
   })
-  assert.deepEqual(ids(thrown.indicators), ['brent', 'wti', 'gas', 'pkr', 'ngn', 'boe', 'boj'])
-  // A source with nothing to say answers null or an empty list: no rows, no error.
-  const nothing = await run({ odds: { mode: 'dynamic', requiredEnv: [], fetcher: async () => null } })
-  assert.deepEqual(ids(nothing.indicators), ['brent', 'wti', 'gas', 'pkr', 'ngn', 'boe', 'boj'])
+  // Its last rows stand, as a registry row's do: every contract was gone for
+  // eleven days when Polymarket retired an endpoint (2026-12-10).
+  const STOOD = ['brent', 'wti', 'gas', 'pkr', 'ngn', 'poly-old', 'boe', 'boj']
+  assert.deepEqual(ids(thrown.indicators), STOOD)
+  assert.deepEqual(ids(thrown.carried), ['poly-old'])
+  for (const answer of [null, []]) {
+    const nothing = await run({ odds: { mode: 'dynamic', requiredEnv: [], fetcher: async () => answer } })
+    assert.deepEqual(ids(nothing.indicators), STOOD)
+    assert.deepEqual(nothing.silent, ['odds'])
+  }
+  // For a week, and never a question past its own date.
+  const dead = { odds: { mode: 'dynamic', requiredEnv: [], fetcher: async () => null } }
+  const later = await run(dead, { now: NOW + 8 * 86_400_000 })
+  assert.ok(!ids(later.indicators).includes('poly-old'))
+  const past = { ...prior, indicators: prior.indicators.map((i) => (i.id === 'poly-old' ? { ...i, endDate: '2026-10-09T00:00:00Z' } : i)) }
+  assert.ok(!ids((await run(dead, { prior: past })).indicators).includes('poly-old'))
+})
+
+test('a row a story draws is kept apart once its source drops it, for as long as the story draws it', async () => {
+  const charted = new Set(['poly-old'])
+  const first = await run({}, { charted })
+  assert.ok(!ids(first.indicators).includes('poly-old'), 'listed nowhere')
+  assert.deepEqual(ids(first.settled), ['poly-old'])
+  assert.equal(first.settled[0].settled, true)
+  assert.deepEqual(first.silent, [])
+
+  // Handed back to the source the next cycle, which may read it again.
+  const next = { ...prior, indicators: first.indicators, settled: first.settled }
+  let handed
+  const again = (rows) => ({ odds: { mode: 'dynamic', requiredEnv: [], fetcher: async (o) => { handed = o; return rows } } })
+  const second = await run(again([{ id: 'poly-new', source: 'odds' }, { ...first.settled[0], values: [41, 99] }]), { prior: next, charted })
+  assert.deepEqual(ids(handed.incumbents), ['poly-new', 'poly-old'])
+  assert.deepEqual(second.settled.map((r) => r.values), [[41, 99]], 'its own last reading, not the older one')
+  // The story is no longer published.
+  assert.deepEqual((await run({}, { prior: next })).settled, [])
 })
 
 test('a source with no key is skipped with a warning and stands on the previous snapshot', async () => {
