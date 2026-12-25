@@ -1,24 +1,5 @@
 [
   {
-    "ts": "2026-10-12T10:16:52.516Z",
-    "cycleId": "2026-10-12T10-16",
-    "runId": "2026-10-12_1002",
-    "cycleHour": "10",
-    "schema": 3,
-    "rvs": 80.15,
-    "clusters": {
-      "picking": null,
-      "writing": 90.91,
-      "briefing": null,
-      "sourcing": 65.58,
-      "coverage": 80.36
-    },
-    "articleCount": 11,
-    "briefCount": 0,
-    "guardrailFailures": [],
-    "degenerate": false
-  },
-  {
     "ts": "2026-10-12T14:19:02.030Z",
     "cycleId": "2026-10-12T14-19",
     "runId": "2026-10-12_1403",
@@ -7254,6 +7235,28 @@
     "briefCount": 0,
     "guardrailFailures": [
       "category economy below floor 3 (got 2)"
+    ],
+    "degenerate": false
+  },
+  {
+    "ts": "2026-12-25T22:16:56.683Z",
+    "cycleId": "2026-12-25T22-16",
+    "runId": "2026-12-25_2204",
+    "cycleHour": "22",
+    "schema": 3,
+    "rvs": 77.49,
+    "clusters": {
+      "picking": null,
+      "writing": 88.64,
+      "briefing": null,
+      "sourcing": 49.3,
+      "coverage": 90.82
+    },
+    "articleCount": 11,
+    "briefCount": 0,
+    "guardrailFailures": [
+      "category economy below floor 3 (got 2)",
+      "category tech below floor 3 (got 2)"
     ],
     "degenerate": false
   }
