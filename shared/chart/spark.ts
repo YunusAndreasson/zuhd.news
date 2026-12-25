@@ -28,6 +28,8 @@ export interface SparkGeometryOptions {
   span?: [number, number] | undefined
   /** A fixed vertical domain — see `SeriesOptions.domain`. */
   domain?: [number, number] | undefined
+  /** How many of the last observations are lit — see `SeriesOptions.focus`. */
+  focus?: number | undefined
 }
 
 export interface SparkGeometry {
@@ -37,10 +39,12 @@ export interface SparkGeometry {
   floor: number
   /** Width of the drawn run, for a bar's slot. */
   width: number
-  /** Last against first over exactly what is drawn. */
+  /** Last against first over exactly what is drawn, or over its lit part. */
   windowPct: number
-  /** The first and last values drawn. */
+  /** The first and last values drawn, or the lit part's. */
   ends: [number, number]
+  /** Index into `pts` where the lit part begins; 0 when the whole line is. */
+  litFrom: number
 }
 
 /**
@@ -52,6 +56,7 @@ export const sparkGeometry = (opts: SparkGeometryOptions): SparkGeometry | null 
     values: opts.values,
     window: opts.window,
     domain: opts.domain,
+    focus: opts.focus,
   })
   if (!model.ok) return null
 
@@ -68,24 +73,32 @@ export const sparkGeometry = (opts: SparkGeometryOptions): SparkGeometry | null 
   const yOf = (y: number) => INSET + ((y - pad.t) / ih) * plot
   const pts = model.points.map((p) => [xOf(p.x), yOf(p.y)] as const)
 
-  const open = model.points[0]
+  const litFrom = Math.max(0, model.points.findIndex((p) => p.i >= model.focusFrom))
+  const open = model.points[litFrom]
   const close = model.points[model.points.length - 1]
   if (!open || !close || pts.length === 0) return null
-  return { pts, floor: SPARK_H - INSET, width, windowPct: model.windowPct, ends: [open.value, close.value] }
+  return { pts, floor: SPARK_H - INSET, width, windowPct: model.windowPct, ends: [open.value, close.value], litFrom }
 }
 
-/** The line's `points` attribute. */
-export const sparkLinePoints = (g: SparkGeometry): string =>
-  g.pts.map(([x, y]) => `${round(x)},${round(y)}`).join(' ')
+const pointList = (pts: SparkGeometry['pts']): string =>
+  pts.map(([x, y]) => `${round(x)},${round(y)}`).join(' ')
 
-/** The area under the line, closed on the floor. */
+/** The line's `points` attribute: its lit part, which is all of it by default. */
+export const sparkLinePoints = (g: SparkGeometry): string => pointList(g.pts.slice(g.litFrom))
+
+/** The line before the lit part, up to its first point; `''` when there is none. */
+export const sparkBeforePoints = (g: SparkGeometry): string =>
+  g.litFrom > 0 ? pointList(g.pts.slice(0, g.litFrom + 1)) : ''
+
+/** The area under the lit line, closed on the floor. */
 export const sparkAreaPath = (g: SparkGeometry): string => {
-  const first = g.pts[0]
-  const last = g.pts[g.pts.length - 1]
+  const lit = g.pts.slice(g.litFrom)
+  const first = lit[0]
+  const last = lit[lit.length - 1]
   if (!first || !last) return ''
   return (
     `M${round(first[0])},${round(g.floor)} ` +
-    g.pts.map(([x, y]) => `L${round(x)},${round(y)}`).join(' ') +
+    lit.map(([x, y]) => `L${round(x)},${round(y)}`).join(' ') +
     ` L${round(last[0])},${round(g.floor)} Z`
   )
 }

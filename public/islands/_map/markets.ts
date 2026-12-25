@@ -20,7 +20,7 @@ import { weekMeanSeries } from '@shared/chart/smooth'
 import { el } from '../_dom'
 import { sparkPct, sparkline } from '../_spark'
 import { FRESH_DAYS, fullDate, isTrading, quoteLevel, shortDate, staleLabel } from './format'
-import { coverage, DAY_MS, seriesDates, windowByDate } from './series-window'
+import { contextDays, coverage, DAY_MS, seriesDates, windowByDate } from './series-window'
 import { glyphSvg } from './glyphs'
 import type { GLYPHS } from './glyphs'
 import { MAP_COLOURS, OVERLAY_COLOUR } from './style'
@@ -917,6 +917,17 @@ export interface SparkInput {
    * Absent for a composite, where "the units" is not a thing that exists.
    */
   ends?: [number, number] | undefined
+  /** The date of the first of those two observations, where the series' dates
+   *  can be read: what a card's chart lights its line from. */
+  start?: number | undefined
+  /** Which members the line was raised from, as indexes into the ones handed in. */
+  used?: number[] | undefined
+}
+
+/** The last day a window may end on: the block's, where that is not today. */
+const rightEdge = (now: number, blockEdge?: number): number => {
+  const clock = Math.floor(now / DAY_MS) * DAY_MS
+  return blockEdge != null && blockEdge < clock ? blockEdge : clock
 }
 
 /**
@@ -983,11 +994,10 @@ export const sparkInput = (
 ): SparkInput | null => {
   if (!members.length) return null
 
-  const clock = Math.floor(now / DAY_MS) * DAY_MS
-  const to = blockEdge != null && blockEdge < clock ? blockEdge : clock
+  const to = rightEdge(now, blockEdge)
   const from = to - days * DAY_MS
 
-  const dated = members.map((m) => {
+  const dated = members.map((m, at) => {
     const dates = seriesDates(m.periods, m.asOf)
     if (!dates || dates.length !== m.values.length) return null
     // A member ahead of the edge is read up to the edge. The gates below only
@@ -997,9 +1007,9 @@ export const sparkInput = (
     // window with no right edge set Oct 14 to 16 beside Oct 13 to 15.
     let n = dates.length
     while (n > 0 && (dates[n - 1] as number) > to) n--
-    if (n === dates.length) return { values: m.values, dates, pct: m.pct }
+    if (n === dates.length) return { at, values: m.values, dates, pct: m.pct }
     const values = m.values.slice(0, n)
-    return { values, dates: dates.slice(0, n), pct: seriesChangePct(values) ?? Number.NaN }
+    return { at, values, dates: dates.slice(0, n), pct: seriesChangePct(values) ?? Number.NaN }
   })
 
   // All or none. A composite mixing date-windowed members with count-windowed
@@ -1064,7 +1074,7 @@ export const sparkInput = (
    */
   const recent = blockEdge != null ? to : to - FRESH_DAYS * DAY_MS
   const current = undated
-    ? members
+    ? members.map((m, at) => ({ at, values: m.values, dates: undefined, pct: m.pct }))
     : dated.flatMap((d) => (d && (d.dates[d.dates.length - 1] ?? 0) >= recent ? [d] : []))
   /**
    * **A carry-in was tried here and reverted** (2026-08-03).
@@ -1121,6 +1131,8 @@ export const sparkInput = (
       pct: mean,
       members: { drawn: pcts.length, total: members.length },
       ends: pair,
+      start: only?.dates?.[raw.length - 2],
+      used: source.filter((m) => Number.isFinite(m.pct)).map((m) => m.at),
     }
   }
 
@@ -1134,7 +1146,7 @@ export const sparkInput = (
 
   const all = covered.flatMap((d) => {
     const w = windowByDate(d.values, d.dates, from)
-    return w ? [w] : []
+    return w ? [{ ...w, at: d.at }] : []
   })
   if (!all.length) return null
 
@@ -1191,6 +1203,78 @@ export const sparkInput = (
     pct: null,
     members: { drawn: windows.length, total: members.length },
     ends: soleEnds,
+    start: sole?.from,
+    used: windows.map((w) => w.at),
+  }
+}
+
+/** A line with more behind it than the range it is about. */
+export interface LitSeries {
+  /** Each member against its own value where the range opens, averaged, ×100. */
+  values: number[]
+  /** How many of the last of them the range covers. */
+  focus: number
+  /** The first and the last day drawn. */
+  from: number
+  to: number
+}
+
+/**
+ * The same members over a longer run, with the range at the end of it.
+ *
+ * The members are the ones `sparkInput` read for the figure and no others, and
+ * each is measured from the observation the range opens on. So the lit part of
+ * the line is the figure's own composite, and what stands before it is where
+ * those same members had been (`contextDays`).
+ *
+ * `null` where the figure is, and where a source's dates cannot be read: with
+ * no dates there is no telling the range from what came before it.
+ */
+export const litSeries = (
+  members: SparkMember[],
+  days: number,
+  now = Date.now(),
+  blockEdge?: number,
+): LitSeries | null => {
+  const input = sparkInput(members, days, now, blockEdge)
+  if (!input?.used?.length) return null
+  const focus = days <= 1 ? 2 : input.values.length
+  const to = rightEdge(now, blockEdge)
+  const from = to - contextDays(days) * DAY_MS
+
+  const runs: Array<{ values: number[]; dates: number[] }> = []
+  for (const at of input.used) {
+    const m = members[at]
+    const dates = m && seriesDates(m.periods, m.asOf)
+    if (!m || !dates || dates.length !== m.values.length) return null
+    let end = dates.length
+    while (end > 0 && (dates[end - 1] as number) > to) end--
+    let start = dates.findIndex((d) => d >= from)
+    if (start < 0 || start > end - focus) start = Math.max(0, end - focus)
+    runs.push({ values: m.values.slice(start, end), dates: dates.slice(start, end) })
+  }
+  const n = Math.min(...runs.map((r) => r.values.length))
+  if (n < focus) return null
+
+  const values: number[] = []
+  for (let i = 0; i < n; i++) {
+    let sum = 0
+    let count = 0
+    for (const r of runs) {
+      const base = r.values[r.values.length - focus]
+      const v = r.values[r.values.length - n + i]
+      if (v === undefined || !Number.isFinite(v) || !base || !Number.isFinite(base)) continue
+      sum += v / base
+      count++
+    }
+    values.push(count ? (sum / count) * 100 : Number.NaN)
+  }
+  const ends = runs.map((r) => r.dates)
+  return {
+    values,
+    focus,
+    from: Math.max(...ends.map((d) => d[d.length - n] ?? from)),
+    to: Math.max(...ends.map((d) => d[d.length - 1] ?? to)),
   }
 }
 
@@ -2615,7 +2699,8 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    */
   const tallyMove = el('span', 'map-markets-move')
   const tallyGroup = el('button', 'map-markets-group map-markets-summary')
-  tallyGroup.append(label, tally, tallyMove, note)
+  const tallyLine = el('span', 'map-markets-line')
+  tallyGroup.append(label, tallyLine, tally, tallyMove, note)
 
   /**
    * One row of the money block.
@@ -3062,6 +3147,11 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    */
   let sparkFigure = ''
 
+  /** The two values the last row's figure is the difference of, in the series'
+   *  own units. Read as `sparkFigure` is: an odds row draws the ground between
+   *  them (`oddsBar`), and it has to be the same ground. */
+  let sparkEnds: [number, number] | undefined
+
   /**
    * How old the freshest reading behind a row is, as a token, or `''`.
    *
@@ -3155,6 +3245,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     // `null` is fewer than two finite points inside the window: there is no
     // change to state and the age is the only true thing left to say.
     const reading = input ? readingOf(input, unit) : null
+    sparkEnds = reading ? input?.ends : undefined
     if (!reading) {
       // `is-stale` here too: nothing measured is the strongest form of "don't
       // read a direction into this row", not an exemption from the rule.
@@ -3246,37 +3337,61 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    * its own dotted rule and its age.
    */
   const fillPanelFigure = (members: SparkMember[], edge?: number) => {
-    const input = sparkInput(members, rangeDays, Date.now(), edge)
-    const spark = input
-      ? sparkline({
-          values: input.values,
-          window: input.values.length,
-          span: input.span,
-          domain: input.domain,
-        })
+    const now = Date.now()
+    const input = sparkInput(members, rangeDays, now, edge)
+    const lit = litSeries(members, rangeDays, now, edge)
+    const spark = lit
+      ? sparkline({ values: lit.values, window: lit.values.length, focus: lit.focus })
       : null
-    if (!spark || !input) {
+    const reading = input ? readingOf(input) : null
+    if (!spark || !lit || !reading) {
       panelFig.replaceChildren()
       panelFig.hidden = true
       return
     }
-    const pct = input.pct ?? spark.windowPct
     // The tone on the box, never on the caption's words — the same one-fact-one-
     // channel rule the rail rows keep, and the reason a falling basket does not
     // paint its own name orange.
-    panelFig.className = `map-markets-panel-figure${toneClass(pct)}`
+    panelFig.className = `map-markets-panel-figure${toneClass(reading.pct)}`
     panelFig.hidden = false
     const caption = el('p', 'map-markets-panel-caption')
     caption.append(
-      tick(marketDirection(pct)),
-      el('span', 'map-markets-panel-change', ribbonPct(pct)),
-      // The period in words, because the shape above it has no axis and the
-      // reader has no other way to learn what it spans. `sparkNote` is not read
-      // here: it belongs to whichever row `sparkInto` last touched, and this
-      // runs on a press rather than on a redraw.
+      tick(marketDirection(reading.pct)),
+      el('span', 'map-markets-panel-change', reading.figure),
+      // The period in words. `sparkNote` is not read here: it belongs to
+      // whichever row `sparkInto` last touched, and this runs on a press
+      // rather than on a redraw.
       el('span', 'map-markets-panel-window', `over ${rangeLabel()}`),
     )
-    panelFig.replaceChildren(spark.element, caption)
+    // The line runs further back than the figure, so it says how far: the
+    // first day drawn and the last, under its two ends.
+    const dates = el('p', 'map-markets-panel-dates')
+    for (const t of [lit.from, lit.to]) {
+      dates.append(el('span', undefined, shortDate(new Date(t).toISOString().slice(0, 10))))
+    }
+    panelFig.replaceChildren(caption, spark.element, dates)
+  }
+
+  /**
+   * One member's line, in its own row of a list.
+   *
+   * The rail's rows stopped drawing one because a column of fourteen answered
+   * no question a glance was asking. A list of one kind of thing is asking the
+   * question a column of lines is best at: which of these moved together, and
+   * which did not. Each is on its own scale, so what compares is the shape and
+   * never the height; the figure beside it is the height.
+   *
+   * In the ink of context, with the range lit in the row's own tone. Null
+   * where there is nothing to draw, and the column stands empty.
+   */
+  const rowLine = (member: SparkMember, edge?: number): HTMLElement => {
+    const box = el('span', 'map-markets-row-line')
+    const lit = litSeries([member], rangeDays, Date.now(), edge)
+    const spark = lit
+      ? sparkline({ values: lit.values, window: lit.values.length, focus: lit.focus, area: false })
+      : null
+    if (spark) box.append(spark.element)
+    return box
   }
 
   /**
@@ -3409,6 +3524,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     // and no figure: the name stays, in the ink a stale row takes.
     const reading = exchangeReading(m, rangeDays)
     const signal = signalFor(m.id, flags)
+    const member = exchangeMember(m)
     const btn = el('button', `map-markets-row-item${toneClass(reading?.pct ?? 0, !reading)}`)
     btn.setAttribute('type', 'button')
     btn.append(
@@ -3418,6 +3534,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
           ? [tick(0, true)]
           : [el('span', 'map-markets-nil')]),
       el('span', 'map-markets-row-name', m.indexName),
+      member ? rowLine(member, lastTradedDay([member])) : el('span', 'map-markets-row-line'),
       el('span', 'map-markets-row-pct', reading?.figure ?? ''),
     )
     // The run it was flagged for, in its own figures: the row's figure is the
@@ -3431,8 +3548,23 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     return btn
   }
 
+  /**
+   * One quote over the rail's range, as its card's hero reads it.
+   *
+   * The list printed each row's last step under a line and a figure for the
+   * whole range: at 3d, `Energy −4.8% over the past 3 days` stood over
+   * `Brent −2.7%`, a day's move with nothing saying so, and pressing it opened
+   * a card that read something else again.
+   */
+  const quoteReading = (e: TickerEntry): SparkReading | null => {
+    if (e.step) return { pct: e.pct, figure: ribbonPct(e.pct) }
+    const input = sparkInput([e], rangeDays, Date.now(), e.edge)
+    return input ? readingOf(input, e.unit) : null
+  }
+
   const quoteRow = (e: TickerEntry) => {
-    const btn = el('button', `map-markets-row-item${toneClass(e.pct)}`)
+    const reading = quoteReading(e)
+    const btn = el('button', `map-markets-row-item${toneClass(reading?.pct ?? 0, !reading)}`)
     btn.setAttribute('type', 'button')
     if (e.flag) btn.append(el('span', 'map-markets-flag', e.flag))
     // The full name here, where there is room for it. The strip never had it
@@ -3442,13 +3574,13 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     // What a company does, beside its name and never a ticker in its place.
     if (e.about) name.append(' ', el('span', 'map-markets-row-about', e.about))
     btn.append(
-      tick(e.pct > FLAT_PCT ? 1 : e.pct < -FLAT_PCT ? -1 : 0),
+      reading ? tick(marketDirection(reading.pct)) : el('span', 'map-markets-nil'),
       name,
-      el('span', 'map-markets-row-pct', ribbonPct(e.pct)),
+      e.step ? ownLine(e) : rowLine(e, e.edge),
+      el('span', 'map-markets-row-pct', reading?.figure ?? ''),
     )
-    // These rows are each the last step, which is a day for all but a series
-    // published weekly: a week's move unlabelled in a column of days is read
-    // as today's.
+    // A series published weekly has no pair of closes in a range under a
+    // fortnight, so its row is its last step: a week, and it says so.
     if (e.step === 'weeks') btn.append(el('span', 'map-markets-row-note', 'on the week'))
     btn.addEventListener('click', () => {
       // `openOn` and not `btn`: the panel is about to close, so the row pressed
@@ -3460,6 +3592,49 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
       opts.onQuote(e, from)
     })
     return btn
+  }
+
+  /**
+   * A basket's line, where a single instrument prints its level.
+   *
+   * The level column says what a thing stands at, and a mean of thirty
+   * indices stands at nothing, so every basket's row left it blank: 54px of
+   * hole in the middle of the row. What a basket has instead of a level is
+   * where it has been. The direction is the tick's and the size the figure's,
+   * as they have been since the rail's lines went (2026-08-07); this one is in
+   * the ink of context and carries neither, so it costs no height and answers
+   * nothing twice.
+   */
+  const basketLine = (members: SparkMember[], edge?: number): HTMLElement => {
+    const box = el('span', 'map-markets-line')
+    const lit = litSeries(members, rangeDays, Date.now(), edge)
+    const spark = lit
+      ? sparkline({ values: lit.values, window: lit.values.length, focus: lit.focus, area: false })
+      : null
+    if (spark) box.append(spark.element)
+    return box
+  }
+
+  /**
+   * Where a question stands and how far it came, on the scale it has.
+   *
+   * A probability is the one quantity on this rail with a floor and a ceiling
+   * everybody knows, so it can be drawn without an axis. The bar is what
+   * traders give it now; the toned part is the ground between that and where
+   * the range opened, gained or lost.
+   */
+  const oddsBar = ([open, last]: [number, number]): HTMLElement => {
+    const at = (v: number) => Math.min(100, Math.max(0, v))
+    const [low, high] = [at(Math.min(open, last)), at(Math.max(open, last))]
+    const bar = el('span', 'map-markets-odds-bar')
+    bar.setAttribute('aria-hidden', 'true')
+    const held = el('span', 'map-markets-odds-held')
+    held.style.width = `${low}%`
+    const moved = el('span', `map-markets-odds-moved${last < open ? ' is-lost' : ''}`)
+    moved.style.left = `${low}%`
+    moved.style.width = `${high - low}%`
+    bar.append(held, moved)
+    return bar
   }
 
   /** The whole exchange set, ranked, not the four the strip used to name. */
@@ -3529,6 +3704,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     // unnecessary and the calendar steps correct.
     const members = exchangeMembers()
     const pct = sparkInto(tallyMove, members, undefined, lastTradedDay(members))
+    tallyLine.replaceChildren(...basketLine(members, lastTradedDay(members)).childNodes)
     tallyGroup.setAttribute(
       'aria-label',
       `Exchanges — ${countsText(s)}${t.closed ? `, ${t.closed} closed` : ''}${
@@ -3651,14 +3827,21 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    * its members a press away. The trends payload's groups and the companies
    * are both made here, so the two cannot read differently.
    */
-  const groupSummary = (name: string, items: TickerEntry[]) => {
+  const groupSummary = (
+    name: string,
+    items: TickerEntry[],
+    /** List the members by how far they moved, largest rise first, where the
+     *  set has no order of its own. */
+    ranked = false,
+  ) => {
     const summary = el('button', 'map-markets-group map-markets-summary')
     const counts = el('span', 'map-markets-tally')
     // The set's reading and its counts are of the rows that step by the day.
     // A weekly row keeps its place in the list under its own note, and its
     // week is never counted as a day's move.
     const daily = items.filter((e) => !e.step)
-    const s = summarise(daily.map((e) => e.pct))
+    const moves = new Map(daily.map((e) => [e, quoteReading(e)?.pct]))
+    const s = summarise([...moves.values()].filter((p) => p !== undefined))
     countsInto(counts, s)
     // The group's own direction, in the shape the marks already use. This is
     // the "average colour": one glyph saying which way the basket as a whole
@@ -3678,12 +3861,22 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     const pct = sparkInto(move, members, undefined, edge)
     const reading =
       pct == null ? '' : `, ${ribbonPct(pct)} over ${rangeLabel()}${sparkNote}`
-    summary.append(tick(s.net), el('span', 'map-markets-label', name), counts, move)
+    summary.append(
+      tick(s.net),
+      el('span', 'map-markets-label', name),
+      basketLine(members, edge),
+      counts,
+      move,
+    )
     trigger(
       summary,
       name,
       () => countsText(s),
-      () => items.map(quoteRow),
+      () =>
+        (ranked
+          ? [...items].sort((a, b) => (moves.get(b) ?? 0) - (moves.get(a) ?? 0))
+          : items
+        ).map(quoteRow),
       // Safe to capture, unlike the exchanges: these summaries are rebuilt
       // from scratch on every redraw, so the closure and the row it is wired
       // to are always the same generation of the payload.
@@ -3702,7 +3895,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     lastCompanies = companies
     const entries = companyEntries(companies)
     companiesItem.replaceChildren(
-      ...(entries.length ? [groupSummary('companies', entries).summary] : []),
+      ...(entries.length ? [groupSummary('companies', entries, true).summary] : []),
     )
     companiesItem.classList.remove('map-markets-ph', 'is-nodata')
     companiesItem.removeAttribute('aria-hidden')
@@ -3729,6 +3922,23 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
   }
 
   /**
+   * A slow row's line: the whole of what is published, two years of a rate or
+   * every release of a lab. It follows no range, so nothing of it is lit but
+   * its last step, which is the move the row states.
+   */
+  const ownLine = (e: TickerEntry): HTMLElement => {
+    const box = el('span', 'map-markets-row-line')
+    const spark = sparkline({
+      values: e.values,
+      window: e.values.length,
+      ...(e.step === 'releases' ? {} : { focus: 2 }),
+      area: false,
+    })
+    if (spark) box.append(spark.element)
+    return box
+  }
+
+  /**
    * One member of a slow list: what it stands at, how far that moved, and the
    * month the reading is of.
    *
@@ -3751,6 +3961,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
       // No move is no tick: a flat bar would claim a month that was measured.
       moved && own ? tick(marketDirection(own.pct)) : el('span', 'map-markets-tick'),
       name,
+      ownLine(e),
       el('span', 'map-markets-row-level', quoteLevel(e.level, e.unit)),
       el('span', 'map-markets-row-pct', own?.figure ?? ''),
       el('span', 'map-markets-row-stamp', e.stamp ?? ''),
@@ -3945,6 +4156,11 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     const figure = sparkFigure
     const note = sparkNote
     const level = quoteLevel(entry.level, entry.unit)
+    const odds = entry.group === 'odds'
+    if (odds) {
+      item.classList.add('is-odds')
+      if (sparkEnds) move.append(oddsBar(sparkEnds))
+    }
     item.append(
       tick(marketDirection(entry.pct)),
       /**
@@ -3971,28 +4187,21 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
        */
       el('span', `map-markets-label${caption ? ' map-markets-caption' : ''}`, entry.label),
       /**
-       * The level, on the one-line blocks only (2026-08-07).
+       * The level, wherever the row has one to stand on.
        *
-       * `odds` and `attention` print the movement and not the reading it moved
-       * from — a reader's decision, and the right one for what these blocks are
-       * for: *which questions are moving*, scanned. It is what buys them one line
-       * each instead of two and therefore twice as many rows, which is more
-       * information than a column of probabilities beside half as many subjects.
+       * `odds` went without from 2026-08-07: it printed the movement alone, so
+       * that a reader could scan for the questions that are moving, and the
+       * cost was written down with it: a row no longer said whether `−18 pts`
+       * landed at 37% or at 5%, and those are different facts. It prints both
+       * now. The question keeps its line and the movement its place at the end
+       * of it; the probability stands over the movement, and the bar under
+       * them is the same two numbers on the scale they share.
        *
-       * What it costs is stated rather than hidden. On `odds` the row no longer
-       * says whether `−18 pts` landed at 37% or at 5%, and those are different
-       * facts; the card a press opens leads with the level, and the `aria-label`
-       * below still carries it, so nothing is unreachable — it is one press
-       * further away than it was.
-       *
-       * On `attention` it costs nothing at all, and only because of the change
-       * directly above it: the block used to rank on **views moved** while
-       * printing a percentage, so the level was the only thing making the
-       * ordering derivable from the row. It ranks on that same percentage now,
-       * so the figure explains its own position and the level was the third
-       * number the record wanted removed rather than the one it wanted kept.
+       * `attention` goes without still. It ranks on the percentage it prints,
+       * so the figure explains its own position, and a count of page views
+       * beside it is a third number nobody asked for.
        */
-      ...(level && !caption ? [el('span', 'map-markets-level', level)] : []),
+      ...(level && (!caption || odds) ? [el('span', 'map-markets-level', level)] : []),
       /* There was a `map-markets-break` here — a zero-height `flex: 1 0 100%`
          item, the idiom for breaking a flex line without taking the whole of it.
          It is gone (2026-08-07): these rows are a **grid** now, so a second line

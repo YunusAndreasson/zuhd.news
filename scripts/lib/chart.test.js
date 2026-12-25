@@ -145,6 +145,115 @@ test('the tint turns around with the range', () => {
   assert.equal(seriesModel({ ...baseOpts, window: 20 }).tone, 'is-pos')
 })
 
+test('a lit range is what the chart is about, and the rest is context', async () => {
+  // A card opened at 3d led with −7.8% over a chart of the week whose readout
+  // said −34.0%. The chart draws more than the range and states the range's.
+  const lit = seriesModel({ ...baseOpts, window: 40, focus: 5 })
+  assert.equal(lit.windowValues.length, 40, 'the context is drawn')
+  assert.equal(lit.focusFrom, 35)
+  const open = FALL_THEN_RISE[N - 5]
+  assert.equal(lit.reference, open, 'the rule is at the lit part’s open')
+  assert.equal(lit.windowPct, ((FALL_THEN_RISE[N - 1] - open) / open) * 100, 'and so is the change')
+  assert.match(series.pointReadout(lit, lit.latest), new RegExp(`since ${PERIODS[N - 5]}$`))
+
+  const scene = lit.scene()
+  const lines = scene.filter((n) => n.tag === 'polyline').map((n) => n.attrs)
+  assert.deepEqual(lines.map((a) => a.class), ['chart-line is-before', 'chart-line'])
+  const ends = (a) => [a.points.split(' ')[0], a.points.split(' ').at(-1)]
+  assert.equal(ends(lines[0])[1], ends(lines[1])[0], 'the two lines meet on one observation')
+  assert.equal(lines[1].points.split(' ').length, 5)
+  const rule = scene.find((n) => n.attrs.class === 'chart-ref').attrs
+  assert.equal(rule.x1, Number(lit.points[35].x.toFixed(1)), 'the rule begins where it is measured from')
+
+  // As long as what is drawn, or too short to hold a move, it lights the lot.
+  for (const focus of [undefined, 0, 1, 40, 400]) {
+    const all = seriesModel({ ...baseOpts, window: 40, focus })
+    assert.equal(all.focusFrom, 0)
+    assert.equal(all.reference, FALL_THEN_RISE[N - 40])
+  }
+})
+
+test('the area is the distance from the rule, each side in its own tone', () => {
+  const areas = (opts) =>
+    seriesModel(opts)
+      .scene()
+      .filter((n) => n.attrs.class?.startsWith('chart-area'))
+      .map((n) => n.attrs)
+  // Up, through the rule, down, and back over it.
+  const signed = areas({ values: [10, 14, 6, 12], reference: 10, palette: 'signed' })
+  assert.deepEqual(signed.map((a) => a.class), ['chart-area is-pos', 'chart-area is-pos', 'chart-area is-neg'])
+  const model = seriesModel({ values: [10, 14, 6, 12], reference: 10 })
+  for (const a of signed) {
+    const ys = a.points.split(' ').map((p) => Number(p.split(',')[1]))
+    const rule = Number(model.referenceY.toFixed(1))
+    const sides = new Set(ys.filter((y) => Math.abs(y - rule) > 0.1).map((y) => Math.sign(y - rule)))
+    assert.equal(sides.size, 1, 'a shape stays on its own side')
+    assert.equal(sides.has(-1), a.class.endsWith('is-pos'), 'above is up')
+    assert.doesNotMatch(a.points, /NaN/)
+  }
+  // With no rule there is nothing to measure from, and one shape on the floor.
+  assert.deepEqual(areas({ values: [1, 3, 2] }).map((a) => a.class), ['chart-area is-ground'])
+  // A flat series on its own rule has no distance from it.
+  assert.deepEqual(areas({ values: [5, 5, 5], reference: 'open' }), [])
+})
+
+test('the date row names where the months turn', () => {
+  const day = (i) => new Date(Date.UTC(2026, 8, 25) + i * 86_400_000)
+  const label = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  const row = (n) => {
+    const periods = Array.from({ length: n }, (_, i) => label(day(i)))
+    return seriesModel({ values: periods.map((_, i) => i), periods })
+      .scene()
+      .filter((s) => s.attrs.class === 'chart-date')
+      .map((s) => s.text)
+  }
+  // Sep 25 to Dec 23. October turns too near the first date to be named.
+  assert.deepEqual(row(90), ['Sep 25', 'Nov', 'Dec', 'Dec 23'])
+  // Too short for two turns: its own dates, a third and two thirds along.
+  assert.deepEqual(row(22), ['Sep 25', 'Oct 2', 'Oct 9', 'Oct 16'])
+  assert.deepEqual(row(2), ['Sep 25', 'Sep 26'])
+})
+
+test('a chart prints no decimal its source did not', () => {
+  const labels = (opts) =>
+    seriesModel(opts).scene().filter((n) => n.tag === 'text' && !/date|cite/.test(n.attrs.class)).map((n) => n.text)
+  // A market quoted in whole per cents ran from 18.00 to 84.00.
+  const odds = seriesModel({ values: [40, 18, 84], periods: ['a', 'b', 'c'], unit: '%', reference: 'open' })
+  assert.equal(series.pointReadout(odds, odds.latest), 'c · 84% · +44 pts since a')
+  assert.ok(labels({ values: [40, 18, 84], unit: '%' }).every((t) => /^\d+$/.test(t)))
+  // A rule the values are not on may still need one, and a rate keeps its own.
+  assert.ok(labels({ values: [4, 9, 6], reference: 5.25 }).some((t) => /5\.25/.test(t)))
+  assert.match(series.pointReadout(...[seriesModel({ values: [4.5, 4.25], unit: '%' })].flatMap((m) => [m, m.latest])), /^4\.25%/)
+})
+
+test('two points state the move between them, whichever was picked first', async () => {
+  const model = seriesModel({ values: [100, 80, 120], periods: ['a', 'b', 'c'], unit: '$/bbl' })
+  const [, b, c] = model.points
+  assert.equal(series.spanReadout(model, b, c), 'b to c · 80 to 120 $/bbl · +50.0%')
+  assert.equal(series.spanReadout(model, c, b), series.spanReadout(model, b, c))
+  const rate = seriesModel({ values: [5, 4], periods: ['a', 'b'], unit: '%' })
+  assert.match(series.spanReadout(rate, ...rate.points), /−1 pts$/)
+
+  // Shift and the arrows, the keyboard's drag. A plain arrow lets go of it.
+  const { createChart } = await import(chartPath)
+  withDom(() => {
+    const chart = createChart({ values: [100, 80, 120], periods: ['a', 'b', 'c'] })
+    const plot = chart.element.querySelector('.chart-plot')
+    const press = (key, shiftKey = false) =>
+      plot.dispatchEvent(new globalThis.window.KeyboardEvent('keydown', { key, shiftKey, bubbles: true }))
+    const said = () => chart.element.querySelector('.chart-readout').textContent
+    press('End')
+    press('ArrowLeft', true)
+    assert.match(said(), /^b to c · .*\+50\.0%$/)
+    press('ArrowLeft', true)
+    assert.match(said(), /^a to c · /)
+    assert.equal(chart.element.querySelector('.chart-span').getAttribute('display'), null)
+    press('ArrowRight')
+    assert.match(said(), /^b · /)
+    assert.equal(chart.element.querySelector('.chart-span').getAttribute('display'), 'none')
+  })
+})
+
 test('an external reference is not recomputed', () => {
   // A chokepoint's 90-day baseline is published. It must stay put when the
   // reader narrows to 30 days — that is the whole point of drawing it.
@@ -496,13 +605,16 @@ test('a series quoted in % moves in points where nobody said so', () => {
   const rate = seriesModel({ values: [5, 4.25, 4], periods: ['a', 'b', 'c'], unit: '%', ...open })
   assert.equal(rate.change, 'points')
   assert.equal(series.rowChange(rate, 1).text, '−0.75 pts')
-  assert.match(series.pointReadout(rate, rate.latest), /· −1\.00 pts vs the window’s open$/)
+  assert.match(series.pointReadout(rate, rate.latest), /· −1\.00 pts since a$/)
   assert.doesNotMatch(series.pointReadout(rate, rate.latest), /%\s+vs|−20/)
   // A caller's word stands, and a level is a percentage as it was.
   assert.equal(seriesModel({ values: [5, 4], unit: '%', change: 'percent' }).change, 'percent')
   const level = seriesModel({ values: [100, 110], periods: ['a', 'b'], unit: '$/bbl', ...open })
   assert.equal(level.change, 'percent')
-  assert.match(series.pointReadout(level, level.latest), /· \+10\.0% vs the window’s open$/)
+  assert.match(series.pointReadout(level, level.latest), /· \+10\.0% since a$/)
+  // Undated, the rule is named by what it is.
+  const undated = seriesModel({ values: [100, 110], ...open })
+  assert.match(series.pointReadout(undated, undated.latest), /· \+10\.0% vs the window’s open$/)
 })
 
 test('a rate moves in points in the table, and a level in percent', async () => {
@@ -585,7 +697,7 @@ test('the island redraws a figure from the options the figure was built with', a
     const brent = host({ values: [80, 90, 100], periods: ['a', 'b', 'c'], unit: '$/bbl', kind: 'DAILY', label: 'Brent' })
     mount(brent)
     assert.equal(brent.querySelectorAll('.chart-compare').length, 0)
-    assert.match(brent.querySelector('.chart-readout').textContent, /vs the window’s open/)
+    assert.match(brent.querySelector('.chart-readout').textContent, /since a$/)
     assert.ok(brent.querySelector('figure.chart').classList.contains('is-pos'), 'signed, as an indicator is')
   })
 })

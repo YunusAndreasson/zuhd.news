@@ -39,7 +39,7 @@ const { liveSignals, signalFor, patternLabel, patternLine } = await import(
 )
 const { sparkline, sparkPct } = spark
 const {
-  sparkInput, oddsEntries, attentionEntries, eventEntries, eventCountdown, ribbonPoints,
+  sparkInput, litSeries, oddsEntries, attentionEntries, eventEntries, eventCountdown, ribbonPoints,
   createMarketStrip, BLOCK_ROWS, dockedPanelTop, lastTradedDay, straitSeries, readingOf,
   exchangeReading, marketCollection, marketTally, marketDirection, moveCap, straitCollection,
   marketLayout, marketLabelLayout, straitReading, EXCHANGE_DEAD_DAYS, STRAIT_DEAD_DAYS,
@@ -564,6 +564,89 @@ test('a composite has no ends, because “its units” is not a thing that exist
   // `meanIndex` rebases to 100, so a difference across `values` would be a
   // percentage wearing the units of an index.
   assert.equal(sparkInput([member(), member()], 30, NOW).ends, undefined)
+})
+
+// --- The lit range ---------------------------------------------------------
+
+test('a line’s lit part is the figure beside it, whatever stands before it', () => {
+  const asOf = '2026-07-30'
+  const wave = (k) => Array.from({ length: 80 }, (_, i) => 100 + k * i + 9 * Math.sin(i / 3 + k))
+  const member = (k) => {
+    const values = wave(k)
+    return { values, periods: dailyPeriods(asOf, 80), asOf, pct: (values[79] / values[78] - 1) * 100 }
+  }
+  for (const members of [[member(0.4)], [member(0.2), member(-0.5), member(1.1)]]) {
+    for (const days of [1, 3, 7, 30]) {
+      const figure = readingOf(sparkInput(members, days, NOW)).pct
+      const lit = litSeries(members, days, NOW)
+      const open = lit.values[lit.values.length - lit.focus]
+      assert.ok(Math.abs(open - 100) < 1e-9, 'measured from where the range opens')
+      const drawn = (lit.values.at(-1) / open - 1) * 100
+      assert.ok(Math.abs(drawn - figure) < 1e-6, `${members.length} members at ${days}d: ${drawn} against ${figure}`)
+      // A month at least, or three times the range, and the range at its end.
+      assert.equal(lit.values.length, Math.min(80, Math.max(30, days * 3) + 1))
+      assert.equal(lit.focus, days <= 1 ? 2 : days + 1)
+      assert.equal(lit.to, NOW)
+    }
+  }
+  // No figure, no line; no dates, no telling the range from what came before.
+  assert.equal(litSeries([], 3, NOW), null)
+  assert.equal(litSeries([{ values: ramp(9), periods: ramp(9).map((_, i) => `w${i}`), pct: 1 }], 3, NOW), null)
+})
+
+test('an odds row states where the question stands and how far it came', () => {
+  withDom(() => {
+    const strip = createMarketStrip({ rangeDays: 7, onSelect() {}, onQuote() {}, onStrait() {}, onEvent() {} })
+    const today = new Date().toISOString().slice(0, 10)
+    const odds = (id, label, values) => ({
+      ...poly(id, label, values), periods: dailyPeriods(today, values.length), asOf: today,
+    })
+    strip.setTrends([
+      odds('poly-up', 'Will the truce hold through 2026?', [...Array(20).fill(40), ...steady(8, 40, 62)]),
+      odds('poly-down', 'Will the vote pass?', [...Array(20).fill(30), ...steady(8, 30, 12)]),
+    ])
+    const rows = [...strip.signals.querySelectorAll('.map-markets-odds .map-markets-summary')]
+    const read = (row) => ({
+      level: row.querySelector('.map-markets-level').textContent,
+      move: row.querySelector('.map-markets-window').textContent,
+      held: Number.parseFloat(row.querySelector('.map-markets-odds-held').style.width),
+      from: Number.parseFloat(row.querySelector('.map-markets-odds-moved').style.left),
+      size: Number.parseFloat(row.querySelector('.map-markets-odds-moved').style.width),
+      lost: row.querySelector('.map-markets-odds-moved').classList.contains('is-lost'),
+    })
+    // The bar is the two figures on one scale: what is held, and the ground
+    // between the open and now, gained inside it or lost beyond it.
+    assert.deepEqual(read(rows[0]), { level: '62%', move: '+22 pts', held: 40, from: 40, size: 22, lost: false })
+    assert.deepEqual(read(rows[1]), { level: '12%', move: '−18 pts', held: 12, from: 12, size: 18, lost: true })
+    strip.destroy()
+  })
+})
+
+test('a group’s members are read over the range its own figure is', () => {
+  withDom(() => {
+    globalThis.window.HTMLDialogElement.prototype.show = function show() { this.open = true }
+    globalThis.window.HTMLDialogElement.prototype.close = function close() { this.open = false }
+    const strip = createMarketStrip({ rangeDays: 7, onSelect() {}, onQuote() {}, onStrait() {}, onEvent() {} })
+    const today = new Date().toISOString().slice(0, 10)
+    // Up a tenth over the week and down on the last day: the list printed the
+    // day, unlabelled, under a composite of the week.
+    const values = [...Array(33).fill(100), 104, 106, 108, 110, 112, 111, 110]
+    const metal = (id, label) => ({
+      id, label, source: 'yahoo', cadence: 'daily', unit: '$/oz', values,
+      periods: dailyPeriods(today, values.length), asOf: today,
+    })
+    strip.setTrends([metal('paxg', 'Gold'), metal('xag', 'Silver')])
+    const row = [...strip.element.querySelectorAll('.map-markets-summary')].find((r) => /metals/.test(r.textContent))
+    assert.equal(row.querySelector('.map-markets-window').textContent, '+10.0%')
+    assert.ok(row.querySelector('.map-markets-line .spark-line.is-before'), 'a basket draws where it has been')
+    row.click()
+    const panel = globalThis.document.querySelector('.map-markets-panel')
+    assert.equal(panel.querySelector('.map-markets-panel-change').textContent, '+10.0%')
+    const members = [...panel.querySelectorAll('.map-markets-row-item')]
+    assert.deepEqual(members.map((m) => m.querySelector('.map-markets-row-pct').textContent), ['+10.0%', '+10.0%'])
+    assert.ok(members.every((m) => m.querySelector('.map-markets-row-line .spark-line')))
+    strip.destroy()
+  })
 })
 
 // --- Selection: a rule over the payload, not a table of ids ----------------

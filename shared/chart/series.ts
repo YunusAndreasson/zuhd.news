@@ -194,6 +194,21 @@ export interface SeriesOptions {
    */
   window?: number
   /**
+   * How many of the last drawn observations the chart is *about*.
+   *
+   * A move over three days is four closes, and four closes on their own are
+   * three straight segments: true, and no answer to whether the move is a blip
+   * or the shape of a month. So a chart opened from a short range draws more
+   * than the range and lights the part it covers, as the scrubber under the
+   * map draws a fortnight in grey and lights the days chosen. The line before
+   * it is context; `reference: 'open'`, `direction: 'window'`, `windowPct` and
+   * the area are all read off the lit part, so the chart states the same move
+   * as the figure that opened it.
+   *
+   * Absent, below two, or as long as what is drawn, the whole line is lit.
+   */
+  focus?: number | undefined
+  /**
    * A fixed vertical domain, in the units of `values`, instead of the one the
    * data would choose for itself.
    *
@@ -232,18 +247,19 @@ export interface SeriesPoint {
  * `preserveAspectRatio="none"` against a 300-unit box rendering 704px wide is
  * a 2.35× horizontal stretch. `non-scaling-stroke` hides it on the line, and
  * nothing hides it on the type or on a circle. Scaling uniformly costs nothing
- * here. A 5.7:1 box also gives 86 days of traffic enough vertical room to have
- * a shape rather than a flat wobble.
+ * here. The height is what gives 86 days of traffic a shape rather than a flat
+ * wobble: at 112 the plot was 78 units tall, and a month's swing inside a
+ * quarter's range was a few pixels of it.
  */
 export const CHART_W = 640
-export const CHART_H = 112
+export const CHART_H = 150
 
 /**
  * The right pad is a y-axis gutter, not breathing room: wide enough for a
  * grouped thousands value, "3,319,522" being the worst case in the corpus.
  * The bottom pad carries the date row.
  */
-export const CHART_PAD = { l: 3, r: 62, t: 14, b: 20 } as const
+export const CHART_PAD = { l: 3, r: 62, t: 14, b: 22 } as const
 
 /**
  * A value for the axis, at a precision that suits its magnitude.
@@ -369,11 +385,18 @@ export interface SeriesModel {
   reference: number | null
   referenceY: number | null
   referenceLabel: string | null
+  /**
+   * The observation an `'open'` rule stands at, or null for a rule that is not
+   * one of the series' own. The readout names its date: `−7.8% since Dec 18`.
+   */
+  openPoint: SeriesPoint | null
+  /** The first index of the lit part (`SeriesOptions.focus`); 0 when all of it is. */
+  focusFrom: number
   /** Whether the readout states a point's change against the rule. */
   referenceChange: boolean
   /** How the table states a row's change from the row above. */
   change: ChangeKind
-  /** Last against first, over what is drawn. What `direction: 'window'` uses,
+  /** Last against first, over what is drawn, or over the lit part of it. What `direction: 'window'` uses,
    *  exposed so a caption can state it without recomputing it from a series
    *  the range control may have narrowed. */
   windowPct: number
@@ -398,9 +421,97 @@ export interface SeriesModel {
    * the trouble of supplying a formatter has already decided.
    */
   formatExact(v: number): string
+  /** The decimals the source published, which a difference is printed in too. */
+  places: number
   /** Nearest drawn point to an x in viewBox units. */
   nearest(x: number): SeriesPoint | null
   scene(): SceneNode[]
+}
+
+/** Room a tick's label needs from either end of the date row, where the first
+ *  and the last date stand. In viewBox units, at the size the type takes on a
+ *  phone, which is the widest it is ever drawn. */
+const TICK_CLEAR = 78
+
+/** What a date label belongs to: a day's month, a month's year. Null for a
+ *  label that is neither (a bare year, a word). */
+const tickGroup = (label: string): string | null => {
+  const day = /^([A-Z][a-z]{2}) \d{1,2}$/.exec(label)
+  if (day?.[1]) return day[1]
+  const month = /^[A-Z][a-z]{2} (\d{4})$/.exec(label)
+  return month?.[1] ?? null
+}
+
+/**
+ * The dates between the first and the last, as marks on the axis.
+ *
+ * Where a month or a year turns, when at least two turns have room for a
+ * name: `Oct`, `Nov`, `Dec`. A window too short for that takes its own dates
+ * a third and two thirds along, each a day the series has. It named one date
+ * halfway, which is where nothing in particular happens.
+ */
+const dateTicks = (
+  periods: readonly string[],
+  xAt: (i: number) => number,
+): Array<{ i: number; text: string }> => {
+  const last = periods.length - 1
+  const clear = (i: number) =>
+    xAt(i) >= CHART_PAD.l + TICK_CLEAR && xAt(i) <= CHART_W - CHART_PAD.r - TICK_CLEAR
+  const turns: Array<{ i: number; text: string }> = []
+  for (let i = 1; i <= last; i++) {
+    const group = tickGroup(periods[i] ?? '')
+    const before = tickGroup(periods[i - 1] ?? '')
+    if (!group || !before || group === before) continue
+    turns.push({ i, text: clear(i) ? group : '' })
+  }
+  if (turns.filter((t) => t.text).length >= 2) return turns
+  if (last < 3) return []
+  const at = last >= 6 ? [Math.round(last / 3), Math.round((last * 2) / 3)] : [Math.round(last / 2)]
+  return at.map((i) => ({ i, text: clear(i) ? (periods[i] ?? '') : '' }))
+}
+
+/**
+ * The area between a line and a level, as the polygons on each side of it.
+ *
+ * The fill used to stand on the floor of the plot, and the floor is the
+ * window's own minimum: a height measured from nowhere, largest where the
+ * series was furthest from a value that means nothing. Against the rule it is
+ * the distance from the rule, which is what the rule is drawn for, and the two
+ * sides are the two answers. Cut where the line crosses, so neither side runs
+ * over the other.
+ */
+const areasAgainst = (
+  pts: ReadonlyArray<{ x: number; y: number }>,
+  level: number,
+): { above: string[]; below: string[] } => {
+  const above: string[] = []
+  const below: string[] = []
+  const r = (n: number) => Number(n.toFixed(1))
+  let run: Array<[number, number]> = []
+  let side = 0
+  const close = (x: number) => {
+    if (side !== 0 && run.length > 1) {
+      const shape = [...run, [x, level] as [number, number]].map(([a, b]) => `${r(a)},${r(b)}`)
+      ;(side < 0 ? above : below).push(shape.join(' '))
+    }
+    run = [[x, level]]
+  }
+  pts.forEach((p, i) => {
+    // y runs down the page: a smaller y is above the level.
+    const here = Math.sign(p.y - level)
+    const prev = pts[i - 1]
+    if (!prev) {
+      run = [[p.x, level]]
+    } else if (here !== side && side !== 0) {
+      const t = (level - prev.y) / (p.y - prev.y || 1)
+      close(prev.x + (p.x - prev.x) * t)
+    }
+    if (here !== 0) run.push([p.x, p.y])
+    side = here
+  })
+  const last = pts[pts.length - 1]
+  if (last) close(last.x)
+  return { above, below }
 }
 
 const clampWindow = (len: number, window?: number) =>
@@ -452,6 +563,8 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     reference: null,
     referenceY: null,
     referenceLabel: null,
+    openPoint: null,
+    focusFrom: 0,
     referenceChange: true,
     change,
     windowPct: 0,
@@ -464,6 +577,7 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     totalLength: total,
     format: (v) => String(v),
     formatExact: (v) => String(v),
+    places: 0,
     nearest: () => null,
     scene: () => [],
   }
@@ -503,12 +617,19 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     }
   }
 
+  // The lit part: its last `focus` observations, or all of it. Two finite
+  // values or there is no move in it to be about.
+  const lit = opts.focus && opts.focus >= 2 && opts.focus < values.length ? opts.focus : 0
+  const litOpen = lit ? values.findIndex((v, i) => i >= values.length - lit && Number.isFinite(v)) : 0
+  const litHolds = values.slice(litOpen).filter((v) => Number.isFinite(v)).length >= 2
+  const focusFrom = lit && litOpen > 0 && litHolds ? litOpen : 0
+  const openValue = focusFrom ? (values[focusFrom] ?? firstFinite) : firstFinite
+
   // Resolved against the *drawn* window, not the source series, so both follow
   // the range control. `'open'` is by construction inside the domain and needs
   // none of the widening below.
-  const reference = opts.reference === 'open' ? firstFinite : opts.reference
-  const windowPct =
-    firstFinite !== 0 ? ((lastFinite - firstFinite) / Math.abs(firstFinite)) * 100 : 0
+  const reference = opts.reference === 'open' ? openValue : opts.reference
+  const windowPct = openValue !== 0 ? ((lastFinite - openValue) / Math.abs(openValue)) * 100 : 0
   const direction = opts.direction === 'window' ? windowPct : opts.direction
 
   // The reference only widens the domain when it already sits inside a
@@ -573,12 +694,19 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
         : up
       : ''
 
-  const decimals = axisDecimals(hi, lo)
+  // Never more decimals than the source has: a market priced in whole cents of a
+  // dollar ran from `18.00` to `84.00`, and its readout said `84.00 %`.
+  const decimals = Math.min(
+    axisDecimals(hi, lo),
+    dataDecimals(hasRef ? [...values, reference] : values),
+  )
   const format = opts.formatValue ?? ((v: number) => axisValue(v, decimals))
   const exactDecimals = Math.max(decimals, dataDecimals(values))
   const formatExact = opts.formatValue ?? ((v: number) => axisValue(v, exactDecimals))
   const refInDomain = hasRef && reference >= lo && reference <= hi
   const referenceY = refInDomain ? yAt(reference) : null
+  const openPoint =
+    opts.reference === 'open' ? (points.find((p) => p.i >= focusFrom) ?? firstPoint) : null
 
   const nearest = (x: number): SeriesPoint | null => {
     let best = firstPoint
@@ -597,13 +725,37 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     const nodes: SceneNode[] = []
     const round = (n: number) => Number(n.toFixed(1))
 
+    const floor = round(CHART_H - CHART_PAD.b)
+    const right = CHART_W - CHART_PAD.r
+
+    // --- The frame --------------------------------------------------------
+    // Where each month turned, and the high and the low carried across to the
+    // figures that name them: a value is read off the axis along a line, not
+    // by eye across 500 units of nothing. Under everything, in the ink of a
+    // rule.
+    const ticks = dateTicks(periods, xAt)
+    for (const t of ticks) {
+      nodes.push({
+        tag: 'line',
+        attrs: { class: 'chart-guide', x1: round(xAt(t.i)), x2: round(xAt(t.i)), y1: CHART_PAD.t, y2: floor },
+      })
+    }
+    for (const v of obsHi === obsLo ? [obsLo] : [obsHi, obsLo]) {
+      nodes.push({
+        tag: 'line',
+        attrs: { class: 'chart-guide', x1: CHART_PAD.l, x2: right, y1: round(yAt(v)), y2: round(yAt(v)) },
+      })
+    }
+
     if (referenceY != null) {
       nodes.push({
         tag: 'line',
         attrs: {
           class: 'chart-ref',
-          x1: CHART_PAD.l,
-          x2: CHART_W - CHART_PAD.r,
+          // An open's rule begins at the observation it is the level of. Drawn
+          // from the left edge it ran through a month it says nothing about.
+          x1: round(openPoint && focusFrom ? openPoint.x : CHART_PAD.l),
+          x2: right,
           y1: round(referenceY),
           y2: round(referenceY),
         },
@@ -621,21 +773,43 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
       nodes.push({ tag: 'polyline', attrs: { class: 'chart-compare', points: compare.join(' ') } })
     }
 
-    const pts = points.map((p) => `${round(p.x)},${round(p.y)}`).join(' ')
+    const pair = (p: SeriesPoint) => `${round(p.x)},${round(p.y)}`
+    const litPoints = focusFrom ? points.filter((p) => p.i >= focusFrom) : points
+    const litFirst = litPoints[0] ?? firstPoint
 
     // The area under the line, so the series carries some weight at a glance.
-    // A 1px stroke across 640 units is a hairline you have to hunt for; the
-    // fill is what makes "traffic is running high" legible before you read the
-    // axis.
-    const floor = round(CHART_H - CHART_PAD.b)
-    nodes.push({
-      tag: 'polygon',
-      attrs: {
-        class: 'chart-area',
-        points: `${round(firstPoint.x)},${floor} ${pts} ${round(latest.x)},${floor}`,
-      },
-    })
-    nodes.push({ tag: 'polyline', attrs: { class: 'chart-line', points: pts } })
+    // A 1px stroke across 640 units is a hairline you have to hunt for. It is
+    // the distance from the rule where there is one (`areasAgainst`), each
+    // side in its own tone, and stands on the floor where there is none.
+    if (referenceY != null) {
+      const { above, below } = areasAgainst(litPoints, referenceY)
+      for (const [shapes, cls] of [[above, up], [below, down]] as const) {
+        for (const shape of shapes) {
+          nodes.push({ tag: 'polygon', attrs: { class: `chart-area ${cls}`.trim(), points: shape } })
+        }
+      }
+    } else {
+      nodes.push({
+        tag: 'polygon',
+        attrs: {
+          class: 'chart-area is-ground',
+          points: `${round(litFirst.x)},${floor} ${litPoints.map(pair).join(' ')} ${round(latest.x)},${floor}`,
+        },
+      })
+    }
+
+    // What came before the lit part, up to and including its first point, so
+    // the two lines meet.
+    if (focusFrom) {
+      const before = points.filter((p) => p.i <= litFirst.i)
+      if (before.length > 1) {
+        nodes.push({
+          tag: 'polyline',
+          attrs: { class: 'chart-line is-before', points: before.map(pair).join(' ') },
+        })
+      }
+    }
+    nodes.push({ tag: 'polyline', attrs: { class: 'chart-line', points: litPoints.map(pair).join(' ') } })
 
     // --- The extremes -----------------------------------------------------
     // The axis prints the high and the low; on its own that says how far the
@@ -651,13 +825,18 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
       marked.add(p.i)
       nodes.push({
         tag: 'circle',
-        attrs: { class: 'chart-extreme', cx: round(p.x), cy: round(p.y), r: 2.4 },
+        attrs: {
+          class: `chart-extreme${p.i < focusFrom ? ' is-before' : ''}`,
+          cx: round(p.x),
+          cy: round(p.y),
+          r: 2.6,
+        },
       })
     }
 
     nodes.push({
       tag: 'circle',
-      attrs: { class: 'chart-dot', cx: round(latest.x), cy: round(latest.y), r: 2.6 },
+      attrs: { class: 'chart-dot', cx: round(latest.x), cy: round(latest.y), r: 3.4 },
     })
 
     // --- The cited stories ------------------------------------------------
@@ -692,7 +871,7 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     // would sit on one already placed — the extremes go first because they
     // define the axis; the rule's value is the one worth losing, since the
     // dashed line still shows where it is and the caption still names it.
-    const MIN_GAP = 11
+    const MIN_GAP = 15
     const placed: number[] = []
     const axisText = (v: number, cls: string) => {
       const at = Math.min(CHART_H - CHART_PAD.b - 1, Math.max(CHART_PAD.t - 3, yAt(v) + 3))
@@ -709,14 +888,11 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     if (refInDomain) axisText(reference as number, 'chart-axis is-ref')
 
     // --- The x-axis -------------------------------------------------------
-    // A day tick under 86 points is unreadable at this size, so the axis names
-    // the ends and the middle: where this starts, roughly halfway, and now.
-    const lastIdx = values.length - 1
-    const midIdx = Math.floor(lastIdx / 2)
+    // The first date and the last, and the turns between them (`dateTicks`).
     const xLabels: Array<[number, string, string]> = [
       [CHART_PAD.l, periods[0] ?? '', 'start'],
-      [xAt(midIdx), periods[midIdx] ?? '', 'middle'],
-      [CHART_W - CHART_PAD.r, periods[lastIdx] ?? '', 'end'],
+      ...ticks.map((t): [number, string, string] => [xAt(t.i), t.text, 'middle']),
+      [right, periods[values.length - 1] ?? '', 'end'],
     ]
     for (const [x, text, anchor] of xLabels) {
       if (!text) continue
@@ -746,6 +922,8 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     reference: hasRef ? (reference as number) : null,
     referenceY,
     referenceLabel: referenceLabel ?? null,
+    openPoint,
+    focusFrom,
     referenceChange: opts.referenceChange !== false,
     change,
     windowPct,
@@ -758,6 +936,7 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
     totalLength: total,
     format,
     formatExact,
+    places: dataDecimals(values),
     nearest,
     scene,
   }
@@ -767,7 +946,7 @@ export function seriesModel(opts: SeriesOptions): SeriesModel {
 const leadsItsFigure = (unit: string | undefined): boolean => !!unit && /^[$€£¥]$/.test(unit)
 
 /**
- * A value with its unit, as it is read: `$229.28`, `125.44 $/bbl`, `4.2 %`.
+ * A value with its unit, as it is read: `$229.28`, `125.44 $/bbl`, `4.2%`.
  *
  * Every unit used to follow its figure, and a bare `$` is the one that does
  * not: a company's close read `229.28 $` in its card's readout, its table and
@@ -775,16 +954,20 @@ const leadsItsFigure = (unit: string | undefined): boolean => !!unit && /^[$€�
  */
 export const withUnit = (shown: string, unit: string | undefined): string => {
   if (!unit) return shown
-  return leadsItsFigure(unit) ? `${unit}${shown}` : `${shown} ${unit}`
+  if (leadsItsFigure(unit)) return `${unit}${shown}`
+  // Closed up, as every figure around a chart sets it.
+  return unit === '%' ? `${shown}%` : `${shown} ${unit}`
 }
 
 /**
  * A difference in points, as printed: `−18.4 pts`. `value` is the signed
  * number a tint reads, and zero wherever the printed figure is.
  */
-const pointsChange = (diff: number): { value: number; text: string } => {
+const pointsChange = (diff: number, places: number): { value: number; text: string } => {
   const size = Math.abs(diff)
-  const shown = size >= 100 ? size.toFixed(0) : size >= 10 ? size.toFixed(1) : size.toFixed(2)
+  // By size, and never finer than the readings it is between: two whole per
+  // cents are `+7 pts` apart, as the card's own figure says, and not `+7.00`.
+  const shown = size.toFixed(Math.min(places, size >= 100 ? 0 : size >= 10 ? 1 : 2))
   // The sign is the rounded figure's: a difference that prints as zero is zero.
   const zero = Number(shown) === 0
   return { value: zero ? 0 : diff, text: zero ? '0 pts' : `${diff > 0 ? '+' : '−'}${shown} pts` }
@@ -803,17 +986,48 @@ export const pointReadout = (model: SeriesModel, p: SeriesPoint): string => {
   if (p.period) parts.push(p.period)
   parts.push(withUnit(model.formatExact(p.value), model.unit))
   if (model.referenceChange && model.reference != null) {
-    const against = model.referenceLabel ? ` vs ${model.referenceLabel}` : ''
-    // As the table states a row: a rate against its rule is a difference. A
-    // policy rate read `4.00 % · −20.0% vs the window’s open`.
-    if (model.change === 'points') {
-      parts.push(`${pointsChange(p.value - model.reference).text}${against}`)
-    } else if (model.reference !== 0) {
-      const pct = ((p.value - model.reference) / Math.abs(model.reference)) * 100
-      parts.push(`${signedPct(pct)}${against}`)
-    }
+    // A rule at one of the series' own observations is named by its date, and
+    // the change reads the way time runs. `vs the window's open` left the
+    // reader to find out when that was.
+    const open = model.openPoint
+    const against = open?.period
+      ? ` ${p.i < open.i ? 'vs' : 'since'} ${open.period}`
+      : model.referenceLabel
+        ? ` vs ${model.referenceLabel}`
+        : ''
+    const change = open && p.i === open.i ? null : changeText(model, model.reference, p.value)
+    if (change) parts.push(`${change}${against}`)
   }
   return parts.join(' · ')
+}
+
+/** How far one value is from another, as this series states a change: a
+ *  difference for a rate, a percentage for a level. Null where a percentage
+ *  has nothing to be of. */
+const changeText = (model: SeriesModel, from: number, to: number): string | null => {
+  // As the table states a row: a rate against its rule is a difference. A
+  // policy rate read `4.00 % · −20.0% vs the window’s open`.
+  if (model.change === 'points') {
+    return pointsChange(to - from, Math.max(model.places, dataDecimals([from]))).text
+  }
+  return from === 0 ? null : signedPct(((to - from) / Math.abs(from)) * 100)
+}
+
+/**
+ * What the readout says about two points: the move between them.
+ *
+ * The question a chart raises and a cursor cannot answer: how far did it fall
+ * *from there to there*. The change column gives one day's step and the rule
+ * gives the distance from one date; this is any two the reader picks.
+ */
+export const spanReadout = (model: SeriesModel, a: SeriesPoint, b: SeriesPoint): string => {
+  const [from, to] = a.i <= b.i ? [a, b] : [b, a]
+  const [low, high] = [model.formatExact(from.value), model.formatExact(to.value)]
+  const levels = leadsItsFigure(model.unit)
+    ? `${withUnit(low, model.unit)} to ${withUnit(high, model.unit)}`
+    : `${low} to ${withUnit(high, model.unit)}`
+  const dates = [from.period, to.period].filter(Boolean).join(' to ')
+  return [dates, levels, changeText(model, from.value, to.value)].filter(Boolean).join(' · ')
 }
 
 /**
@@ -889,7 +1103,7 @@ export const rowChange = (model: SeriesModel, i: number): { value: number; text:
   const prev = i > 0 ? model.windowValues[i - 1] : undefined
   if (now === undefined || prev === undefined) return null
   if (!Number.isFinite(now) || !Number.isFinite(prev)) return null
-  return pointsChange(now - prev)
+  return pointsChange(now - prev, model.places)
 }
 
 // --- The chart with no JavaScript ------------------------------------------

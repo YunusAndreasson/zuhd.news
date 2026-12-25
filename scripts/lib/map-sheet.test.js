@@ -414,6 +414,53 @@ test('an exchange card leads with the move the mark was drawn from', async () =>
   }
 })
 
+test('a card’s chart draws the month, lights the range, and states the hero’s move', async () => {
+  const env = setupDom()
+  const realNow = Date.now
+  Date.now = () => Date.parse('2026-07-24T12:00:00Z')
+  try {
+    const { createSheet } = await import(bundlePath)
+    // Every weekday to 23 July, so a range is not a count of observations.
+    const days = []
+    for (let t = Date.parse('2026-07-23T00:00:00Z'); days.length < 90; t -= 86_400_000) {
+      const d = new Date(t)
+      if (d.getUTCDay() % 6) days.unshift(d)
+    }
+    const periods = days.map((d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }))
+    const values = days.map((_, i) => 10000 + 40 * i + 300 * Math.sin(i / 4))
+    const market = { ...EXCHANGE, close: values.at(-1), series: { periods, values } }
+    const open = (heroDays) => {
+      const sheet = createSheet()
+      sheet.showMarket(market, true, heroDays)
+      const chart = sheet.element.querySelector('figure.chart')
+      const line = (cls) => chart.querySelector(cls)?.getAttribute('points').split(' ').length ?? 0
+      const read = {
+        hero: Number.parseFloat(sheet.element.querySelector('.map-sheet-hero-focal').textContent.replace('−', '-')),
+        readout: chart.querySelector('.chart-readout').textContent,
+        before: line('.chart-line.is-before'),
+        lit: line('.chart-line:not(.is-before)'),
+        caption: chart.querySelector('.chart-caption').textContent,
+        ranges: [...chart.querySelectorAll('.chart-range')].map((b) => b.textContent),
+      }
+      sheet.destroy()
+      return read
+    }
+    for (const range of [3, 7, 30]) {
+      const card = open(range)
+      const stated = Number.parseFloat(card.readout.match(/([+−][\d.]+)% since/)[1].replace('−', '-'))
+      assert.ok(Math.abs(stated - card.hero) <= 0.051, `${range}d: the chart says ${stated}, the hero ${card.hero}`)
+      assert.ok(card.before > card.lit, `${range}d: the range stands in at least as much again`)
+      assert.match(card.caption, new RegExp(`^Daily closes · the past ${range} days lit`))
+      // In the page's own words, and only the steps that would cut something.
+      assert.deepEqual(card.ranges, ['30d', '90d', 'all'])
+    }
+    assert.match(open(1).caption, /the past day lit/)
+  } finally {
+    Date.now = realNow
+    env.restore()
+  }
+})
+
 test('a flagged exchange’s card names the run and leads with its account', async () => {
   const env = setupDom()
   try {

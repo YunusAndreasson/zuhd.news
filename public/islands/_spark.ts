@@ -30,6 +30,7 @@ import {
   SPARK_W,
   sparkAreaPath,
   sparkBars,
+  sparkBeforePoints,
   sparkDot,
   sparkGeometry,
   sparkLinePoints,
@@ -99,6 +100,11 @@ export interface SparkOptions {
   span?: [number, number] | undefined
   /** A fixed vertical domain — see `SeriesOptions.domain`. */
   domain?: [number, number] | undefined
+  /** How many of the last observations are lit — see `SeriesOptions.focus`. */
+  focus?: number | undefined
+  /** The weight under the line. Off in a row, where 16px of height has room
+   *  for a line and the fill under it is a smudge. On by default. */
+  area?: boolean | undefined
   /**
    * `'line'` for a level, `'bars'` for a count. Defaults to a line.
    *
@@ -248,7 +254,7 @@ export const sparkline = (opts: SparkOptions): Spark | null => {
      * 17px shape findable and states nothing. The sign is the tone's job and
      * the magnitude is the figure's.
      */
-    const d = sparkAreaPath(g)
+    const d = opts.area === false ? '' : sparkAreaPath(g)
 
     /**
      * The fill fades downward, and a flat one is what made this look wrong.
@@ -270,14 +276,19 @@ export const sparkline = (opts: SparkOptions): Spark | null => {
      * `charts.md`'s "colour is a class, never an attribute" is about colour, and
      * a `url(#…)` is a reference to where the colour is already coming from.
      */
-    const gid = `spark-fill-${++fillSeq}`
-    const grad = svgEl('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' })
-    grad.append(svgEl('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.3' }))
-    grad.append(svgEl('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }))
-    const defs = svgEl('defs', {})
-    defs.append(grad)
-    svg.append(defs)
-    svg.append(svgEl('path', { class: 'spark-area', d, fill: `url(#${gid})` }))
+    if (d) {
+      const gid = `spark-fill-${++fillSeq}`
+      const grad = svgEl('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' })
+      grad.append(svgEl('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.3' }))
+      grad.append(svgEl('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }))
+      const defs = svgEl('defs', {})
+      defs.append(grad)
+      svg.append(defs)
+      svg.append(svgEl('path', { class: 'spark-area', d, fill: `url(#${gid})` }))
+    }
+    // What came before the range, in the ink of context.
+    const before = sparkBeforePoints(g)
+    if (before) svg.append(svgEl('polyline', { class: 'spark-line is-before', points: before }))
     svg.append(
       svgEl('polyline', {
         class: 'spark-line',

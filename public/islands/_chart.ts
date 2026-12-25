@@ -29,6 +29,7 @@ import {
   rowChange,
   rowMark,
   seriesModel,
+  spanReadout,
   withUnit,
   type SceneNode,
   type SeriesModel,
@@ -55,8 +56,12 @@ export interface ChartOptions extends SeriesOptions {
   /**
    * Offer the range control when the series is long enough for it. Off for a
    * chart in a space too tight to hold a row of buttons.
+   *
+   * A list where the caller knows the calendar: `30d` as the page's own range
+   * says it, and how many of this series' observations that is. The default
+   * steps are counts, because a count is all the values alone can offer.
    */
-  ranges?: boolean
+  ranges?: boolean | readonly RangeChoice[]
   /**
    * Offer the numbers behind the chart, as a closed `<details>`.
    *
@@ -73,6 +78,14 @@ export interface ChartOptions extends SeriesOptions {
    * change.
    */
   className?: string
+}
+
+/** One step of a chart's range control. `points` is 0 for the whole series. */
+export interface RangeChoice {
+  label: string
+  points: number
+  /** What a screen reader hears: `the past 30 days`. */
+  name: string
 }
 
 export interface Chart {
@@ -134,8 +147,12 @@ export function createChart(opts: ChartOptions): Chart | null {
   // wholesale on every range change and the cursor's state must survive that.
   const cursor = svgEl('g', { class: 'chart-cursor' })
   const cursorRule = svgEl('line', { class: 'chart-cursor-rule' })
-  const cursorDot = svgEl('circle', { class: 'chart-cursor-dot', r: 3.2 })
-  cursor.append(cursorRule, cursorDot)
+  const cursorDot = svgEl('circle', { class: 'chart-cursor-dot', r: 4 })
+  // The other end of a measured span, and the ground between the two.
+  const spanBand = svgEl('rect', { class: 'chart-span' })
+  const spanRule = svgEl('line', { class: 'chart-cursor-rule' })
+  const spanDot = svgEl('circle', { class: 'chart-cursor-dot', r: 4 })
+  cursor.append(spanBand, spanRule, cursorRule, spanDot, cursorDot)
 
   // --- Controls ------------------------------------------------------------
   const controls = el('div', 'chart-controls')
@@ -155,28 +172,48 @@ export function createChart(opts: ChartOptions): Chart | null {
   // -------------------------------------------------------------------------
 
   let cursorAt: SeriesPoint | null = null
+  /** Where a measurement began, while there is one. */
+  let anchor: SeriesPoint | null = null
+  let dragging = false
 
   const restReadout = () => {
     const p = model.latest
     return p ? pointReadout(model, p) : ''
   }
 
+  const standAt = (rule: SVGElement, dot: SVGElement, p: SeriesPoint) => {
+    rule.setAttribute('x1', String(p.x))
+    rule.setAttribute('x2', String(p.x))
+    rule.setAttribute('y1', String(model.pad.t - 6))
+    rule.setAttribute('y2', String(model.height - model.pad.b))
+    dot.setAttribute('cx', String(p.x))
+    dot.setAttribute('cy', String(p.y))
+  }
+
   const showCursor = (p: SeriesPoint | null) => {
     cursorAt = p
     if (!p) {
+      anchor = null
       cursor.setAttribute('visibility', 'hidden')
       readout.textContent = restReadout()
       readout.classList.remove('is-live')
       return
     }
+    const from = anchor && anchor.i !== p.i ? anchor : null
     cursor.removeAttribute('visibility')
-    cursorRule.setAttribute('x1', String(p.x))
-    cursorRule.setAttribute('x2', String(p.x))
-    cursorRule.setAttribute('y1', String(model.pad.t - 6))
-    cursorRule.setAttribute('y2', String(model.height - model.pad.b))
-    cursorDot.setAttribute('cx', String(p.x))
-    cursorDot.setAttribute('cy', String(p.y))
-    readout.textContent = pointReadout(model, p)
+    standAt(cursorRule, cursorDot, p)
+    for (const n of [spanBand, spanRule, spanDot]) {
+      if (from) n.removeAttribute('display')
+      else n.setAttribute('display', 'none')
+    }
+    if (from) {
+      standAt(spanRule, spanDot, from)
+      spanBand.setAttribute('x', String(Math.min(from.x, p.x)))
+      spanBand.setAttribute('width', String(Math.abs(p.x - from.x)))
+      spanBand.setAttribute('y', String(model.pad.t))
+      spanBand.setAttribute('height', String(model.height - model.pad.b - model.pad.t))
+    }
+    readout.textContent = from ? spanReadout(model, from, p) : pointReadout(model, p)
     readout.classList.add('is-live')
   }
 
@@ -194,10 +231,42 @@ export function createChart(opts: ChartOptions): Chart | null {
     return (clientX - box.left - offset) / scale
   }
 
+  /**
+   * The caption's line, lent to the one thing a reader cannot see is there:
+   * that a drag measures. Said while a mouse is over the plot and not before,
+   * and where the caption already is, so nothing moves to say it.
+   */
+  const hint = (on: boolean) => {
+    if (caption.hidden) return
+    caption.textContent = on ? 'Drag to measure between two dates' : (options.caption ?? '')
+  }
+
+  const onPointerDown = (e: PointerEvent) => {
+    const p = model.nearest(toViewBoxX(e.clientX))
+    anchor = null
+    // A finger drags the cursor, as it always has: it covers the point it is
+    // on, and a second one to measure from would be under it too.
+    if (e.pointerType !== 'touch' && e.button === 0) {
+      anchor = p
+      dragging = true
+      plot.setPointerCapture?.(e.pointerId)
+    }
+    showCursor(p)
+  }
   const onPointerMove = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') hint(true)
+    // A finished measurement holds until the next press: it is there to be
+    // read, and the hand that made it is still on the mouse.
+    if (anchor && !dragging) return
     showCursor(model.nearest(toViewBoxX(e.clientX)))
   }
+  const onPointerUp = () => {
+    if (!dragging) return
+    dragging = false
+    if (anchor && cursorAt && anchor.i === cursorAt.i) anchor = null
+  }
   const onPointerLeave = () => {
+    hint(false)
     // A keyboard cursor survives the pointer leaving: they are the same cursor,
     // and a reader who tabbed to the chart and then happened to move the mouse
     // off it should not lose their place.
@@ -232,6 +301,9 @@ export function createChart(opts: ChartOptions): Chart | null {
         return
     }
     e.preventDefault()
+    // Shift holds one end where the cursor was and measures to the other, as it
+    // does in a line of text.
+    anchor = e.shiftKey ? (anchor ?? cursorAt) : null
     // Escape has to reach the map before the chart's own handler eats it — the
     // map closes its card on Escape and a chart swallowing that would strand a
     // reader inside a sheet. So it only stops propagation when it actually did
@@ -247,7 +319,9 @@ export function createChart(opts: ChartOptions): Chart | null {
   }
 
   plot.addEventListener('pointermove', onPointerMove)
-  plot.addEventListener('pointerdown', onPointerMove)
+  plot.addEventListener('pointerdown', onPointerDown)
+  plot.addEventListener('pointerup', onPointerUp)
+  plot.addEventListener('pointercancel', onPointerUp)
   plot.addEventListener('pointerleave', onPointerLeave)
   plot.addEventListener('keydown', onKeyDown)
   plot.addEventListener('focus', onFocus)
@@ -262,19 +336,26 @@ export function createChart(opts: ChartOptions): Chart | null {
     const active = document.activeElement
     const held = active && ranges.contains(active) ? active.textContent : null
     ranges.replaceChildren()
-    const opts = options.ranges === false ? [] : rangeOptions(model.totalLength)
-    ranges.hidden = opts.length === 0
-    if (!opts.length) return
+    const choices: readonly RangeChoice[] =
+      options.ranges === false
+        ? []
+        : Array.isArray(options.ranges)
+          ? options.ranges
+          : rangeOptions(model.totalLength).map((n) => ({
+              label: n === 0 ? 'all' : String(n),
+              points: n,
+              name: n === 0 ? `All ${model.totalLength} ${model.step}` : `Last ${n} ${model.step}`,
+            }))
+    ranges.hidden = choices.length === 0
+    if (!choices.length) return
     ranges.setAttribute('aria-label', `How much of the series to draw`)
-    for (const n of opts) {
-      const b = el('button', 'chart-range', n === 0 ? 'all' : String(n))
+    // A window as long as the series is the series.
+    const whole = !windowAt || windowAt >= model.totalLength
+    for (const { label, points: n, name } of choices) {
+      const b = el('button', 'chart-range', label)
       b.type = 'button'
-      const on = n === windowAt || (n === 0 && !windowAt)
-      b.setAttribute('aria-pressed', on ? 'true' : 'false')
-      b.setAttribute(
-        'aria-label',
-        n === 0 ? `All ${model.totalLength} ${model.step}` : `Last ${n} ${model.step}`,
-      )
+      b.setAttribute('aria-pressed', (n === 0 ? whole : n === windowAt) ? 'true' : 'false')
+      b.setAttribute('aria-label', name)
       b.addEventListener('click', () => {
         if (windowAt === n) return
         windowAt = n
@@ -420,6 +501,7 @@ export function createChart(opts: ChartOptions): Chart | null {
     tableFor = null
     if (details.open) drawTable()
 
+    dragging = false
     showCursor(null)
   }
 
@@ -434,7 +516,9 @@ export function createChart(opts: ChartOptions): Chart | null {
     },
     destroy() {
       plot.removeEventListener('pointermove', onPointerMove)
-      plot.removeEventListener('pointerdown', onPointerMove)
+      plot.removeEventListener('pointerdown', onPointerDown)
+      plot.removeEventListener('pointerup', onPointerUp)
+      plot.removeEventListener('pointercancel', onPointerUp)
       plot.removeEventListener('pointerleave', onPointerLeave)
       plot.removeEventListener('keydown', onKeyDown)
       plot.removeEventListener('focus', onFocus)

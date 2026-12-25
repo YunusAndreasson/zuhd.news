@@ -52,6 +52,12 @@ export interface MapPoint {
    * different from carrying a low one, and the map renders it differently.
    */
   w?: number
+  /**
+   * One of its day's most covered stories, for the list to set larger. Ranked
+   * inside the day because coverage takes one to arrive: over the window, the
+   * largest were never among the stories a reader sees first. Absent otherwise.
+   */
+  b?: 1
   /** Sentiment spread across the outlets covering the story, 0..~1. */
   d?: number
   /**
@@ -59,8 +65,10 @@ export interface MapPoint {
    * short name (`l`), the move (`m`, a percentage, or points where `u` says
    * so). Built from the card's own series and model (`storyFigure`,
    * `build.js`); absent on a story with no series and on the archive's.
+   * `s` is the line itself, thinned to a score of points on a 0–99 scale:
+   * enough for a shape a word long, and no reading is taken off it.
    */
-  f?: { l: string; m: number; u?: 'pts' }
+  f?: { l: string; m: number; u?: 'pts'; s?: number[] }
 }
 
 /**

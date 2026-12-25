@@ -3524,13 +3524,14 @@ body.map-page {
   --map-band-h: var(--map-masthead-h);
   --map-block-gap: 1.25rem;
   --map-head-gap: 0.375rem;
-  /* Shared tracks for name, level, direction, figure and optional age. */
+  /* Shared tracks for name, level, direction and figure. The figure ends on
+     the panel's own edge: a fifth track for an age most rows do not have held
+     every one of them 27px off it. */
   --map-rail-cols:
     [label] minmax(0, 1fr)
-    [level] 3.4rem
+    [level] 3.6rem
     [tick] 9px
-    [fig] 3.5rem
-    [age] 1.4rem;
+    [fig] 3.5rem;
   max-width: none;
   height: 100dvh;
   overflow: hidden;
@@ -4282,6 +4283,15 @@ body.map-wide .map-feed-day:first-child + .map-feed-item {
   background: var(--cat);
 }
 
+/* The day's most covered stories, three at the most (`MapPoint.b`). Forty
+   headlines at one weight say forty stories are the same size, and the beacons
+   beside them say they are not. One step, under the lead's. */
+body.map-wide .map-feed-item.is-wide .map-feed-title {
+  font-size: calc((var(--type-item) + var(--type-copy)) / 2);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+}
+
 /* Already opened.
 
    Two channels, deliberately. The ink steps down — and it is an ink *step*,
@@ -4344,6 +4354,17 @@ body.map-wide .map-feed-day:first-child + .map-feed-item {
 /* The card's figure on the meta line: the series' name stays a qualifier, the
    move takes the signed pair, as every move on the map does. */
 .map-feed-fig { white-space: nowrap; }
+
+/* The series itself, a word long, between its name and its move. */
+.map-feed-line {
+  display: inline-block;
+  width: 2.1rem;
+  margin: 0 0.3rem 0 0.1rem;
+  vertical-align: -0.08em;
+
+  & .spark { width: 100%; min-width: 0; height: 0.7rem; }
+  & .spark-line { stroke-width: 1.25; }
+}
 .map-feed-fig.is-pos .map-feed-fig-value { color: var(--map-pos); }
 .map-feed-fig.is-neg .map-feed-fig-value { color: var(--map-neg); }
 
@@ -6013,6 +6034,7 @@ body.map-wide .map-ground {
 .map-markets-events,
 .map-markets-economy,
 .map-markets-ai,
+.map-markets-line,
 .map-markets-move { display: none; }
 
 /* Outside the rail the row wrapper dissolves and its switch goes with it.
@@ -6159,6 +6181,23 @@ body.map-wide {
     &:hover { background: var(--map-row-hover); }
 
     &::after { content: none; }
+
+    /* One line, whatever order the parts were built in. */
+    & > *,
+    & .map-markets-move > * { grid-row: 1; }
+  }
+
+  /* A basket's line, in the column where an instrument prints its level. In
+     the ink of context with the range a step brighter: which way is the tick's
+     to say and how far the figure's. */
+  & .map-markets-line {
+    grid-column: level;
+    display: flex;
+    color: var(--map-ink-prose);
+    --spark-before: color-mix(in srgb, var(--map-ink-inactive) 65%, transparent);
+
+    & .spark { height: 0.95rem; min-width: 0; }
+    & .spark-line { stroke-width: 1.25; }
   }
 
   /* The tick at the row's *head* goes, and the one in the reading box says it.
@@ -6279,7 +6318,7 @@ body.map-wide {
      and which has put a control at 2.33:1 twice on this surface already. The
      structural guard for that is in that suite. */
   & .map-markets-age {
-    grid-column: age;
+    grid-column: label;
     justify-self: end;
     color: var(--map-ink-muted);
     font-size: var(--type-label);
@@ -6296,7 +6335,7 @@ body.map-wide {
      is nothing.
 
      It spans the level, tick and figure tracks, so it ends where every figure
-     ends; under a caption, which holds the level track, it starts at the tick.
+     ends; beside a caption, which holds the level track, it starts at the tick.
 
      `--map-line` and a 1px height, so it is the same weight and the same ink as
      every other rule in this column, and it carries no tick — see `sparkInto`:
@@ -6304,7 +6343,7 @@ body.map-wide {
      none was. No literal: the dashes are a repeating gradient over the
      token. */
   & .map-markets-nil {
-    grid-column: level / age;
+    grid-column: level / -1;
     height: 1px;
     background: repeating-linear-gradient(
       to right,
@@ -6326,12 +6365,79 @@ body.map-wide {
     & .map-markets-caption { align-self: center; }
 
     /* A phrase takes the level's track too; what is left of the row is the
-       reading's. An event's date ends where every age ends. */
+       reading's. An age stands before the figure it is a caveat on. */
     & .map-markets-label { grid-column: label / tick; }
-    & .map-markets-nil { grid-column: tick / age; }
+    & .map-markets-age { grid-column: level; }
+    & .map-markets-nil { grid-column: tick / -1; }
   }
 
   & .map-markets-events .map-markets-window { grid-column: tick / -1; }
+
+  /* An odds row: the question, the probability, and how far it has come.
+
+     Two lines on the right against two or three of question on the left, so a
+     row is the height its question asked for. The bar closes it across the
+     whole width, 0 to 100, and is the rule between one question and the next. */
+  & .map-markets-odds .map-markets-summary.is-odds {
+    grid-template-columns: [label] minmax(0, 1fr) [tick] 9px [fig] auto;
+    grid-template-rows: auto auto;
+    align-items: baseline;
+    column-gap: 0.3rem;
+    padding-block: 0.45rem 0.4rem;
+
+    & .map-markets-label {
+      grid-area: 1 / label / span 2 / tick;
+      align-self: start;
+      margin-right: 0.6rem;
+      line-height: 1.25;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      text-wrap: pretty;
+    }
+
+    & .map-markets-level {
+      grid-area: 1 / tick / auto / -1;
+      font-weight: var(--weight-semibold);
+      line-height: 1.25;
+    }
+
+    & .map-markets-move > :is(.map-markets-tick, .map-markets-window) { grid-row: 2; }
+    & .map-markets-move > .map-markets-tick { align-self: center; }
+    & .map-markets-window { font-size: var(--type-label); line-height: 1.35; }
+    & .map-markets-nil { grid-row: 2; }
+  }
+
+  & .map-markets-odds-bar {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 3px;
+    margin-top: 0.4rem;
+    border-radius: 1.5px;
+    background: var(--map-line);
+    overflow: hidden;
+
+    .map-markets-move > & { grid-row: 3; }
+  }
+
+  & .map-markets-odds-held,
+  & .map-markets-odds-moved {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+  }
+
+  & .map-markets-odds-held { background: var(--map-ink-inactive); }
+
+  /* Ground gained is part of the bar. Ground lost is no longer: hatched, so it
+     is not read as the probability by a reader who cannot tell the two tones
+     apart. */
+  & .map-markets-odds-moved {
+    background: currentColor;
+
+    &.is-lost {
+      background: repeating-linear-gradient(to right, currentColor 0 1.5px, transparent 1.5px 3.5px);
+    }
+  }
 
   & .map-markets-caption {
     /* Basis zero, not `auto`, and it is the same trap as the wrap above: flex
@@ -6482,6 +6588,7 @@ body.map-page.map-wide.map-aside-off {
 
   /* In the folded rail the signed move takes the full width. */
   & .map-markets-level,
+  & .map-markets-line,
   & .map-markets-head-note,
   & .map-markets-age { display: none; }
 }
@@ -6528,6 +6635,10 @@ body.map-page.map-wide.map-aside-off {
 .spark-line {
   fill: none;
   stroke: currentColor;
+
+  /* The run before the range: where it had been, in the ink of context. */
+  &.is-before { stroke: var(--spark-before, var(--ink-inactive)); }
+
   /* `non-scaling-stroke`, so the width is in CSS pixels and does not shrink
      with the box: at the spine's 80px a scaled 1.25 unit stroke would render
      around a device pixel, which is the coverage cliff `line-width` on the
@@ -7276,7 +7387,7 @@ body.map-wide .map-mapctl .map-filter-label { text-transform: capitalize; }
      (fifteen exchanges), so raising it a little (24rem → 27rem, a reader's
      report that a rail card was cutting content off) costs a short list
      nothing and gives a long one more room per row before it wraps. */
-  max-width: min(27rem, calc(100vw - 2rem));
+  max-width: min(33rem, calc(100vw - 2rem));
   /* 28rem, where it was 24: a cap that a list misses by a row is a scrollbar
      for nothing. The nine central banks overflowed 24rem by 10px and the ten
      labs by 49, so each opened cut short of a last row that had room on any
@@ -7402,15 +7513,27 @@ body.map-wide .map-mapctl .map-filter-label { text-transform: capitalize; }
 
   /* `.spark` is `flex: 1 1 0` for the row it was written for; this is block
      flow, so the width has to be asked for. */
-  & .spark { width: 100%; height: 2.6rem; }
+  & .spark { width: 100%; height: 3.4rem; }
+}
+
+/* The first day drawn and the last, under the line's two ends. */
+.map-markets-panel-dates {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.15rem 0 0;
+  font-size: var(--type-label);
+  font-variant-numeric: var(--figure-numerals);
+  color: var(--map-ink-muted);
 }
 
 .map-markets-panel-caption {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0.25rem 0 0;
-  font-size: var(--type-label);
+  margin: 0 0 0.35rem;
+  font-size: var(--type-item);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: var(--figure-numerals);
   letter-spacing: 0;
 
   & .map-markets-tick {
@@ -7426,6 +7549,8 @@ body.map-wide .map-mapctl .map-filter-label { text-transform: capitalize; }
    it with. Muted rather than tinted: it is a caveat about the figure beside
    it, not part of the figure — the rule `.map-markets-age` already keeps. */
 .map-markets-panel-window {
+  font-size: var(--type-label);
+  font-weight: var(--weight-regular);
   color: var(--map-ink-muted);
 }
 
@@ -7442,7 +7567,10 @@ body.map-wide .map-mapctl .map-filter-label { text-transform: capitalize; }
    the summary is to compare members against each other. */
 .map-markets-row-item {
   display: grid;
-  grid-template-columns: 1.2rem 0.9rem 1fr auto;
+  /* Every track but the name's is a width and not `auto`: each row is a grid
+     of its own, and a column that each sized for itself was no column. */
+  grid-template-columns:
+    var(--flag-track,) [tick] 0.9rem [name] minmax(0, 1fr) [line] 4.5rem [pct] 3.6rem [end];
   align-items: center;
   gap: 0.5rem;
   width: 100%;
@@ -7471,12 +7599,15 @@ body.map-wide .map-mapctl .map-filter-label { text-transform: capitalize; }
     outline-offset: calc(-1 * var(--ring-width));
   }
 
-  /* Fixed columns, so an exchange row with no flag still lines its tick up with
-     a currency row that has one. */
-  & .map-markets-flag { grid-column: 1; }
-  & .map-markets-tick { grid-column: 2; }
-  & .map-markets-row-name { grid-column: 3; }
-  & .map-markets-row-pct { grid-column: 4; }
+  /* Placed by name, so a list with no flags has no column standing empty for
+     them and a row says where each part goes once. */
+  & .map-markets-flag { grid-column: flag; }
+  & :is(.map-markets-tick, .map-markets-nil) { grid-column: tick; }
+  & .map-markets-row-name { grid-column: name; }
+  & .map-markets-row-line { grid-column: line; }
+  & .map-markets-row-pct { grid-column: pct; text-align: right; }
+
+  &:has(.map-markets-flag:not(:empty)) { --flag-track: [flag] 1.2rem; }
 
   &.is-pos .map-markets-tick, &.is-pos .map-markets-row-pct { color: var(--map-pos); }
   &.is-neg .map-markets-tick, &.is-neg .map-markets-row-pct { color: var(--map-neg); }
@@ -7511,18 +7642,47 @@ body.map-wide .map-mapctl .map-filter-label { text-transform: capitalize; }
 }
 
 .map-markets-row-item.is-level {
-  grid-template-columns: 1.2rem 0.9rem 1fr auto 4.4rem auto;
+  grid-template-columns:
+    var(--flag-track,) [tick] 0.9rem [name] minmax(0, 1fr) [line] 3.75rem [level] 3.4rem
+    [pct] 4.1rem [stamp] auto [end];
 
-  & .map-markets-row-level { grid-column: 4; }
-  & .map-markets-row-pct { grid-column: 5; text-align: right; }
-  & .map-markets-row-stamp { grid-column: 6; }
+  & .map-markets-flag:empty { display: none; }
+  & .map-markets-row-level { grid-column: level; }
+  & .map-markets-row-stamp { grid-column: stamp; min-width: 1.6rem; text-align: right; }
+  /* A list whose rows are not of a month ends on its figures. */
+  & .map-markets-row-stamp:empty { display: none; }
+  &:has(.map-markets-row-stamp:empty) .map-markets-row-pct { margin-right: -0.5rem; }
+}
+
+/* A member's own line, in the row that states its figure. The range is lit in
+   the row's tone and the rest is context, as on every line on this page. */
+.map-markets-row-line {
+  display: flex;
+  color: var(--map-ink-soft);
+  --spark-before: var(--map-ink-inactive);
+
+  & .spark { height: 1.1rem; min-width: 0; }
+
+  .is-pos > & { color: var(--map-pos); }
+  .is-neg > & { color: var(--map-neg); }
+}
+
+/* A phone's panel has room for the name or for the line. */
+@media (max-width: 480px) {
+  .map-markets-row-item.is-level {
+    grid-template-columns:
+      var(--flag-track,) [tick] 0.9rem [name] minmax(0, 1fr) [level] 3.4rem [pct] 4.1rem
+      [stamp] auto [end];
+
+    & .map-markets-row-line { display: none; }
+  }
 }
 
 /* A flagged exchange's run, under its name: `Month-long fall, 15.2% over 20
    sessions`. A caption, a rung under the row and in the muted ink, so it reads
    as a note on the figure beside it and not as a second figure. */
 .map-markets-row-note {
-  grid-column: 3 / -1;
+  grid-column: name / -1;
   margin-top: -0.25rem;
   font-size: var(--type-label);
   color: var(--map-ink-muted);
@@ -9250,6 +9410,8 @@ body.doc-page .chart {
   touch-action: pan-y;
   cursor: crosshair;
   border-radius: 1px;
+  /* A drag measures; it does not select the axis. */
+  user-select: none;
 }
 
 .chart-plot:focus-visible {
@@ -9321,20 +9483,43 @@ body.doc-page .chart {
 .chart.is-neg .chart-svg { color: var(--chart-neg); }
 .chart.is-pos .chart-svg { color: var(--chart-pos); }
 
-.chart-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linejoin: round;
+/* Where a month turned, and the high and the low carried to their figures. */
+.chart-guide {
+  stroke: var(--chart-line);
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-/* The area under the line, so the series carries weight at a glance. A 1px
-   stroke across 640 units is a hairline you have to hunt for. */
+.chart-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+
+  /* What came before the part the chart is about (`SeriesOptions.focus`). */
+  &.is-before {
+    stroke: var(--chart-ink-inactive);
+    stroke-width: 1.4;
+  }
+}
+
+/* The distance between the line and its rule, each side in its own tone: the
+   ground gained since the open and the ground lost, in a strait the traffic
+   over its average and under it. Where there is no rule it stands on the
+   floor of the plot, which is the window's own low and measures nothing, so
+   it is there for weight and is half as strong. */
 .chart-area {
   fill: currentColor;
-  opacity: 0.14;
+  opacity: 0.18;
   stroke: none;
+
+  &.is-ground { opacity: 0.09; }
+  &.is-pos { color: var(--chart-pos); }
+  &.is-neg { color: var(--chart-neg); }
+  &.is-up { color: var(--chart-up); }
+  &.is-down { color: var(--chart-down); }
 }
 
 /* The baseline. Dashed and in the dim ink: it is a reference, and a solid rule
@@ -9346,7 +9531,11 @@ body.doc-page .chart {
   vector-effect: non-scaling-stroke;
 }
 
-.chart-dot { fill: currentColor; }
+.chart-dot {
+  fill: currentColor;
+  stroke: var(--chart-surface);
+  stroke-width: 1.5;
+}
 
 /* The high and the low, ringed where they fell. The axis prints both numbers
    and can never say *when*; two hollow marks answer that with no type at all.
@@ -9357,6 +9546,8 @@ body.doc-page .chart {
   stroke: currentColor;
   stroke-width: 1.2;
   vector-effect: non-scaling-stroke;
+
+  &.is-before { stroke: var(--chart-ink-inactive); }
 }
 
 /* A second line for context: the world's median beside a country's own.
@@ -9385,6 +9576,12 @@ body.doc-page .chart {
   stroke: var(--chart-ink-muted);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
+}
+
+/* The ground between the two ends of a measurement. */
+.chart-span {
+  fill: var(--chart-ink);
+  opacity: 0.08;
 }
 
 /* Filled with the surface rather than with nothing, so the ring reads over the
@@ -9653,8 +9850,9 @@ body.doc-page .chart {
 
   li {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-sm);
+    gap: 0.25rem;
     padding: 0.15rem 0;
   }
 
@@ -9680,6 +9878,8 @@ body.doc-page .chart {
    own lead read as equally important, which they are not. One step down on
    both channels, the same demotion `.map-sheet-meta` already gets. */
 .map-sheet-more-link {
+  /* Beside its number where it has one, and not at the row's far end. */
+  margin-right: auto;
   font-size: var(--type-item);
   color: var(--text-dim);
 }

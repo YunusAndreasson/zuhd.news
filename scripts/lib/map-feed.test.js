@@ -332,6 +332,35 @@ test('a row whose card charts a series prints its move on the meta line', async 
   assert.match(feed.element.querySelector('[data-slug="strait"] .map-feed-meta').textContent, /2h ago · Hormuz/)
 })
 
+test('a row draws its series where the map ships one, and only there', async () => {
+  setupDom()
+  const { createFeed } = await import(bundlePath)
+  const feed = createFeed({ onSelect() {}, onHover() {} })
+  const now = Date.now()
+  feed.setItems(
+    [
+      { ...point('drawn', now), loc: 'Moscow', f: { l: 'Russian ruble', m: 0.89, s: [27, 0, 45, 99, 57] } },
+      { ...point('figure', now - 1000), loc: 'Tehran', f: { l: 'Hormuz', m: -46.52 } },
+      { ...point('big', now - 2000), b: 1 },
+      point('plain', now - 3000),
+    ],
+    now,
+  )
+  const row = (slug) => feed.element.querySelector(`[data-slug="${slug}"]`)
+  // The line sits between the series' name and its move, and adds no words.
+  assert.match(row('drawn').querySelector('.map-feed-meta').textContent, /^Moscow · .+ · Russian ruble \+0\.9%$/)
+  assert.ok(row('drawn').querySelector('.map-feed-line .spark-line'))
+  assert.equal(row('drawn').querySelector('.spark-area'), null, 'at this size a fill is a smudge')
+  // A payload from before `s` prints the figure as it did.
+  assert.equal(row('figure').querySelector('.map-feed-line'), null)
+  assert.match(row('figure').querySelector('.map-feed-meta').textContent, /Hormuz −46\.5%$/)
+  // The day's most covered stories, and nobody else, are set larger.
+  assert.deepEqual(
+    [...feed.element.querySelectorAll('.is-wide')].map((li) => li.dataset.slug),
+    ['big'],
+  )
+})
+
 // --- the quick switcher's ranking ------------------------------------------
 
 test('the switcher ranks a name that starts with the query first, and folds accents', async () => {

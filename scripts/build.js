@@ -1840,6 +1840,22 @@ const mapPoints = sorted
     }
   })
   .sort((a, b) => a.t - b.t)
+
+// The three most covered stories of each Makkah day, which the list beside the
+// map sets a step larger (`MapPoint.b`). Coverage takes a day to arrive, so a
+// rank over the whole window would leave the newest days with none. A story
+// near the bottom of that wider rank is not big because its day was quiet.
+{
+  const days = new Map()
+  for (const p of mapPoints) {
+    if (!(p.w >= 0.4)) continue
+    const day = Math.floor((p.t + 3 * 3_600_000) / 86_400_000)
+    days.set(day, [...(days.get(day) ?? []), p])
+  }
+  for (const stories of days.values()) {
+    for (const p of stories.sort((a, b) => b.c - a.c).slice(0, 3)) p.b = 1
+  }
+}
 const mapWindow = {
   start: mapPoints.length ? mapPoints[0].t : Date.now(),
   end: mapPoints.length ? mapPoints[mapPoints.length - 1].t : Date.now(),
@@ -2269,7 +2285,16 @@ console.log(`  Built: api/story/ (${storyCount} story cards)`)
     const move = points ? close.value - open.value : model.windowPct
     const l = shortLabel(ind.label)
     if (!l || l.length > 24 || !Number.isFinite(move)) return null
-    return { l, m: Math.round(move * 100) / 100, ...(points ? { u: 'pts' } : {}) }
+    // The line, thinned to twenty points on a 0–99 scale, first and last kept.
+    const span = model.hi - model.lo
+    const n = Math.min(20, model.points.length)
+    const s = n > 2 && span > 0
+      ? Array.from({ length: n }, (_, i) => {
+          const p = model.points[Math.round((i * (model.points.length - 1)) / (n - 1))]
+          return Math.round(((p.value - model.lo) / span) * 99)
+        })
+      : null
+    return { l, m: Math.round(move * 100) / 100, ...(points ? { u: 'pts' } : {}), ...(s ? { s } : {}) }
   }
   let figures = 0
   for (const p of mapPoints) {

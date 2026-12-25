@@ -23,13 +23,15 @@
 import { detailKey, displaySourceName, EVENT_TYPE_EYEBROW, parseSeverityHero } from '@shared/gdacs'
 import { el } from '../_dom'
 import { appPrompt } from '../_app-prompt'
-import { createChart, type ChartOptions } from '../_chart'
+import { createChart, type ChartOptions, type RangeChoice } from '../_chart'
 import * as fmt from './format'
 import { fetchEntity } from '../_entity-panel'
 import {
   daysUntilEvent,
   eventCountdown,
+  exchangeMember,
   exchangeReading,
+  lastTradedDay,
   marketDirection,
   nisab,
   readingOf,
@@ -46,7 +48,7 @@ import { hijriLabel } from './hijri'
 import { comingMarks, dayWord, nextPrayers, ramadanDay, untilLabel } from './makkah'
 import { PRICE_RECORD, TRAFFIC_RECORD, recordLine, type RecordWords } from '@shared/chart/record'
 import type { SeriesMark } from '@shared/chart/series'
-import { DAY_MS, citedMarks, seriesDates, windowPoints } from './series-window'
+import { DAY_MS, citedMarks, contextDays, seriesDates, windowPoints } from './series-window'
 import type {
   ConflictEvent,
   GdacsAlert,
@@ -164,14 +166,16 @@ export interface Sheet {
  *
  * It bites much harder now that the rows draw no shape, because the figure *is*
  * the row's whole reading and "the shape is one press away" is the argument the
- * lines were removed on. So the floor now applies to the chart alone: the hero
- * answers over the window the reader selected, and the chart draws a week or
- * more and says so on its own axis, under a `reference: 'open'` rule and the
- * caption that names it. A big number that matches the row you pressed and a
- * picture that admits it covers longer is the arrangement with no wrong number
- * in it.
+ * lines were removed on. So the hero answers over the window the reader
+ * selected, and the chart draws more than that and lights the part the hero is
+ * about (`contextDays`, `SeriesOptions.focus`): its rule stands where that part
+ * began and its readout states the hero's own move. It used to draw a week with
+ * its rule at the week's open, so a card opened at 3d led with −7.8% over a
+ * chart whose readout said −34.0%.
+ *
+ * What is left to this constant is a card with no range behind it.
  */
-const CARD_MIN_DAYS = 7
+const CARD_DAYS = 7
 
 /** The chart's caption on a card whose row reads over its own period, by how
  *  the series steps (`TickerEntry.step`). */
@@ -181,7 +185,8 @@ const STEP_CAPTION: Record<string, string> = {
 }
 
 /**
- * The rail's window, as the point count `createChart` takes.
+ * How much of a series a card's chart opens on, as the point count
+ * `createChart` takes: the reader's range and what came before it.
  *
  * `0` — draw everything — when the rail has no opinion, which is a card opened
  * from a mark on the map rather than from a row of the money block.
@@ -190,8 +195,46 @@ const cardWindow = (
   periods: string[] | undefined,
   asOf: string | undefined,
   rangeDays: number | undefined,
-): number =>
-  rangeDays === undefined ? 0 : windowPoints(periods, asOf, Math.max(rangeDays, CARD_MIN_DAYS))
+): number => (rangeDays === undefined ? 0 : windowPoints(periods, asOf, contextDays(rangeDays)))
+
+/**
+ * How many of a series' last observations the card's hero is about, counted
+ * from the date the hero's own reading opens on (`SparkInput.start`). Counted
+ * from the range instead, a series two days behind would light two days more
+ * than the figure over it covers.
+ */
+const litPoints = (
+  periods: string[] | undefined,
+  asOf: string | undefined,
+  start: number | undefined,
+): number | undefined => {
+  const dates = start === undefined ? null : seriesDates(periods, asOf)
+  return dates && start !== undefined ? dates.filter((d) => d >= start).length : undefined
+}
+
+/**
+ * A chart's own range control, in the words the page's is in: `30d`, `90d`.
+ *
+ * The chart's default steps are counts, and `30` on an exchange is six weeks.
+ * A step that would cut next to nothing is not offered, and `all` alone is no
+ * choice at all.
+ */
+const cardRanges = (periods: string[] | undefined, asOf: string | undefined): RangeChoice[] => {
+  const total = periods?.length ?? 0
+  const steps = [30, 90].flatMap((days): RangeChoice[] => {
+    const points = windowPoints(periods, asOf, days)
+    return points >= 8 && points <= total - 8
+      ? [{ label: `${days}d`, points, name: `the past ${days} days` }]
+      : []
+  })
+  return steps.length ? [...steps, { label: 'all', points: 0, name: 'the whole series' }] : []
+}
+
+/** What part of the chart is lit, for its caption. */
+const litCaption = (cadence: string, lit: number | undefined, days: number | undefined): string =>
+  lit === undefined || days === undefined
+    ? cadence
+    : `${cadence} · ${days <= 1 ? 'the past day' : `the past ${days} days`} lit`
 
 /**
  * Fire radiative power, in the precision the figure deserves.
@@ -818,15 +861,19 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             marks: cited?.marks,
             reference: cp.baseline90Avg?.n_total,
             referenceLabel: 'the 90-day average',
-            direction: delta,
+            // The line is all traffic, so its tone is all traffic's. It took
+            // the headline class's: a strait short of tankers and over its
+            // average in ships drew a falling line that ended above its rule.
+            direction: cp.delta7vs90?.n_total,
             palette: 'straits',
             unit: 'vessels',
             step: 'days',
+            ranges: cardRanges(week?.periods, cp.asOf),
             label: `Vessel transits a day at ${cp.name}, seven-day mean`,
             // The series is undifferentiated traffic — PortWatch publishes the
             // per-class split only as averages, never as a time series — so the
             // caption must stop it being read as the headline vessel class.
-            caption: 'All vessel traffic, 7-day mean · rule marks the 90-day average',
+            caption: 'All vessel traffic, 7-day mean, against its 90-day average',
           }),
         )
 
@@ -1004,6 +1051,15 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
         // exchange's own where its `recent` is, and none where there is no
         // account: see the strait card.
         const window = cardWindow(ex.series?.periods, ex.asOf, rangeDays)
+        const member = exchangeMember(ex)
+        const lit =
+          member && heroDays != null
+            ? litPoints(
+                member.periods,
+                ex.asOf,
+                sparkInput([member], heroDays, Date.now(), lastTradedDay([member]))?.start,
+              )
+            : undefined
         const cited = signal?.commentary
           ? citedOn(ex.series?.periods, ex.asOf, signal.citations, window)
           : ex.recent && ex.relatedCited
@@ -1015,6 +1071,8 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             periods: ex.series?.periods ?? [],
             marks: cited?.marks,
             window,
+            focus: lit,
+            ranges: cardRanges(ex.series?.periods, ex.asOf),
             reference: 'open',
             referenceLabel: 'the window’s open',
             direction: 'window',
@@ -1024,11 +1082,10 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             unit: ex.currency,
             step: 'sessions',
             label: `${ex.indexName} daily closes`,
-            // The window's change and its dates used to be spelled out here.
-            // Both moved to the readout and the axis, which state them for
-            // whatever is actually drawn — a caption cannot, and a caption that
-            // is wrong about the chart above it is worse than no caption.
-            caption: 'Daily closes · rule marks the window’s open',
+            // The change and its dates are the readout's and the axis's, which
+            // state them for whatever is actually drawn. The caption says what
+            // the light is on, which no range press moves.
+            caption: litCaption('Daily closes', lit, heroDays),
           }),
         )
 
@@ -1099,11 +1156,10 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
        * card's own window — rather than read off a field that answers a
        * different question.
        */
-      // **The rail's window, not the chart's.** `CARD_MIN_DAYS` is a floor on
-      // what can be *drawn* and was floored here too, so at the map's default 3d
-      // this hero measured a week and printed a figure the row that opened it
-      // did not — see the constant. The chart below still floors, and says so.
-      const days = rangeDays ?? CARD_MIN_DAYS
+      // **The rail's window, not the chart's.** The chart draws more than this
+      // and lights this part of it; floored to what the chart draws, the hero
+      // printed a figure the row that opened it did not — see `CARD_DAYS`.
+      const days = rangeDays ?? CARD_DAYS
       // A row that reads over a period of its own (`TickerEntry.own`: a monthly
       // rate, a lab's score) states that reading and names its period. The
       // rail's range holds no two observations of it, and measured against one
@@ -1177,6 +1233,14 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
       if (entry.note) nodes.push(el('p', 'map-sheet-standing', entry.note))
 
       if (pin) {
+        // A monthly row's reading is its last month against the one before, so
+        // that step is what its chart lights. A lab's is over ninety days of
+        // releases, which no count of them is.
+        const lastStep = !!own?.figure && entry.step === 'months'
+        const lit =
+          own || rangeDays === undefined
+            ? undefined
+            : litPoints(entry.periods, entry.asOf, drawn?.start)
         nodes.push(
           ...chartFigure({
             values: entry.values,
@@ -1193,9 +1257,12 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
               ? {
                   window: 0,
                   direction: Math.sign(own.pct),
+                  ...(lastStep ? { focus: 2, reference: 'open' as const } : {}),
                 }
               : {
                   window: cardWindow(entry.periods, entry.asOf, rangeDays),
+                  focus: lit,
+                  ranges: cardRanges(entry.periods, entry.asOf),
                   reference: 'open' as const,
                   referenceLabel: 'the window’s open',
                   direction: 'window' as const,
@@ -1210,8 +1277,8 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             step: entry.step ?? 'days',
             label: entry.name,
             caption: own
-              ? (STEP_CAPTION[entry.step ?? ''] ?? '')
-              : `${entry.step === 'weeks' ? 'Weekly' : 'Daily'} · rule marks the window’s open`,
+              ? `${STEP_CAPTION[entry.step ?? ''] ?? ''}${lastStep ? ' · the past month lit' : ''}`
+              : litCaption(entry.step === 'weeks' ? 'Weekly' : 'Daily', lit, days),
           }),
         )
 

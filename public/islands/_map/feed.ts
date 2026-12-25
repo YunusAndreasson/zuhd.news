@@ -12,6 +12,7 @@ import { NARROW_PX, type MapPoint } from './types'
 import { CATEGORY_COLOUR, FALLBACK_CATEGORY_COLOUR } from './style'
 import { MAKKAH_TZ, relativeTime, zoneOffset } from './format'
 import { pointsFigure } from '@shared/chart/spark'
+import { sparkline } from '../_spark'
 
 export interface Feed {
   element: HTMLElement
@@ -393,6 +394,13 @@ export function createFeed(opts: FeedOptions): Feed {
       const tone = figure.startsWith('+') ? ' is-pos' : figure.startsWith('\u2212') ? ' is-neg' : ''
       fig.className = `map-feed-fig${tone}`
       fig.append(' \u00b7 ', `${p.f.l} `)
+      const line = p.f.s ? sparkline({ values: p.f.s, window: p.f.s.length, area: false }) : null
+      if (line) {
+        const box = document.createElement('span')
+        box.className = 'map-feed-line'
+        box.append(line.element)
+        fig.append(box)
+      }
       const value = document.createElement('span')
       value.className = 'map-feed-fig-value'
       value.textContent = figure
@@ -431,7 +439,7 @@ export function createFeed(opts: FeedOptions): Feed {
     }
 
     const li = document.createElement('li')
-    li.className = 'map-feed-item'
+    li.className = `map-feed-item${p.b ? ' is-wide' : ''}`
     li.dataset.slug = p.slug
 
     const dot = document.createElement('span')

@@ -149,6 +149,18 @@ export const windowByDate = (
 }
 
 /**
+ * How far back a line reaches when the reader's range is `days`.
+ *
+ * The range is what a line is about and not all it draws. Three days of closes
+ * are four points, and four points are three straight segments whatever
+ * happened. So every line on this page draws at least a month, or three times
+ * the range where that is longer, and lights the range at its end: the
+ * scrubber's own grammar, which draws a fortnight in grey and lights the days
+ * chosen (`SeriesOptions.focus`).
+ */
+export const contextDays = (days: number): number => Math.max(30, days * 3)
+
+/**
  * How many observations of a series fall inside the last `days`.
  *
  * The translation between the rail, which thinks in days, and `createChart`,
