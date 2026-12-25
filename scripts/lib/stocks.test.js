@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { chartSeries, fetchYahooStock, isStaleAsOf, seriesAsOf, sessionsFromHourly, STALE_AFTER_DAYS } from './trends-sources/stocks.js'
+import { chartSeries, fetchYahooStock, isStaleAsOf, seriesAsOf, sessionsFromHourly, STALE_AFTER_DAYS, stockRow } from './trends-sources/stocks.js'
 
 const NOW = Date.UTC(2026, 8, 4)
 
@@ -237,4 +237,13 @@ test('a cache file cut short is said, and the next success writes a whole one', 
   assert.equal(series.values.length, 5)
   assert.ok(said.some((line) => /readJson: .*cut\.json is not valid JSON/.test(line)), said.join('\n'))
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(cachePath, 'utf8'))), ['AAPL'])
+})
+
+test('a share quoted in pence is published in pounds, and any other as it is', () => {
+  const data = { name: 'Anglo American plc', currency: 'GBp', exchange: 'LSE', values: [3157, 3194], periods: ['Dec 23', 'Dec 24'], asOf: '2026-12-24' }
+  const row = stockRow('AAL.L', data, 'Anglo American')
+  assert.deepEqual([row.unit, row.values, row.latest, row.previous], ['GBP', [31.57, 31.94], 31.94, 31.57])
+  assert.deepEqual([row.id, row.label, row.topicTags], ['stocks:AAL.L', 'Anglo American plc', ['anglo american', 'aal.l']])
+  const dollars = stockRow('COIN', { ...data, currency: 'USD' }, 'Coinbase')
+  assert.deepEqual([dollars.unit, dollars.values], ['$', data.values])
 })

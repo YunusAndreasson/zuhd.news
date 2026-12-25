@@ -405,19 +405,25 @@ export async function fetchYahooStock(symbol, opts = {}) {
   return null
 }
 
+/** Exchanges that quote in a hundredth of the currency: pence, cents, agorot.
+ *  "3.19K GBp" is £31.94. */
+const MINOR_UNITS = new Map([['GBp', 'GBP'], ['ZAc', 'ZAR'], ['ILA', 'ILS']])
+
 /**
- * A listed company's share as a trends snapshot row.
+ * A listed company's share as a trends snapshot row, in whole currency.
  *
  * @param {string} ticker
  * @param {{ name: string, currency: string, exchange?: string, values: number[], periods: string[], asOf: string }} data `fetchYahooStock`
  * @param {string} name the company as the article named it
  */
 export function stockRow(ticker, data, name) {
-  const { values } = data
+  const major = MINOR_UNITS.get(data.currency)
+  const values = major ? data.values.map((v) => Number((v / 100).toFixed(4))) : data.values
+  const currency = major ?? data.currency
   return {
     id: `stocks:${ticker}`,
     label: data.name,
-    unit: data.currency === 'USD' ? '$' : data.currency,
+    unit: currency === 'USD' ? '$' : currency,
     source: 'stocks',
     seriesId: ticker,
     cadence: 'daily',

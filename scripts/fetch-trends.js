@@ -23,6 +23,7 @@ import { pathOf } from './lib/datasets.js'
 import { canonicalIndicatorId } from './lib/entity-registry.js'
 import { INDICATORS, SOURCES } from './lib/trends-registry.js'
 import { fetchFredReleaseCalendar } from './lib/trends-sources/fred.js'
+import { chartsUntil } from './lib/stock-mentions.js'
 import { CHART_RANGE, fetchYahooStock, stockRow } from './lib/trends-sources/stocks.js'
 import { EVENT_CATALOG, matchFredRelease } from './lib/event-catalog.js'
 import { ROOT } from './lib/paths.js'
@@ -52,8 +53,9 @@ const priorSnapshot = (() => {
   return latest ? readJson(latest) : null
 })()
 
-/** The most shares quoted again for the stories that draw them. */
-const CHARTED_STOCKS = 15
+/** No share is asked for after this long: the stage is killed at 180 s
+ *  (`cycle/stages.js`) with the snapshot still to write. */
+const QUOTES_UNTIL_MS = 120_000
 
 /** Fewer contracts than this and the day's deck of twenty has collapsed. */
 const THIN_DECK = 8
@@ -129,19 +131,20 @@ if (stocks.kept.length + stocks.lapsed > 0) {
 // as the entity stage asks: its story is up for a fortnight, and nothing else
 // brings the price forward until another story names the company. One Yahoo
 // does not answer for stands as it was.
-const chartedStocks = [...charted].filter((id) => id.startsWith('stocks:')).slice(0, CHARTED_STOCKS)
-let requoted = 0
-for (const id of chartedStocks) {
-  const ticker = id.slice('stocks:'.length)
-  const at = indicators.findIndex((i) => i.id === id)
-  const data = await fetchYahooStock(ticker, { range: CHART_RANGE })
-  if (!data || data.stale) continue
+const chartedTickers = [...charted].filter((id) => id.startsWith('stocks:')).map((id) => id.slice('stocks:'.length))
+const quotes = await chartsUntil(chartedTickers, (ticker) => fetchYahooStock(ticker, { range: CHART_RANGE }), { until: started + QUOTES_UNTIL_MS })
+for (const [ticker, data] of quotes.charts) {
+  const at = indicators.findIndex((i) => i.id === `stocks:${ticker}`)
   const row = stockRow(ticker, data, indicators[at]?.topicTags?.[0] ?? data.name)
   if (at < 0) indicators.push(row)
   else indicators[at] = row
-  requoted++
 }
-if (chartedStocks.length > 0) console.log(`  · stocks: ${requoted} of ${chartedStocks.length} drawn under a story quoted again`)
+if (chartedTickers.length > 0) {
+  console.log(
+    `  · stocks: ${quotes.charts.size} of ${chartedTickers.length} drawn under a story quoted again` +
+      (quotes.unasked.length > 0 ? `, out of time for ${quotes.unasked.join(' ')}` : ''),
+  )
+}
 
 // What `cycle/notify.js` mails about once it has lasted two cycles
 // (`dataAlertsIn`, `lib/cycle-notify.js`). Every contract was gone from

@@ -250,7 +250,10 @@ const threadBlockHtml = (threadCtx) => {
 // get rendered — anything else (e.g. the old `stocks:MRNA` shape we
 // don't ship series for) is silently dropped.
 const entityStripHtml = (meta, indicatorMap) => {
+  // Less the one the page's own chart draws, which is the way into it.
+  const drawn = storyChartId(meta, indicatorMap, canonicalIndicatorId)
   const rendered = followedSeries(meta, indicatorMap)
+    .filter((e) => e.indicatorId !== drawn)
     .map((e) => {
       const ind = indicatorMap.get(e.indicatorId)
       return `<a class="article-entity-chip" href="/e/${escHtml(e.indicatorId)}" data-id="${escHtml(e.indicatorId)}"><span class="article-entity-chip-label">${escHtml(ind.label || e.mention || e.indicatorId)}</span></a>`
