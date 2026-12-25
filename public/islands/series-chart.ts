@@ -11,6 +11,7 @@
 // same reason: the page has to work when the bundle doesn't.
 
 import { formatTrajectory, type TrajectoryFormat } from '@shared/countries/country-trajectories'
+import { indicatorOptions } from '@shared/chart/series'
 import { createChart } from './_chart'
 
 /**
@@ -76,18 +77,7 @@ export const mount = (container: HTMLElement) => {
         label: source.label,
         caption: source.caption,
       })
-    : createChart({
-        values,
-        periods,
-        reference: 'open',
-        referenceLabel: 'the window’s open',
-        direction: 'window',
-        palette: 'signed',
-        unit: source.unit || '',
-        step: source.kind === 'MONTHLY' ? 'months' : source.kind === 'WEEKLY' ? 'weeks' : 'days',
-        label: source.label,
-        caption: source.caption,
-      })
+    : createChart({ ...indicatorOptions(source), caption: source.caption })
   if (!chart) return
 
   container.querySelector('figure.chart')?.remove()

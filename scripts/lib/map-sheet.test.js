@@ -1042,9 +1042,8 @@ test('the card’s figure is the row’s, even inside the chart’s floor', asyn
     for (const days of [1, 3, 7, 30]) {
       const sheet = createSheet()
       sheet.showIndicator(entry, true, days, false)
-      const focal = sheet.element.querySelector('.map-sheet-hero-focal')
-      assert.ok(focal, `the card leads with a figure at ${days}d`)
-      const shown = focal.textContent
+      assert.equal(sheet.element.querySelector('.map-sheet-hero-focal').textContent, '56%', 'a question leads with its probability')
+      const shown = sheet.element.querySelector('.map-sheet-hero-note').textContent
       const drawn = sparkInput([entry], days, now, entry.edge)
       const expected = drawn?.ends
         ? ribbonPoints(drawn.ends[1] - drawn.ends[0])

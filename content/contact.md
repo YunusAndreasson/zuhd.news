@@ -5,7 +5,7 @@ Please include the article title (if it's about a specific story) and the device
 ## Common questions
 
 **How often is content updated?**
-Five times daily — at 04:00, 08:00, 12:00, 17:00, and 22:00 UTC.
+Five times daily — at 05:00, 10:00, 14:00, 18:00, and 22:00 UTC.
 
 **How do I enable daily briefing notifications?**
 In the iOS or Android app, open Settings (the gear icon) and set Daily Briefing to "on."

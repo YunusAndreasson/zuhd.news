@@ -123,13 +123,15 @@ export function archiveStory({ slug, meta, body }) {
  * throws on one, and an article from last spring must not cost a cycle.
  *
  * @param {string} dir
+ * @param {(article: any) => void} [visit] called with each one that parses, for a caller that needs more of it than a story holds
  * @returns {{ stories: ArchiveStory[], unreadable: string[] }}
  */
-export function readArchive(dir) {
+export function readArchive(dir, visit) {
   const stories = []
   const unreadable = []
   for (const file of readdirSync(dir).filter((f) => DATED.test(f)).sort()) {
     const { article } = tryReadArticle(join(dir, file))
+    if (article) visit?.(article)
     if (article?.meta?.title) stories.push(archiveStory(article))
     else unreadable.push(file)
   }

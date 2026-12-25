@@ -1,42 +1,18 @@
-// Country preview — small <dialog popover> opened from inline country
-// tags in article body copy. Replaces the old country-sheet which was
-// only triggered from the (now-removed) globe.
+// Country preview — a small <dialog> opened from the country links in an
+// article's prose.
 //
 // UX contract:
-//   - One sheet is open at a time. A second tap on a different country
-//     replaces the sheet contents in place; the dialog never re-opens.
-//   - Dismiss via: (a) close button, (b) Escape, (c) click on backdrop,
-//     (d) clicking another country link (replaces).
+//   - One sheet is open at a time. Another country replaces it.
+//   - Dismiss via the close button, Escape or a press on the backdrop.
 //   - Body remains scrolled in place — the sheet is a popover, not a
 //     route change.
 //   - Browser nav (Cmd-click / middle-click / right-click) still works
 //     against the <a href> that triggered us. Island-loader respects
 //     modifier keys; only plain primary clicks open this sheet.
 
-import {
-  html,
-  mountSheetIsland,
-  useDialogOutsideClose,
-  useEffect,
-  useRef,
-  useState,
-  type Island,
-} from './_framework'
 import { rankStrip } from '@shared/chart/rank-strip'
-
-interface PreviewHighlight {
-  label: string
-  value: string | number
-  rank: number | null
-  total: number
-}
-
-interface CoverageItem {
-  slug: string
-  title: string
-  dateFormatted: string
-  category: string
-}
+import { el } from './_dom'
+import { metricName, rank } from './_map/format'
 
 interface CountryPreviewData {
   iso2: string
@@ -44,8 +20,8 @@ interface CountryPreviewData {
   flag: string
   region: string
   metaLine: string
-  highlights: PreviewHighlight[]
-  coverage: CoverageItem[]
+  highlights: Array<{ label: string; value: string | number; rank: number | null; total: number }>
+  coverage: Array<{ slug: string; title: string; dateFormatted: string; category: string }>
 }
 
 interface Props {
@@ -53,131 +29,120 @@ interface Props {
   href?: string
 }
 
-const formatRank = (rank: number, total: number) => {
-  // "12 / 145" — read as "12th of 145"
-  return `${rank} / ${total}`
+const section = (className: string, title: string, list: HTMLElement): HTMLElement => {
+  const node = el('section', className)
+  node.append(el('h3', 'label country-preview-section-title', title), list)
+  return node
 }
 
-const CountryPreview: Island<Props> = ({ iso, href }) => {
-  const [data, setData] = useState<CountryPreviewData | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const dialogRef = useRef<HTMLDialogElement>(null)
+const headerOf = (data: CountryPreviewData): HTMLElement => {
+  const header = el('header', 'country-preview-header')
+  const flag = el('span', 'country-preview-flag', data.flag)
+  flag.setAttribute('aria-hidden', 'true')
+  const block = el('div', 'country-preview-titleblock')
+  const name = el('h2', 'island-sheet-title country-preview-name', data.name)
+  name.id = 'country-preview-name'
+  block.append(
+    el('span', 'label country-preview-region', data.region.toUpperCase()),
+    name,
+    el('p', 't-caption country-preview-meta', data.metaLine),
+  )
+  header.append(flag, block)
+  return header
+}
 
-  useDialogOutsideClose(dialogRef as { current: HTMLDialogElement | null })
+const highlightsOf = (data: CountryPreviewData): HTMLElement => {
+  const list = el('ul', 'country-preview-metric-list')
+  for (const h of data.highlights) {
+    const row = el('li', 'country-preview-metric')
+    const strip = el('span', 'country-preview-metric-strip')
+    strip.setAttribute('aria-hidden', 'true')
+    const fill = el('span', 'country-preview-metric-fill')
+    fill.style.setProperty('--fill', rankStrip(h.rank, h.total).css)
+    strip.append(fill)
+    row.append(
+      el('span', 'country-preview-metric-label', metricName(h.label)),
+      el('span', 'country-preview-metric-value t-tabular', String(h.value)),
+      strip,
+    )
+    if (h.rank != null) row.append(el('span', 'country-preview-metric-rank t-tabular', rank(h.rank, h.total)))
+    list.append(row)
+  }
+  return section('country-preview-highlights', 'Highlights', list)
+}
 
-  useEffect(() => {
-    let cancelled = false
-    fetch(`/api/country/${encodeURIComponent(iso)}.json`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((d: CountryPreviewData) => {
-        if (!cancelled) setData(d)
-      })
-      .catch((e: Error) => {
-        if (!cancelled) setError(String(e))
-      })
-    return () => {
-      cancelled = true
+const coverageOf = (data: CountryPreviewData): HTMLElement => {
+  const list = el('ol', 'country-preview-coverage-list')
+  for (const story of data.coverage) {
+    const link = el('a', 'country-preview-coverage-row')
+    link.href = `/a/${story.slug}`
+    link.append(el('time', 't-tabular', story.dateFormatted), el('span', 'country-preview-coverage-title', story.title))
+    const row = el('li')
+    row.append(link)
+    list.append(row)
+  }
+  return section('country-preview-coverage', 'Recent coverage', list)
+}
+
+/** The sheet that is up. A second country closes the first, never stacks on it. */
+let open: HTMLDialogElement | null = null
+
+export function mount(container: HTMLElement, { iso, href }: Props): () => void {
+  open?.close()
+
+  const dialog = el('dialog', 'island-sheet country-preview-sheet')
+  dialog.setAttribute('aria-label', 'Country preview')
+  const form = el('form', 'island-sheet-close-form')
+  form.method = 'dialog'
+  form.setAttribute('aria-label', 'Close country preview')
+  const button = el('button', 'island-sheet-close', '×')
+  button.setAttribute('aria-label', 'Close')
+  form.append(button)
+  const inner = el('div', 'island-sheet-inner')
+  inner.append(el('p', 'island-sheet-loading', 'Loading…'))
+  dialog.append(form, inner)
+
+  const request = new AbortController()
+  // The loader adds a container per press and keeps nothing, so a shut sheet
+  // takes its own out of the page.
+  dialog.addEventListener(
+    'close',
+    () => {
+      request.abort()
+      if (open === dialog) open = null
+      container.remove()
+    },
+    { once: true },
+  )
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close()
+  })
+
+  container.replaceChildren(dialog)
+  dialog.showModal()
+  open = dialog
+
+  void (async () => {
+    try {
+      const res = await fetch(`/api/country/${encodeURIComponent(iso)}.json`, { signal: request.signal })
+      if (!res.ok) throw new Error(String(res.status))
+      const data = (await res.json()) as CountryPreviewData
+      const footer = el('footer', 'country-preview-footer')
+      const full = el('a', 'country-preview-full-link', 'Full profile →')
+      full.href = href || `/country/${iso}`
+      footer.append(full)
+      inner.replaceChildren(
+        headerOf(data),
+        ...(data.highlights.length ? [highlightsOf(data)] : []),
+        ...(data.coverage.length ? [coverageOf(data)] : []),
+        footer,
+      )
+      dialog.removeAttribute('aria-label')
+      dialog.setAttribute('aria-labelledby', 'country-preview-name')
+    } catch {
+      if (!request.signal.aborted) inner.replaceChildren(el('p', 'island-sheet-error', 'Couldn’t load country preview.'))
     }
-  }, [iso])
+  })()
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
-  }, [])
-
-  const fullProfileHref = href || `/country/${iso}`
-
-  return html`
-    <dialog
-      ref=${dialogRef}
-      class="island-sheet country-preview-sheet"
-      aria-labelledby=${data ? 'country-preview-name' : undefined}
-      aria-label=${data ? undefined : 'Country preview'}
-    >
-      <form method="dialog" class="island-sheet-close-form" aria-label="Close country preview">
-        <button class="island-sheet-close" aria-label="Close">×</button>
-      </form>
-      <div class="island-sheet-inner">
-        ${error
-          ? html`<p class="island-sheet-error">Couldn't load country preview.</p>`
-          : null}
-        ${!data && !error
-          ? html`<p class="island-sheet-loading">Loading…</p>`
-          : null}
-        ${data
-          ? html`
-              <header class="country-preview-header">
-                <span class="country-preview-flag" aria-hidden="true">${data.flag}</span>
-                <div class="country-preview-titleblock">
-                  <span class="label country-preview-region">${data.region.toUpperCase()}</span>
-                  <h2 id="country-preview-name" class="island-sheet-title country-preview-name">
-                    ${data.name}
-                  </h2>
-                  <p class="t-caption country-preview-meta">${data.metaLine}</p>
-                </div>
-              </header>
-              ${data.highlights.length
-                ? html`
-                    <section class="country-preview-highlights">
-                      <h3 class="label country-preview-section-title">Highlights</h3>
-                      <ul class="country-preview-metric-list">
-                        ${data.highlights.map(
-                          (h, i) => html`
-                            <li class="country-preview-metric" key=${i}>
-                              <span class="country-preview-metric-label">${h.label}</span>
-                              <span class="country-preview-metric-value t-tabular">${h.value}</span>
-                              <span class="country-preview-metric-strip" aria-hidden="true"
-                                ><span
-                                  class="country-preview-metric-fill"
-                                  style=${`--fill:${rankStrip(h.rank, h.total).css}`}
-                                ></span
-                              ></span>
-                              ${h.rank != null
-                                ? html`<span
-                                    class="country-preview-metric-rank t-tabular"
-                                    >${formatRank(h.rank, h.total)}</span
-                                  >`
-                                : null}
-                            </li>
-                          `,
-                        )}
-                      </ul>
-                    </section>
-                  `
-                : null}
-              ${data.coverage.length
-                ? html`
-                    <section class="country-preview-coverage">
-                      <h3 class="label country-preview-section-title">
-                        Recent coverage
-                      </h3>
-                      <ol class="country-preview-coverage-list">
-                        ${data.coverage.map(
-                          (a, i) => html`
-                            <li key=${i}>
-                              <a class="country-preview-coverage-row" href=${`/a/${a.slug}`}>
-                                <time class="t-tabular">${a.dateFormatted}</time>
-                                <span class="country-preview-coverage-title">${a.title}</span>
-                              </a>
-                            </li>
-                          `,
-                        )}
-                      </ol>
-                    </section>
-                  `
-                : null}
-              <footer class="country-preview-footer">
-                <a class="country-preview-full-link" href=${fullProfileHref}>
-                  Full profile →
-                </a>
-              </footer>
-            `
-          : null}
-      </div>
-    </dialog>
-  `
+  return () => dialog.close()
 }
-
-export const mount = (container: HTMLElement, props: Props) =>
-  mountSheetIsland(CountryPreview, container, props)

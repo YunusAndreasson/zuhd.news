@@ -6,7 +6,7 @@
 // arithmetic is here and each surface is an adapter: the island appends DOM
 // nodes, the build writes a string. No DOM in this file.
 
-import { type SeriesModel, seriesModel, signedPct } from './series'
+import { pointsChange, type SeriesModel, seriesModel, signedPct } from './series'
 
 /** The spark's own box: a proportion the stylesheet stretches, not a size. */
 export const SPARK_W = 100
@@ -35,16 +35,16 @@ export interface SparkGeometryOptions {
 export interface SparkGeometry {
   /** The drawn points in the spark's box. */
   pts: Array<readonly [number, number]>
-  /** The box's floor: where an area closes and a bar stands. */
+  /** The box's floor, where an area closes. */
   floor: number
-  /** Width of the drawn run, for a bar's slot. */
-  width: number
   /** Last against first over exactly what is drawn, or over its lit part. */
   windowPct: number
   /** The first and last values drawn, or the lit part's. */
   ends: [number, number]
   /** Index into `pts` where the lit part begins; 0 when the whole line is. */
   litFrom: number
+  /** The decimals the source published — see `SeriesModel.places`. */
+  places: number
 }
 
 /**
@@ -77,7 +77,7 @@ export const sparkGeometry = (opts: SparkGeometryOptions): SparkGeometry | null 
   const open = model.points[litFrom]
   const close = model.points[model.points.length - 1]
   if (!open || !close || pts.length === 0) return null
-  return { pts, floor: SPARK_H - INSET, width, windowPct: model.windowPct, ends: [open.value, close.value], litFrom }
+  return { pts, floor: SPARK_H - INSET, windowPct: model.windowPct, ends: [open.value, close.value], litFrom, places: model.places }
 }
 
 const pointList = (pts: SparkGeometry['pts']): string =>
@@ -109,18 +109,6 @@ export const sparkDot = (g: SparkGeometry): [number, number] | null => {
   return last ? [round(last[0]), round(last[1])] : null
 }
 
-/** One bar per bucket, standing on the floor; a gap that scales with the slot. */
-export const sparkBars = (g: SparkGeometry): Array<{ x: number; y: number; width: number; height: number }> => {
-  const slot = g.width / Math.max(1, g.pts.length)
-  const bw = Math.max(0.5, slot * 0.72)
-  return g.pts.map(([x, y]) => ({
-    x: round(x - bw / 2),
-    y: round(Math.min(y, g.floor - 0.5)),
-    width: round(bw),
-    height: round(Math.max(0.5, g.floor - y)),
-  }))
-}
-
 /**
  * A move in points, at `places` decimals, signed with a true minus: a rate
  * moves by a difference, never by a percentage of itself.
@@ -132,17 +120,17 @@ export const pointsFigure = (delta: number, places: number): string => {
 
 /**
  * The move a story's line prints beside it: the line's own, never the
- * record's last step. A series quoted in percent moves in points, to the
- * hundredth under ten (a cut of 1.25 is not `−1 pts`).
+ * record's last step. A series quoted in percent moves in points, as its
+ * chart states them (a cut of 1.25 is not `−1 pts`).
  */
 export const sparkMove = (
-  g: Pick<SparkGeometry, 'windowPct' | 'ends'>,
+  g: Pick<SparkGeometry, 'windowPct' | 'ends' | 'places'>,
   unit: string | undefined,
 ): { delta: number; text: string } => {
   const points = unit === '%'
   const delta = points ? g.ends[1] - g.ends[0] : g.windowPct
   return {
     delta,
-    text: points ? pointsFigure(delta, Math.abs(delta) >= 10 ? 1 : 2) : signedPct(delta),
+    text: points ? pointsChange(delta, g.places).text : signedPct(delta),
   }
 }

@@ -66,9 +66,10 @@ export interface MapPoint {
    * so). Built from the card's own series and model (`storyFigure`,
    * `build.js`); absent on a story with no series and on the archive's.
    * `s` is the line itself, thinned to a score of points on a 0–99 scale:
-   * enough for a shape a word long, and no reading is taken off it.
+   * enough for a shape a word long, and no reading is taken off it. `p` is the
+   * decimals a move in points is printed in (`SeriesModel.places`).
    */
-  f?: { l: string; m: number; u?: 'pts'; s?: number[] }
+  f?: { l: string; m: number; u?: 'pts'; p?: number; s?: number[] }
 }
 
 /**
@@ -409,6 +410,9 @@ export interface MetricPayload {
   domain: { dark: string; light: string }
   /** Countries with a figure for this metric, including unroutable ones. */
   total: number
+  /** Countries the map can shade by it, of the ones it draws. */
+  shaded?: number
+  drawn?: number
   values: Record<string, MetricEntry>
 }
 

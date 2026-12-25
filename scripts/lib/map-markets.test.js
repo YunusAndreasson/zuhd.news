@@ -114,6 +114,10 @@ test('an unparseable label or a missing asOf is null, never a guess', () => {
   assert.equal(seriesDates(['Jul 25', 'week 3'], '2026-07-27'), null)
   assert.equal(seriesDates(['Jul 25', 'Jul 26'], undefined), null)
   assert.equal(seriesDates(undefined, '2026-07-27'), null)
+  // Read once per series: the rail asks for the same one from every row it is in.
+  const labels = ['Jul 25', 'Jul 26']
+  assert.equal(seriesDates(labels, '2026-07-26'), seriesDates(labels, '2026-07-26'))
+  assert.notDeepEqual(seriesDates(labels, '2026-07-26'), seriesDates(labels, '2025-07-26'))
 })
 
 test('a real dates array wins over the reconstruction', () => {
@@ -293,23 +297,6 @@ test('each fill gradient gets its own id, or every row wears one hue', () => {
     })
     assert.equal(new Set(ids).size, 3, `ids must differ, got ${ids.join()}`)
     for (const id of ids) assert.match(id, /^spark-fill-\d+$/)
-  })
-})
-
-test('a count draws bars, one per bucket, standing on the floor', () => {
-  withDom(() => {
-    const counts = [3, 0, 5, 2]
-    const s = sparkline({ values: counts, window: 4, shape: 'bars', domain: [0, 5] })
-    const bars = [...s.element.querySelectorAll('.spark-bar')]
-    assert.equal(bars.length, counts.length, 'one bar per bucket')
-    assert.equal(s.element.querySelector('.spark-line'), null, 'a count is not a level')
-    // Nothing connects one bucket to the next, so an empty one is still drawn:
-    // zero stories in an hour is an observation, and a gap in the run reads as
-    // a bucket that was never measured.
-    const heights = bars.map((b) => Number(b.getAttribute('height')))
-    assert.ok(heights.every((h) => h > 0), 'even an empty bucket marks itself')
-    const tops = bars.map((b) => Number(b.getAttribute('y')))
-    assert.ok(tops[2] < tops[0] && tops[0] < tops[1], 'taller count, higher bar')
   })
 })
 

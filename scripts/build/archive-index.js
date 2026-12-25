@@ -38,15 +38,16 @@ const keyWord = (label) => fold(label).split(/\s+/).reduce((best, w) => (w.lengt
  */
 
 /**
- * @param {{ contentDir: string, windowStart: string, countryPages: Set<string> }} opts
- *   `windowStart`: the first day with article pages; `countryPages`: ISO2 codes with one
+ * @param {{ contentDir: string, windowStart: string, countryPages: Set<string>, visit?: (article: any) => void }} opts
+ *   `windowStart`: the first day with article pages; `countryPages`: ISO2 codes with one;
+ *   `visit`: called with every article as it is read
  * @returns {Promise<Archive>}
  */
-export async function buildArchiveIndex({ contentDir, windowStart, countryPages }) {
+export async function buildArchiveIndex({ contentDir, windowStart, countryPages, visit }) {
   const [{ CC_TO_TOPOJSON_NAME, codeFromTopojsonName }, { displayCountryName, displayLocation }, { COUNTRY_DATA }] =
     await Promise.all([loadShared('countries/iso.ts'), loadShared('place-names.ts'), loadShared('countries/country-data.ts')])
 
-  const { stories, unreadable } = readArchive(contentDir)
+  const { stories, unreadable } = readArchive(contentDir, visit)
   if (unreadable.length) console.warn(`  Archive: ${unreadable.length} unreadable, first ${unreadable[0]}`)
 
   const countryNames = new Map()
@@ -88,6 +89,12 @@ export async function buildArchiveIndex({ contentDir, windowStart, countryPages 
   }
   const dayList = [...days.keys()]
   const bySlug = new Map(stories.map((s) => [s.slug, s]))
+  // A story's thread is on its page and in its card's payload.
+  const threads = new Map()
+  const threadFor = (slug) => {
+    if (!threads.has(slug)) threads.set(slug, threadOf(neighbours(slug), bySlug.get(slug)?.t ?? 0))
+    return threads.get(slug)
+  }
 
   return {
     stories,
@@ -103,7 +110,7 @@ export async function buildArchiveIndex({ contentDir, windowStart, countryPages 
       const word = keyWord(label)
       return leadOf(set, (s) => fold(`${s.title} ${s.blocks[0] ?? ''}`).includes(word))
     },
-    threadFor: (slug) => threadOf(neighbours(slug), bySlug.get(slug)?.t ?? 0),
+    threadFor,
     place,
     isCountry: (location) => countryLevel.has(location) || countryLevel.has(place(location)),
     countryLabel,

@@ -1,5 +1,5 @@
 // Island bundler: compiles public/islands/*.ts into dist/islands/*.js
-// using esbuild. _framework.ts is shared code; only named islands become
+// using esbuild. A file named `_*` is shared code; only named islands become
 // entry points. Each entry is an ES module shipped to the browser and
 // lazy-loaded by island-loader.js on first activation.
 //
@@ -60,9 +60,6 @@ export const buildIslands = async ({ minify = true, dev = false } = {}) => {
     minify,
     sourcemap: dev,
     plugins: [externalMapLibre],
-    // esbuild maps JSX via preact's h automatically when we opt in, but
-    // we don't write JSX — htm tagged templates are used instead, so we
-    // can skip the JSX factory configuration entirely.
     logLevel: 'warning',
     // Alias shared data imports when (future) islands pull from @shared.
     // Resolves both mobile's alias convention and esbuild's module resolver.

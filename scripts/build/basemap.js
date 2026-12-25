@@ -11,8 +11,9 @@
 // rather than left to look load-bearing.
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { writeBasemapTiles } from './basemap-tiles.js'
 import { loadShared } from './shared-ts.js'
 
 /**
@@ -54,6 +55,18 @@ export function basemapVersion(root) {
   const h = createHash('sha256')
   for (const f of inputs) if (existsSync(f)) h.update(readFileSync(f))
   return h.digest('hex').slice(0, 10)
+}
+
+/**
+ * The codes the basemap has a country for, so what a metric can shade. Israel
+ * has none of its own: it is drawn inside Palestine (`mergePalestine`).
+ * @param {string} root
+ */
+export async function drawnCountryCodes(root) {
+  const { codeFromTopojsonName } = await loadShared('countries/iso.ts')
+  const atlas = JSON.parse(readFileSync(join(root, 'shared', 'data', 'countries-10m.json'), 'utf8'))
+  const names = atlas.objects.countries.geometries.map((/** @type {any} */ g) => g.properties?.name)
+  return new Set(names.filter((/** @type {string} */ n) => n && n !== 'Israel').map(codeFromTopojsonName).filter(Boolean))
 }
 
 /**
@@ -233,7 +246,7 @@ async function countryLabelPoints(fc) {
   // while; the map was still printing the raw ones.
   const { displayCountryName } = await loadShared('place-names.ts')
   return {
-    type: 'FeatureCollection',
+    type: /** @type {const} */ ('FeatureCollection'),
     features: fc.features
       .map((f) => {
         const polys =
@@ -410,13 +423,12 @@ async function lakePolygons(root, feature) {
   const topo = JSON.parse(readFileSync(join(root, 'shared', 'data', 'lakes-50m.json'), 'utf8'))
   const fc = feature(topo, topo.objects.lakes)
   return {
-    type: 'FeatureCollection',
+    type: /** @type {const} */ ('FeatureCollection'),
     features: fc.features
       .filter((f) => f.geometry)
       .map((f) => ({
         type: 'Feature',
         properties: {
-          name: f.properties?.name ?? '',
           area: Math.round(geoArea(f.geometry) * 1e6) / 1e6,
         },
         // 3 decimals (~110 m) matches the country tiers: sub-pixel at every
@@ -440,7 +452,7 @@ async function riverLines(root, feature) {
   const topo = JSON.parse(readFileSync(join(root, 'shared', 'data', 'rivers-50m.json'), 'utf8'))
   const fc = feature(topo, topo.objects.rivers)
   return {
-    type: 'FeatureCollection',
+    type: /** @type {const} */ ('FeatureCollection'),
     // One of the 256 carries a `null` geometry — a Natural Earth record with
     // attributes and no line. `feature()` passes it through as a Feature with
     // `geometry: null`, which `thin` reads straight into a crash.
@@ -448,7 +460,7 @@ async function riverLines(root, feature) {
       .filter((f) => f.geometry)
       .map((f) => ({
         type: 'Feature',
-        properties: { name: f.properties?.name ?? '', r: f.properties?.scalerank ?? 5 },
+        properties: { r: f.properties?.scalerank ?? 5 },
         geometry: thin(f.geometry, 3),
       })),
   }
@@ -480,7 +492,7 @@ async function riverLines(root, feature) {
 function seaLabels(root) {
   const raw = JSON.parse(readFileSync(join(root, 'shared', 'data', 'seas-50m.json'), 'utf8'))
   return {
-    type: 'FeatureCollection',
+    type: /** @type {const} */ ('FeatureCollection'),
     features: Object.values(raw).map((s) => ({
       type: 'Feature',
       properties: { name: s.name, rank: s.rank, kind: s.kind },
@@ -554,4 +566,39 @@ async function placeLabels(root) {
       }
     }),
   }
+}
+
+/**
+ * Everything under `dist/basemap/` that is cut from Natural Earth.
+ *
+ * Kept by `basemapVersion`, the key a reader's browser caches it by: the same
+ * inputs give the same 1,365 tiles, and cutting them took 3.5 s of every cycle.
+ *
+ * @param {{ root: string, version: string, outDir: string, cacheDir: string }} opts
+ * @returns {Promise<string>} what was written, for the build's log
+ */
+export async function writeBasemap({ root, version, outDir, cacheDir }) {
+  const kept = join(cacheDir, version)
+  let what = 'kept from the last build'
+  if (!existsSync(kept)) {
+    // Beside its place and renamed into it, so a build cut short leaves no half.
+    const making = `${kept}.part`
+    rmSync(cacheDir, { recursive: true, force: true })
+    mkdirSync(making, { recursive: true })
+    const { countriesUltra, coast, depth, countryLabels, places, lakes, rivers, seas, regions } = await buildMapSources(root)
+    // Country, sea and region names, one file and one map source (`names`):
+    // each source costs the map its own tile selection every frame.
+    const tagged = (fc, set) => fc.features.map((f) => ({ ...f, properties: { ...f.properties, set } }))
+    const names = { type: 'FeatureCollection', features: [...tagged(countryLabels, 'country'), ...tagged(seas, 'sea'), ...tagged(regions, 'region')] }
+    const sizes = Object.entries({ places, names }).map(([name, data]) => {
+      const text = JSON.stringify(data)
+      writeFileSync(join(making, `${name}.geojson`), text)
+      return `${data.features.length} ${name} ${Math.round(Buffer.byteLength(text) / 1024)}KB`
+    })
+    const tiles = writeBasemapTiles({ countries: countriesUltra, depth, coast, lakes, rivers }, join(making, 'tiles'))
+    renameSync(making, kept)
+    what = [`${tiles.files} tiles ${Math.round(tiles.bytes / 1024)}KB`, ...sizes].join(', ')
+  }
+  cpSync(kept, outDir, { recursive: true })
+  return what
 }

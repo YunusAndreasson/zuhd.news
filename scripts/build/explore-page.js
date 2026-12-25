@@ -17,6 +17,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { escHtml, smartQuotes } from '../lib/html.js'
+import { writePage } from '../lib/page-css.js'
 import { isoDay } from '../lib/period.js'
 import { WEEK_MS, burst, byWeek, distinct, peakOf, rising } from '../lib/pulse.js'
 import { subjectId } from '../lib/subjects.js'
@@ -363,7 +364,7 @@ export function buildExplorePage({ archive, page, distDir, now, codeOf, countryP
     ) +
     `</div>`
 
-  writeFileSync(
+  writePage(
     join(distDir, 'explore.html'),
     page({
       path: '/explore',
@@ -410,7 +411,7 @@ export function buildSubjectIndex({ archive, page, distDir }) {
         .map((s) => [s.label, s.id, s.stories.length]),
     }),
   )
-  writeFileSync(
+  writePage(
     join(distDir, 'subjects.html'),
     page({
       path: '/subjects',

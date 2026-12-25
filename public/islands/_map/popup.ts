@@ -26,7 +26,7 @@ import {
   fetchEntity,
 } from '../_entity-panel'
 import { shareUrl } from '@shared/share'
-import { conflictLine, formatCount, hungerLine, weekWindow, type ConflictCount, type HungerTotal } from '@shared/countries/country-facts'
+import { hazardFacts, type ConflictCount, type HungerTotal } from '@shared/countries/country-facts'
 import { TONE_LABELS, divergenceNote, toneOf } from '@shared/source-framing'
 import { renderShare } from '../_share'
 import { sparkline } from '../_spark'
@@ -884,30 +884,11 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
   const hazardBlock = (h: CountryHazards | undefined): HTMLElement | null => {
     if (!h) return null
     const list = el('ul', 'map-country-facts')
-    const fact = (label: string, title: string, detail: string) => {
+    for (const { label, title, detail } of hazardFacts(h)) {
       const li = el('li', 'map-country-fact')
       li.append(el('span', 'map-country-fact-label', label), el('span', 'map-country-fact-title', title))
       if (detail) li.append(el('span', 'map-country-fact-detail', detail))
       list.append(li)
-    }
-    if (h.hunger) {
-      const line = hungerLine(h.hunger)
-      fact('hunger', line.title, line.detail)
-    }
-    if (h.conflict) {
-      fact(
-        'conflict',
-        conflictLine(h.conflict),
-        `${weekWindow(h.conflict.windowStart, h.conflict.windowEnd)}, the latest week from UCDP`,
-      )
-    }
-    if (h.alerts.length) {
-      const lower = h.lowerAlerts ? `and ${formatCount(h.lowerAlerts)} at the lowest level` : ''
-      fact(
-        'alerts',
-        h.alerts.map((a) => `${a.name} (${a.level.toLowerCase()})`).join(' · '),
-        [lower, 'GDACS'].filter(Boolean).join(' · '),
-      )
     }
     return list.childElementCount ? list : null
   }
@@ -1078,7 +1059,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     if (data.coverage?.length) {
       root.append(el('p', 'map-country-section', 'Recent coverage'))
       const list = el('ul', 'map-country-coverage')
-      for (const a of data.coverage.slice(0, expanded ? 20 : 5)) {
+      for (const a of data.coverage) {
         const li = el('li')
         li.append(storyLink(a.slug, a.title), el('time', 'map-country-coverage-time', a.dateFormatted))
         list.append(li)

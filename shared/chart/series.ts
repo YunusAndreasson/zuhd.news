@@ -963,7 +963,7 @@ export const withUnit = (shown: string, unit: string | undefined): string => {
  * A difference in points, as printed: `−18.4 pts`. `value` is the signed
  * number a tint reads, and zero wherever the printed figure is.
  */
-const pointsChange = (diff: number, places: number): { value: number; text: string } => {
+export const pointsChange = (diff: number, places: number): { value: number; text: string } => {
   const size = Math.abs(diff)
   // By size, and never finer than the readings it is between: two whole per
   // cents are `+7 pts` apart, as the card's own figure says, and not `+7.00`.
@@ -1157,10 +1157,6 @@ export const renderMarkup = (node: MarkupNode | MarkupNode[] | null | undefined)
 
 export interface StaticFigureOptions {
   caption?: string | undefined
-  /** Extra classes for the `<figure>`, matching `_chart.ts`'s `className`. */
-  className?: string
-  /** Whether to emit the `<details>` table. On by default. */
-  table?: boolean
 }
 
 /**
@@ -1231,6 +1227,23 @@ const tableRows = (model: SeriesModel): MarkupNode[] =>
     }
   })
 
+const heading = (text: string, cls: string): MarkupNode => ({ tag: 'th', attrs: { scope: 'col', class: cls }, text })
+
+/** The numbers under a chart, for the page's markup and for the browser's DOM. */
+export const tableMarkup = (model: SeriesModel): MarkupNode => ({
+  tag: 'table',
+  attrs: { class: 'chart-table' },
+  children: [
+    {
+      tag: 'thead',
+      children: [
+        { tag: 'tr', children: [heading('when', 'is-when'), heading('value', 'is-value'), heading('change', 'is-change')] },
+      ],
+    },
+    { tag: 'tbody', children: tableRows(model) },
+  ],
+})
+
 /**
  * Null for a series too short to have a shape, matching `createChart` — one
  * point is a dot pretending to be a trend, and the caller should render nothing
@@ -1290,66 +1303,55 @@ export const staticFigure = (
     })
   }
 
-  if (opts.table !== false) {
-    children.push({
-      tag: 'details',
-      attrs: { class: 'chart-data' },
-      children: [
-        {
-          tag: 'summary',
-          attrs: { class: 'chart-data-summary' },
-          children: [
-            { tag: 'span', attrs: { class: 'chart-data-label' }, text: 'the numbers' },
-            {
-              tag: 'span',
-              attrs: { class: 'chart-data-count' },
-              text: String(model.windowValues.length),
-            },
-          ],
-        },
-        {
-          tag: 'div',
-          attrs: { class: 'chart-data-body' },
-          children: [
-            {
-              tag: 'div',
-              attrs: { class: 'chart-table-scroll' },
-              children: [
-                {
-                  tag: 'table',
-                  attrs: { class: 'chart-table' },
-                  children: [
-                    {
-                      tag: 'thead',
-                      children: [
-                        {
-                          tag: 'tr',
-                          children: [
-                            { tag: 'th', attrs: { scope: 'col', class: 'is-when' }, text: 'when' },
-                            { tag: 'th', attrs: { scope: 'col', class: 'is-value' }, text: 'value' },
-                            {
-                              tag: 'th',
-                              attrs: { scope: 'col', class: 'is-change' },
-                              text: 'change',
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    { tag: 'tbody', children: tableRows(model) },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    })
-  }
+  children.push({
+    tag: 'details',
+    attrs: { class: 'chart-data' },
+    children: [
+      {
+        tag: 'summary',
+        attrs: { class: 'chart-data-summary' },
+        children: [
+          { tag: 'span', attrs: { class: 'chart-data-label' }, text: 'the numbers' },
+          { tag: 'span', attrs: { class: 'chart-data-count' }, text: String(model.windowValues.length) },
+        ],
+      },
+      {
+        tag: 'div',
+        attrs: { class: 'chart-data-body' },
+        children: [{ tag: 'div', attrs: { class: 'chart-table-scroll' }, children: [tableMarkup(model)] }],
+      },
+    ],
+  })
 
   return {
     tag: 'figure',
-    attrs: { class: ['chart', model.tone, opts.className].filter(Boolean).join(' ') },
+    attrs: { class: ['chart', model.tone].filter(Boolean).join(' ') },
     children,
   }
 }
+
+/** An indicator as its record carries it (`/api/entity/{id}.json`). */
+export interface IndicatorSeries {
+  values?: Array<number | null> | undefined
+  periods?: string[] | undefined
+  unit?: string | undefined
+  /** `DAILY`, `WEEKLY`, `MONTHLY`: a weekly series is carried as daily and named at build. */
+  kind?: string | undefined
+  label?: string | undefined
+}
+
+/**
+ * How an indicator is charted: its own page at build, that page's island, and
+ * the panel an article or a card opens are one chart of one series.
+ */
+export const indicatorOptions = (record: IndicatorSeries): SeriesOptions => ({
+  values: (record.values ?? []).map((v) => (v == null ? Number.NaN : Number(v))),
+  periods: record.periods ?? [],
+  reference: 'open',
+  referenceLabel: 'the window’s open',
+  direction: 'window',
+  palette: 'signed',
+  unit: record.unit || '',
+  step: record.kind === 'MONTHLY' ? 'months' : record.kind === 'WEEKLY' ? 'weeks' : 'days',
+  label: record.label,
+})

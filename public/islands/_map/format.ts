@@ -1,13 +1,9 @@
 // Number and date formatting for the map's cards.
 //
-// The map island ships no framework, so it can reach none of the repo's
-// existing formatters: `formatValue` lives in a Node build script
-// (`scripts/build/entity-pages.js`), and `country-preview.ts`'s `formatRank`
-// is inside a Preact module whose import would pull preact + hooks + htm into
-// `situation-map.js`. Before this file the island's whole numeric vocabulary
-// was `relativeTime` plus two expressions inlined at their call sites — the
-// delta string in `showChokepoint` and the rank in the country card, which had
-// silently drifted apart (`6/145` here, `6 / 145` there).
+// Before this file the island's whole numeric vocabulary was `relativeTime`
+// plus two expressions inlined at their call sites, the delta string in
+// `showChokepoint` and the rank in the country card. `country-preview.ts` had
+// a third, and the rank had drifted between them (`6/145`, `6 / 145`).
 //
 // Everything here is pure and DOM-free.
 
@@ -134,12 +130,13 @@ const zoneOffsetAt = (t: number, tz: string): number => {
  * function as everything else in this file and belongs beside them.
  */
 export const relativeTime = (ts: number, now = Date.now()): string => {
-  const mins = Math.round((now - ts) / 60_000)
-  if (mins < 1) return 'just now'
+  // In the words `island-loader.js` and the app print: a story was `25h ago` on
+  // the map and `1d ago` on the page the map opened.
+  const mins = Math.floor((now - ts) / 60_000)
+  if (mins < 1) return 'now'
   if (mins < 60) return `${mins}m ago`
-  const hours = Math.round(mins / 60)
-  if (hours < 48) return `${hours}h ago`
-  return `${Math.round(hours / 24)}d ago`
+  if (mins < 1440) return `${Math.floor(mins / 60)}h ago`
+  return `${Math.floor(mins / 1440)}d ago`
 }
 
 /** Thousands separators. `25712` → `25,712`. */

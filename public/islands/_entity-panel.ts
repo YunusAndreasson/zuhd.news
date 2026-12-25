@@ -15,6 +15,7 @@
 // which", and nothing enforced it: the promise was two copies staying equal.
 // There is one copy now, which is what makes it true rather than intended.
 
+import { indicatorOptions } from '@shared/chart/series'
 import { createChart } from './_chart'
 import { moreLink, type Built } from './_disclosure'
 import { el } from './_dom'
@@ -187,24 +188,7 @@ export const buildEntityPanel = ({
   }
   body.append(hero)
 
-  // The one copy of the options. `/e/{id}` is generated from the same record by
-  // `scripts/build/entity-pages.js`, so what a reader sees on the article page,
-  // on the map and on the indicator's own page is one chart of one series.
-  const chart = createChart({
-    values: record.values ?? [],
-    periods: record.periods ?? [],
-    reference: 'open',
-    referenceLabel: 'the window’s open',
-    direction: 'window',
-    palette: 'signed',
-    unit: record.unit,
-    // As `entity-pages.js` counts them: a weekly series is carried as daily
-    // and named for what it is at build (`stepOf`).
-    step: record.kind === 'MONTHLY' ? 'months' : record.kind === 'WEEKLY' ? 'weeks' : 'days',
-    label: record.label,
-    caption: record.caption,
-    className: classes.figure,
-  })
+  const chart = createChart({ ...indicatorOptions(record), caption: record.caption, className: classes.figure })
   if (chart) body.append(chart.element)
 
   /**

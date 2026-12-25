@@ -146,9 +146,7 @@ npm run verify   # lint, typecheck and test, before every commit
 
 - [Claude Code](https://github.com/anthropics/claude-code), run headless, for
   the selector, writer and editor
-- [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) for the map, and
-  [Preact](https://github.com/preactjs/preact) with
-  [htm](https://github.com/developit/htm) for the site's islands
+- [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) for the map
 - [Natural Earth](https://www.naturalearthdata.com) for the borders, and
   [d3-geo](https://github.com/d3/d3-geo) with
   [resvg](https://github.com/thx/resvg-js) for the share cards

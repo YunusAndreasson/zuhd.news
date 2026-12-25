@@ -11,12 +11,12 @@ import { CARD_VERSION } from './lib/card-version.js'
 import { buildCategoryOgPng, buildOgPng, buildSiteOgPng } from './lib/og-image.js'
 import { buildIgJpeg, IG_FEED, IG_STORY, igCardInputs } from './lib/ig-image.js'
 import { MAPLIBRE_V, buildIslands } from './build/islands.js'
-import { basemapVersion, buildMapSources } from './build/basemap.js'
-import { writeBasemapTiles } from './build/basemap-tiles.js'
+import { basemapVersion, drawnCountryCodes, writeBasemap } from './build/basemap.js'
 import { buildCountryPages } from './build/country-pages.js'
 import { buildCountryMetrics } from './build/country-metrics.js'
 import { buildEntityPages } from './build/entity-pages.js'
 import { locatorHtml } from './build/locator.js'
+import { printedFeed } from './build/printed-feed.js'
 import { storyChartHtml, storyChartId } from './build/story-chart.js'
 import { latestTrendsPath } from './lib/trends-snapshot.js'
 import { canonicalIndicatorId } from './lib/entity-registry.js'
@@ -28,18 +28,19 @@ import {
   renderIsnad,
 } from './lib/article-chain.js'
 import { escHtml, escXml, smartQuotes } from './lib/html.js'
-import { ARCHIVE_CLASSES, dropRulesNeedingClass, KEPT_MAP_CLASSES } from './lib/page-css.js'
+import { cssToken, pageCss, writePage } from './lib/page-css.js'
 import { ARCHETYPE_HEADER, siteFooter, WORDMARK, footerStatusLine } from './lib/site-chrome.js'
 import { dayLabel } from './lib/period.js'
 import { storyDays } from './build/story-days.js'
 import { bundleIslands, scratchDir } from './lib/island-bundle.js'
-import { publishedTimes } from './lib/published-at.js'
+import { publishedTimesSoon } from './lib/published-at.js'
 import { pruneOlderThan } from './lib/prune-cache.js'
 import { openStampLedger } from './lib/stable-stamp.js'
 import { companiesPayload } from './lib/companies.js'
 import { onVenueList } from './lib/stock-mentions.js'
 import { aiModelsPayload } from './lib/ai-models.js'
 import { ROOT } from './lib/paths.js'
+import { readPushChoice } from './lib/push-choice.js'
 import { buildArchiveIndex } from './build/archive-index.js'
 import { buildDayPages } from './build/day-pages.js'
 import { buildExplorePage, buildSubjectIndex } from './build/explore-page.js'
@@ -51,6 +52,11 @@ import { worldSvg } from './build/world-map.js'
 const CONTENT_DIR = join(ROOT, 'content', 'articles')
 const DIST_DIR = join(ROOT, 'dist')
 const TEMPLATES_DIR = join(ROOT, 'templates')
+
+/** Days of articles that get a page of their own. */
+const BUILD_WINDOW_DAYS = 14
+// Asked first and read at `addTimes`: git takes 1.5 s over it, on another core.
+const addTimesSoon = publishedTimesSoon(ROOT, BUILD_WINDOW_DAYS)
 
 const CATEGORY_ORDER = ['politics', 'economy', 'science', 'tech']
 
@@ -88,10 +94,11 @@ const rewriteLinkHref = (href) => {
   return href
 }
 
-// The two kinds of link a body may carry beside a country tag. The body is a
+// The links a body may carry beside a country tag, the last of them our own
+// addresses, for the contact and privacy pages. The body is a
 // model's reading of feed text, and this HTML reaches `innerHTML` on the map's
 // card, so a `javascript:` href stays prose.
-const SAFE_HREF = /^(https?:\/\/|\/)/
+const SAFE_HREF = /^(https?:\/\/|\/|mailto:[\w.]+@zuhd\.news$)/
 
 // Quotes are left for `smartQuotes`, which curls them; every other character
 // that could open a tag or an entity is text. An entity already written out
@@ -210,32 +217,11 @@ const groupByWindow = (sorted, cutoff) => {
   return grouped
 }
 
-// The homepage is the situational map, which loads its own data from
-// /api/map.json. The only server-rendered content left is the <noscript>
-// list — the sole text a crawler or a JS-less client gets from `/`.
-const buildHomepage = (sorted, cutoff, homepageTemplate, archiveSince) => {
-  const grouped = groupByWindow(sorted, cutoff)
-  const includedSlugs = new Set(Object.values(grouped).flat().map(a => a.slug))
-  const fallbackArticleList = sorted
-    .filter(a => includedSlugs.has(a.slug))
-    .map(({ slug, title, meta, dateFormatted }) => `
-      <article class="article-preview">
-        <span class="category">${escHtml(meta.category || '')}</span>
-        <h2><a href="/a/${slug}">${escHtml(title)}</a></h2>
-        <time datetime="${meta.date}">${dateFormatted}</time>
-      </article>`)
-    .join('\n')
-
-  return homepageTemplate
-    .replace(/{{fallbackArticleList}}/g, () => fallbackArticleList)
-    .replace('{{archiveSince}}', () => archiveSince)
-}
-
 // Extract a clean OG/meta description from body: first 1-2 sentences, ≤170 chars.
 const buildDescription = (body) => {
   if (!body) return 'Global news, no noise. Concise world news from 40 sources, curated by AI.'
   const firstPara = body.trim().split(/\n{2,}/)[0] || body.trim()
-  const plain = firstPara.replace(/[*_`#>]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim()
+  const plain = smartQuotes(firstPara.replace(/[*_`#>]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')).trim()
   if (plain.length <= 170) return plain
   const cut = plain.slice(0, 167)
   const lastSpace = cut.lastIndexOf(' ')
@@ -520,15 +506,6 @@ for (const page of ['404.html', 'get.html']) {
   writeFileSync(path, html.replace('<link rel="stylesheet" href="/style.css">', () => `<style>${standaloneCss}</style>`))
 }
 
-// Every page but the map, without the map's rules. A rule that needs a `.map-*`
-// class cannot match where no element has one, and they were over half of what
-// each article re-downloaded. `KEPT_MAP_CLASSES` are the ones another island
-// borrows; `island-css.test.js` fails when a new one appears in those bundles.
-const archiveCss = dropRulesNeedingClass(cssContent, /\.map-[\w-]+/, KEPT_MAP_CLASSES)
-// And every page but the archive's own, without the archive's.
-const pageCss = dropRulesNeedingClass(archiveCss, ARCHIVE_CLASSES)
-const mapCss = dropRulesNeedingClass(cssContent, ARCHIVE_CLASSES)
-
 /**
  * The head every page shares.
  *
@@ -552,7 +529,9 @@ const mapCss = dropRulesNeedingClass(cssContent, ARCHIVE_CLASSES)
  * report endpoint in `connect-src` (`public/_headers`, `functions/s/[slug].js`).
  * The hand-written `public/404.html` and `public/get.html` carry the same tag.
  */
-const CF_BEACON = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b35a0f25a0543849d0e830feb07a183"}'></script>`
+// `async`, not `defer`: deferred scripts and modules run in document order, so a
+// slow beacon held the islands, and with them the whole map, behind it.
+const CF_BEACON = `<script async src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b35a0f25a0543849d0e830feb07a183"}'></script>`
 
 /*
  * Speculation rules prerender a same-origin link after a 200ms hover. A link
@@ -680,7 +659,7 @@ const shareRowHtml = (target, title) => {
 
 const ISLAND_V = (() => {
   const publicDir = join(ROOT, 'public')
-  // The lockfile too: the islands bundle maplibre-gl, preact and htm, and a
+  // The lockfile too: the islands bundle maplibre-gl, and a
   // dependency upgrade changes the shipped bundle without touching a source
   // file here — so the 6.10 → 6.11 MapLibre bump would have kept the old key
   // and let browsers hold the old bundle.
@@ -709,12 +688,12 @@ const BASEMAP_V = basemapVersion(ROOT)
 // `lib/site-chrome.js` — two of them had already drifted before this existed.
 const FOOTER_NAV = siteFooter(SHARE)
 
-const loadTemplate = (name, head = headCommon, css = pageCss) =>
+const loadTemplate = (name, head = headCommon) =>
   readFileSync(join(TEMPLATES_DIR, name), 'utf-8')
     .replace('{{headCommon}}', () => head)
-    // Last in the head: at 50-100 KB, anything after it is parsed only once the
+    // Last in the head: at 40-120 KB, anything after it is parsed only once the
     // sheet has been, and that was the title, the description and every preload.
-    .replace('</head>', () => `  <style>${css}</style>\n</head>`)
+    .replace('</head>', () => `  <style>${cssToken(pageCss(cssContent, name))}</style>\n</head>`)
     .replace('{{archetypeHeader}}', () => ARCHETYPE_HEADER)
     .replace('{{footerNav}}', () => FOOTER_NAV)
     .replaceAll('{{wordmark}}', () => WORDMARK)
@@ -726,17 +705,17 @@ const loadTemplate = (name, head = headCommon, css = pageCss) =>
 // The map and the document pages carry `body.map-page` / `body.doc-page`, which
 // pin `color-scheme: dark` — so they take the dark head. Everything else
 // follows the reader.
-const homepageTemplate = loadTemplate('index.html', headCommonDark, mapCss)
+const homepageTemplate = loadTemplate('index.html', headCommonDark)
 
 const articleTemplate = loadTemplate('article.html')
 
 const staticPageTemplate = loadTemplate('static-page.html', headCommonDark)
 
-const countryTemplate = loadTemplate('country.html', headCommon, archiveCss)
+const countryTemplate = loadTemplate('country.html')
 
 const entityTemplate = loadTemplate('entity.html')
 
-const archiveTemplate = loadTemplate('archive.html', headCommon, archiveCss)
+const archiveTemplate = loadTemplate('archive.html')
 
 /**
  * A page of the archive: the subjects, the days, `/explore` and the index. One
@@ -828,7 +807,6 @@ if (eduCount > 0) {
 
 // Only process articles from the last 14 days — older ones don't appear in any output
 // (homepage window is 24h + MIN_PER_CATEGORY backfill, heatmap is 72h, feed is 30 recent)
-const BUILD_WINDOW_DAYS = 14
 const buildCutoffDate = new Date(Date.now() - BUILD_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 // Per-article "Built:" lines are ~800 lines of noise per cycle log — opt in
@@ -836,7 +814,7 @@ const buildCutoffDate = new Date(Date.now() - BUILD_WINDOW_DAYS * 24 * 60 * 60 *
 const BUILD_VERBOSE = process.env.ZUHD_BUILD_VERBOSE === '1'
 // When each article was published, stable across the box's rebases
 // (lib/published-at.js); mtime for what the log does not name.
-const addTimes = publishedTimes(ROOT, BUILD_WINDOW_DAYS)
+const addTimes = await addTimesSoon
 /*
  * Local-only fixture articles, for trying a reader surface against a story the
  * corpus does not have yet (a `chart:` before any writer sets one). Read from a
@@ -866,7 +844,7 @@ const articles = [
   })
 console.log(`  Built: ${articles.length} articles (last ${BUILD_WINDOW_DAYS}d window)`)
 
-// Sort once, compute cutoff once — shared by homepage and API.
+// Sort once, compute cutoff once — shared by the feeds and the API.
 // By event time, not mtime: mtime is one value per cycle, so sorting on it put
 // a whole cycle in arbitrary order and floated a 38-hour-old story above a
 // one-hour-old one. The *window* below stays on `addedAt` — which articles are
@@ -879,10 +857,26 @@ const cutoff = Date.now() - WINDOW_MS
 // fortnight: the thread under an article, a country's history, the subjects,
 // the days and `/explore`.
 const archiveStart = Date.now()
+/** How far back the map's scrubber reaches. */
+const MAP_ARCHIVE_DAYS = 90
+const archiveCutoffDate = new Date(Date.now() - MAP_ARCHIVE_DAYS * 24 * 60 * 60 * 1000)
+  .toISOString().slice(0, 10)
+/**
+ * The articles `map-archive.json` is made of, kept as the archive reads them.
+ * Strictly older than the build window: `map.json` owns everything from
+ * `buildCutoffDate` on, and a story in both payloads would draw twice, as two
+ * beacons on one coordinate and two rows in the rail.
+ *
+ * @type {{ slug: string, meta: Record<string, any> }[]}
+ */
+const beforeWindow = []
 const archive = await buildArchiveIndex({
   contentDir: CONTENT_DIR,
   windowStart: buildCutoffDate,
   countryPages: ROUTABLE_COUNTRIES,
+  visit: ({ slug, meta }) => {
+    if (slug.slice(0, 10) < buildCutoffDate && slug.slice(0, 10) >= archiveCutoffDate) beforeWindow.push({ slug, meta })
+  },
 })
 console.log(
   `  Archive: ${archive.stories.length} stories, ${archive.days.size} days, ${archive.subjects.size} subjects (${((Date.now() - archiveStart) / 1000).toFixed(1)}s)`,
@@ -915,7 +909,7 @@ if (existsSync(briefingMetaPath)) {
     // to be reachable by keyboard; only the play button was.
     audioBriefingHtml = `<div class="audio-briefing" data-island-auto="briefing-player" data-key="${briefingKey}" data-date="${meta.date}">
       <button type="button" class="briefing-play" aria-label="Play briefing">${playSvg}</button>
-      <span class="briefing-label">Today's briefing</span>
+      <span class="briefing-label">Today’s briefing</span>
       <div class="briefing-track" role="slider" tabindex="0" aria-label="Seek in the briefing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="briefing-bar"></div></div>
       <audio preload="none" src="/audio/briefing-${meta.date}.mp3"></audio>
     </div>`
@@ -1236,12 +1230,7 @@ if (existsSync(chokepointsSrc)) {
       const hits = []
       for (const a of sorted) {
         if (onVenueList(a.meta, `cp:${c.id}`)) {
-          hits.push({
-            slug: a.slug,
-            title: a.title,
-            date: a.meta.date,
-            dateFormatted: a.dateFormatted,
-          })
+          hits.push(relatedRow(a))
           if (hits.length >= 8) break
         }
       }
@@ -1311,7 +1300,7 @@ if (existsSync(marketsSrc)) {
       const hits = []
       for (const a of sorted) {
         if (!onVenueList(a.meta, `mkt:${e.id}`)) continue
-        hits.push({ slug: a.slug, title: a.title, date: a.meta.date, dateFormatted: a.dateFormatted })
+        hits.push(relatedRow(a))
         if (hits.length >= 8) break
       }
       const d = dispatch[`mkt:${e.id}`]
@@ -1812,33 +1801,45 @@ const openingText = (a, blocks) => {
   ).trim()
 }
 
+/**
+ * One story as the map plots it. Both payloads are made here, the fortnight's
+ * and the archive's: written twice, only one of them curled a title's quotes.
+ *
+ * @param {Record<string, any>} meta
+ * @param {{ slug: string, t: number, n: number }} own
+ */
+const mapPointOf = (meta, { slug, t, n }) => {
+  const cov = Number(meta.eventCoverage)
+  const hasCov = Number.isFinite(cov) && cov > 0
+  // Source disagreement. The pipeline measures how far apart the outlets
+  // covering a story sit in sentiment; a contested story is a different kind
+  // of event from a uniformly reported one, and the map had no way to say so.
+  const div = Number(meta.sentimentDivergence)
+  return {
+    lat: Number(meta.lat),
+    lng: Number(meta.lng),
+    t,
+    c: hasCov ? cov : 0,
+    cat: meta.category || 'politics',
+    slug,
+    title: smartQuotes(meta.title || 'Untitled'),
+    // Display layer, matching the app: locations in historic Palestine are
+    // shown under their original Arabic names. The frontmatter is untouched —
+    // `location` still has to equal the dateline city exactly, which mobile's
+    // dateline strip depends on.
+    loc: displayLocation(meta.location || '') || '',
+    n,
+    // One percentile function for both, deliberately. Ranking the archive
+    // against its own distribution would make a radius mean one thing inside
+    // the fortnight and another outside it, on a map that draws both at once.
+    ...(hasCov && coverageRanks ? { w: coverageRanks(cov) } : {}),
+    ...(Number.isFinite(div) && div > 0 ? { d: Math.round(div * 100) / 100 } : {}),
+  }
+}
+
 const mapPoints = sorted
   .filter(a => a.meta.lat != null && a.meta.lng != null)
-  .map(a => {
-    const cov = Number(a.meta.eventCoverage)
-    const hasCov = Number.isFinite(cov) && cov > 0
-    // Source disagreement. The pipeline measures how far apart the outlets
-    // covering a story sit in sentiment; a contested story is a different kind
-    // of event from a uniformly reported one, and the map had no way to say so.
-    const div = Number(a.meta.sentimentDivergence)
-    return {
-      lat: Number(a.meta.lat),
-      lng: Number(a.meta.lng),
-      t: eventTime(a),
-      c: hasCov ? cov : 0,
-      cat: a.meta.category || 'politics',
-      slug: a.slug,
-      title: a.title,
-      // Display layer, matching the app: locations in historic Palestine are
-      // shown under their original Arabic names. The frontmatter is untouched —
-      // `location` still has to equal the dateline city exactly, which mobile's
-      // dateline strip depends on.
-      loc: displayLocation(a.meta.location || '') || '',
-      n: a.sources.length,
-      ...(hasCov && coverageRanks ? { w: coverageRanks(cov) } : {}),
-      ...(Number.isFinite(div) && div > 0 ? { d: Math.round(div * 100) / 100 } : {}),
-    }
-  })
+  .map(a => mapPointOf(a.meta, { slug: a.slug, t: eventTime(a), n: a.sources.length }))
   .sort((a, b) => a.t - b.t)
 
 // The three most covered stories of each Makkah day, which the list beside the
@@ -1885,20 +1886,8 @@ const mapWindow = {
 // page, and none of that reaches a beacon. Frontmatter alone across 4,000 files
 // measured at 411 ms, against the seconds a full build of them would cost on
 // every one of five daily cycles.
-const MAP_ARCHIVE_DAYS = 90
-const archiveCutoffDate = new Date(Date.now() - MAP_ARCHIVE_DAYS * 24 * 60 * 60 * 1000)
-  .toISOString().slice(0, 10)
-const archivePoints = readdirSync(CONTENT_DIR)
-  .filter(f =>
-    f.endsWith('.md') &&
-    f !== 'example.md' &&
-    // Strictly older than the build window: `map.json` owns everything from
-    // `buildCutoffDate` on, and a story in both payloads would draw twice —
-    // two beacons on one coordinate, and two rows in the rail.
-    f.slice(0, 10) < buildCutoffDate &&
-    f.slice(0, 10) >= archiveCutoffDate)
-  .map(f => {
-    const { meta } = parseFrontmatter(readFileSync(join(CONTENT_DIR, f), 'utf8'))
+const archivePoints = beforeWindow
+  .map(({ slug, meta }) => {
     if (meta.lat == null || meta.lng == null) return null
     // No mtime fallback here, unlike `eventTime`. That fallback exists because
     // a rewritten file's date can be unparseable and the story is still today's
@@ -1907,27 +1896,7 @@ const archivePoints = readdirSync(CONTENT_DIR)
     // at the moment of the build.
     const t = meta.date ? Date.parse(meta.date) : NaN
     if (!Number.isFinite(t)) return null
-    const cov = Number(meta.eventCoverage)
-    const hasCov = Number.isFinite(cov) && cov > 0
-    const div = Number(meta.sentimentDivergence)
-    return {
-      lat: Number(meta.lat),
-      lng: Number(meta.lng),
-      t,
-      c: hasCov ? cov : 0,
-      cat: meta.category || 'politics',
-      slug: f.replace(/\.md$/, ''),
-      title: meta.title || '',
-      loc: displayLocation(meta.location || '') || '',
-      n: Array.isArray(meta.sources) ? meta.sources.length : 0,
-      // The *same* percentile function the 14-day set is ranked by, deliberately.
-      // Ranking the archive against its own distribution would make a radius
-      // mean one thing inside the fortnight and another outside it, on a map
-      // that draws both at once — the "same numeral, two different facts"
-      // objection the ground metric's default already turns on.
-      ...(hasCov && coverageRanks ? { w: coverageRanks(cov) } : {}),
-      ...(Number.isFinite(div) && div > 0 ? { d: Math.round(div * 100) / 100 } : {}),
-    }
+    return mapPointOf(meta, { slug, t, n: Array.isArray(meta.sources) ? meta.sources.length : 0 })
   })
   .filter(Boolean)
   .sort((a, b) => a.t - b.t)
@@ -2143,23 +2112,17 @@ if (existsSync(ipcSrc)) {
 // consumer, because the story payloads below need it and are written first.
 const indicatorMap = new Map()
 {
-  const today = new Date().toISOString().slice(0, 10)
-  // Fall back to the most recent snapshot when today's hasn't been generated yet.
-  const candidates = [join(ROOT, 'content', 'trends', `${today}.json`), latestTrendsPath()].filter(Boolean)
-  for (const p of candidates) {
-    if (!existsSync(p)) continue
+  const p = latestTrendsPath()
+  if (p) {
     const trends = JSON.parse(readFileSync(p, 'utf8'))
     for (const ind of trends.indicators || []) {
       if (ind?.id && !indicatorMap.has(ind.id)) {
         indicatorMap.set(ind.id, { label: ind.label, kind: ind.cadence || 'indicator', values: ind.values, unit: ind.unit })
       }
     }
-    if (indicatorMap.size) break
   }
   // The chokepoint and exchange series get pages too, so a chip naming one is a
-  // chip that resolves. Added after the loop rather than inside it because the
-  // `break` above is about finding a usable trends snapshot, and these come
-  // from payloads that have nothing to do with which snapshot won.
+  // chip that resolves.
   for (const ind of extraIndicators) {
     if (!indicatorMap.has(ind.id)) {
       indicatorMap.set(ind.id, { label: ind.label, kind: ind.cadence || 'indicator', values: ind.values, unit: ind.unit })
@@ -2294,7 +2257,7 @@ console.log(`  Built: api/story/ (${storyCount} story cards)`)
           return Math.round(((p.value - model.lo) / span) * 99)
         })
       : null
-    return { l, m: Math.round(move * 100) / 100, ...(points ? { u: 'pts' } : {}), ...(s ? { s } : {}) }
+    return { l, m: Math.round(move * 100) / 100, ...(points ? { u: 'pts', p: model.places } : {}), ...(s ? { s } : {}) }
   }
   let figures = 0
   for (const p of mapPoints) {
@@ -2325,32 +2288,9 @@ console.log(`  Built: api/map-leads.json (${Object.keys(mapLeads).length} leads)
 // Basemap sources for MapLibre — the 1:10m coastline as tiles, and the names,
 // water and places as GeoJSON. All served from our own origin so the CSP stays
 // `default-src 'none'`.
-{
-  mkdirSync(join(DIST_DIR, 'basemap'), { recursive: true })
-  const { countriesUltra, coast, depth, countryLabels, places, lakes, rivers, seas, regions } =
-    await buildMapSources(ROOT)
-  const emit = (name, data) => {
-    writeFileSync(join(DIST_DIR, 'basemap', name), JSON.stringify(data))
-    return Math.round(statSync(join(DIST_DIR, 'basemap', name)).size / 1024)
-  }
-  // Country, sea and region names, one file and one map source (`names`):
-  // each source costs the map its own tile selection every frame.
-  const tagged = (fc, set) => fc.features.map((f) => ({ ...f, properties: { ...f.properties, set } }))
-  const n = emit('names.geojson', {
-    type: 'FeatureCollection',
-    features: [...tagged(countryLabels, 'country'), ...tagged(seas, 'sea'), ...tagged(regions, 'region')],
-  })
-  const c = emit('places.geojson', places)
-  const l = emit('lakes.geojson', lakes)
-  const r = emit('rivers.geojson', rivers)
-  const tiles = writeBasemapTiles({ countries: countriesUltra, depth, coast }, join(DIST_DIR, 'basemap', 'tiles'))
-  console.log(
-    `  Built: basemap/ (` +
-      `${tiles.files} tiles ${Math.round(tiles.bytes / 1024)}KB, ${places.features.length} places ${c}KB, ` +
-      `${lakes.features.length} lakes ${l}KB, ${rivers.features.length} rivers ${r}KB, ` +
-      `${countryLabels.features.length + seas.features.length + regions.features.length} names ${n}KB)`,
-  )
-}
+console.log(
+  `  Built: basemap/ (${await writeBasemap({ root: ROOT, version: BASEMAP_V, outDir: join(DIST_DIR, 'basemap'), cacheDir: join(ROOT, '.cache', 'basemap') })})`,
+)
 
 // When an article last changed, for the feed and the sitemap. Through `eventTime`
 // because `toISOString` throws on a bad date, and one bad date there is every
@@ -2393,10 +2333,12 @@ writeFileSync(join(DIST_DIR, 'api', 'meta.json'), JSON.stringify({
 console.log('  Built: api/meta.json')
 
 // Homepage and static pages
-const homepage = buildHomepage(sorted, cutoff, homepageTemplate, dayWords(archive.stories[0]?.day ?? new Date().toISOString().slice(0, 10)))
+const homepage = homepageTemplate
+  .replace('{{storyRail}}', () => printedFeed(mapPoints, (cat) => CATEGORY_COLOUR[cat] ?? FALLBACK_CATEGORY_COLOUR))
+  .replace('{{archiveSince}}', () => dayWords(archive.stories[0]?.day ?? new Date().toISOString().slice(0, 10)))
   .replace(/{{audioBriefing}}/g, () => audioBriefingHtml)
   .replace(/{{mapFeeds}}/g, () => mapFeeds.join(' '))
-writeFileSync(join(DIST_DIR, 'index.html'), homepage)
+writePage(join(DIST_DIR, 'index.html'), homepage)
 console.log(`  Built: index.html (${articles.length} articles)`)
 
 
@@ -2463,11 +2405,10 @@ if (process.env.SKIP_OG === '1') {
 }
 
 // Instagram share cards at /api/ig/{slug}.jpg (+ .story.jpg) — the "headline
-// over a delicate globe" card the auto-poster publishes. The breaking post is
-// only ever drawn from THIS cycle's articles (content/.last-cycle.json, written
-// just before this build), so we render exactly that set — the minimal work
-// that still guarantees the breaking slug's card exists, whatever the cycle
-// size. Manual/dev builds without a fresh cycle file fall back to the most
+// over a delicate globe" card the auto-poster publishes. One story a cycle is
+// posted, and it is chosen before this build (`lib/push-choice.js`), so its card
+// is the one drawn: drawing the whole cycle's took 40 s of every run. A build
+// with no cycle to read falls back to the most
 // recent IG_RECENT. Same content-hash disk cache as OG. Instagram's publish API
 // needs a public JPEG URL, hence .jpg alongside the PNG OG cards. SKIP_OG
 // bypasses both.
@@ -2483,15 +2424,13 @@ if (process.env.SKIP_OG === '1') {
   // posters, and the three had parted twice: over whether the dek is cut on an
   // ellipsis, and over whether the headline's quotes are curled.
   mkdirSync(IG_CACHE_DIR, { recursive: true })
-  let cycleSlugs = null
+  let igArticles = sorted.slice(0, IG_RECENT)
   try {
-    const cycle = JSON.parse(readFileSync(join(ROOT, 'content', '.last-cycle.json'), 'utf8'))
-    const s = new Set((cycle.articles || []).map((a) => a.slug))
-    if (s.size) cycleSlugs = s
+    const posted = readPushChoice().choice.selected.map((a) => a.slug)
+    igArticles = sorted.filter((a) => posted.includes(a.slug))
   } catch {
-    /* no cycle file — use the recent-window fallback below */
+    /* no cycle file: the recent window stands */
   }
-  const igArticles = cycleSlugs ? sorted.filter((a) => cycleSlugs.has(a.slug)) : sorted.slice(0, IG_RECENT)
   const igStart = Date.now()
   let igCached = 0
   let igRendered = 0
@@ -2523,7 +2462,7 @@ if (process.env.SKIP_OG === '1') {
   console.log(
     `  Built: api/ig/ (${igArticles.length} IG cards × 2 · ${igCached} cached + ${igRendered} rendered in ${((Date.now() - igStart) / 1000).toFixed(1)}s)`,
   )
-  // Only this cycle's articles get a card, so one from an earlier cycle is
+  // Only this cycle's story gets a card, so one from an earlier cycle is
   // never read again. Three days covers a rebuild of the day's cycles.
   const igPruned = pruneOlderThan(IG_CACHE_DIR, IG_CACHE_DAYS * 86_400_000)
   if (igPruned.removed > 0) console.log(`  Pruned: .cache/ig (${igPruned.removed} cards past ${IG_CACHE_DAYS}d, ${igPruned.kept} kept)`)
@@ -2556,7 +2495,7 @@ for (const cat of CATEGORY_ORDER) {
     .replaceAll('{{days}}', () => String(BUILD_WINDOW_DAYS))
     .replaceAll('{{description}}', () => escHtml(`${items.length} ${cat} articles on zuhd.news. Minimalist global news, typography-first.`))
     .replaceAll('{{rows}}', () => storyDays(items))
-  writeFileSync(join(DIST_DIR, 'c', `${cat}.html`), html)
+  writePage(join(DIST_DIR, 'c', `${cat}.html`), html)
 
   // The desk's own share card. Four files, no disk cache — the render is a
   // rectangle and two lines of type, and the story count on it changes every
@@ -2635,7 +2574,7 @@ for (let i = 0; i < sorted.length; i++) {
     thread: storyThreadHtml(archive, article.slug),
     about: aboutRowHtml(archive, article.slug),
   })
-  writeFileSync(join(DIST_DIR, 'a', `${article.slug}.html`), html)
+  writePage(join(DIST_DIR, 'a', `${article.slug}.html`), html)
 }
 console.log(`  Built: a/ (${sorted.length} article pages)`)
 
@@ -2668,7 +2607,7 @@ console.log(`  Built: api/country-hazards.json (${Object.keys(countryResult.haza
 // every country in it — so the map can tint the whole world by one dimension.
 // Country pages answer "what is this country like"; these answer "where does
 // this country sit", which is the question a map is for.
-const metricResult = await buildCountryMetrics({ distDir: DIST_DIR })
+const metricResult = await buildCountryMetrics({ distDir: DIST_DIR, drawn: await drawnCountryCodes(ROOT) })
 console.log(`  Built: api/metric/ (${metricResult.count} metrics)`)
 
 // The archive's own pages: a subject, a day, and the two that lead to them. An
@@ -2765,7 +2704,7 @@ for (const page of staticPages) {
   // These used to be clones of the homepage with the reader pane filled in.
   // With the homepage now a full-bleed map they get their own plain template.
   const contentHtml = markdownToHtml(body)
-  writeFileSync(join(DIST_DIR, `${page}.html`), staticPageTemplate
+  writePage(join(DIST_DIR, `${page}.html`), staticPageTemplate
     .replace(/{{pageName}}/g, () => page)
     .replace(/{{description}}/g, () => STATIC_DESCRIPTIONS[page])
     .replace('{{content}}', () => contentHtml)

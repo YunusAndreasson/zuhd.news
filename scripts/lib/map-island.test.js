@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { findPackageJSON } from 'node:module'
 import { bundleIsland, scratchDir } from './island-bundle.js'
+import { printedFeed } from '../build/printed-feed.js'
 
 const dir = scratchDir('map-island')
 
@@ -77,13 +78,12 @@ writeFileSync(
         disable: () => { this.doubleClickZoomEnabled = false },
       }
       queueMicrotask(() => {
-        for (const f of this.handlers.load || []) f()
-        for (const f of this.onceHandlers_load || []) f()
+        for (const f of this.styleLoaded || []) f()
       })
     }
     on(ev, a, b) { (this.handlers[ev] ||= []).push(b || a) }
     once(ev, a, b) {
-      if (ev === 'load') (this.onceHandlers_load ||= []).push(b || a)
+      if (ev === 'style.load') (this.styleLoaded ||= []).push(b || a)
       else this.on(ev, a, b)
     }
     off(ev, fn) {
@@ -165,6 +165,7 @@ writeFileSync(
     setPadding(p) { this.padding = p }
     queryRenderedFeatures() { return [] }
     getZoom() { return 2 }
+    getPadding() { return { top: 0, right: 0, bottom: 0, left: 0 } }
     getCenter() { return { lng: 12, lat: 22 } }
     getBearing() { return 0 }
     getPitch() { return 0 }
@@ -1554,6 +1555,74 @@ test('Escape on a docked card shuts the card and nothing else', async () => {
     assert.equal(heard, 1, 'with no card up it reaches the island again')
     env.window.document.removeEventListener('keydown', later)
     teardown()
+  } finally {
+    env.restore()
+  }
+})
+
+/** The host as the homepage prints it: the newest stories already in the rail. */
+const printRail = (host) => {
+  host.innerHTML = printedFeed(
+    [{ slug: 's', title: 'A Story', cat: 'politics', loc: 'Somewhere', t: Date.now() - 3_600_000 }],
+    () => '#e77b60',
+  )
+}
+
+test('the printed rail is the one the map keeps, and it stays last', async () => {
+  const env = setupDom()
+  try {
+    printRail(env.host)
+    const rail = env.host.querySelector('.map-feed')
+    const { mount } = await import(bundlePath)
+    const teardown = mount(env.host)
+    env.pump()
+    await settle()
+    env.pump()
+    assert.deepEqual([...env.host.querySelectorAll('.map-feed')], [rail], 'one rail, and the page’s own')
+    // The rail follows the map's controls and the instrument rail in the tab order.
+    const at = (sel) => [...env.host.children].indexOf(env.host.querySelector(sel))
+    assert.ok(at('.map-canvas-host') < at('.map-feed') && at('.map-hud') < at('.map-feed'))
+    // Every fetch failed here, and the reader still has the story.
+    assert.ok(rail.querySelector('a[href="/a/s"]'), 'a failed load took the printed stories away')
+    teardown()
+  } finally {
+    env.restore()
+  }
+})
+
+test('a shared link marks its story in the rail, whichever lands first', async () => {
+  const env = setupDom()
+  const now = Date.now()
+  const at = (slug, hours) => ({ slug, title: slug, cat: 'politics', loc: 'Somewhere', t: now - hours * 3_600_000, lat: 1, lng: 1, c: 0, n: 1 })
+  globalThis.fetch = /** @type {typeof fetch} */ (/** @type {unknown} */ (async (url) => ({
+    ok: String(url).includes('/api/map.json'),
+    json: async () => ({ window: { start: now - 14 * 86_400_000, end: now }, points: [at('new', 1), at('shared', 30)] }),
+  })))
+  try {
+    const { mount } = await import(bundlePath)
+    const teardown = mount(env.host, { story: 'shared' })
+    // The style is up and the stories land with no frame between them.
+    await settle()
+    assert.equal(env.host.querySelector('.map-feed-item.is-active')?.getAttribute('data-slug'), 'shared')
+    teardown()
+  } finally {
+    env.restore()
+  }
+})
+
+test('a browser with no WebGL2 is told so, over the stories the page was printed with', async () => {
+  const env = setupDom()
+  env.window.HTMLCanvasElement.prototype.getContext = () => null
+  try {
+    printRail(env.host)
+    const maps = globalThis.__zuhdMaps?.length ?? 0
+    const { mount } = await import(bundlePath)
+    const teardown = mount(env.host)
+    assert.equal(globalThis.__zuhdMaps?.length ?? 0, maps, 'no map was built')
+    assert.match(env.host.querySelector('.map-fallback-note').textContent, /WebGL2/)
+    assert.ok(env.host.querySelector('.map-feed.is-open a[href="/a/s"]'), 'the drawer is open on the stories')
+    teardown()
+    assert.equal(env.host.querySelector('.map-fallback-note'), null)
   } finally {
     env.restore()
   }

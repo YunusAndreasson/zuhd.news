@@ -1,7 +1,7 @@
 // Run: node --test scripts/lib/published-at.test.js
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
-import { parseAddLog, publishedTimes } from './published-at.js'
+import { parseAddLog, publishedTimes, publishedTimesSoon } from './published-at.js'
 
 test('reads each article to the author time of the commit that added it', () => {
   const log = [
@@ -34,6 +34,7 @@ test('ignores anything that is not an article, and names before a time', () => {
   assert.equal(parseAddLog(log).size, 0)
 })
 
-test('outside a git checkout there is nothing to read, and nothing throws', () => {
+test('outside a git checkout there is nothing to read, and nothing throws', async () => {
   assert.equal(publishedTimes('/', 14).size, 0)
+  assert.equal((await publishedTimesSoon('/', 14)).size, 0)
 })

@@ -2,8 +2,7 @@
 //
 // Reuses the site's existing native-<dialog> pattern (`.island-sheet` in
 // style.css) rather than introducing a second modal system. Built imperatively
-// with textContent throughout — this island stays off the Preact runtime the
-// other islands use, and never interpolates content into innerHTML.
+// with textContent throughout: nothing here reaches innerHTML.
 //
 // ── Peek and pinned are two densities, not one card shown twice ────────────
 //
@@ -1195,15 +1194,18 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
        * reader saw a coloured move on the rail and pressed through to find it
        * gone, on the two rows most likely to prompt a closer look.
        */
+      // A question's figure is its probability, as it is on the rail: how far it
+      // came is second to where it stands.
+      const leads = entry.group === 'odds' && level ? level : focal || level || ''
       nodes.push(
         hero(
           // A row with no move to state leads with what it stands at.
-          focal || level || '',
+          leads,
           [
             // The label is dropped where it is merely the name shortened — a
             // question repeated under its own heading is not a second fact.
             entry.name.startsWith(entry.label) ? null : entry.label,
-            focal ? level : null,
+            [focal, level].find((figure) => figure && figure !== leads) ?? null,
             // `%` is already on the level, and so is a bare `$`; anything else
             // says what the level is measured in and is worth the characters.
             entry.unit === '%' || entry.unit === '$' ? null : entry.unit,
@@ -1216,7 +1218,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
             .join(' · '),
           // The row's tone, by the row's reading and its flat band: a
           // currency at `+0.02%` was green here and neutral on the rail.
-          heroTone === 0 ? undefined : heroTone < 0 ? 'neg' : 'pos',
+          leads === level || heroTone === 0 ? undefined : heroTone < 0 ? 'neg' : 'pos',
         ),
       )
 
@@ -1432,7 +1434,7 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
         if (proper) nodes.push(el('p', 'map-sheet-meta', proper))
         if (event.notes) nodes.push(el('p', 'map-sheet-lead', event.notes))
         const sources = event.numSources ?? 0
-        const meta: Array<string | null> = ['UCDP', event.eventDate, event.location || null]
+        const meta: Array<string | null> = ['UCDP', event.eventDate ? fmt.shortDate(event.eventDate) : null, event.location || null]
         if (sources > 0) meta.push(`${sources} source${sources === 1 ? '' : 's'}`)
         if (windowLabel) meta.push(windowLabel)
         nodes.push(el('p', 'map-sheet-meta', meta.filter(Boolean).join(' · ')))

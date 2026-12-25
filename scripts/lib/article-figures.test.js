@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { locatorHtml } from '../build/locator.js'
 import { storyChartHtml, storyChartId } from '../build/story-chart.js'
-import { scratchDir } from './island-bundle.js'
+import { bundleIsland, scratchDir } from './island-bundle.js'
 
 test('an article with no coordinates gets no locator', () => {
   assert.equal(locatorHtml({ lat: null, lng: 56, place: 'Khasab' }), '')
@@ -62,4 +62,18 @@ test('the chart prints the line’s own move, in points for a rate', () => {
   assert.match(lvl, /article-chart-source">IMF PortWatch</)
   assert.match(storyChartHtml('rate', dir), /article-chart-move">−1\.25 pts</)
   assert.equal(storyChartHtml('missing', dir), '')
+})
+
+test('a move in points is as fine as the readings it is between', async () => {
+  const { sparkGeometry, sparkMove } = await import(await bundleIsland(scratchDir('spark-move'), 'shared/chart/spark.ts', 'spark.mjs'))
+  const text = (values) => {
+    const g = sparkGeometry({ values, window: values.length })
+    return sparkMove(g, '%').text
+  }
+  // A market quoted in whole per cents printed `+7.00 pts` in the list and
+  // `+7 pts` on its card.
+  assert.equal(text([41, 45, 48]), '+7 pts')
+  assert.equal(text([4.5, 4.4, 4.2]), '−0.3 pts')
+  assert.equal(text([5.25, 4.5, 4]), '−1.25 pts')
+  assert.equal(text([4, 5, 4]), '0 pts')
 })

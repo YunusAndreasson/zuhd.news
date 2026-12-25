@@ -11,10 +11,11 @@
 // Nothing on a page says when it was built. A day that is over is the same
 // file on every build after, so three hundred of them cost a deployment one.
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { isnadLinks, renderCorrections } from '../lib/article-chain.js'
 import { escHtml } from '../lib/html.js'
+import { writePage } from '../lib/page-css.js'
 import { CATEGORIES } from '../lib/schema.js'
 import { longDay, stories as storiesWord } from '../lib/story-rows.js'
 import { companyOf } from './archive-index.js'
@@ -73,7 +74,7 @@ export function buildDayPages({ archive, page, distDir, categoryColour }) {
       // As a front page has them: what the most of the world's press carried first.
       items: set.filter((s) => s.category === cat && s !== lead).sort((a, b) => b.coverage - a.coverage || a.t - b.t),
     })).filter((d) => d.items.length)
-    writeFileSync(
+    writePage(
       join(distDir, 'day', `${day}.html`),
       page({
         path: `/day/${day}`,

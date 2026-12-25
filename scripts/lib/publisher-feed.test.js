@@ -94,6 +94,17 @@ test('both endpoints prefer an approved opener’s subject exchange and reject d
   }
 })
 
+test('an approval survives the reach by the event’s date, and is dropped only past it', async () => {
+  const article = parseFrontmatter(cleared)
+  const row = { title: article.meta.title, date: article.meta.date, sentences: splitBlocks(article.body) }
+  const at = Date.parse(article.meta.date)
+  const eligible = async (since) =>
+    (await publisher.captureFeedRevisions(new Map(), async () => { parseFrontmatter(cleared) }, since)).get(article.meta.category, row).starterEligible
+  assert.equal(await eligible(0), true)
+  assert.equal(await eligible(at), true)
+  assert.equal(await eligible(at + 1), false)
+})
+
 test('an unavailable starter decision cannot interrupt SSG parsing or lend an approval', async () => {
   const first = replaceFrontmatterKey(cleared, 'chart', ['chart: paxg'])
   const article = parseFrontmatter(first)

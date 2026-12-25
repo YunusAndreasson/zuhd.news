@@ -12,9 +12,10 @@
 // ten headlines read downward, and the rest of the month is folded under it.
 // A country's page prints the same account (`historyHtml`).
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { escHtml } from '../lib/html.js'
+import { writePage } from '../lib/page-css.js'
 import { count, dayInMonth, dayWords, monthWords, stories as storiesWord, storyRow } from '../lib/story-rows.js'
 import { companyOf, weeksOf } from './archive-index.js'
 import { pulseHtml } from './pulse-html.js'
@@ -100,6 +101,10 @@ export function subjectFigures(archive, subject) {
   }
   const company = (kinds, limit) =>
     companyOf(archive, list, { not: subject.href, kinds, limit, min: Math.max(2, Math.ceil(list.length / 60)) }).map(({ subject: s, n }) => ({ label: s.label, n, href: s.href }))
+  // By name: a city can stand in two of the map's cells, and `Accra 1, Accra 1`
+  // was on 93 pages.
+  const datelines = new Map()
+  for (const p of places) if (p.name) datelines.set(p.name, (datelines.get(p.name) ?? 0) + p.n)
   return {
     pulse: pulseHtml(archive, subject.label, weeksOf(archive, subject)),
     map: worldMapHtml(places),
@@ -107,7 +112,7 @@ export function subjectFigures(archive, subject) {
       `<dl class="facts">` +
       ledgerRow('With', company(['subject'], 12)) +
       ledgerRow('Countries', company(['country'], 8)) +
-      ledgerRow('Datelines', places.filter((p) => p.name).slice(0, 8).map((p) => ({ label: p.name, n: p.n }))) +
+      ledgerRow('Datelines', [...datelines].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, n]) => ({ label, n }))) +
       ledgerRow(
         'Told from',
         [...outlets].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([iso, n]) => ({ label: archive.countryLabel(iso), n })),
@@ -127,7 +132,7 @@ export function buildSubjectPages({ archive, page, distDir }) {
   for (const subject of archive.subjects.values()) {
     const { pulse, map, ledger } = subjectFigures(archive, subject)
     const latest = subject.stories[subject.stories.length - 1]
-    writeFileSync(
+    writePage(
       join(distDir, 't', `${subject.id}.html`),
       page({
         path: subject.href,

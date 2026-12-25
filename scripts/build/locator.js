@@ -20,11 +20,12 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { geoContains, geoDistance, geoOrthographic, geoPath } from 'd3-geo'
+import { geoDistance, geoOrthographic, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
 import { getAssets } from '../lib/og-image.js'
 import { escHtml } from '../lib/html.js'
 import { ROOT } from '../lib/paths.js'
+import { countryFinder } from './country-at.js'
 
 /** The viewBox: the CSS sets the drawn size, 112px on a desktop, 84 on a phone. */
 const SIZE = 112
@@ -76,25 +77,6 @@ const prepare = (geometry) => {
   })
 }
 
-/**
- * Each polygon of a 1:50m country with its longitude and latitude box.
- * Natural Earth cuts a polygon at the antimeridian, so a polygon's naive box
- * holds even where its country's (Russia's) spans the world.
- */
-const boxed = (geometry) => {
-  const polys = geometry?.type === 'Polygon' ? [geometry.coordinates] : (geometry?.coordinates ?? [])
-  return polys.map((coordinates) => {
-    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
-    for (const [x, y] of coordinates[0] ?? []) {
-      x0 = Math.min(x0, x)
-      x1 = Math.max(x1, x)
-      y0 = Math.min(y0, y)
-      y1 = Math.max(y1, y)
-    }
-    return { polygon: { type: 'Polygon', coordinates }, box: [x0, y0, x1, y1] }
-  })
-}
-
 let assets = null
 const load = () => {
   if (assets) return assets
@@ -106,25 +88,10 @@ const load = () => {
   // page's hazards are: at 1:110m a coastal town falls in the sea. The shape
   // drawn is the 110m one where it exists, which is most of the world.
   const topo50 = JSON.parse(readFileSync(join(ROOT, 'shared', 'data', 'countries-50m.json'), 'utf8'))
-  const countries50 = /** @type {any} */ (feature(topo50, topo50.objects.countries)).features.map((f) => ({
-    id: String(f.id ?? f.properties?.name),
-    geometry: f.geometry,
-    polygons: boxed(f.geometry),
-  }))
+  const countryAt = countryFinder(/** @type {any} */ (feature(topo50, topo50.objects.countries)).features)
   const shapes110 = new Map(countries.map((c) => [String(c.id ?? c.properties?.name), c.geometry]))
-  assets = { land, countries50, shapes110, shapes: new Map(), views: new Map() }
+  assets = { land, countryAt, shapes110, shapes: new Map(), views: new Map() }
   return assets
-}
-
-/** The 1:50m country a point stands in, asked only of polygons whose box holds it. */
-const countryAt = (countries50, [lng, lat]) => {
-  for (const country of countries50) {
-    for (const { polygon, box } of country.polygons) {
-      if (lng < box[0] || lng > box[2] || lat < box[1] || lat > box[3]) continue
-      if (geoContains(polygon, [lng, lat])) return country
-    }
-  }
-  return null
 }
 
 const areaOf = (pts) => {
@@ -226,13 +193,14 @@ export const locatorHtml = ({ lat, lng, place }) => {
   if (!a.views.has(key)) a.views.set(key, pathOf(a.land, projection, centre))
   const landD = a.views.get(key)
 
-  const home = countryAt(a.countries50, [lo, la])
+  const home = a.countryAt(lo, la)
+  const homeId = String(home?.id ?? home?.properties?.name)
   let homeD = ''
   if (home) {
-    const homeKey = `${key}:${home.id}`
+    const homeKey = `${key}:${homeId}`
     if (!a.views.has(homeKey)) {
-      if (!a.shapes.has(home.id)) a.shapes.set(home.id, prepare(a.shapes110.get(home.id) ?? home.geometry))
-      a.views.set(homeKey, pathOf(a.shapes.get(home.id), projection, centre))
+      if (!a.shapes.has(homeId)) a.shapes.set(homeId, prepare(a.shapes110.get(homeId) ?? home.geometry))
+      a.views.set(homeKey, pathOf(a.shapes.get(homeId), projection, centre))
     }
     homeD = a.views.get(homeKey)
   }

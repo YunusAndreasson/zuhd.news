@@ -4,7 +4,7 @@
 // nine near-black surfaces inside three points of each other and four greens
 // for one idea. Nothing was wrong in isolation; the file simply had no way to
 // tell an intentional step from a typo, and two of the accidents were real
-// accessibility failures (`--text-dim` at 4.48:1, the map's focus ring at
+// accessibility failures (`--ink-quiet` at 4.48:1, the map's focus ring at
 // 2.63:1 against its own ground).
 //
 // Three invariants, each pinning one of those failure modes:
@@ -129,25 +129,6 @@ test('a signed change is legible in both schemes', () => {
 const MAP_INK = ['--map-ink-heading', '--map-ink-prose', '--map-ink-quiet', '--map-ink-inactive']
 const MAP_SURFACE = ['--map-ground', '--map-row-hover', '--map-panel', '--map-row-active']
 
-test('compatibility names resolve to the inks, surfaces and lines the palette measures', () => {
-  const aliases = {
-    '--ink-heading': ['--text-emphasis'],
-    '--ink-prose': ['--text'],
-    '--ink-quiet': ['--text-secondary', '--text-dim'],
-    '--line-divider': ['--rule', '--rule-soft'],
-    '--map-ink-heading': ['--map-ink', '--map-ink-strong'],
-    '--map-ink-prose': ['--map-ink-body'],
-    '--map-ink-quiet': ['--map-ink-soft', '--map-ink-muted', '--map-ink-dim', '--map-stale'],
-    '--map-ground': ['--map-inset', '--map-sunken'],
-    '--map-row-active': ['--map-raised'],
-    '--map-line-divider': ['--map-line', '--map-line-soft'],
-    '--map-line-edge': ['--map-line-card'],
-  }
-  for (const [role, names] of Object.entries(aliases)) {
-    for (const name of names) assert.equal(token(name), token(role), name)
-  }
-})
-
 test('every dark-surface ink clears AA on every dark surface', () => {
   // Including combinations no rule currently makes. The point of a scale is
   // that any step may be used on any surface without a second thought; a token
@@ -180,7 +161,7 @@ test('focus rings meet the non-text threshold wherever they land', () => {
  * This file's whole method is reading colour *literals*, and an alpha is not
  * one — which `design-system.md` states as a rule ("quiet is an ink step, never
  * opacity") and this suite has no way to enforce. The pane seam's fold button
- * was the rule's own counter-example: `opacity: 0.5` over `--map-ink-dim`,
+ * was the rule's own counter-example: `opacity: 0.5` over `--map-ink-quiet`,
  * measured off the rendered page at **2.97:1**, under the `NON_TEXT` floor
  * every other control here is held to, on the only handle either rail has —
  * with a comment above it asserting that a control nobody can see is a control
@@ -196,7 +177,7 @@ test('focus rings meet the non-text threshold wherever they land', () => {
  * `.map-range` is now two controls — the map's story window and the money
  * rail's — so an `opacity` added to it to quieten an unpressed position would
  * dim both, and this suite cannot see it happen. The unlit state is
- * `--map-ink-inactive` and the lit one `--map-ink` on `--map-raised`; both are
+ * `--map-ink-inactive` and the lit one `--map-ink-heading` on `--map-row-active`; both are
  * measured below, and neither means anything if an alpha is composited over
  * them afterwards.
  */
@@ -209,12 +190,12 @@ test('the range switch is quiet by ink, not by alpha', () => {
   )
   assertContrast(
     '--map-ink-inactive', token('--map-ink-inactive'),
-    '--map-sunken', token('--map-sunken'),
+    '--map-ground', token('--map-ground'),
     NON_TEXT,
   )
   assertContrast(
-    '--map-ink', token('--map-ink'),
-    '--map-raised', token('--map-raised'),
+    '--map-ink-heading', token('--map-ink-heading'),
+    '--map-row-active', token('--map-row-active'),
     NON_TEXT,
   )
 })
@@ -232,23 +213,8 @@ test('the range switch is quiet by ink, not by alpha', () => {
  *
  * So the assertion is what it can be — that the resting state is expressed in
  * tokens — plus the measurement of the tokens themselves. The rail sits on
- * `--map-sunken`; the rows also open a panel over `--map-raised`.
+ * `--map-ground`; the rows also open a panel over `--map-row-active`.
  */
-test('a story row’s hook is quiet by ink, not by alpha', () => {
-  // The sentence under a headline sits a step below it and steps again on a
-  // read row. Both steps are tokens, which the ink-by-surface test above
-  // measures; an `opacity` here would be a third step it cannot see.
-  // Anchored to the line: the read row's own override of this colour is nested
-  // inside `.map-feed-item.is-read` and comes first in the file.
-  const block = css.match(/^\.map-feed-sub\s*\{[^}]*\}/m)
-  assert.ok(block, '.map-feed-sub should exist — it is the hook under a headline')
-  assert.ok(
-    !/\bopacity\s*:/.test(block[0]),
-    '.map-feed-sub is dimmed with opacity, which this suite cannot measure — use an ink step',
-  )
-  assert.match(block[0], /color:\s*var\(--map-ink-soft\)/)
-})
-
 test('the money rows’ caveats are quiet by ink, not by alpha', () => {
   for (const cls of ['map-markets-age', 'map-markets-level']) {
     const block = css.match(new RegExp(`\\.${cls}\\s*\\{[^}]*\\}`))
@@ -259,9 +225,9 @@ test('the money rows’ caveats are quiet by ink, not by alpha', () => {
     )
   }
   // The age is the quietest of the two and is still text on the rail.
-  for (const surface of ['--map-sunken', '--map-raised', '--map-panel']) {
-    assertContrast('--map-ink-muted', token('--map-ink-muted'), surface, token(surface), AA)
-    assertContrast('--map-ink-body', token('--map-ink-body'), surface, token(surface), AA)
+  for (const surface of ['--map-ground', '--map-row-active', '--map-panel']) {
+    assertContrast('--map-ink-quiet', token('--map-ink-quiet'), surface, token(surface), AA)
+    assertContrast('--map-ink-prose', token('--map-ink-prose'), surface, token(surface), AA)
   }
 })
 
@@ -283,8 +249,8 @@ test('the money rows’ caveats are quiet by ink, not by alpha', () => {
  * 1.51:1 and the seam toggle at 2.97:1, each time invisibly to this suite.
  */
 test('the map’s own controls are quiet by ink, not by alpha', () => {
-  const block = css.match(/body\.map-wide \.map-mapctl\s*\{(?:[^{}]|\{[^{}]*\})*\}/)
-  assert.ok(block, 'body.map-wide .map-mapctl should exist — it is the map’s control cluster')
+  const block = css.match(/body\.map-page \.map-mapctl\s*\{(?:[^{}]|\{[^{}]*\})*\}/)
+  assert.ok(block, 'body.map-page .map-mapctl should exist — it is the map’s control cluster')
   assert.ok(
     !/\bopacity\s*:/.test(block[0]),
     'the map control cluster is dimmed with opacity, which this suite cannot measure — use an ink step',
@@ -292,9 +258,9 @@ test('the map’s own controls are quiet by ink, not by alpha', () => {
   // Its own edge, and the quietest label in it, against the ground it floats on
   // and against the panel tone it is mixed from.
   for (const surface of ['--map-ground', '--map-panel']) {
-    assertContrast('--map-line-card', token('--map-line-card'), surface, token(surface), 1.2)
-    assertContrast('--map-ink-dim', token('--map-ink-dim'), surface, token(surface), NON_TEXT)
-    assertContrast('--map-ink-strong', token('--map-ink-strong'), surface, token(surface), AA)
+    assertContrast('--map-line-edge', token('--map-line-edge'), surface, token(surface), 1.2)
+    assertContrast('--map-ink-quiet', token('--map-ink-quiet'), surface, token(surface), NON_TEXT)
+    assertContrast('--map-ink-heading', token('--map-ink-heading'), surface, token(surface), AA)
   }
 })
 
@@ -306,12 +272,12 @@ test('the seam control is quiet by ink, not by alpha', () => {
     'the seam toggle is dimmed with opacity, which this suite cannot measure — use an ink step',
   )
   assertContrast(
-    '--map-ink-dim', token('--map-ink-dim'),
+    '--map-ink-quiet', token('--map-ink-quiet'),
     '--map-panel', token('--map-panel'),
     NON_TEXT,
   )
   assertContrast(
-    '--map-ink-dim', token('--map-ink-dim'),
+    '--map-ink-quiet', token('--map-ink-quiet'),
     '--map-ground', token('--map-ground'),
     NON_TEXT,
   )
@@ -419,18 +385,18 @@ test('a rule is seen on both surfaces and never underlines a link', () => {
   // Dark mode's rule was 1.13:1 on --bg and darker than --bg-soft, and it was
   // the only underline on the source links.
   for (const [i, name] of ['light', 'dark'].entries()) {
-    const ink = luminance(scheme(token('--text'))[i])
+    const ink = luminance(scheme(token('--ink-prose'))[i])
     for (const surface of SITE_SURFACE) {
       const bg = scheme(token(surface))[i]
-      const rule = painted(scheme(token('--rule'))[i], bg)
-      assert.ok(contrast(rule, bg) >= 1.1, `${name} --rule is ${contrast(rule, bg).toFixed(2)}:1 on ${surface}`)
+      const rule = painted(scheme(token('--line-divider'))[i], bg)
+      assert.ok(contrast(rule, bg) >= 1.1, `${name} --line-divider is ${contrast(rule, bg).toFixed(2)}:1 on ${surface}`)
       assert.ok(
         Math.abs(luminanceOf(rule) - ink) < Math.abs(luminance(bg) - ink),
-        `${name} --rule sits beyond ${surface}, away from the ink`,
+        `${name} --line-divider sits beyond ${surface}, away from the ink`,
       )
     }
   }
-  assert.ok(!/text-decoration-color:\s*var\(--rule/.test(css), 'a link is underlined in --rule; use an ink')
+  assert.ok(!/text-decoration-color:\s*var\(--line-divider/.test(css), 'a link is underlined in --line-divider; use an ink')
 })
 
 test('a played briefing is quiet by ink, not by alpha', () => {

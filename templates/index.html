@@ -48,14 +48,9 @@
 
   <main class="map-main">
     <h1 class="sr-only">zuhd.news — a live map of the last 14 days of world news</h1>
-    <div class="map-shell" data-island-auto="situation-map" data-basemap="{{basemapV}}" data-feeds="{{mapFeeds}}"></div>
+    <div class="map-shell" data-island-auto="situation-map" data-basemap="{{basemapV}}" data-feeds="{{mapFeeds}}">{{storyRail}}</div>
   </main>
 
-  <noscript>
-    <div id="stories" class="noscript-list">
-      {{fallbackArticleList}}
-    </div>
-  </noscript>
   <div aria-live="polite" aria-atomic="true" class="sr-only" id="announcer"></div>
 
   <footer>

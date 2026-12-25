@@ -17,30 +17,12 @@
 //
 // Who is chosen and what is logged is `lib/breaking.js`.
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { choosePush, markPushSent, pushCandidates, pushDecision, pushFields, receiptCounts, receiptLine, receiptsDue, ticketWarning } from '../lib/breaking.js'
-import { pathOf } from '../lib/datasets.js'
+import { markPushSent, pushDecision, receiptCounts, receiptLine, receiptsDue, ticketWarning } from '../lib/breaking.js'
 import { postLog } from '../lib/post-log.js'
-
-/** @param {string} path */
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
+import { readPushChoice } from '../lib/push-choice.js'
 
 function pick() {
-  const ledger = json(pathOf('storyLedger'))
-  const cycle = json(pathOf('lastCycle'))
-  const candidates = pushCandidates(ledger, cycle, (slug) => {
-    try {
-      return pushFields(readFileSync(join(pathOf('articles'), `${slug}.md`), 'utf8'))
-    } catch {
-      return {}
-    }
-  })
-  let chosen = null
-  try {
-    chosen = json(pathOf('breakingPick'))
-  } catch { /* no pick this cycle: coverage order stands */ }
-  const choice = choosePush(candidates, chosen)
+  const { candidates, choice } = readPushChoice()
 
   // A log that cannot be read is left as it is and said so. It used to be
   // taken for "the first decision ever logged" and replaced by a log of one

@@ -18,7 +18,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { formatDate } from '../lib/article-chain.js'
 import { labelDay } from '../lib/period.js'
-import { escHtml } from '../lib/html.js'
+import { escHtml, smartQuotes } from '../lib/html.js'
+import { writePage } from '../lib/page-css.js'
 import { footerStatusLine } from '../lib/site-chrome.js'
 import { storyDays } from './story-days.js'
 import { canonicalIndicatorId } from '../lib/entity-registry.js'
@@ -68,19 +69,8 @@ const formatValue = (v, unit, withUnit) => {
  * without a script, which is exactly why none of them are in the static markup.
  */
 const chartHtml = (chart, record) => {
-  const { seriesModel, staticFigure, renderMarkup } = chart
-  const values = record.values ?? []
-  const model = seriesModel({
-    values,
-    periods: record.periods ?? [],
-    reference: 'open',
-    referenceLabel: 'the window’s open',
-    direction: 'window',
-    palette: 'signed',
-    unit: record.unit || '',
-    step: STEP_PLURAL[record.kind] ?? 'days',
-    label: record.label,
-  })
+  const { indicatorOptions, seriesModel, staticFigure, renderMarkup } = chart
+  const model = seriesModel(indicatorOptions(record))
   if (!model.ok) return ''
   return renderMarkup(staticFigure(model, { caption: record.caption }))
 }
@@ -105,7 +95,6 @@ const asOfHtml = (asOf, monthly) => {
 }
 
 /** A record's `kind` to the word the chart counts its observations in. */
-const STEP_PLURAL = { MONTHLY: 'months', WEEKLY: 'weeks' }
 
 /**
  * The step a series moves by, which its `cadence` does not always say.
@@ -232,8 +221,8 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
     // payloads: absent on any indicator the dispatch stage has not reached, so
     // the published shape is unchanged and every existing consumer keeps
     // parsing.
-    ...(dispatch?.standing ? { standing: dispatch.standing } : {}),
-    ...(dispatch?.recent ? { recent: dispatch.recent } : {}),
+    ...(dispatch?.standing ? { standing: smartQuotes(dispatch.standing) } : {}),
+    ...(dispatch?.recent ? { recent: smartQuotes(dispatch.recent) } : {}),
     /**
      * The cited stories, **resolved here rather than as bare slugs**.
      *
@@ -362,7 +351,7 @@ export const buildEntityPages = async ({
     const cited = record.cited || []
     const recentSection = record.recent
       ? `<section class="entity-recent">
-          <h2 class="label section-title">Lately</h2>
+          <h2 class="section-title">Lately</h2>
           <p class="entity-recent-body">${escHtml(record.recent)}</p>
           ${
             cited.length
@@ -374,11 +363,15 @@ export const buildEntityPages = async ({
         </section>`
       : ''
 
-    const mentionedSection = mentions.length
+    // Less the ones just listed: on 53 of 183 pages some rows stood twice, and
+    // on 23 of them this list was the one above it again.
+    const above = new Set(recentSection ? cited.map((c) => c.slug) : [])
+    const others = mentions.filter((m) => !above.has(m.slug))
+    const mentionedSection = others.length
       ? `<section class="entity-mentioned">
-          <h2 class="label section-title">Mentioned in · ${mentions.length}</h2>
+          <h2 class="section-title">${above.size ? 'Also mentioned in' : 'Mentioned in'} · ${others.length}</h2>
           <ol class="archive-article-list">
-            ${storyDays(mentions, { heading: 'h3' })}
+            ${storyDays(others, { heading: 'h3' })}
           </ol>
         </section>`
       : ''
@@ -431,7 +424,7 @@ export const buildEntityPages = async ({
         }),
       )
 
-    writeFileSync(join(distDir, 'e', `${ind.id}.html`), html)
+    writePage(join(distDir, 'e', `${ind.id}.html`), html)
 
     // Sheet JSON: same numbers, lighter transport. Consumed by the
     // entity-sheet island (opened from article entity strips).

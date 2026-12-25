@@ -1,15 +1,16 @@
-// The one element constructor the framework-free islands build everything from.
+// The one element constructor the islands build everything from.
 //
 // There were five copies — `_chart.ts`, `_disclosure.ts`, `_share.ts`,
-// `_map/sheet.ts` and `_map/markets.ts` — because each of those modules was
-// written to be independent of the Preact runtime and each needed the same four
-// lines. Four of them were byte-identical; the fifth, in `markets.ts`, took
+// `_map/sheet.ts` and `_map/markets.ts` — because each of those modules
+// needed the same four lines. Four of them were byte-identical; the fifth, in `markets.ts`, took
 // `tag: string` and so returned a bare `HTMLElement`, which is the version of
 // this helper that quietly gives up every property lookup a caller might have
 // wanted checked.
 //
 // esbuild tree-shakes ES modules, so importing from here costs nothing a local
 // copy did not: an island that uses `el` and not `svgEl` ships only `el`.
+
+import type { MarkupNode } from '@shared/chart/series'
 
 /**
  * `document.createElement`, with the class and the text it almost always gets
@@ -29,6 +30,15 @@ export const el = <K extends keyof HTMLElementTagNameMap>(
   const node = document.createElement(tag)
   if (className) node.className = className
   if (text != null) node.textContent = text
+  return node
+}
+
+/** HTML that the build would print, as elements: see `renderMarkup`, `shared/chart/series.ts`. */
+export const fromMarkup = ({ tag, attrs, text, children }: MarkupNode): HTMLElement => {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs ?? {})) node.setAttribute(k, String(v))
+  if (text != null) node.textContent = text
+  if (children) node.append(...children.map(fromMarkup))
   return node
 }
 

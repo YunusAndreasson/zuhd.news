@@ -1691,58 +1691,6 @@ test('the marine labels name the disputed waters the way we decided to', (t) => 
   }
 })
 
-test('the world view gets the lakes that are geography, not every pond', (t) => {
-  const path = join(ROOT, 'dist/basemap/lakes.geojson')
-  if (!existsSync(path)) {
-    t.skip('dist/basemap/lakes.geojson not built')
-    return
-  }
-  const features = JSON.parse(readFileSync(path, 'utf8')).features
-  // The first step of the `lakes` filter in `_map/style.ts`. Steradians of the
-  // lake's own polygon, the same unit `country-labels` gates on.
-  const WORLD_GATE = 0.0002
-  const shown = features.filter((f) => f.properties.area >= WORLD_GATE)
-  // The first gate was 0.00004 and admitted 110 — IJsselmeer, Mälaren and
-  // dozens of Canadian reservoirs, every one of them sub-pixel at world zoom,
-  // which speckled Fennoscandia and the Shield rather than drawing geography.
-  assert.ok(
-    shown.length >= 12 && shown.length <= 30,
-    `${shown.length} lakes at world zoom, expected the ~20 that are geography`,
-  )
-  const names = new Set(shown.map((f) => f.properties.name))
-  for (const lake of ['Lake Superior', 'Lake Victoria', 'Lake Baikal', 'Lake Tanganyika']) {
-    assert.ok(names.has(lake), `the world view lost ${lake}`)
-  }
-  // Every feature is drawable. One river in the same family ships a `null`
-  // geometry, which reaches `thin` as a crash rather than as a skipped record.
-  for (const f of features) {
-    assert.ok(f.geometry?.coordinates?.length, `a lake has no geometry: ${f.properties.name}`)
-  }
-})
-
-test('rivers are gated by significance and every one of them is drawable', (t) => {
-  const path = join(ROOT, 'dist/basemap/rivers.geojson')
-  if (!existsSync(path)) {
-    t.skip('dist/basemap/rivers.geojson not built')
-    return
-  }
-  const features = JSON.parse(readFileSync(path, 'utf8')).features
-  for (const f of features) {
-    assert.ok(f.geometry?.coordinates?.length, `a river has no geometry: ${f.properties.name}`)
-    assert.ok(
-      Number.isInteger(f.properties.r) && f.properties.r >= 1 && f.properties.r <= 5,
-      `river "${f.properties.name}" has no usable scalerank`,
-    )
-  }
-  // The world-zoom set. Ungated this layer is a net of hairlines over every
-  // continent, which is ink spent on something no other layer here references.
-  const world = features.filter((f) => f.properties.r <= 1)
-  assert.ok(
-    world.length >= 15 && world.length <= 40,
-    `${world.length} rivers at world zoom, expected the ~27 Natural Earth ranks first`,
-  )
-})
-
 test('the water tone is separable from the frontiers and from every land tone', () => {
   const { MAP_COLOURS, LAND_RAMP, LAND_NO_DATA } = M
   const water = MAP_COLOURS.water

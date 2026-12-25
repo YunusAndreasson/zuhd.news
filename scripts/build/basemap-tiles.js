@@ -1,6 +1,7 @@
 // The coastline and the sea floor as vector tiles, cut at build time: the
 // 1:10m countries, and the depth bands (`basemap.js`, `depthBands`) in a
-// layer of their own, so one request per tile carries both.
+// layer of their own, so one request per tile carries both. The lakes and the
+// rivers ride in the same tiles, each from the zoom that first draws it.
 //
 // The map used to load `countries.geojson` (1:50m, ~557 KB gzipped) whole at
 // first paint and have MapLibre's worker cut it into tiles, then swap in the
@@ -33,6 +34,9 @@ export const COUNTRY_TILE_LAYER = 'countries'
 export const DEPTH_TILE_LAYER = 'depth'
 /** Antarctica's coast as a line, the `source-layer` of `pole-coast`. */
 export const COAST_TILE_LAYER = 'coast'
+/** Inland water, the `source-layer` of the `lakes` and `rivers` layers. */
+export const LAKE_TILE_LAYER = 'lakes'
+export const RIVER_TILE_LAYER = 'rivers'
 const EXTENT = 8192
 
 /**
@@ -42,6 +46,19 @@ const EXTENT = 8192
  * countries do.
  */
 const TOLERANCE = { [COUNTRY_TILE_LAYER]: 3, [DEPTH_TILE_LAYER]: 48 }
+
+/**
+ * What a tile leaves out because the style would not draw it at that zoom
+ * (the `filter` of `lakes` and `rivers` in `_map/style.ts`). The top zoom is
+ * overzoomed to the deepest view, so it keeps everything.
+ * `basemap-tiles.test.js` holds the two together.
+ *
+ * @type {Record<string, (tags: any, z: number) => boolean>}
+ */
+const DRAWN_AT = {
+  [LAKE_TILE_LAYER]: ({ area }, z) => area >= (z < 3 ? 0.0002 : z < 5 ? 0.00004 : 0),
+  [RIVER_TILE_LAYER]: ({ r }, z) => r <= (z < 3 ? 1 : z < 5 ? 2 : 5),
+}
 
 /**
  * Writes `{z}/{x}/{y}.pbf` under `dir` for every tile up to the top zoom, one
@@ -78,7 +95,9 @@ export const writeBasemapTiles = (layers, dir) => {
         const present = {}
         for (const [name, index] of indexes) {
           const tile = index.getTile(z, x, y)
-          if (tile?.features.length) present[name] = tile
+          const drawn = DRAWN_AT[name]
+          const features = drawn ? tile?.features.filter((f) => drawn(f.tags, z)) : tile?.features
+          if (tile && features?.length) present[name] = { ...tile, features }
         }
         const data = Object.keys(present).length
           ? fromGeojsonVt(present, { version: 2, extent: EXTENT })

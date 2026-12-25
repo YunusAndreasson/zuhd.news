@@ -67,11 +67,23 @@ export const seriesDates = (
   periods: readonly string[] | undefined,
   asOf: string | undefined,
   dates?: readonly number[] | undefined,
-): number[] | null => {
+): readonly number[] | null => {
   // The seam described in the header: a real array wins outright.
-  if (dates && dates.length === periods?.length && dates.every(Number.isFinite)) return [...dates]
+  if (dates && dates.length === periods?.length && dates.every(Number.isFinite)) return dates
 
   if (!periods?.length || !asOf) return null
+  const known = parsed.get(periods)
+  if (known?.asOf === asOf) return known.dates
+  const read = parseDates(periods, asOf)
+  parsed.set(periods, { asOf, dates: read })
+  return read
+}
+
+/** One series is asked for its dates by every row, basket and chart it is in:
+ *  640 times as the rail filled, for 41 series. */
+const parsed = new WeakMap<readonly string[], { asOf: string; dates: readonly number[] | null }>()
+
+const parseDates = (periods: readonly string[], asOf: string): readonly number[] | null => {
   const end = Date.parse(`${asOf}T00:00:00Z`)
   if (!Number.isFinite(end)) return null
 

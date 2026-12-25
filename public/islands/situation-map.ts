@@ -31,7 +31,6 @@ import {
 // `GeoJSON.*` was being reached for as a UMD global, which @types/geojson only
 // exposes to non-module files — so the namespace never resolved in here.
 // Type-only, so esbuild drops it.
-import type { FeatureCollection } from 'geojson'
 import { pointSourceWriter } from './_map/point-source'
 import {
   basemapUrl,
@@ -499,14 +498,6 @@ const densityWeight = (): ExpressionSpecification =>
  * story anywhere on the page** — permanently, with nothing on screen admitting
  * it. Measured with WebGL disabled: 120 story links before, 0 after.
  *
- * The fallback that was supposed to cover this is the `<noscript>` block in
- * `templates/index.html`, and it structurally cannot: a browser renders
- * `<noscript>` when *scripting* is off, and here scripting is on and working
- * perfectly — it is the GPU that is absent. Nothing else on the homepage is
- * server-rendered (`build.js`: "The only server-rendered content left is the
- * <noscript>"), so the one reader who most needs the plain list is the one
- * reader neither surface gives it to.
- *
  * Asked before `prewarm()`, so a browser that cannot use the engine does not
  * spawn its worker pool either.
  */
@@ -540,44 +531,30 @@ function canRenderMap(): boolean {
 /**
  * The news, on a browser that cannot draw the map.
  *
- * It **adopts the server's own `<noscript>` payload** rather than rendering a
- * second list. While scripting is enabled the contents of `<noscript>` are
- * parsed as *text*, so that markup — `build.js`'s, already escaped by it — is
- * simply sitting in `textContent` waiting to be used. That keeps one source of
- * truth for what a fallback story row is, which is the rule the shared modules
- * exist to enforce: a second copy here would be a list that could disagree
- * with the one a JS-less reader gets, and nothing would be checking that it
- * did not. The two can never both paint — if `<noscript>` renders, this island
- * never ran.
+ * The page is printed with the newest stories (`scripts/build/printed-feed.js`),
+ * so the rail is already there and this says why nothing is beside it. On a
+ * phone, where the rail is a drawer, it opens it to the whole screen.
  *
  * The notice says what happened in the reader's terms, because the failure is
  * on their machine and is usually one they can act on. Silence here is what
  * made the original bug read as a dead site rather than an unavailable map.
  */
 function renderFallback(container: HTMLElement): () => void {
-  const wrap = document.createElement('div')
-  wrap.className = 'map-fallback'
-
   const note = document.createElement('p')
   note.className = 'map-fallback-note'
   note.setAttribute('role', 'status')
   note.textContent =
-    'The map needs WebGL2, which this browser has not made available — most often because hardware acceleration is switched off. The last 14 days of stories are below.'
-  wrap.append(note)
-
-  const markup = document.querySelector('noscript')?.textContent
-  if (markup) {
-    const list = document.createElement('div')
-    list.innerHTML = markup
-    wrap.append(list)
-  }
-
+    'The map needs WebGL2, which this browser has not made available, most often because hardware acceleration is switched off. The latest stories are below.'
+  const rail = container.querySelector('.map-feed')
+  if (rail) rail.querySelector('ol')?.before(note)
+  else container.append(note)
   container.classList.add('is-fallback')
-  container.append(wrap)
+  rail?.classList.add('is-open')
 
   return () => {
-    container.replaceChildren()
+    note.remove()
     container.classList.remove('is-fallback')
+    rail?.classList.remove('is-open')
   }
 }
 
@@ -1049,14 +1026,6 @@ export function mount(
     groundSelect.value = metricKey
   }
 
-  /**
-   * Countries on the basemap that carry an ISO code, and so *could* be shaded.
-   * The denominator for "how much of the world does this metric cover" — the
-   * seven features without a code (Antarctica, Somaliland, N. Cyprus and the
-   * like) are not missing data, they are not countries with codes.
-   */
-  const TOTAL_COUNTRIES = 169
-
   /** Restates the scale for whichever metric is showing. */
   const renderMetricKey = () => {
     if (!metric) return
@@ -1070,7 +1039,8 @@ export function mount(
     }
     groundSelect.value = metric.key
 
-    const covered = Object.keys(metric.values).length
+    // A payload cached before the counts were in it has every code instead.
+    const covered = metric.shaded ?? Object.keys(metric.values).length
     groundNote.replaceChildren()
 
     // One line, and only the part that cannot be inferred: which way the scale
@@ -1106,7 +1076,7 @@ export function mount(
       // reader has no way to tell a sparse metric from a dense one by looking —
       // the hatch says "not this country", only the count says "not half of
       // them".
-      const missing = Math.max(0, TOTAL_COUNTRIES - covered)
+      const missing = (metric.drawn ?? covered) - covered
       swatch.setAttribute(
         'title',
         missing > 0
@@ -1239,7 +1209,7 @@ export function mount(
   /**
    * The head of the instrument rail: what time it is, in both calendars.
    *
-   * The Hijri date is `display: none` outside `body.map-wide` — the strip has
+   * The Hijri date is `display: none` on a phone — the strip has
    * one absolutely-positioned line and the scrubber's readout already carries
    * the date there, so it would be the same fact three times on one screen.
    *
@@ -1544,7 +1514,7 @@ export function mount(
 
   // Appended on its own rather than into the call above, because it is declared
   // down here with its reasoning. Nothing depends on the position: the rail's
-  // reading order is `order` (see `body.map-wide` in the stylesheet), and in
+  // reading order is `order` (see the rail in the stylesheet), and in
   // every other layout this box is `display: none` and the strip is a line of
   // the scrubber instead.
   hud.append(moneyBox)
@@ -1562,7 +1532,8 @@ export function mount(
   disc.className = 'map-disc'
   disc.setAttribute('aria-hidden', 'true')
   mapEl.append(disc)
-  container.append(mapEl, hud, resetBtn)
+  // Before the story rail the page was printed with, which comes last.
+  container.prepend(mapEl, hud, resetBtn)
 
   // --- State --------------------------------------------------------------
   let points: MapPoint[] = []
@@ -1756,6 +1727,29 @@ export function mount(
   let refreshing = false
 
   /**
+   * A place picked by name, from a rail row or the switcher.
+   *
+   * Unlike a press on its mark, this flies: the reader has taken a name out of
+   * a list with no map context at all, so a card alone would answer half the
+   * question. Docked, since dimming the map they were just flown to is the card
+   * hiding its own answer; desktop only, see `docked()`.
+   */
+  const flyToPlace = (place: { lng: number; lat: number }) => {
+    feed.setExpanded(false, true)
+    flyCamera({ center: [place.lng, place.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 })
+  }
+  const openExchange = (ex: MapExchange) => {
+    flyToPlace(ex)
+    // The rail's window, so the card is of the period the pressed row was. One
+    // opened from a mark on the map takes none and draws the whole quarter.
+    sheet.showMarket(ex, true, marketStrip.rangeDays(), docked(), { signal: signalFor(ex.id, signals) })
+  }
+  const openStrait = (cp: MapChokepoint) => {
+    flyToPlace(cp)
+    sheet.showChokepoint(cp, true, docked())
+  }
+
+  /**
    * The markets readout.
    *
    * Built eagerly so the scrubber can take it as its `lead` the moment the core
@@ -1767,38 +1761,16 @@ export function mount(
     onSelect: (id, anchor) => {
       sheet.dockTo(anchor)
       const ex = markets.find((m) => m.id === id)
-      if (!ex) return
-      // Unlike a marker click, this one flies. The reader has picked a name out
-      // of a ranked list with no map context at all, so landing them on the
-      // card without showing them where it is would answer half the question —
-      // the same bargain the story rail makes.
-      feed.setExpanded(false, true)
-      flyCamera({ center: [ex.lng, ex.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 })
-      // Both of these carry the rail's window in, so the card opens on the
-      // period the row the reader pressed was drawing. An exchange card opened
-      // from a mark on the map takes no argument and still draws the whole
-      // quarter — there the reader came from the globe, not from the money.
-      // Docked: reached from a rail row, not from a mark. The camera has just
-      // flown to this exchange, and dimming the map the reader was flown to is
-      // the card hiding its own answer. Desktop only — see `docked()`.
-      sheet.showMarket(ex, true, marketStrip.rangeDays(), docked(), {
-        signal: signalFor(ex.id, signals),
-      })
+      if (ex) openExchange(ex)
     },
     onQuote: (entry, anchor) => {
       sheet.dockTo(anchor)
       sheet.showIndicator(entry, true, marketStrip.rangeDays(), docked())
     },
-    // A chokepoint is a place, so this flies the way an exchange does: the
-    // reader picked a name out of a list with no map context, and landing them
-    // on the card without showing them where it is answers half the question.
     onStrait: (id, anchor) => {
       sheet.dockTo(anchor)
       const cp = chokepoints.find((c) => c.id === id)
-      if (!cp) return
-      feed.setExpanded(false, true)
-      flyCamera({ center: [cp.lng, cp.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 })
-      sheet.showChokepoint(cp, true, docked())
+      if (cp) openStrait(cp)
     },
     // Nothing to fly to — a calendar entry is not a place — so this only
     // opens the sheet, the way `onQuote` does.
@@ -1813,7 +1785,7 @@ export function mount(
    * money box.
    *
    * Appended once and never re-parented, unlike `marketStrip.element`: it is a
-   * desktop-only box (`display: none` outside `body.map-wide`) and the phone's
+   * desktop-only box (`display: none` on a phone) and the phone's
    * money line is a wrap run in the scrubber with no room for a block of
    * questions. `placeMarketStrip` therefore has nothing to say about it.
    *
@@ -1843,6 +1815,7 @@ export function mount(
   }
 
   const feed: Feed = createFeed({
+    printed: container.querySelector<HTMLElement>('.map-feed'),
     isRead: (slug) => readState.has(slug),
     onRefresh: () => void refreshStories(),
     onSearch: () => switcher.open(),
@@ -1865,7 +1838,7 @@ export function mount(
     // The drawer's height is part of what the camera has to dodge.
     onToggle: () => applyPadding(),
   })
-  container.append(feed.element)
+  if (!feed.element.isConnected) container.append(feed.element)
 
   /**
    * Which of the two layouts this viewport gets.
@@ -1889,18 +1862,8 @@ export function mount(
    * bargain a 390px screen can make, which is what the `max-width: 900px` block
    * exists to say.
    *
-   * **It runs here, before the map is constructed**, and that ordering is the
-   * whole reason this block sits between the rail and the camera rather than
-   * beside `onResize` with the other measurements. `fitZoom` reads
-   * `mapEl.clientWidth`, so the opening zoom — which is also `minZoom` — is
-   * derived from whatever the canvas measured at that instant. Setting the class
-   * afterwards would open every desktop at a zoom fitted to a canvas a rail too
-   * wide, and since it is the floor, the reader could not pull back out of it.
-   *
-   * A class rather than the media query alone because the whole of this chrome
-   * is built by this island — there is no server-rendered HUD for a stylesheet
-   * to lay out on its own — and because `placeMarketStrip` has to answer the
-   * same question about which parent the readout hangs from.
+   * The stylesheet lays the page out by the same width before this runs, so the
+   * printed story rail stands where the live one will.
    */
   /**
    * Whether a card reached from the rail should open beside it rather than over
@@ -1918,10 +1881,6 @@ export function mount(
   const docked = () => wideQuery.matches
 
   const wideQuery = matchMedia(`(min-width: ${NARROW_PX + 1}px)`)
-  const syncWide = () => {
-    document.body.classList.toggle('map-wide', wideQuery.matches)
-  }
-  syncWide()
 
   /**
    * The lists only the rail shows (companies, the AI labs), fetched once, and
@@ -2672,6 +2631,7 @@ export function mount(
   /** Layer toggles are visibility, not data — no rebuild to turn one off. */
   const applyLayerVisibility = () => {
     if (!layersReady) return
+    calloutsDue = true
     const set = (id: string, on: boolean) =>
       map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
     set('gdacs-marks', layersOn.gdacs)
@@ -2711,12 +2671,16 @@ export function mount(
   /** Moves the dated overlays with the scrub head, style-side. */
   const applyTimeFilters = () => {
     if (!layersReady) return
-    map.setFilter('gdacs-marks', ['<=', ['get', 't'], scrubNow])
-    map.setFilter('conflict-marks', ['<=', ['get', 't'], scrubNow])
     // A satellite pass happened at a moment, so the scrubber moves these too.
     // Rewinding to Tuesday and being shown Thursday's fire would be the same
     // quiet lie the dated overlays were filtered to stop telling.
-    map.setFilter('thermal-marks', ['<=', ['get', 't'], scrubNow])
+    //
+    // Unchecked: this is every step of a drag, one expression with one number
+    // in it, and checking it against the style spec was all but 0.04 of the
+    // 3.15 ms the three took.
+    for (const id of ['gdacs-marks', 'conflict-marks', 'thermal-marks']) {
+      map.setFilter(id, ['<=', ['get', 't'], scrubNow], { validate: false })
+    }
   }
 
   const applyRefresh = () => {
@@ -2764,6 +2728,7 @@ export function mount(
   let shownStories: MapPoint[] = []
   const writeStories = () => {
     if (!layersReady) return
+    calloutsDue = true
     writePoints(src('stories'), storyCollection(shownStories, flowerSlots(places)))
     writePoints(src('story-places'), placeCollection(places))
   }
@@ -2808,6 +2773,7 @@ export function mount(
     const days = rangeHours / 24
     if (!layersReady || days === marksDays) return
     marksDays = days
+    calloutsDue = true
     writePoints(src('chokepoints'), straitCollection(chokepoints, days))
     writePoints(src('markets'), marketCollection(markets, days, Date.now(), signals))
   }
@@ -2928,14 +2894,18 @@ export function mount(
           type: 'fill',
           source: 'countries',
           'source-layer': COUNTRY_TILES.layer,
-          // Antarctica is no country's missing figure, and its hatch drew a
-          // pinwheel round the pole (`pole` in `scripts/build/basemap.js`).
-          filter: ['!', ['has', 'pole']],
+          // No filter, which is what lets it share `land`'s geometry: layers of
+          // one filter are triangulated once between them, and the coastline is
+          // a quarter of a second of that.
           paint: {
             'fill-antialias': false,
             'fill-pattern': 'nodata-hatch',
             'fill-opacity': [
               'case',
+              // Antarctica is no country's missing figure, and its hatch drew a
+              // pinwheel round the pole (`pole` in `scripts/build/basemap.js`).
+              ['has', 'pole'],
+              0,
               ['==', ['coalesce', ['feature-state', 'p'], -1], -1],
               1,
               0,
@@ -3019,6 +2989,8 @@ export function mount(
         type: 'line',
         source: 'countries',
         'source-layer': COUNTRY_TILES.layer,
+        // As `borders` has it, so the two share one set of lines.
+        filter: ['!', ['has', 'pole']],
         paint: {
           'line-color': MAP_COLOURS.label,
           'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.2, 6, 2],
@@ -4079,6 +4051,7 @@ export function mount(
     syncAddress()
     dimStories(story?.slug ?? null)
     ringStory(story?.slug ?? null, false, story?.series ?? [])
+    calloutsDue = true
     if (layersReady) storyPath?.show(story?.path ?? null, CATEGORY_COLOUR[pointBySlug.get(story?.slug ?? '')?.cat ?? ''] ?? FALLBACK_CATEGORY_COLOUR)
     // What moves out of the docked card's way (the peek) asks this.
     document.body.classList.toggle('map-story-docked', !!popup?.dockBox())
@@ -4219,6 +4192,12 @@ export function mount(
     countryHoverWritten = iso
   }
 
+  /**
+   * Whether the names may have moved since `syncCallouts` last looked. Every
+   * hover ends in a repaint and so in an `idle`, and looking takes four queries
+   * of the whole view.
+   */
+  let calloutsDue = true
   /** What `syncCallouts` last wrote, so an idle that changes nothing writes nothing. */
   let calloutsWritten = ''
   let leadersWritten = ''
@@ -4237,7 +4216,8 @@ export function mount(
    * until it places or runs out of directions (`callouts` returns none).
    */
   const syncCallouts = () => {
-    if (!layersReady || !map.getLayer('market-callouts')) return
+    if (!calloutsDue || !layersReady || !map.getLayer('market-callouts')) return
+    calloutsDue = false
     const marks = new Map<string, ScreenMark & { props: Record<string, unknown>; kind: string }>()
     for (const f of map.queryRenderedFeatures({ layers: ['market-marks', 'chokepoint-marks'] })) {
       const id = f.properties?.id
@@ -4289,6 +4269,7 @@ export function mount(
       calloutsWritten = next
       src('callouts')?.setData({ type: 'FeatureCollection', features: placed.map((p) => p.feature) })
       // Their placement is next frame's; the lines follow on the next idle.
+      calloutsDue = true
       return
     }
     const standing = new Set(
@@ -4303,7 +4284,10 @@ export function mount(
       calloutRank.set(c.id, k + 1)
       retry = true
     }
-    if (retry) return syncCallouts()
+    if (retry) {
+      calloutsDue = true
+      return syncCallouts()
+    }
     const lines = placed.flatMap(({ c, m }) => {
       if (!standing.has(c.id)) return []
       const dx = c.x - m.x
@@ -4955,6 +4939,9 @@ export function mount(
     map.on('idle', syncHoverState)
     map.on('idle', syncCallouts)
     map.on('movestart', () => calloutRank.clear())
+    map.on('move', () => {
+      calloutsDue = true
+    })
     // Its own listener, not a line inside that one — see `syncPrayerHover`.
     // Wrapped rather than passed directly: MapLibre hands the listener an event
     // object, which as `rewrite` is truthy, and would force the unconditional
@@ -5593,7 +5580,7 @@ export function mount(
   const openSharedStory = (archiveFailed = false) => {
     if (!sharedStory || sharedDone) return
     // Two independent arrivals have to have happened: `/api/map.json`, which is
-    // what makes `pointBySlug` mean anything, and MapLibre's `load`, which is
+    // what makes `pointBySlug` mean anything, and the map's style, which is
     // what creates the popup. Neither waits on the other, so whichever lands
     // second calls this — and the first call returns here. Without the second
     // condition the camera flew to the story and no card ever opened, because
@@ -5618,6 +5605,9 @@ export function mount(
       const fit = RANGES.find(([, hours]) => age <= hours * 3_600_000)
       setRange(fit ? fit[1] : RANGES[RANGES.length - 1][1])
     }
+    // The rail's rows are written on the next frame, and the story's has to be
+    // there for the rail to mark it and scroll to it.
+    applyRefresh()
     flyToStory(p)
   }
 
@@ -5632,7 +5622,7 @@ export function mount(
    * the new stories invisible — the button reporting "+1 new" over a rail that
    * did not have it. `timeline.isLive()` is asked at the moment it matters.
    */
-  function onScrub(now: number, _live: boolean) {
+  function onScrub(now: number) {
     scrubNow = now
     refresh()
   }
@@ -5745,59 +5735,20 @@ export function mount(
     }, 6000)
   }
 
-  // 85 KB of prose that nothing displays until a marker is hovered. Fetching it
-  // alongside the map's own data put it in competition with the geometry the
-  // first paint actually needs, so it waits for the main thread to go quiet.
-  const loadLeads = () => {
-    whenIdle(() => {
-      void (async () => {
-        const data = await json<{ leads: Record<string, string> }>(
-          '/api/map-leads.json',
-          abort.signal,
-        )
-        if (data?.leads && mounted) leads = data.leads
-      })()
-    })
-  }
-
   /**
-   * Inland water, after the coastline it belongs to.
-   *
-   * GeoJSON expands TopoJSON's shared arcs, so 52 KB and 54 KB of source
-   * become 104 KB and 101 KB on the wire — 205 KB against the coastline's
-   * 546 KB, which would make the first paint 37% heavier for detail that is
-   * not why anyone opens this map. Simplification does not recover it: at a
-   * tolerance loose enough to matter the lakes start to show it, and the
-   * rivers barely respond at all because their vertices are already sparse.
-   * So the answer is when rather than how much, the same one the conflict
-   * feed and the lead sentences got.
-   *
-   * One request for both — they are drawn together, neither is useful without
-   * the other, and two idle callbacks racing each other is two chances to land
-   * mid-gesture. `setData` takes a parsed object: MapLibre 6 dropped the URL
-   * form, and a string handed to it makes no request and throws nothing, which
-   * is how the coastline tier swap stayed dead for a while.
+   * Every story's first sentence, for the preview a phone shows while the
+   * camera travels (`flyToStory`). The docked card opens at once and shows
+   * none, so a window that never narrows never asks for these 75 KB.
    */
-  const loadWater = () => {
-    whenIdle(() => {
-      void (async () => {
-        const [lakes, rivers] = await Promise.all([
-          json<FeatureCollection>(basemapUrl('lakes.geojson', basemapV), abort.signal),
-          json<FeatureCollection>(basemapUrl('rivers.geojson', basemapV), abort.signal),
-        ])
-        if (!mounted) return
-        const put = () => {
-          if (!mounted) return
-          if (lakes) src('lakes')?.setData(lakes)
-          if (rivers) src('rivers')?.setData(rivers)
-        }
-        // The sources are the base style's: `arrive` can come at its cap before
-        // the style's `load` on a slow machine, and data handed to a source that
-        // is not there yet is dropped in silence for the whole session.
-        if (src('lakes') && src('rivers')) put()
-        else map.once('load', put)
-      })()
-    }, 6000)
+  let leadsAsked = false
+  const fetchLeads = async (revalidate = false) => {
+    const data = await json<{ leads: Record<string, string> }>('/api/map-leads.json', abort.signal, revalidate)
+    if (data?.leads && mounted) leads = data.leads
+  }
+  const loadLeads = () => {
+    if (leadsAsked || docked()) return
+    leadsAsked = true
+    whenIdle(() => void fetchLeads())
   }
 
   /**
@@ -5874,19 +5825,9 @@ export function mount(
       windowStart = start
       if (wasLive) scrubNow = end
 
-      // Only when something arrived: the lead prose is 85 KB and re-fetching it
-      // to learn nothing changed is exactly the cost this button exists to
-      // avoid. Revalidated for the same reason the point set is.
-      if (fresh.length) {
-        void (async () => {
-          const l = await json<{ leads: Record<string, string> }>(
-            '/api/map-leads.json',
-            abort.signal,
-            true,
-          )
-          if (l?.leads && mounted) leads = l.leads
-        })()
-      }
+      // Only when something arrived. Revalidated for the same reason the point
+      // set is.
+      if (fresh.length && leadsAsked) void fetchLeads(true)
 
       refresh()
       feed.setRefreshState(fresh.length)
@@ -6041,8 +5982,6 @@ export function mount(
       markFade = 1
       writeStories()
     } else fadeMarks()
-    // Inland water is detail, and it waits for the world to be drawn first.
-    loadWater()
   }
 
   const onArrivalIdle = () => {
@@ -6214,7 +6153,10 @@ export function mount(
   }
 
   // --- Lifecycle ----------------------------------------------------------
-  map.once('load', () => {
+  // `style.load`, not `load`, which also waits for every tile in view and a first
+  // whole frame: until this has run no layer of ours exists and a story clicked
+  // in the list opens no card.
+  map.once('style.load', () => {
     // The style can finish after the island has been torn down — a fast
     // navigation away is enough. Everything below assumes a live document.
     if (!mounted) return
@@ -6272,69 +6214,20 @@ export function mount(
         place.slugs.map((slug) => pointBySlug.get(slug)).filter((p): p is MapPoint => !!p),
     })
     addDataLayers()
+    // The feeds were asked for at mount and may have beaten the style here.
+    if (layersLoaded) setOverlayData()
     wireInteraction()
     applyPadding()
     drawSolar()
     applyRefresh()
     openSharedStory()
     placeDisc()
-    // The land tint waits for the countries source to settle, which `load`
-    // does not promise for tiles fetched over the network, so listen for it
-    // rather than guess when it has. Inland water waits for `arrive`.
-    void loadLayers()
-    void loadMetric(metricKey)
     loadConflict()
     loadLeads()
     // The sky's canvas has a box only once MapLibre has laid the host out, so
     // it is measured here rather than at construction.
     sky.resize()
     sky.draw()
-    // Every block of the money rail, from one payload.
-    //
-    // `/api/trends.json` carries all of it — the currency basket, the metals,
-    // the crypto tier, the three world instruments, the Polymarket questions,
-    // the Wikipedia attention series and the release calendar — so this is a
-    // read of something the build already publishes rather than a new source.
-    // 12 KB gzipped. It was behind the idle callback on the reasoning that
-    // nothing on screen waits for it; the rail does, now that every block
-    // stands from the first frame with a placeholder in each row, and a fetch
-    // left for idle filled them a second or more after the money above.
-    //
-    // **56 indicators, of which the rail read 13** for as long as this fetch
-    // existed. The blocks below the world are what the other 43 were for; the
-    // fetch itself did not change, because the data was never the thing that
-    // was missing.
-    void (async () => {
-      const t = await json<{
-        indicators: TrendIndicator[]
-        events?: TrendEvent[]
-      }>('/api/trends.json', abort.signal)
-      if (mounted && t?.indicators) marketStrip.setTrends(t.indicators, t.events ?? [])
-      railLanded('trends')
-    })()
-    // The two lists the app's menu had and this rail did not: the largest
-    // companies, as a money row, and the AI labs' scores, as the last of the
-    // slow blocks. With the trends, for the trends' reason: their rows stand.
-    fetchRailLists = () => {
-      fetchRailLists = null
-      if (feeds.has('companies')) {
-        railPending.add('companies')
-        void (async () => {
-          const c = await json<{ companies: MapCompany[] }>('/api/companies.json', abort.signal)
-          if (mounted && Array.isArray(c?.companies)) marketStrip.setCompanies(c.companies)
-          railLanded('companies')
-        })()
-      }
-      if (feeds.has('ai-models')) {
-        railPending.add('ai')
-        void (async () => {
-          const a = await json<AiModels>('/api/ai-models.json', abort.signal)
-          if (mounted && Array.isArray(a?.labs)) marketStrip.setAiModels(a)
-          railLanded('ai')
-        })()
-      }
-    }
-    if (wideQuery.matches) fetchRailLists()
     // The picker only needs a list of names, and nothing depends on it until
     // the reader reaches for it — so it waits for the main thread to go quiet.
     whenIdle(() => {
@@ -6500,13 +6393,7 @@ export function mount(
 
   const onResize = () => {
     if (wideQuery.matches) fetchRailLists?.()
-    // Before `map.resize()`, never after: the class decides whether there is a
-    // third grid column, so the canvas the resize measures is only the right one
-    // once the layout has settled. Reversed, every resize across the phone
-    // breakpoint sizes the drawing buffer to the previous layout and the map
-    // draws into a frame that is a rail too wide until the next resize event
-    // happens to come.
-    syncWide()
+    else loadLeads()
     placeMarketStrip()
     placeRangeGroup()
     placeMapControls()
@@ -6549,8 +6436,8 @@ export function mount(
    * same statement as "this element changed size" — a page zoom, a virtual
    * keyboard, a browser UI that resizes the tab without a resize event, all
    * move this box without necessarily firing it. That gap is expensive here in
-   * a way it was not before: the layout *branches* on the box (`syncWide`,
-   * `placeMarketStrip`), so a missed event does not merely leave a stale
+   * a way it was not before: the layout *branches* on the box
+   * (`placeMarketStrip`), so a missed event does not merely leave a stale
    * measurement, it leaves the wrong layout — a rail standing in a window with
    * no room for it, or a phone with the money readout in two places.
    *
@@ -6604,6 +6491,44 @@ export function mount(
   container.append(...seams.map((s) => s.element))
 
   void startCore()
+
+  // The rail is words and figures, so it does not wait for the globe: asked for
+  // behind MapLibre's `load`, its rows filled a second and a half late on a good
+  // connection and three late on a slow one.
+  void loadLayers()
+  void loadMetric(metricKey)
+  // The rail's blocks below the exchanges, all from one payload.
+  void (async () => {
+    const t = await json<{
+      indicators: TrendIndicator[]
+      events?: TrendEvent[]
+    }>('/api/trends.json', abort.signal)
+    if (mounted && t?.indicators) marketStrip.setTrends(t.indicators, t.events ?? [])
+    railLanded('trends')
+  })()
+  // The two lists the app's menu had and this rail did not: the largest
+  // companies, as a money row, and the AI labs' scores, as the last of the
+  // slow blocks. With the trends, for the trends' reason: their rows stand.
+  fetchRailLists = () => {
+    fetchRailLists = null
+    if (feeds.has('companies')) {
+      railPending.add('companies')
+      void (async () => {
+        const c = await json<{ companies: MapCompany[] }>('/api/companies.json', abort.signal)
+        if (mounted && Array.isArray(c?.companies)) marketStrip.setCompanies(c.companies)
+        railLanded('companies')
+      })()
+    }
+    if (feeds.has('ai-models')) {
+      railPending.add('ai')
+      void (async () => {
+        const a = await json<AiModels>('/api/ai-models.json', abort.signal)
+        if (mounted && Array.isArray(a?.labs)) marketStrip.setAiModels(a)
+        railLanded('ai')
+      })()
+    }
+  }
+  if (wideQuery.matches) fetchRailLists()
 
   /**
    * Where each country's name stands on the map, from the `names` source the
@@ -6718,9 +6643,7 @@ export function mount(
         href: `/e/${encodeURIComponent(`mkt:${ex.id}`)}`,
         run: () => {
           sheet.dockTo(null)
-          feed.setExpanded(false, true)
-          flyCamera({ center: [ex.lng, ex.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 })
-          sheet.showMarket(ex, true, marketStrip.rangeDays(), docked(), { signal: signalFor(ex.id, signals) })
+          openExchange(ex)
         },
       })
     }
@@ -6732,9 +6655,7 @@ export function mount(
         href: `/e/${encodeURIComponent(`cp:${cp.id}`)}`,
         run: () => {
           sheet.dockTo(null)
-          feed.setExpanded(false, true)
-          flyCamera({ center: [cp.lng, cp.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 })
-          sheet.showChokepoint(cp, true, docked())
+          openStrait(cp)
         },
       })
     }
@@ -6842,7 +6763,7 @@ export function mount(
     window.removeEventListener('resize', onResize)
     document.removeEventListener('keydown', onKeyDown)
     document.removeEventListener('click', onWordmarkClick)
-    document.body.classList.remove('map-wide', 'map-story-docked')
+    document.body.classList.remove('map-story-docked')
     for (const seam of seams) seam.destroy()
     timeline?.destroy()
     switcher.destroy()

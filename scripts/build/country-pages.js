@@ -16,6 +16,8 @@ import { largestPolygonCentroid } from '../lib/geo-point.js'
 import { CARD_VERSION } from '../lib/card-version.js'
 import { buildCountryOgPng } from '../lib/og-image.js'
 import { escHtml } from '../lib/html.js'
+import { writePage } from '../lib/page-css.js'
+import { countryFinder } from './country-at.js'
 import { footerStatusLine } from '../lib/site-chrome.js'
 import { historyHtml, sinceWords, subjectFigures } from './subject-pages.js'
 import { loadShared } from './shared-ts.js'
@@ -59,43 +61,16 @@ const renderMetricRow = (rankStrip, metricName, meta, value, rank, total) => {
  */
 const hazardsHtml = (h, FACTS) => {
   if (!h) return ''
-  const fact = (label, title, detail) =>
-    `<div class="country-fact">
+  const rows = FACTS.hazardFacts(h).map(
+    ({ label, title, detail }) =>
+      `<div class="country-fact">
         <dt class="label">${escHtml(label)}</dt>
         <dd>
           <p class="country-fact-title">${escHtml(title)}</p>
           ${detail ? `<p class="t-caption country-fact-detail">${escHtml(detail)}</p>` : ''}
         </dd>
-      </div>`
-  const rows = []
-  if (h.hunger) {
-    const line = FACTS.hungerLine(h.hunger)
-    rows.push(fact('hunger', line.title, line.detail))
-  }
-  if (h.conflict) {
-    rows.push(
-      fact(
-        'conflict',
-        FACTS.conflictLine(h.conflict),
-        `${FACTS.weekWindow(h.conflict.windowStart, h.conflict.windowEnd)}, the latest week from UCDP`,
-      ),
-    )
-  }
-  if (h.alerts.length) {
-    // Orange and Red by name. Green is the level of an earthquake nobody felt,
-    // and Papua New Guinea holds twenty-two of them: counted beside a graver
-    // alert, and on their own not a reason for the section to exist.
-    const lower = h.lowerAlerts
-      ? `and ${FACTS.formatCount(h.lowerAlerts)} at the lowest level`
-      : ''
-    rows.push(
-      fact(
-        'alerts',
-        h.alerts.map((a) => `${a.name} (${a.level.toLowerCase()})`).join(' · '),
-        [lower, 'GDACS'].filter(Boolean).join(' · '),
-      ),
-    )
-  }
+      </div>`,
+  )
   if (!rows.length) return ''
   return `<section class="country-facts" aria-label="Hunger, conflict and alerts">
         <dl class="country-fact-list">
@@ -189,32 +164,9 @@ const trajectoriesHtml = (cards, TRAJECTORIES, CHART) => {
     .filter(Boolean)
   if (!drawn.length) return ''
   return `<section class="country-trajectories">
-        <h2 class="label section-title">Trajectories</h2>
+        <h2 class="section-title">Trajectories</h2>
         ${drawn.join('\n')}
       </section>`
-}
-
-/** Greedy point-in-country resolver using a naive bbox test against the
- *  topojson features. Fast enough for the few hundred datelined
- *  articles per build. Duplicates the logic in mobile's findCountry()
- *  without the nudge fallback — article coordinates are editor-chosen
- *  and generally land squarely inside borders. */
-const resolveArticleCountry = (feat, countries, lat, lng) => {
-  for (const f of countries.features) {
-    const g = f.geometry
-    if (!g) continue
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-    const walk = (c) => {
-      if (typeof c[0] === 'number') {
-        if (c[0] < minX) minX = c[0]; if (c[0] > maxX) maxX = c[0]
-        if (c[1] < minY) minY = c[1]; if (c[1] > maxY) maxY = c[1]
-      } else for (const cc of c) walk(cc)
-    }
-    walk(g.coordinates)
-    if (lng < minX || lng > maxX || lat < minY || lat > maxY) continue
-    if (feat(f, [lng, lat])) return f.properties?.name ?? null
-  }
-  return null
 }
 
 /**
@@ -257,7 +209,7 @@ export const buildCountryPages = async ({
     FACTS,
     TRAJECTORIES,
     CHART,
-    { geoContains, geoCentroid, geoArea },
+    { geoCentroid, geoArea },
     { feature },
   ] = await Promise.all([
     loadShared('countries/country-data.ts'),
@@ -284,18 +236,14 @@ export const buildCountryPages = async ({
   // 1:50m first: at 1:110m Gaza is too small to be a polygon, Geneva is in France
   // and Singapore in Malaysia. 1:110m after it, because 1:50m's coast leaves
   // Beirut and fourteen US datelines at sea. Keyed by code, since the two
-  // resolutions do not name every country alike; a place repeats, so it is asked
-  // once.
+  // resolutions do not name every country alike.
   const topo50 = JSON.parse(readFileSync(join(ROOT, 'shared', 'data', 'countries-50m.json'), 'utf8'))
   const countries50 = /** @type {import('geojson').FeatureCollection} */ (/** @type {unknown} */ (feature(topo50, topo50.objects.countries)))
-  const countryAt = new Map()
+  const at50 = countryFinder(countries50.features)
+  const at110 = countryFinder(countries.features)
   const articleCountry = (lat, lng) => {
-    const key = `${lat},${lng}`
-    if (!countryAt.has(key)) {
-      const name = resolveArticleCountry(geoContains, countries50, lat, lng) ?? resolveArticleCountry(geoContains, countries, lat, lng)
-      countryAt.set(key, name ? (codeFromTopojsonName(name) ?? name) : null)
-    }
-    return countryAt.get(key)
+    const name = at50(lng, lat)?.properties?.name ?? at110(lng, lat)?.properties?.name
+    return name ? (codeFromTopojsonName(name) ?? name) : null
   }
   const articlesByCountry = {}
   for (const a of sorted) {
@@ -321,7 +269,7 @@ export const buildCountryPages = async ({
   // events fell in no country at all.
   const hazardsByCountry = countryHazards(hazards, {
     iso2At: (lat, lng) => {
-      const name = resolveArticleCountry(geoContains, countries50, lat, lng)
+      const name = at50(lng, lat)?.properties?.name
       return name ? codeFromTopojsonName(name) : null
     },
     iso2OfName: (name) => codeFromTopojsonName(name),
@@ -419,14 +367,14 @@ export const buildCountryPages = async ({
     // thing here and closes the page.
     const newsSection = figures
       ? `<section class="country-news">
-          <h2 class="label section-title">In the news · <a href="#coverage">${sinceWords(history)}</a></h2>
+          <h2 class="section-title">In the news · <a href="#coverage">${sinceWords(history)}</a></h2>
           ${history.length > 2 ? figures.pulse : ''}
           ${figures.ledger}
         </section>`
       : ''
     const coverageSection = history.length
       ? `<section class="country-coverage" id="coverage">
-          <h2 class="label section-title">Month by month</h2>
+          <h2 class="section-title">Month by month</h2>
           <div class="history">${historyHtml(archive, subject, history, 'h3')}</div>
         </section>`
       : ''
@@ -479,7 +427,7 @@ export const buildCountryPages = async ({
       .replace(/{{coverageSection}}/g, () => coverageSection)
       .replace(/{{footerStatus}}/g, () => footerStatusLine({ sources: 'REST Countries · World Bank · OWID' }))
 
-    writeFileSync(join(distDir, 'country', `${iso2}.html`), html)
+    writePage(join(distDir, 'country', `${iso2}.html`), html)
 
     // Lightweight JSON for the country-preview island — just what a hover/tap
     // sheet needs to render quickly. The full HTML page at /country/{iso2}

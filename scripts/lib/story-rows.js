@@ -1,7 +1,7 @@
 // A story as one line of something longer: a thread under an article, a month
 // on a subject's page. Its day, its headline and its first sentence.
 //
-// `list-row.js` is the other row, and it is a different claim. That one is a
+// `build/story-days.js` has the other row, and it is a different claim. That one is a
 // list to pick from, so it names the outlet and the desk. This one is read
 // down, as an account, and what an account needs after a headline is what
 // happened.

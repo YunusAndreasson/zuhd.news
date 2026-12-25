@@ -9,16 +9,21 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
-import { basemapVersion, buildMapSources } from '../build/basemap.js'
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec'
+import { basemapVersion, buildMapSources, drawnCountryCodes, writeBasemap } from '../build/basemap.js'
+import { buildCountryMetrics } from '../build/country-metrics.js'
 import {
   COUNTRY_TILE_LAYER,
   COUNTRY_TILE_MAX_ZOOM,
   DEPTH_TILE_LAYER,
   COAST_TILE_LAYER,
+  LAKE_TILE_LAYER,
+  RIVER_TILE_LAYER,
   writeBasemapTiles,
 } from '../build/basemap-tiles.js'
 import { bundleIsland, scratchDir } from './island-bundle.js'
@@ -26,8 +31,8 @@ import { bundleIsland, scratchDir } from './island-bundle.js'
 const ROOT = new URL('../..', import.meta.url).pathname
 const dir = scratchDir('basemap-tiles')
 const out = join(dir, 'tiles')
-const { countriesUltra, coast, depth } = await buildMapSources(ROOT)
-const written = writeBasemapTiles({ countries: countriesUltra, depth, coast }, out)
+const { countriesUltra, coast, depth, lakes, rivers } = await buildMapSources(ROOT)
+const written = writeBasemapTiles({ countries: countriesUltra, depth, coast, lakes, rivers }, out)
 // The countries alone, which leave the open sea with nothing to draw.
 const landOnly = join(dir, 'land-only')
 writeBasemapTiles({ countries: countriesUltra }, landOnly)
@@ -99,7 +104,7 @@ test('the style asks for the tiles the build writes', () => {
   assert.equal(style.COUNTRY_TILES.coastLayer, COAST_TILE_LAYER)
   for (const layer of style.buildStyle().layers) {
     if (layer.source !== 'countries') continue
-    const want = { depth: DEPTH_TILE_LAYER, 'pole-coast': COAST_TILE_LAYER }[layer.id] ?? COUNTRY_TILE_LAYER
+    const want = { depth: DEPTH_TILE_LAYER, 'pole-coast': COAST_TILE_LAYER, lakes: LAKE_TILE_LAYER, rivers: RIVER_TILE_LAYER }[layer.id] ?? COUNTRY_TILE_LAYER
     assert.equal(layer['source-layer'], want, layer.id)
   }
 })
@@ -133,6 +138,51 @@ test('Antarctica is a polygon in `countries` and its coast a line in `coast`', (
   assert.deepEqual(types(COAST_TILE_LAYER), [2], 'the coast layer is not lines')
 })
 
+/** Every feature of one tile layer at one zoom, as the properties the style reads. */
+const tagsAt = (z, name) => {
+  const all = []
+  for (let x = 0; x < 2 ** z; x++) {
+    for (let y = 0; y < 2 ** z; y++) {
+      const buf = read(z, x, y)
+      const layer = buf.length ? layerOf(buf, name) : undefined
+      for (let i = 0; i < (layer?.length ?? 0); i++) all.push(layer.feature(i).properties)
+    }
+  }
+  return all
+}
+
+test('a tile holds every lake and river the style draws at its zoom, and no other', () => {
+  for (const { id, source, key } of [{ id: 'lakes', source: lakes, key: 'area' }, { id: 'rivers', source: rivers, key: 'r' }]) {
+    const { filter } = featureFilter(style.buildStyle().layers.find((l) => l.id === id).filter, `${id}.filter`)
+    for (let z = 0; z < COUNTRY_TILE_MAX_ZOOM; z++) {
+      const drawn = new Set(
+        source.features.filter((f) => filter({ zoom: z }, { type: 'Polygon', properties: f.properties })).map((f) => f.properties[key]),
+      )
+      const held = new Set(tagsAt(z, id).map((p) => p[key]))
+      assert.deepEqual([...held].filter((v) => !drawn.has(v)), [], `${id} at z${z}: carried and never drawn`)
+      // The world tiles drop what is under a pixel there, so only the top
+      // zoom, which the deepest view is drawn from, owes every one of them.
+    }
+    const top = new Set(tagsAt(COUNTRY_TILE_MAX_ZOOM, id).map((p) => p[key]))
+    assert.deepEqual(source.features.filter((f) => !top.has(f.properties[key])), [], `${id} missing at the top zoom`)
+  }
+})
+
+test('the world view gets the lakes and rivers that are geography, not every pond', () => {
+  // The first gate admitted 110 lakes, dozens of them Canadian reservoirs under
+  // a pixel across, which speckled the Shield; ungated, the rivers are a net of
+  // hairlines over every continent.
+  const big = new Set(tagsAt(2, LAKE_TILE_LAYER).map((p) => p.area))
+  assert.ok(big.size >= 12 && big.size <= 30, `${big.size} lakes at world zoom, expected the ~20 that are geography`)
+  const first = rivers.features.filter((f) => f.properties.r <= 1)
+  assert.ok(first.length >= 15 && first.length <= 40, `${first.length} rivers at world zoom, expected the ~27 ranked first`)
+  // Lake Victoria (1°S 33°E) and the Nile at Luxor (25.7°N 32.6°E), by where they are.
+  const has = (z, lng, lat, name) => layerOf(read(z, ...tileAt(z, lng, lat)), name)?.length > 0
+  assert.ok(has(2, 33, -1, LAKE_TILE_LAYER), 'the world view lost Lake Victoria')
+  assert.ok(has(3, 32.6, 25.7, RIVER_TILE_LAYER), 'the world view lost the Nile')
+  for (const f of [...lakes.features, ...rivers.features]) assert.ok(f.geometry?.coordinates?.length, 'a water feature has no geometry')
+})
+
 test('a small state is drawn by the top zoom', () => {
   // Bahrain, at about 26°N 50.5°E.
   const z = COUNTRY_TILE_MAX_ZOOM
@@ -140,4 +190,29 @@ test('a small state is drawn by the top zoom', () => {
   const layer = layerOf(read(z, x, y))
   const codes = new Set(Array.from({ length: layer?.length ?? 0 }, (_, i) => layer.feature(i).properties.iso2))
   assert.ok(codes.has('BH'), `Bahrain is not in ${z}/${x}/${y}`)
+})
+
+test('a metric counts the countries the map can shade, out of the ones it draws', async () => {
+  const layer = layerOf(read(0, 0, 0))
+  const drawn = await drawnCountryCodes(ROOT)
+  const onMap = new Set()
+  for (let i = 0; i < layer.length; i++) if (layer.feature(i).properties.iso2) onMap.add(layer.feature(i).properties.iso2)
+  assert.deepEqual([...drawn].sort(), [...onMap].sort())
+
+  const distDir = mkdtempSync(join(tmpdir(), 'metrics-'))
+  await buildCountryMetrics({ distDir, drawn })
+  const population = JSON.parse(readFileSync(join(distDir, 'api', 'metric', 'population.json'), 'utf8'))
+  assert.equal(population.drawn, onMap.size)
+  assert.equal(population.shaded, Object.keys(population.values).filter((c) => onMap.has(c)).length)
+  rmSync(distDir, { recursive: true })
+})
+
+test('a basemap made once is copied until something it is made of changes', async () => {
+  const at = mkdtempSync(join(tmpdir(), 'basemap-'))
+  const cacheDir = join(at, 'cache')
+  mkdirSync(join(cacheDir, 'v1'), { recursive: true })
+  writeFileSync(join(cacheDir, 'v1', 'names.geojson'), 'kept')
+  await writeBasemap({ root: ROOT, version: 'v1', outDir: join(at, 'out'), cacheDir })
+  assert.equal(readFileSync(join(at, 'out', 'names.geojson'), 'utf8'), 'kept')
+  rmSync(at, { recursive: true })
 })

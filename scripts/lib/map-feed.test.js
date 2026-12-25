@@ -6,8 +6,10 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
-import { bundleIslands, scratchDir } from './island-bundle.js'
+import { bundleIsland, bundleIslands, scratchDir } from './island-bundle.js'
+import { PRINTED_ROWS, printedFeed } from '../build/printed-feed.js'
 
 const dir = scratchDir('map-feed')
 const bundlePath = await bundleIslands(
@@ -361,6 +363,108 @@ test('a row draws its series where the map ships one, and only there', async () 
   )
 })
 
+// --- the rail the page is printed with -------------------------------------
+
+/** The page's own rail in a document, and the points it was printed from. */
+const printPage = (points) => {
+  document.body.innerHTML = printedFeed(points, () => '#e77b60')
+  return document.querySelector('.map-feed')
+}
+
+test('the printed rows are the rows the rail writes, so taking over moves nothing', async () => {
+  setupDom()
+  const { createFeed } = await import(bundlePath)
+  const now = Date.now()
+  const points = [{ ...point('a', now - 3_600_000), b: 1 }, { ...point('b', now - 7_200_000), title: 'Rock & <Roll>' }, point('c', now - 3 * 86_400_000)]
+  const shape = (rail) =>
+    [...rail.querySelectorAll('.map-feed-list > li')].map((li) => {
+      const copy = li.cloneNode(true)
+      for (const el of copy.querySelectorAll('time')) el.replaceWith(el.textContent)
+      for (const el of copy.querySelectorAll('a')) el.removeAttribute('tabindex')
+      copy.normalize()
+      // What the reader's clock decides, and the printed page cannot know.
+      if (copy.matches('.map-feed-day')) copy.textContent = ''
+      const when = copy.querySelector('.map-feed-when')
+      if (when) when.textContent = when.textContent.split(' · ')[0]
+      return copy.outerHTML.replace(/;?"/g, '"')
+    })
+  const printed = shape(printPage(points))
+  const live = createFeed({ onSelect() {}, onHover() {} })
+  live.setItems(points, now)
+  assert.deepEqual(printed, shape(live.element))
+})
+
+test('the printed rail stops where the live one can carry on', () => {
+  setupDom()
+  const now = Date.now()
+  const rail = printPage(Array.from({ length: PRINTED_ROWS + 20 }, (_, i) => point(`s${i}`, now - i * 60_000)))
+  const rows = rail.querySelectorAll('.map-feed-item')
+  assert.equal(rows.length, PRINTED_ROWS)
+  assert.equal(rows[0].getAttribute('data-slug'), 's0', 'newest first')
+})
+
+test('the rail takes the printed list over in place, and keeps it until it has stories', async () => {
+  setupDom()
+  const { createFeed } = await import(bundlePath)
+  const now = Date.now()
+  const points = [point('a', now), point('b', now - 60_000)]
+  const rail = printPage(points)
+  const list = rail.querySelector('ol')
+  const feed = createFeed({ onSelect() {}, onHover() {}, printed: rail })
+  assert.equal(feed.element, rail)
+  assert.equal(document.querySelector('#stories'), list, 'the skip link’s target never leaves the page')
+  assert.deepEqual([...rail.children].map((n) => n.className), ['map-feed-head', 'map-feed-filters', 'map-feed-list'])
+  assert.ok(rail.querySelector('.map-feed-refresh'), 'the live head replaced the blank one')
+
+  // Nothing has landed, or the fetch failed: links to stories beat an apology.
+  feed.setLoadFailed(true)
+  feed.setItems([], now)
+  assert.equal(rail.querySelectorAll('.map-feed-item').length, 2)
+  assert.equal(rail.querySelector('.map-feed-empty'), null)
+
+  const link = /** @type {HTMLElement} */ (rail.querySelector('[data-slug="b"] a'))
+  link.focus()
+  feed.setLoadFailed(false)
+  feed.setItems([point('new', now + 1), ...points], now)
+  assert.deepEqual([...rail.querySelectorAll('.map-feed-item')].map((li) => li.getAttribute('data-slug')), ['new', 'a', 'b'])
+  assert.equal(document.activeElement?.closest('.map-feed-item')?.getAttribute('data-slug'), 'b', 'the reader’s row keeps the focus')
+  // From here an empty slice is the reader's filter, and says so.
+  feed.setItems([], now)
+  assert.equal(rail.querySelector('.map-feed-empty').textContent, 'No matching stories')
+})
+
+test('filters that leave nothing say so, even pressed before the stories landed', async () => {
+  setupDom()
+  const { createFeed } = await import(bundlePath)
+  const now = Date.now()
+  const rail = printPage([point('a', now), point('b', now - 60_000)])
+  const feed = createFeed({ onSelect() {}, onHover() {}, printed: rail })
+  feed.setItems([], now)
+  assert.equal(rail.querySelectorAll('.map-feed-item').length, 2, 'nothing has landed')
+  feed.setLoadFailed(false)
+  feed.setItems([], now)
+  assert.equal(rail.querySelectorAll('.map-feed-item').length, 0)
+  assert.equal(rail.querySelector('.map-feed-empty').textContent, 'No matching stories')
+})
+
+test('scrubbing back moves only the rows that come and go', async () => {
+  const { dom } = setupDom()
+  const { createFeed } = await import(bundlePath)
+  const now = Date.now()
+  const all = Array.from({ length: 60 }, (_, i) => point(`s${i}`, now - i * 3_600_000))
+  const feed = createFeed({ onSelect() {}, onHover() {} })
+  feed.setItems(all.slice(0, 40), now)
+  let moves = 0
+  const insert = dom.window.Node.prototype.insertBefore
+  dom.window.Node.prototype.insertBefore = function (...a) {
+    moves++
+    return insert.apply(this, a)
+  }
+  feed.setItems(all.slice(2, 42), now)
+  dom.window.Node.prototype.insertBefore = insert
+  assert.ok(moves <= 4, `${moves} rows moved for two gone and two come`)
+})
+
 // --- the quick switcher's ranking ------------------------------------------
 
 test('the switcher ranks a name that starts with the query first, and folds accents', async () => {
@@ -423,4 +527,17 @@ test('a fresh scrubber knows it is live before anyone touches it', async () => {
   // fortnight rolls forward; it clamps into the rail rather than going negative.
   const stale = createTimeline({ start, end, value: start - 5 * 86_400_000, onChange() {} })
   assert.equal(stale.isLive(), false)
+})
+
+test('an age is worded as the page and the app word it', async () => {
+  const { relativeTime } = await import(await bundleIsland(dir, 'public/islands/_map/format.ts', 'format-ago.mjs'))
+  // The page's own script, so the two cannot part again: `25h ago` on the map
+  // stood over `1d ago` on the story it opened.
+  const loader = readFileSync(new URL('../../public/island-loader.js', import.meta.url), 'utf8')
+  const page = loader.match(/min < 1 \? [\s\S]*?d ago`/)?.[0]
+  assert.ok(page, 'the loader words an age')
+  const worded = new Function('min', `return ${page}`)
+  for (const min of [0, 0.9, 1, 59, 60, 119, 1439, 1440, 1500, 2879, 10_080, 40_000]) {
+    assert.equal(relativeTime(0, min * 60_000), worded(Math.floor(min)), `${min} minutes`)
+  }
 })

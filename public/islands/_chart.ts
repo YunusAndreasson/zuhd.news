@@ -13,32 +13,21 @@
 // was the whole of the information, and a shape is exactly the part of a chart
 // that a reader cannot check. Everything here answers a question the drawn
 // line raises and cannot settle.
-//
-// ── Framework-free, deliberately ──────────────────────────────────────────
-//
-// This is imported by `situation-map.ts`, which ships no framework at all, so
-// it builds DOM directly. The entity sheet is Preact and mounts it through a
-// ref rather than the other way round: a second rendering of the same chart is
-// the thing this whole refactor exists to delete, and one imperative chart in a
-// Preact page costs nothing but a `useEffect`.
 
 import {
   chartDescription,
   pointReadout,
   rangeOptions,
   rowChange,
-  rowMark,
   seriesModel,
   spanReadout,
-  withUnit,
+  tableMarkup,
   type SceneNode,
   type SeriesModel,
   type SeriesOptions,
   type SeriesPoint,
 } from '@shared/chart/series'
-import { el, svgEl } from './_dom'
-
-
+import { el, fromMarkup, svgEl } from './_dom'
 
 /** One scene node into one SVG element. The whole of the DOM adapter. */
 export const renderNode = (n: SceneNode): SVGElement => {
@@ -388,58 +377,8 @@ export function createChart(opts: ChartOptions): Chart | null {
     tableFor = model
     dataBody.replaceChildren()
 
-    const table = el('table', 'chart-table')
-    const thead = el('thead')
-    const hrow = el('tr')
-    for (const [text, cls] of [
-      ['when', 'is-when'],
-      ['value', 'is-value'],
-      ['change', 'is-change'],
-    ] as const) {
-      const th = el('th', cls, text)
-      th.scope = 'col'
-      hrow.append(th)
-    }
-    thead.append(hrow)
-    table.append(thead)
-
-    const tbody = el('tbody')
-    // Oldest first, the same direction the line runs. A table reading the
-    // other way to the chart above it is a small trap, and it also breaks the
-    // change column: "change" means from the previous observation, and in a
-    // reversed table the previous observation is the row below.
-    model.windowValues.forEach((v, i) => {
-      const tr = el('tr')
-      if (model.peak && i === model.peak.i) tr.classList.add('is-peak')
-      if (model.trough && i === model.trough.i) tr.classList.add('is-trough')
-      if (model.latest && i === model.latest.i) tr.classList.add('is-latest')
-
-      const when = el('th', 'is-when')
-      when.scope = 'row'
-      when.append(el('span', undefined, model.windowPeriods[i] ?? String(i + 1)))
-      const mark = rowMark(model, i)
-      if (mark) when.append(el('span', 'chart-mark', mark))
-      tr.append(when)
-
-      // A gap is a fact about the series, not a row to leave out. PortWatch
-      // and Yahoo both publish holes, and a table that silently skipped them
-      // would make a fortnight look like it had fewer days in it.
-      const value = Number.isFinite(v) ? model.formatExact(v) : '—'
-      tr.append(el('td', 'is-value', Number.isFinite(v) ? withUnit(value, model.unit) : value))
-
-      const ch = rowChange(model, i)
-      const td = el(
-        'td',
-        `is-change${ch == null ? '' : ch.value > 0 ? ' is-pos' : ch.value < 0 ? ' is-neg' : ''}`,
-        ch == null ? '' : ch.text,
-      )
-      tr.append(td)
-      tbody.append(tr)
-    })
-    table.append(tbody)
-
     const scroll = el('div', 'chart-table-scroll')
-    scroll.append(table)
+    scroll.append(fromMarkup(tableMarkup(model)))
     dataBody.append(scroll)
 
     // Copy, because the point of showing the numbers is that someone might

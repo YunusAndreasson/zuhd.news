@@ -448,10 +448,10 @@ export const densityRamp = (): Array<number | string> =>
 /**
  * The same ramp as CSS stops for the legend swatch — composited over `ocean`.
  *
- * Not the alpha form. The swatch sits on `--map-inset`, and a 0.18 alpha over a
+ * Not the alpha form. The swatch sits on `--map-ground`, and a 0.18 alpha over a
  * panel is a different colour from a 0.18 alpha over the map: the strip would be
  * a faint smudge that does not resemble the thing it names, and at the same time
- * the faintest key item in a row of siblings set in `--map-ink-dim`. Composited
+ * the faintest key item in a row of siblings set in `--map-ink-quiet`. Composited
  * against the ground the wash actually lies on, the swatch is a 16px piece of
  * this map's water with the field running across it — which is the one rendering
  * that cannot mislead.
@@ -527,7 +527,14 @@ export const basemapUrl = (file: string, v?: string) =>
  * zoom written, past which MapLibre overzooms, and the one layer in each tile.
  * `map-geo.test.js` pins both to the build's.
  */
-export const COUNTRY_TILES = { maxzoom: 5, layer: 'countries', depthLayer: 'depth', coastLayer: 'coast' } as const
+export const COUNTRY_TILES = {
+  maxzoom: 5,
+  layer: 'countries',
+  depthLayer: 'depth',
+  coastLayer: 'coast',
+  lakeLayer: 'lakes',
+  riverLayer: 'rivers',
+} as const
 
 /**
  * The sea floor's tone from each depth (`d`, metres) down, shallowest first.
@@ -565,7 +572,6 @@ const tileUrl = (file: string, v?: string) =>
   typeof location === 'undefined' ? basemapUrl(file, v) : location.origin + basemapUrl(file, v)
 
 /** A source declared in the style but filled later. */
-const EMPTY_FC = { type: 'FeatureCollection' as const, features: [] }
 
 /**
  * Where the globe gives way to the plane.
@@ -665,7 +671,7 @@ export const TILE_PX = 512
  * empty.** The money readout was a bar across the head of the map — 34px of
  * strip over a 1.4rem scrim overhang — and it sat exactly on the disc's
  * northern cap. It has moved into the instrument rail, so on a desktop
- * *nothing* covers the top of the globe: `body.map-wide .map-hud::after` turns
+ * *nothing* covers the top of the globe: the rail's `.map-hud::after` turns
  * the strip's own scrim off, and there is no bar left to draw one. The strip is
  * the phone's layout since 2026-08-03, where the canvas is the whole window and
  * this number is the one that decides the fit either way.
@@ -822,16 +828,6 @@ export function buildStyle(v?: string): StyleSpecification {
       // selection, whatever it draws.
       names: { type: 'geojson', data: basemapUrl('names.geojson', v) },
       places: { type: 'geojson', data: basemapUrl('places.geojson', v) },
-      // Lakes and rivers start empty and are filled after first paint — see
-      // `loadWater` in `situation-map.ts`. GeoJSON expands TopoJSON's shared
-      // arcs, so the two together are 205 KB gzipped against the coastline's
-      // 546 KB: a 37% heavier first paint, spent on detail that is not what
-      // anyone opens this map to see. Simplification will not recover it
-      // (rivers barely respond — their vertices are already sparse), so the
-      // fix is when, not how much. The sea and region names are needed at
-      // world zoom, so they load with the style, in `names`.
-      lakes: { type: 'geojson', data: EMPTY_FC },
-      rivers: { type: 'geojson', data: EMPTY_FC },
     },
     layers: [
       {
@@ -920,7 +916,8 @@ export function buildStyle(v?: string): StyleSpecification {
       {
         id: 'lakes',
         type: 'fill',
-        source: 'lakes',
+        source: 'countries',
+        'source-layer': COUNTRY_TILES.lakeLayer,
         /**
          * The same idea as `country-labels`: 412 lakes at 1:50m is mostly
          * specks, and the world view wants the ones that are geography.
@@ -956,7 +953,8 @@ export function buildStyle(v?: string): StyleSpecification {
       {
         id: 'rivers',
         type: 'line',
-        source: 'rivers',
+        source: 'countries',
+        'source-layer': COUNTRY_TILES.riverLayer,
         // Was 1.6, which the flat world view sat below and the globe's sits
         // above — so the river network arrived at the opening frame the day the
         // projection changed. See DETAIL_ZOOM.

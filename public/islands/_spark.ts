@@ -29,7 +29,6 @@ import {
   SPARK_H,
   SPARK_W,
   sparkAreaPath,
-  sparkBars,
   sparkBeforePoints,
   sparkDot,
   sparkGeometry,
@@ -72,6 +71,8 @@ export interface Spark {
    * these two for the reason `windowPct` is returned at all.
    */
   ends: [number, number]
+  /** The decimals its values were published in, for that difference. */
+  places: number
 }
 
 export interface SparkOptions {
@@ -105,31 +106,6 @@ export interface SparkOptions {
   /** The weight under the line. Off in a row, where 16px of height has room
    *  for a line and the fill under it is a smudge. On by default. */
   area?: boolean | undefined
-  /**
-   * `'line'` for a level, `'bars'` for a count. Defaults to a line.
-   *
-   * These are two different quantities and they were both being drawn as a
-   * polyline. A price, an index, a vessel count per day — those are *levels*,
-   * and the line between two of them means something: the value passed through
-   * it. A count per bucket is not a level, nothing connects one bucket to the
-   * next, and joining them draws a slope where there is only a pair of
-   * independent tallies. At thirty buckets of story volume that came out as a
-   * seismograph: legible as "busy", useless as a shape, and the busiest thing
-   * in the rail.
-   *
-   * Bars are what a count wants, and the map already agrees with itself about
-   * that — the scrubber directly below draws story volume as a histogram, from
-   * the same points. Two marks, one meaning.
-   *
-   * `charts.md` says a second shape gets a second module rather than a `type`
-   * field on the first, and that rule earned itself: `createChart`'s only
-   * shrink levers could not touch its geometry, so a sparkline had to be its
-   * own file. It does not reach this case. Bars and line here share the model,
-   * the box, the span, the domain, the tone and the renormalisation — every
-   * line of it — and differ only in which children get appended. A second
-   * module would be a copy of this one with four lines changed.
-   */
-  shape?: 'line' | 'bars' | undefined
 }
 
 /**
@@ -171,7 +147,6 @@ export const sparkPct = (opts: Pick<SparkOptions, 'values' | 'window' | 'domain'
  * layout fault rather than as missing data.
  */
 export const sparkline = (opts: SparkOptions): Spark | null => {
-  const shape = opts.shape ?? 'line'
   const g = sparkGeometry(opts)
   if (!g) return null
 
@@ -206,119 +181,92 @@ export const sparkline = (opts: SparkOptions): Spark | null => {
     focusable: 'false',
   })
 
-  if (shape === 'bars') {
-    /**
-     * One bar per bucket, standing on the floor of the box.
-     *
-     * The gap is a *fraction* of the slot rather than a constant, because the
-     * slot itself is between 2.5px in the spine and 8px in an open rail — a
-     * fixed 1px gap is invisible at one end and a third of the bar at the
-     * other. 0.72 leaves the bars reading as separate tallies at every width
-     * without the run turning into a comb.
-     *
-     * A floor of 0.5 units on the height so an empty bucket still marks itself.
-     * Zero stories in an hour is an observation; a gap in the run reads as a
-     * bucket that was never measured.
-     */
-    for (const bar of sparkBars(g)) {
-      svg.append(
-        svgEl('rect', {
-          class: 'spark-bar',
-          x: String(bar.x),
-          y: String(bar.y),
-          width: String(bar.width),
-          height: String(bar.height),
-        }),
-      )
-    }
-  } else {
-    /**
-     * Weight under the line, and nothing else drawn behind it.
-     *
-     * Two things were tried here and both are worth recording because both
-     * looked reasonable written down. The fill was first drawn *between* the
-     * line and the window's open, on the sound reasoning that area to the floor
-     * measures from an arbitrary place — the floor is the window's minimum, not
-     * zero. These series mostly move one way across a short window, so that
-     * region came out a wedge with a hard horizontal lid and every row read as
-     * a shaded rectangle with a diagonal cut.
-     *
-     * The open then survived as a hairline across the fill, to keep the
-     * reference on screen. It sat at the top edge of every falling row, where
-     * it read as a box lid rather than as a datum — and it was the third thing
-     * on the row saying which way the series went, after the tone and the
-     * printed figure. Same fact three times is the objection this map already
-     * makes about the density glow.
-     *
-     * So: area under the curve, plainly decoration, at a strength that makes a
-     * 17px shape findable and states nothing. The sign is the tone's job and
-     * the magnitude is the figure's.
-     */
-    const d = opts.area === false ? '' : sparkAreaPath(g)
+  /**
+   * Weight under the line, and nothing else drawn behind it.
+   *
+   * Two things were tried here and both are worth recording because both
+   * looked reasonable written down. The fill was first drawn *between* the
+   * line and the window's open, on the sound reasoning that area to the floor
+   * measures from an arbitrary place — the floor is the window's minimum, not
+   * zero. These series mostly move one way across a short window, so that
+   * region came out a wedge with a hard horizontal lid and every row read as
+   * a shaded rectangle with a diagonal cut.
+   *
+   * The open then survived as a hairline across the fill, to keep the
+   * reference on screen. It sat at the top edge of every falling row, where
+   * it read as a box lid rather than as a datum — and it was the third thing
+   * on the row saying which way the series went, after the tone and the
+   * printed figure. Same fact three times is the objection this map already
+   * makes about the density glow.
+   *
+   * So: area under the curve, plainly decoration, at a strength that makes a
+   * 17px shape findable and states nothing. The sign is the tone's job and
+   * the magnitude is the figure's.
+   */
+  const d = opts.area === false ? '' : sparkAreaPath(g)
 
-    /**
-     * The fill fades downward, and a flat one is what made this look wrong.
-     *
-     * At the range the map opens on, a money series is **four points** — three
-     * segments of daily closes — so a fill of constant alpha under it is not an
-     * area under a curve, it is a trapezoid: hard top, hard sides, hard floor,
-     * occupying most of a 17px box. Every row read as a filled bar with a
-     * diagonal lid, which is what it geometrically was.
-     *
-     * A gradient makes it behave like what it is for. Strongest against the
-     * line, gone by the floor, so what the reader sees is the line carrying a
-     * shadow rather than a block carrying an edge — and at four points or at
-     * sixty it is the same treatment, which a conditional fill would not be.
-     *
-     * The stops take `currentColor`, so the row's hue still arrives the one way
-     * this component allows and no literal enters the markup. `fill` has to be
-     * an attribute rather than a class because the target is per-instance;
-     * `charts.md`'s "colour is a class, never an attribute" is about colour, and
-     * a `url(#…)` is a reference to where the colour is already coming from.
-     */
-    if (d) {
-      const gid = `spark-fill-${++fillSeq}`
-      const grad = svgEl('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' })
-      grad.append(svgEl('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.3' }))
-      grad.append(svgEl('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }))
-      const defs = svgEl('defs', {})
-      defs.append(grad)
-      svg.append(defs)
-      svg.append(svgEl('path', { class: 'spark-area', d, fill: `url(#${gid})` }))
-    }
-    // What came before the range, in the ink of context.
-    const before = sparkBeforePoints(g)
-    if (before) svg.append(svgEl('polyline', { class: 'spark-line is-before', points: before }))
+  /**
+   * The fill fades downward, and a flat one is what made this look wrong.
+   *
+   * At the range the map opens on, a money series is **four points** — three
+   * segments of daily closes — so a fill of constant alpha under it is not an
+   * area under a curve, it is a trapezoid: hard top, hard sides, hard floor,
+   * occupying most of a 17px box. Every row read as a filled bar with a
+   * diagonal lid, which is what it geometrically was.
+   *
+   * A gradient makes it behave like what it is for. Strongest against the
+   * line, gone by the floor, so what the reader sees is the line carrying a
+   * shadow rather than a block carrying an edge — and at four points or at
+   * sixty it is the same treatment, which a conditional fill would not be.
+   *
+   * The stops take `currentColor`, so the row's hue still arrives the one way
+   * this component allows and no literal enters the markup. `fill` has to be
+   * an attribute rather than a class because the target is per-instance;
+   * `charts.md`'s "colour is a class, never an attribute" is about colour, and
+   * a `url(#…)` is a reference to where the colour is already coming from.
+   */
+  if (d) {
+    const gid = `spark-fill-${++fillSeq}`
+    const grad = svgEl('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' })
+    grad.append(svgEl('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.3' }))
+    grad.append(svgEl('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }))
+    const defs = svgEl('defs', {})
+    defs.append(grad)
+    svg.append(defs)
+    svg.append(svgEl('path', { class: 'spark-area', d, fill: `url(#${gid})` }))
+  }
+  // What came before the range, in the ink of context.
+  const before = sparkBeforePoints(g)
+  if (before) svg.append(svgEl('polyline', { class: 'spark-line is-before', points: before }))
+  svg.append(
+    svgEl('polyline', {
+      class: 'spark-line',
+      points: sparkLinePoints(g),
+    }),
+  )
+  /**
+   * The latest observation, which is the one the reader came for.
+   *
+   * A zero-length line with a round cap, never a `<circle>`: the box is
+   * scaled non-uniformly, so a circle renders as an ellipse whose eccentricity
+   * depends on how wide the rail happens to be. A stroke carrying
+   * `non-scaling-stroke` is measured in CSS pixels and a round cap on a
+   * zero-length subpath is a disc of exactly that diameter, so this is round
+   * at every width — the one construction that gets a dot past the
+   * `preserveAspectRatio` trade.
+   */
+  const dot = sparkDot(g)
+  if (dot) {
     svg.append(
-      svgEl('polyline', {
-        class: 'spark-line',
-        points: sparkLinePoints(g),
+      svgEl('line', {
+        class: 'spark-dot',
+        x1: String(dot[0]),
+        y1: String(dot[1]),
+        x2: String(dot[0]),
+        y2: String(dot[1]),
       }),
     )
-    /**
-     * The latest observation, which is the one the reader came for.
-     *
-     * A zero-length line with a round cap, never a `<circle>`: the box is
-     * scaled non-uniformly, so a circle renders as an ellipse whose eccentricity
-     * depends on how wide the rail happens to be. A stroke carrying
-     * `non-scaling-stroke` is measured in CSS pixels and a round cap on a
-     * zero-length subpath is a disc of exactly that diameter, so this is round
-     * at every width — the one construction that gets a dot past the
-     * `preserveAspectRatio` trade.
-     */
-    const dot = sparkDot(g)
-    if (dot) {
-      svg.append(
-        svgEl('line', {
-          class: 'spark-dot',
-          x1: String(dot[0]),
-          y1: String(dot[1]),
-          x2: String(dot[0]),
-          y2: String(dot[1]),
-        }),
-      )
-    }
   }
 
-  return { element: svg, windowPct: g.windowPct, ends: g.ends }
+  return { element: svg, windowPct: g.windowPct, ends: g.ends, places: g.places }
 }

@@ -95,3 +95,38 @@ export function weekWindow(startIso: string, endIso: string): string {
   if (start.label === end.label) return start.label
   return start.month === end.month ? `${start.label}–${end.day}` : `${start.label} – ${end.label}`
 }
+
+/** What the hazard sources count in one country (`countryHazards`, `scripts/lib`). */
+export interface HazardCounts {
+  hunger?: HungerTotal | null | undefined
+  conflict?: (ConflictCount & { windowStart: string; windowEnd: string }) | null | undefined
+  /** Orange and Red. Green is the level of an earthquake nobody felt. */
+  alerts: ReadonlyArray<{ name: string; level: string }>
+  lowerAlerts?: number | undefined
+}
+
+/**
+ * Those counts as statements, for the country's page and its card on the map.
+ *
+ * Green alerts are counted beside the graver ones and never alone: Papua New
+ * Guinea holds twenty-two of them.
+ */
+export function hazardFacts(h: HazardCounts): Array<FactLine & { label: string }> {
+  const facts: Array<FactLine & { label: string }> = []
+  if (h.hunger) facts.push({ label: 'hunger', ...hungerLine(h.hunger) })
+  if (h.conflict) {
+    facts.push({
+      label: 'conflict',
+      title: conflictLine(h.conflict),
+      detail: `${weekWindow(h.conflict.windowStart, h.conflict.windowEnd)}, the latest week from UCDP`,
+    })
+  }
+  if (h.alerts.length) {
+    facts.push({
+      label: 'alerts',
+      title: h.alerts.map((a) => `${a.name} (${a.level.toLowerCase()})`).join(' · '),
+      detail: [h.lowerAlerts ? `and ${formatCount(h.lowerAlerts)} at the lowest level` : '', 'GDACS'].filter(Boolean).join(' · '),
+    })
+  }
+  return facts
+}

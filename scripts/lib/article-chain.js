@@ -12,7 +12,7 @@
 // inside a 1,600-line top-level-await script is rendering nobody can assert on,
 // and the isnad ordering in particular is a claim strong enough to deserve one.
 
-import { escHtml } from './html.js'
+import { escHtml, smartQuotes } from './html.js'
 
 /**
  * `2026-07-26T05:00:00Z` → `26 July 2026`: the UTC day, wherever the site is
@@ -286,7 +286,7 @@ const renderFraming = (sources, framing, meta) => {
       const head = `<dt>${name}${tone ? ` <span class="framing-tone">${escHtml(tone)}</span>` : ''}</dt>`
       // A source with a tone but no angle still gets its term — that it read as
       // critical is itself the finding — but no empty definition beneath it.
-      return s.angle ? `${head}<dd>${escHtml(s.angle)}</dd>` : head
+      return s.angle ? `${head}<dd>${escHtml(smartQuotes(s.angle))}</dd>` : head
     })
 
   // Nothing is drawn unless at least one outlet actually said something

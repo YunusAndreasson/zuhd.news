@@ -12,7 +12,7 @@
 // they are committed and whose mtime is minutes old and right; anything older
 // than the window; and a shallow CI clone.
 
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { basename } from 'node:path'
 
 /**
@@ -33,21 +33,33 @@ export function parseAddLog(out) {
   return times
 }
 
+/** @param {string} root @param {number | string} daysOrSince @returns {[string, string[], object]} */
+const addLog = (root, daysOrSince) => [
+  'git',
+  [
+    'log', `--since=${typeof daysOrSince === 'number' ? `${daysOrSince}.days` : daysOrSince}`,
+    '--diff-filter=A', '--no-renames', '--format=@%at', '--name-only', '--', 'content/articles/',
+  ],
+  { cwd: root, encoding: 'utf-8', maxBuffer: 16 * 1024 * 1024 },
+]
+
 /**
  * Add times for the articles committed in the last `days`. `--since` keeps
  * the walk to the build's window: ~0.6 s for 14 days, 3 s for the whole
  * history on the box. An empty map outside a git checkout.
  */
 export function publishedTimes(root, daysOrSince) {
-  const since = typeof daysOrSince === 'number' ? `${daysOrSince}.days` : daysOrSince
+  const [git, args, options] = addLog(root, daysOrSince)
   try {
-    const out = execFileSync(
-      'git',
-      ['log', `--since=${since}`, '--diff-filter=A', '--no-renames', '--format=@%at', '--name-only', '--', 'content/articles/'],
-      { cwd: root, encoding: 'utf-8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
-    )
-    return parseAddLog(out)
+    return parseAddLog(String(execFileSync(git, args, { ...options, stdio: ['ignore', 'pipe', 'ignore'] })))
   } catch {
     return new Map()
   }
 }
+
+/** The same, asked in the background. @returns {Promise<Map<string, number>>} */
+export const publishedTimesSoon = (root, daysOrSince) =>
+  new Promise((resolve) => {
+    const [git, args, options] = addLog(root, daysOrSince)
+    execFile(git, args, options, (error, out) => resolve(error ? new Map() : parseAddLog(String(out))))
+  })

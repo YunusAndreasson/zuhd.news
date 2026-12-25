@@ -10,11 +10,17 @@ import { widgetCandidate } from './widget-candidate.js'
 // Both feeds carry these same fields from the SSG's parsed article. If two
 // snapshots render identically but their reviews differ, neither can clear it.
 const rowKey = (category, row) => JSON.stringify([category, row.title, row.date, row.sentences])
-export async function captureFeedRevisions(catalogue, build) {
+/**
+ * `since` skips articles dated before it, by the event's date. The build parses
+ * every article ever published, and each was fingerprinted here for a feed of
+ * fifty. An article skipped is one no feed row can match, so leave it room.
+ */
+export async function captureFeedRevisions(catalogue, build, since = 0) {
   const byRow = new Map()
   const exchanges = new Map()
   await parsedArticles.run(article => {
     const { meta, body } = article
+    if (Date.parse(meta.date) < since) return
     let key
     let fields
     try {

@@ -14,6 +14,7 @@
 // below is a third reader of the same predicates, and inline that third drift
 // was only a matter of time.
 
+import { signedPct } from '@shared/chart/series'
 import { pointsFigure } from '@shared/chart/spark'
 import { CHOKEPOINT_DISRUPTED } from '@shared/chokepoint-thresholds'
 import { weekMeanSeries } from '@shared/chart/smooth'
@@ -1990,7 +1991,7 @@ const monthReading = (
   if (!move) return { pct: 0, figure: '', period: month, stamp: month }
   const period = `${move.month} against ${move.against}`
   if (move.kind === 'percent') {
-    return { pct: move.delta, figure: ribbonPct(move.delta), period, stamp: move.month }
+    return { pct: move.delta, figure: signedPct(move.delta), period, stamp: move.month }
   }
   const figure = pointsFigure(move.delta, places)
   return { pct: figure === '0 pts' ? 0 : Math.sign(move.delta), figure, period, stamp: move.month }
@@ -2298,20 +2299,6 @@ const writeShape = (shape: RailShape) => {
 }
 
 /**
- * A percentage for the ribbon, at one decimal.
- *
- * The sign is dropped when the figure rounds to nothing: `−0.0%` claims a
- * direction that the number it is printing explicitly does not have, and it
- * turned up immediately — the Egyptian pound moved 0.005% and the row said it
- * fell. Below the flat band the tone goes neutral too, so the colour agrees
- * with the tick beside it rather than tinting a flat bar.
- */
-export const ribbonPct = (pct: number): string => {
-  const abs = Math.abs(pct).toFixed(1)
-  return abs === '0.0' ? '0.0%' : `${pct > 0 ? '+' : '−'}${abs}%`
-}
-
-/**
  * The change on a row whose value is *already* a percentage, in points.
  *
  * A percentage of a percentage is an error of kind, not of arithmetic, and the
@@ -2369,7 +2356,7 @@ export const readingOf = (input: SparkInput, unit?: string): SparkReading | null
   // the tick still ride on `pct`, because "which way" is the same question
   // whichever unit answers "how far".
   const ends = input.ends
-  return { pct, figure: unit === '%' && ends ? ribbonPoints(ends[1] - ends[0]) : ribbonPct(pct) }
+  return { pct, figure: unit === '%' && ends ? ribbonPoints(ends[1] - ends[0]) : signedPct(pct) }
 }
 
 /** A strait's week-mean series as a row member. */
@@ -2428,7 +2415,7 @@ const STRAIT_SHORT: Record<string, string> = {
  * rail row prints, signed in characters because no glyph here says which way
  * the range went. A pinch beside a `+` is a strait below normal and recovering.
  *
- * `+` and an en dash, not `ribbonPct`'s minus sign: the map's font ships
+ * `+` and an en dash, not `signedPct`'s minus sign: the map's font ships
  * ranges 0–767 and 8192–8447, and U+2212 is in neither.
  */
 export const straitCollection = (points: MapChokepoint[], days: number, now = Date.now()) => {
@@ -2573,7 +2560,7 @@ export const exchangeReading = (
   if (!member) {
     // No series, so only the day's move, which rides the payload on its own.
     const day = m.changePct
-    return days <= 1 && Number.isFinite(day) ? { pct: day, figure: ribbonPct(day) } : null
+    return days <= 1 && Number.isFinite(day) ? { pct: day, figure: signedPct(day) } : null
   }
   const input = sparkInput([member], days, now, lastTradedDay([member]))
   return input ? readingOf(input) : null
@@ -3384,15 +3371,16 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    * In the ink of context, with the range lit in the row's own tone. Null
    * where there is nothing to draw, and the column stands empty.
    */
-  const rowLine = (member: SparkMember, edge?: number): HTMLElement => {
-    const box = el('span', 'map-markets-row-line')
-    const lit = litSeries([member], rangeDays, Date.now(), edge)
+  const setLine = (className: string, members: SparkMember[], edge?: number): HTMLElement => {
+    const box = el('span', className)
+    const lit = litSeries(members, rangeDays, Date.now(), edge)
     const spark = lit
       ? sparkline({ values: lit.values, window: lit.values.length, focus: lit.focus, area: false })
       : null
     if (spark) box.append(spark.element)
     return box
   }
+  const rowLine = (member: SparkMember, edge?: number) => setLine('map-markets-row-line', [member], edge)
 
   /**
    * Make a summary open the modal on its own group.
@@ -3557,7 +3545,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    * a card that read something else again.
    */
   const quoteReading = (e: TickerEntry): SparkReading | null => {
-    if (e.step) return { pct: e.pct, figure: ribbonPct(e.pct) }
+    if (e.step) return { pct: e.pct, figure: signedPct(e.pct) }
     const input = sparkInput([e], rangeDays, Date.now(), e.edge)
     return input ? readingOf(input, e.unit) : null
   }
@@ -3605,15 +3593,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
    * the ink of context and carries neither, so it costs no height and answers
    * nothing twice.
    */
-  const basketLine = (members: SparkMember[], edge?: number): HTMLElement => {
-    const box = el('span', 'map-markets-line')
-    const lit = litSeries(members, rangeDays, Date.now(), edge)
-    const spark = lit
-      ? sparkline({ values: lit.values, window: lit.values.length, focus: lit.focus, area: false })
-      : null
-    if (spark) box.append(spark.element)
-    return box
-  }
+  const basketLine = (members: SparkMember[], edge?: number) => setLine('map-markets-line', members, edge)
 
   /**
    * Where a question stands and how far it came, on the scale it has.
@@ -3708,7 +3688,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     tallyGroup.setAttribute(
       'aria-label',
       `Exchanges — ${countsText(s)}${t.closed ? `, ${t.closed} closed` : ''}${
-        pct == null ? '' : `, ${ribbonPct(pct)} over ${rangeLabel()}${sparkNote}`
+        pct == null ? '' : `, ${signedPct(pct)} over ${rangeLabel()}${sparkNote}`
       }`,
     )
 
@@ -3860,7 +3840,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     const edge = daily[0]?.edge
     const pct = sparkInto(move, members, undefined, edge)
     const reading =
-      pct == null ? '' : `, ${ribbonPct(pct)} over ${rangeLabel()}${sparkNote}`
+      pct == null ? '' : `, ${signedPct(pct)} over ${rangeLabel()}${sparkNote}`
     summary.append(
       tick(s.net),
       el('span', 'map-markets-label', name),
@@ -4214,7 +4194,7 @@ export function createMarketStrip(opts: MarketStripOptions): MarketStrip {
     )
     item.setAttribute(
       'aria-label',
-      `${entry.name}${level ? `, ${level} ${entry.unit ?? ''}`.trimEnd() : ''}${
+      `${entry.name}${level ? `, ${level} ${entry.unit === '%' ? '' : (entry.unit ?? '')}`.trimEnd() : ''}${
         pct == null ? '' : ` — ${figure} over ${rangeLabel()}${note}`
       }, show detail`,
     )

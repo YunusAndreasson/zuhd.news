@@ -1,18 +1,54 @@
-// The site's one stylesheet, cut down for the pages that are not the map.
+// The site's one stylesheet, cut down for each kind of page.
+
+import { writeFileSync } from 'node:fs'
+
+/** A class that is one of `names` (a `|` list), or starts with one and a hyphen. */
+const family = (names) => new RegExp(`\\.(?:${names})(?:-[\\w-]*)?(?![\\w-])`)
 
 /**
- * Classes the map's rules style that another page's island also puts on the
- * page: `entity-strip` borrows the map card's loading state.
+ * The classes only some pages wear, by what they dress. A rule that needs one
+ * matches nothing on the rest, and every page carries its stylesheet inline.
  */
-export const KEPT_MAP_CLASSES = ['map-popup-loading']
+export const FAMILIES = {
+  /** The map, less the loading state `entity-strip` borrows from its card. */
+  map: /\.(?:map-(?!popup-loading)|maplibregl-)[\w-]+/,
+  home: family('briefing|audio-briefing'),
+  /** An article, and the country sheet its prose opens. */
+  article: family(
+    'article-(?:context|entity|entities|locator|framing|ledger|sources|map-link|chart-link|chart-span|chart-source|app-store|about|standalone|kicker|category|title|corrections|corrected|body|page-body)|country-preview|context|framing|ledger',
+  ),
+  chart: family('chart'),
+  /** A country's page. `country-link` is any country named in prose. */
+  country: /\.(?:country-(?!link(?![\w-])|preview)|metric-)[\w-]+/,
+  entity: family('entity|archive-article-list|t-data-numeral'),
+  /** Rows of stories by day: a category's page, a series'. */
+  list: family('list-row|category-(?:day|page|article)'),
+  /** A subject, a day, `/explore`, the index, and what a country page shares with them. */
+  archive: family('calendar|counted|day|explore|facts|fold|history|index|past|pulse|rising|silence|spells?|subject|tellings?|world'),
+  doc: family('doc-page|doc-panel|page-title'),
+}
+
+/** The families each template's pages wear. */
+export const PAGE_FAMILIES = {
+  'index.html': ['map', 'home', 'chart'],
+  'article.html': ['article', 'chart'],
+  'category.html': ['list'],
+  'entity.html': ['entity', 'list', 'chart'],
+  'country.html': ['archive', 'country', 'chart'],
+  'archive.html': ['archive'],
+  'static-page.html': ['doc'],
+}
 
 /**
- * The classes only the archive's pages wear: a subject, a day, `/explore`, the
- * index, and the country page that shares their figures. A fifth of the sheet,
- * and the fortnight's articles, the map and the documents have none of them.
+ * `css` for the pages made from `template`.
+ *
+ * @param {string} css
+ * @param {keyof typeof PAGE_FAMILIES} template
  */
-export const ARCHIVE_CLASSES =
-  /\.(?:calendar|counted|day|explore|facts|fold|history|index|past|pulse|rising|silence|spells?|subject|tellings?|world)(?:-[\w-]*)?(?![\w-])/
+export const pageCss = (css, template) =>
+  Object.keys(FAMILIES)
+    .filter((name) => !PAGE_FAMILIES[template].includes(name))
+    .reduce((left, name) => dropRulesNeedingClass(left, FAMILIES[name]), css)
 
 /** Index of the `}` closing the `{` at `open`, past strings. */
 const closingBrace = (css, open) => {
@@ -43,25 +79,31 @@ const selectors = (list) => {
   return [...out, list.slice(from)]
 }
 
+/** `selector` outside its brackets: what is in `:not()` or `:is()` is no requirement. */
+const required = (selector) => {
+  let out = ''
+  let depth = 0
+  for (const c of selector) {
+    if (c === '(') depth++
+    else if (c === ')') depth--
+    else if (!depth) out += c
+  }
+  return out
+}
+
 /**
  * `css` without the rules no element can match unless it has a class `pattern`
- * names. A selector inside `:not()`, `:is()` or `:where()` is not a requirement,
- * so a rule mentioning one is kept. `@media` and `@supports` are walked into and
+ * names. `@media` and `@supports` are walked into and
  * dropped when nothing is left.
  *
  * Takes esbuild's minified output: no comments, and every rule a block.
  *
  * @param {string} css
  * @param {RegExp} pattern
- * @param {string[]} kept classes that do appear elsewhere; a rule naming one stays
  * @returns {string}
  */
-export function dropRulesNeedingClass(css, pattern, kept = []) {
-  const needed = (selector) => {
-    if (/:(not|is|where|has)\(/.test(selector)) return false
-    if (kept.some((k) => selector.includes(`.${k}`))) return false
-    return pattern.test(selector)
-  }
+export function dropRulesNeedingClass(css, pattern) {
+  const needed = (selector) => pattern.test(required(selector))
   let out = ''
   let i = 0
   while (i < css.length) {
@@ -81,7 +123,7 @@ export function dropRulesNeedingClass(css, pattern, kept = []) {
     const close = closingBrace(css, open)
     const block = css.slice(open + 1, close)
     if (/^@(media|supports|layer|container)\b/.test(prelude)) {
-      const inner = dropRulesNeedingClass(block, pattern, kept)
+      const inner = dropRulesNeedingClass(block, pattern)
       if (inner) out += `${prelude}{${inner}}`
     } else if (prelude.startsWith('@') || !selectors(prelude).every(needed)) {
       out += css.slice(i, close + 1)
@@ -90,3 +132,34 @@ export function dropRulesNeedingClass(css, pattern, kept = []) {
   }
   return out
 }
+
+// ── Putting a sheet into a page ──────────────────────────────────────
+//
+// A page is a template with a dozen or two `{{…}}` filled in one after another,
+// and each `replace` copies the whole string. With 60-100 KB of CSS already in
+// it that copying was a quarter of the build. So a template holds a short token
+// where its sheet goes, and `writePage` puts the sheet in last.
+
+/** @type {Map<string, string>} token → sheet */
+const sheets = new Map()
+
+/** @param {string} css @returns {string} what stands for it in a template */
+export const cssToken = (css) => {
+  for (const [token, sheet] of sheets) if (sheet === css) return token
+  const token = `/*css:${sheets.size}*/`
+  sheets.set(token, css)
+  return token
+}
+
+/** @param {string} html @returns {string} */
+export const withCss = (html) => {
+  for (const [token, css] of sheets) {
+    const at = html.indexOf(token)
+    if (at !== -1) return html.slice(0, at) + css + html.slice(at + token.length)
+  }
+  // Better no deploy than a page of unstyled text.
+  throw new Error('page has no stylesheet token: its template did not come from loadTemplate')
+}
+
+/** @param {string} path @param {string} html a page filled in from a template */
+export const writePage = (path, html) => writeFileSync(path, withCss(html))

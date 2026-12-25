@@ -32,8 +32,16 @@ export const QUIET = 0.014
 
 /** Where the relief goes: by z6.5 one of its texels is 12 px wide. */
 const FADE = { from: 4.5, to: 6.5 } as const
-/** The larger picture is fetched once the camera is close enough to see it. */
+/**
+ * The larger picture, 266 KB, is fetched once the camera is close enough to
+ * show it, in the screen's own pixels: here one texel of the small one is a
+ * pixel and a half. At one pixel per point a 1440-wide window opens short of
+ * that and looks the same without it; a 1920 one opens past it, and at 2.9 the
+ * small picture has lost a quarter of Tibet's detail.
+ */
 const NEAR_ZOOM = 2.2
+const NEAR_ZOOM_DEVICE = 2.6
+const showsLarge = (z: number) => z >= NEAR_ZOOM && z + Math.log2(devicePixelRatio || 1) >= NEAR_ZOOM_DEVICE
 
 const FRAGMENT = `
 uniform sampler2D u_relief;
@@ -136,7 +144,7 @@ export function createRelief({ small, large, zoom, sun, repaint }: ReliefOptions
           waiting = null
         }
         if (!texture) return false
-        if (!askedLarge && z >= NEAR_ZOOM) {
+        if (!askedLarge && showsLarge(z)) {
           askedLarge = true
           void fetchPicture(large)
         }

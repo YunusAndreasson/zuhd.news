@@ -7,11 +7,10 @@
 
 import { APP_ANDROID, APP_IOS } from '@shared/share'
 import { appPlatform } from '../_app-prompt'
-import { signedPct } from '@shared/chart/series'
+import { pointsChange, signedPct } from '@shared/chart/series'
 import { NARROW_PX, type MapPoint } from './types'
 import { CATEGORY_COLOUR, FALLBACK_CATEGORY_COLOUR } from './style'
 import { MAKKAH_TZ, relativeTime, zoneOffset } from './format'
-import { pointsFigure } from '@shared/chart/spark'
 import { sparkline } from '../_spark'
 
 export interface Feed {
@@ -76,14 +75,14 @@ export interface FeedOptions {
   isRead?: (slug: string) => boolean
   /** The quick switcher's affordance was pressed. No option, no affordance. */
   onSearch?: () => void
+  /** The rail the page was printed with (`scripts/build/printed-feed.js`), to
+   *  take over where it stands: its scroll and its focus are the reader's. */
+  printed?: HTMLElement | null
 }
 
-/**
- * A row's figure as its card states it: `pointsFigure` for a series quoted in
- * percent, `signedPct` for the rest, at the card's own places.
- */
+/** A row's figure as its card states it (`sparkMove`), from what `map.json` carries of it. */
 export const figureText = (f: NonNullable<MapPoint['f']>): string =>
-  f.u === 'pts' ? pointsFigure(f.m, Math.abs(f.m) >= 10 ? 1 : 2) : signedPct(f.m)
+  f.u === 'pts' ? pointsChange(f.m, f.p ?? 2).text : signedPct(f.m)
 
 /** `⌘K` where the reader's keyboard has a Command key, `Ctrl K` elsewhere. */
 export const switcherKeys = (): string =>
@@ -92,7 +91,7 @@ export const switcherKeys = (): string =>
 const MAX_ROWS = 120
 
 export function createFeed(opts: FeedOptions): Feed {
-  const root = document.createElement('aside')
+  const root = opts.printed ?? document.createElement('aside')
   root.className = 'map-feed'
   root.setAttribute('aria-label', 'Latest stories')
 
@@ -104,7 +103,9 @@ export function createFeed(opts: FeedOptions): Feed {
   count.setAttribute('aria-live', 'polite')
   count.setAttribute('aria-atomic', 'true')
 
-  const list = document.createElement('ol')
+  const list = root.querySelector('ol') ?? document.createElement('ol')
+  /** Printed rows are standing in: the rail has yet to be given a story. */
+  let standIn = list.childElementCount > 0
   list.className = 'map-feed-list'
   // The skip link's target (`templates/index.html`): the rail is after the
   // map's controls and the instrument rail in the tab order. The list, not the
@@ -204,7 +205,10 @@ export function createFeed(opts: FeedOptions): Feed {
   const filterHost = document.createElement('div')
   filterHost.className = 'map-feed-filters'
 
-  root.append(head, filterHost, list)
+  // Around the list, which stays where it is: a list that moves loses its scroll.
+  for (const box of root.querySelectorAll(':scope > div')) box.remove()
+  if (!list.parentElement) root.append(list)
+  list.before(head, filterHost)
 
   let resultTimer = 0
   const setRefreshState = (state: 'idle' | 'busy' | 'error' | number) => {
@@ -423,6 +427,7 @@ export function createFeed(opts: FeedOptions): Feed {
 
   let emptyRow: HTMLLIElement | null = null
   let loadFailed = false
+  let landed = false
 
   const rowFor = (p: MapPoint, now: number): HTMLLIElement => {
     const existing = rows.get(p.slug)
@@ -529,9 +534,31 @@ export function createFeed(opts: FeedOptions): Feed {
 
   const build = (sorted: MapPoint[], now: number) => {
     const shown = sorted.slice(0, MAX_ROWS)
+    // Nothing has landed yet, or nothing will: the printed rows are links to
+    // the same stories, and better than a line saying there are none. Once
+    // stories have landed, an empty slice is what the reader's filters left.
+    if (standIn && !landed && !shown.length) return
+    const at = list.scrollTop
+    const held = standIn ? (document.activeElement?.closest<HTMLElement>('.map-feed-item')?.dataset.slug ?? null) : null
+    if (standIn) list.replaceChildren()
 
     points.clear()
     for (const p of shown) points.set(p.slug, p)
+
+    // What has left the slice goes first. Left in place, a row gone from the top
+    // made the walk below lift every row that stayed past it: scrubbing back
+    // moved the whole list at every step.
+    for (const [slug, li] of rows) {
+      if (points.has(slug)) continue
+      li.remove()
+      rows.delete(slug)
+    }
+    const days = new Set(shown.map((p) => dayKey(p.t)))
+    for (const [key, li] of dayRows) {
+      if (days.has(key)) continue
+      li.remove()
+      dayRows.delete(key)
+    }
 
     // Walk the wanted order against the DOM's order, moving only what is out of
     // place. `cursor` is the node the next row should land before; when it is
@@ -551,18 +578,13 @@ export function createFeed(opts: FeedOptions): Feed {
       place(rowFor(p, now))
     }
 
-    // Whatever the walk did not claim is no longer in the slice. Collected
-    // first and removed after, because removing while walking `nextSibling`
-    // steps off the node that was just detached.
-    const stale: ChildNode[] = []
-    for (let n = cursor; n; n = n.nextSibling) stale.push(n)
-    for (const n of stale) {
-      n.remove()
-      const { slug, day: staleDay } = (n as HTMLElement).dataset ?? {}
-      if (slug) rows.delete(slug)
-      if (staleDay) dayRows.delete(staleDay)
+    if (standIn) {
+      standIn = false
+      list.scrollTop = at
+      if (held) linkOf(rows.get(held))?.focus({ preventScroll: true })
     }
-    if (!sorted.length) {
+    if (sorted.length) emptyRow?.remove()
+    else {
       // The live count already announces this state to screen readers.
       emptyRow ??= document.createElement('li')
       emptyRow.className = 'map-feed-empty'
@@ -707,6 +729,7 @@ export function createFeed(opts: FeedOptions): Feed {
     setRefreshState,
     setLoadFailed(failed) {
       loadFailed = failed
+      landed ||= !failed
     },
     highlight(slug) {
       for (const [key, li] of rows) li.classList.toggle('is-active', key === slug)

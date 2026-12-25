@@ -119,6 +119,9 @@ export function linkStories(stories, subjectsOf) {
     return piece
   }
 
+  /** A story's score against each of the others, zeroed again as it is read. */
+  const sums = new Float64Array(stories.length)
+
   /**
    * The stories on the same matter, most alike first.
    *
@@ -128,18 +131,24 @@ export function linkStories(stories, subjectsOf) {
   const neighbours = (slug) => {
     const i = index.get(slug)
     if (i === undefined) return []
-    const scores = new Map()
+    /** @type {number[]} */
+    const touched = []
     for (const [w, x] of vectors[i]) {
       const p = postings.get(w)
       for (let k = 0; k < p.length; k += 2) {
-        if (p[k] !== i) scores.set(p[k], (scores.get(p[k]) ?? 0) + x * p[k + 1])
+        const j = p[k]
+        if (j === i) continue
+        if (sums[j] === 0) touched.push(j)
+        sums[j] += x * p[k + 1]
       }
     }
     const piece = pieceOf(stories[i])
     const here = countriesOf(slug)
     /** @type {Link[]} */
     const out = []
-    for (const [j, score] of scores) {
+    for (const j of touched) {
+      const score = sums[j]
+      sums[j] = 0
       if (score < MIN_SCORE) continue
       const there = countriesOf(stories[j].slug)
       const abroad = here.length > 0 && there.length > 0 && !here.some((c) => there.includes(c))
@@ -153,7 +162,6 @@ export function linkStories(stories, subjectsOf) {
       }
       const strengths = [...pieces.values()]
       if (strengths.filter((s) => s >= PIECE).length < MIN_PIECES) continue
-      if (score - Math.max(...strengths) < MIN_REST) continue
       if (score - Math.max(...strengths) < MIN_REST) continue
       out.push({ story: stories[j], score })
     }

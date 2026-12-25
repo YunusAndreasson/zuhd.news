@@ -116,7 +116,8 @@ export const rampPositions = (entries, { scale, ascending }) => {
   }
 }
 
-export const buildCountryMetrics = async ({ distDir }) => {
+/** @param {{ distDir: string, drawn: Set<string> }} opts `drawn`: the codes the basemap has a country for. */
+export const buildCountryMetrics = async ({ distDir, drawn }) => {
   const [{ METRICS, getRanking }, { codeFromTopojsonName }] = await Promise.all([
     loadShared('countries/country-ranking.ts'),
     loadShared('countries/iso.ts'),
@@ -197,6 +198,8 @@ export const buildCountryMetrics = async ({ distDir }) => {
         scale,
         domain: { dark: ends.dark, light: ends.light },
         total: ranked.length,
+        shaded: Object.keys(values).filter((code) => drawn.has(code)).length,
+        drawn: drawn.size,
         values,
       }),
     )
