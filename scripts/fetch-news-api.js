@@ -567,6 +567,7 @@ async function main() {
   })
   perEventLog.push(...bought.skipped.map(e => ({ ...e, tokens: 0 })))
   const targets = bought.targets.map(e => {
+    /** @type {typeof e & { returned: number, tokens: number, error?: string, saw?: string }} */
     const log = { ...e, returned: 0, tokens: 1 }
     perEventLog.push(log)
     return { uri: e.uri, log, data: null }
