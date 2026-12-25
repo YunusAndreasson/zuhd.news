@@ -28,6 +28,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"b24f0d121ca072f590554b573cf47a5121c1ec47be7e65ba3e36496e1cb6f8e0","domain":"technology","exclusions":[],"actors":"nonpartisan","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:9660.HK"
 ---
 
 Beijing — Horizon Robotics will stop doubling its chips' advertised compute.

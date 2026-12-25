@@ -23,8 +23,9 @@ subjects:
   - "stocks:002428.SZ"
 venues: []
 thermal: false
-starterReview: {"revision":"e5cd7718afbea30e4aa236c23cae6999a579982ee1d2459fb844620d39af17da","domain":"companies","exclusions":[],"actors":"none","measurement":"over 85%","sourceIndex":0,"subjectChart":null}
 starterEligible: true
+chart: "stocks:002428.SZ"
+starterReview: {"revision":"8dc5516d087744eee09610bd35183b327f5de655b037a03819172015af21af35","domain":"companies","exclusions":[],"actors":"none","measurement":"over 85%","sourceIndex":0,"subjectChart":null}
 ---
 
 Kunming — 3 firms hold over 85% of high-end indium phosphide supply.

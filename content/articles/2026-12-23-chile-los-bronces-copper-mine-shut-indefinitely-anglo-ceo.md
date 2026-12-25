@@ -32,6 +32,7 @@ venues:
 thermal: false
 starterReview: {"revision":"b30e4a3b6696ccd8bfc6a90cf80f23b31c138ffc8120c747e2445709e1192cd8","domain":"environment","exclusions":["disaster","crime"],"actors":"unknown","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:AAL.L"
 ---
 
 Santiago — Acidic mine spills fouled Santiago's water sources, prosecutors allege.

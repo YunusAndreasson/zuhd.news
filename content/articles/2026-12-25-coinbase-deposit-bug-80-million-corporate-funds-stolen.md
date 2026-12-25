@@ -27,6 +27,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"ea4d72571a705eeb81d3d94b064ffa4905a3814c3fbcf60987093a23a04a44e7","domain":"companies","exclusions":["crime"],"actors":"nonpartisan","measurement":"$80 million","sourceIndex":0,"subjectChart":null}
 starterEligible: false
+chart: "stocks:COIN"
 ---
 
 United States — An outside analyst puts Coinbase's loss at $80 million.

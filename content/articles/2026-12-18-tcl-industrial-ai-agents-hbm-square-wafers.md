@@ -32,6 +32,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"9ebb20147eb50d96bfbae8af72bca1f0a1fc561fd838c8f08d567f21091131e2","domain":"technology","exclusions":[],"actors":"unknown","measurement":"384 crystal furnaces","sourceIndex":0,"subjectChart":null}
 starterEligible: false
+chart: "stocks:000100.SZ"
 ---
 
 Guangzhou — One TCL worker now operates 384 crystal furnaces.

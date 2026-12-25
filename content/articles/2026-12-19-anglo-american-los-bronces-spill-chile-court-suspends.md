@@ -43,6 +43,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"093aa9cdba3c784099b7231d48ee1bb468cf2baa8f313808b1f364be22e7d558","domain":"environment","exclusions":["disaster"],"actors":"none","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:AAL.L"
 ---
 
 Santiago — A spill shut 6 water treatment plants serving the capital.

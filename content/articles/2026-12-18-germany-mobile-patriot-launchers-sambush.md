@@ -24,6 +24,7 @@ subjects:
 venues: []
 thermal: false
 starterEligible: false
+chart: "stocks:RTX"
 ---
 
 Germany — Raytheon won a nearly $2 billion Patriot contract.

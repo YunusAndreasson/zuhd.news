@@ -35,6 +35,7 @@ venues:
   - "mkt:hkex"
 thermal: false
 starterEligible: false
+chart: "stocks:3690.HK"
 ---
 
 Beijing — Meituan's AI assistant now pays without asking for a password.

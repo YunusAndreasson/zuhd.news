@@ -31,6 +31,7 @@ venues:
 thermal: false
 starterReview: {"revision":"5079b9f5cf1e972d24eb57e800b0ccf667782d327c221df26a4fce797cea5e05","domain":"companies","exclusions":["crime","partisan-figure"],"actors":"partisan","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:WOW.AX"
 ---
 
 Sydney — Woolworths shelves stand empty just before Christmas.

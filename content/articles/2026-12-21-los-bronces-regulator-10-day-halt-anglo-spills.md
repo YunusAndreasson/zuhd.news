@@ -32,6 +32,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"55b9bbcb77bbaef2cfd1291531e99e40dae5bebae2bb9023aa4129384bed5356","domain":"environment","exclusions":["crime","disaster","partisan-figure"],"actors":"partisan","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:AAL.L"
 ---
 
 Santiago — Los Bronces still spilled contaminated water Sunday, [Chile](country:CL)'s mining minister says.

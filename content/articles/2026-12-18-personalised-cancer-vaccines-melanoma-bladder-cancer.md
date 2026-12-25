@@ -26,8 +26,9 @@ subjects:
   - "stocks:MRNA"
 venues: []
 thermal: false
-starterReview: {"revision":"c2ea168a8f9d77356d79d493683795213a4b7b0faafa3dfc50167b9aa2171a8c","domain":"health-research","exclusions":[],"actors":"none","measurement":"9.6%","sourceIndex":0,"subjectChart":null}
 starterEligible: true
+chart: "stocks:MRNA"
+starterReview: {"revision":"be8b18920af09b1883b950f682b99d52b9872034bad2bd78d15399b465827be8","domain":"health-research","exclusions":[],"actors":"none","measurement":"9.6%","sourceIndex":0,"subjectChart":null}
 ---
 
 United States — Moderna shares jumped 40% premarket, then closed up 9.6%.

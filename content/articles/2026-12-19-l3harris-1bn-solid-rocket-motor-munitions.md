@@ -22,6 +22,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"bbe495d94b3cd84d6bdbf0159c85787905b73689b15d75d17e6371f3866ed37a","domain":"companies","exclusions":["war"],"actors":"none","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:LHX"
 ---
 
 Orange County — L3Harris says $1 billion campus will triple rocket motors.

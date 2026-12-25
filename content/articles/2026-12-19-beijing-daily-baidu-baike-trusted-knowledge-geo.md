@@ -22,6 +22,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"166d17c1ceecd5a041ef5914d066ea24cc4fed6d97cf91bf798dc542afd28480","domain":"technology","exclusions":[],"actors":"none","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:BIDU"
 ---
 
 Beijing — Beijing Daily, a party newspaper, now co-authors Baidu encyclopedia entries.

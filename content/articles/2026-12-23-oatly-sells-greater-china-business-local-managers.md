@@ -23,8 +23,9 @@ subjects:
   - "stocks:OTLY"
 venues: []
 thermal: false
-starterReview: {"revision":"0b9f1fa1cb629224661d75ae8e12fd58b4ef99455620e30afc4b9259b6deaf52","domain":"companies","exclusions":[],"actors":"none","measurement":"202 million yuan","sourceIndex":0,"subjectChart":null}
 starterEligible: true
+chart: "stocks:OTLY"
+starterReview: {"revision":"b4ebd320d567299d70c508b4846f12468681001fab934fdf8d8f8a7f44bcf446","domain":"companies","exclusions":[],"actors":"none","measurement":"202 million yuan","sourceIndex":0,"subjectChart":null}
 ---
 
 Shanghai — Oatly's Greater China arm goes for 202 million yuan.

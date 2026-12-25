@@ -23,8 +23,9 @@ subjects:
   - "stocks:000063.SZ"
 venues: []
 thermal: false
-starterReview: {"revision":"9c82b9204d8576fbe50a55ee155bfd109a3d817d7919e39d997fcece9aacdb51","domain":"companies","exclusions":[],"actors":"none","measurement":"3 phone brands","sourceIndex":0,"subjectChart":null}
-starterEligible: true
+chart: "stocks:000063.SZ"
+starterReview: {"revision":"72b64c6d75ae19aeec27e852249ffbee725c84997f7b91487cbed0195782efbc","domain":"companies","exclusions":[],"actors":"none","measurement":null,"sourceIndex":null,"subjectChart":null}
+starterEligible: false
 ---
 
 Shenzhen — ZTE is moving 3 phone brands into a Shanghai subsidiary.

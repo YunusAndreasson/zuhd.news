@@ -29,8 +29,9 @@ subjects:
   - "stocks:5020.T"
 venues: []
 thermal: false
-starterReview: {"revision":"d4c0ca6804636bc593f478b738fbc24e3738b38a813d8f2b7794315d6687f3c7","domain":"energy","exclusions":[],"actors":"none","measurement":"153,000-barrel-a-day","sourceIndex":0,"subjectChart":null}
-starterEligible: true
+chart: "stocks:5020.T"
+starterReview: {"revision":"f6d2e6daa5373ec3848f34ac97520646bff7b76fa3dec84605b3025b32e35625","domain":"energy","exclusions":[],"actors":"none","measurement":null,"sourceIndex":null,"subjectChart":null}
+starterEligible: false
 ---
 
 Tokyo — [Japan](country:JP)'s top refiner shut a 153,000-barrel-a-day unit without explanation.

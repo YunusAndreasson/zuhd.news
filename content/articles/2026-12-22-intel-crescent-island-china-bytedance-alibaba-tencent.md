@@ -29,6 +29,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"092b408c9933bb39c41630ce1de3b0ffe311ca6db6e4b4bf9ea070fb83b9e60f","domain":"technology","exclusions":[],"actors":"unknown","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:INTC"
 ---
 
 China — ByteDance, Alibaba and Tencent want over 2 million Intel chips.

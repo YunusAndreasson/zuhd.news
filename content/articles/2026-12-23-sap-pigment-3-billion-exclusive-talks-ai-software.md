@@ -42,6 +42,7 @@ venues: []
 thermal: false
 starterReview: {"revision":"daef2c650d6deb69022fb1128c0a1a81bbed0776e4193a5c25abbe0d9b4ae0b5","domain":"companies","exclusions":[],"actors":"none","measurement":null,"sourceIndex":null,"subjectChart":null}
 starterEligible: false
+chart: "stocks:SAP"
 ---
 
 Paris — [Germany](country:DE)'s SAP may buy Pigment for a reported $3 billion.
