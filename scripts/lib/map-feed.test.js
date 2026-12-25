@@ -541,3 +541,113 @@ test('an age is worded as the page and the app word it', async () => {
     assert.equal(relativeTime(0, min * 60_000), worded(Math.floor(min)), `${min} minutes`)
   }
 })
+
+// --- the phone's drawer ----------------------------------------------------
+
+/** A phone's `matchMedia`, turned on its side by `turn`. */
+const phoneFeed = async (sideways = false) => {
+  const { dom } = setupDom()
+  const screen = { sideways }
+  const match = (q) => ({
+    get matches() {
+      return q.includes('max-height') ? screen.sideways : q.includes('max-width')
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  })
+  globalThis.matchMedia = dom.window.matchMedia = /** @type {any} */ (match)
+  const { createFeed } = await import(bundlePath)
+  const toggles = []
+  const feed = createFeed({ onSelect() {}, onHover() {}, onRefresh() {}, onToggle: (flying) => toggles.push(flying) })
+  dom.window.document.body.append(feed.element)
+  const at = () =>
+    feed.element.classList.contains('is-open') ? 'open' : feed.element.classList.contains('is-closed') ? 'closed' : 'peek'
+  const press = (sel) => feed.element.querySelector(sel).click()
+  const pull = (by) => {
+    const head = feed.element.querySelector('.map-feed-head')
+    for (const [type, y] of [['pointerdown', 100], ['pointermove', 100 + by], ['pointerup', 100 + by]]) {
+      const e = new dom.window.MouseEvent(type, { bubbles: true, clientY: y })
+      Object.defineProperty(e, 'isPrimary', { value: true })
+      head.dispatchEvent(e)
+    }
+  }
+  return { feed, at, press, pull, toggles, turn: (to) => (screen.sideways = to) }
+}
+
+test('a phone opens on the headlines, and the bar takes the drawer up and down', async () => {
+  const { feed, at, press, pull } = await phoneFeed()
+  assert.equal(at(), 'peek')
+  press('.map-feed-disclosure')
+  assert.equal(at(), 'open')
+  assert.equal(feed.element.querySelector('.map-feed-disclosure').getAttribute('aria-expanded'), 'true')
+  press('.map-feed-disclosure')
+  assert.equal(at(), 'peek')
+  press('.map-feed-period')
+  assert.equal(at(), 'closed')
+  pull(-60)
+  assert.equal(at(), 'peek')
+  pull(-60)
+  assert.equal(at(), 'open')
+  pull(60)
+  assert.equal(at(), 'peek')
+  pull(10)
+  assert.equal(at(), 'peek', 'a press that slips is no pull')
+})
+
+test('a pull that ends on a button of the bar does not press it', async () => {
+  const { at, press, pull } = await phoneFeed()
+  pull(-60)
+  press('.map-feed-disclosure')
+  assert.equal(at(), 'open')
+  press('.map-feed-disclosure')
+  assert.equal(at(), 'peek', 'and the next press is a press')
+})
+
+test('a card gets the map, and gives the headlines back only if it took them', async () => {
+  const { feed, at, press, toggles } = await phoneFeed()
+  feed.stepAside()
+  assert.equal(at(), 'closed')
+  assert.deepEqual(toggles, [true], 'the flight carries the padding')
+  feed.comeBack()
+  assert.equal(at(), 'peek')
+  press('.map-feed-period')
+  feed.stepAside()
+  feed.comeBack()
+  assert.equal(at(), 'closed', 'the reader had put them away')
+})
+
+test('the shut list keeps its place for when it rises', async () => {
+  const { feed } = await phoneFeed()
+  feed.setItems([point('a', Date.now()), point('b', Date.now() - 1000)], Date.now())
+  const list = feed.element.querySelector('ol')
+  // Shut, the list still has its foot's padding, and the row is far below it.
+  Object.defineProperty(list, 'clientHeight', { value: 14 })
+  list.getBoundingClientRect = () => ({ top: 0, bottom: 14 })
+  feed.element.querySelector('[data-slug="b"]').getBoundingClientRect = () => ({ top: 60, bottom: 120 })
+  feed.stepAside()
+  feed.highlight('b')
+  assert.equal(list.scrollTop, 0)
+})
+
+test('a phone on its side has no peek, and gets it back upright', async () => {
+  const { feed, at, press, turn } = await phoneFeed(true)
+  assert.equal(at(), 'closed')
+  press('.map-feed-disclosure')
+  assert.equal(at(), 'open')
+  press('.map-feed-disclosure')
+  assert.equal(at(), 'closed')
+  feed.setDrawer('peek')
+  assert.equal(at(), 'closed')
+  turn(false)
+  feed.comeBack(true, true)
+  assert.equal(at(), 'peek')
+  turn(true)
+  feed.comeBack(true, true)
+  assert.equal(at(), 'closed')
+})
+
+test('the bar says what stretch the headlines are of', async () => {
+  const { feed } = await phoneFeed()
+  feed.setPeriod('Past 3 days')
+  assert.equal(feed.element.querySelector('.map-feed-period').textContent, 'Past 3 days')
+})

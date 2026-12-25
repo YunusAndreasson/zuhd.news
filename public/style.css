@@ -3867,7 +3867,9 @@ body.map-page.map-rail-off .map-seam[data-side='left'] .map-seam-toggle {
   }
 }
 
-.map-feed-app { display: none; }
+.map-feed-app,
+.map-feed-period,
+.map-feed-disclosure-label { display: none; }
 
 /* The top padding reserves the height of the fixed header above it — the two
    are coupled, and the header is `position: fixed` so nothing enforces it. It
@@ -7750,6 +7752,8 @@ body.map-page > footer .footer-social a[rel~='me'] { display: none; }
 
 .maplibregl-popup-content {
   position: relative;
+  /* Back over the screen's edge (`keepOnScreen` in `popup.ts`). */
+  left: var(--map-card-shift, 0);
   pointer-events: auto;
   background: var(--map-panel);
   border: 1px solid var(--map-line-edge);
@@ -9763,7 +9767,8 @@ body.doc-page .chart {
    The phone gets a different bargain, not a smaller one. The map takes the
    whole canvas. One row of chrome stays — the time range, which is the control
    that changes what the map is *about* — and everything else folds behind a
-   disclosure. The list becomes a drawer you pull up and push back down.
+   disclosure. The list becomes a drawer: its newest headlines show, and it
+   pulls up for the rest or down for the timeline.
    Nothing is dropped: the beacon key, hidden here for years because there was
    no room for it, is back inside the panel where room is no longer the
    constraint. */
@@ -9776,6 +9781,9 @@ body.doc-page .chart {
     --map-head-h: 3.4rem;
     --map-bar-h: 2.9rem;
     --map-gutter: 0.85rem;
+    /* The drawer as the page opens: what a globe the width of the screen
+       leaves, three headlines at the least, and never most of the screen. */
+    --map-peek-h: min(clamp(17.5rem, calc(100dvh - 100vw - 6rem), 26rem), 55dvh);
   }
 
   .map-shell,
@@ -10042,11 +10050,23 @@ body.doc-page .chart {
      rail runs to 193px, which put the button on top of the tick labels. */
   .map-reset { bottom: calc(var(--map-bar-h) + var(--map-scrub-h, 6.2rem) + var(--space-xs)); }
 
-  /* --- The story list, as a drawer --- */
+  /* The peek stands over the timeline and the markets, which are the drawer's
+     bar's: out of sight, and out of the tab order with it. */
+  .map-shell:has(.map-feed:not(.is-closed, .is-open)) {
+    & .map-timeline { visibility: hidden; }
+    & .map-reset { bottom: calc(var(--map-peek-h) + var(--space-xs)); }
+  }
+
+  /* The panel reaches down past the drawer's top. */
+  .map-hud:has(.map-hud-more.is-open) { z-index: 4; }
+
+  /* --- The story list, as a drawer ---
+     Three heights (`Drawer` in `_map/feed.ts`). The one with no class is the
+     peek, so the printed page has its headlines before any script. */
   .map-feed {
     position: absolute;
     inset: auto 0 0 0;
-    height: var(--map-bar-h);
+    height: var(--map-peek-h);
     padding-bottom: 0;
     border-right: none;
     border-top: 1px solid var(--map-line-divider);
@@ -10056,8 +10076,21 @@ body.doc-page .chart {
     transition: height var(--dur-sheet) var(--ease-sheet);
 
     /* Set for one reflow when the drawer has to be shut *and measured* in the
-       same frame — see `setExpanded(open, instant)`. */
+       same frame: see `setDrawer` in `_map/feed.ts`. */
     &.is-instant { transition: none; }
+
+    &:not(.is-closed) { border-radius: 14px 14px 0 0; }
+    &.is-closed { height: var(--map-bar-h); }
+
+    /* The newest and nothing else: what filters them and dates them is in the
+       whole list, and each row has its own age. */
+    &:not(.is-closed, .is-open) {
+      & .map-feed-filters,
+      & .map-feed-day,
+      & .map-feed-app,
+      & .map-feed-refresh { display: none; }
+    }
+    &:is(.is-closed, .is-open) .map-feed-period { display: none; }
 
     &.is-open {
       height: min(70dvh, 38rem);
@@ -10065,6 +10098,18 @@ body.doc-page .chart {
          screen and only exist while the drawer is open. */
       padding-bottom: 3.6rem;
     }
+  }
+
+  /* The printed bar, until the rail's own controls are in it. */
+  .map-feed-head:empty::after {
+    content: 'Stories';
+    font-size: var(--type-item);
+    font-variant-caps: normal;
+    letter-spacing: normal;
+    color: var(--map-ink-heading);
+  }
+  @media (max-height: 480px) and (scripting: enabled) {
+    .map-feed:has(> .map-feed-head:empty) { height: var(--map-bar-h); }
   }
 
   .is-fallback .map-feed.is-open { height: calc(100% - var(--map-head-h)); }
@@ -10108,13 +10153,56 @@ body.doc-page .chart {
     color: var(--map-ink-quiet);
   }
 
+  /* A pull on the bar moves the drawer, and never the page. */
+  .map-feed-head {
+    position: relative;
+    touch-action: none;
+  }
+
+  .map-feed:not(.is-closed) .map-feed-head::before {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.2rem;
+    margin-left: -1.125rem;
+    border-radius: 0.1rem;
+    background: var(--map-line-edge);
+  }
+
   .map-feed-disclosure {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 0.35rem;
     align-self: stretch;
+    font-size: var(--type-item);
+    font-variant-caps: normal;
+    letter-spacing: normal;
+    color: var(--map-ink-heading);
     cursor: pointer;
   }
+
+  .map-feed:not(.is-closed, .is-open) .map-feed-disclosure { justify-content: flex-start; }
+
+  .map-feed-period {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0;
+    font: inherit;
+    font-size: var(--type-item);
+    font-weight: var(--weight-regular, 400);
+    font-variant-caps: normal;
+    letter-spacing: normal;
+    color: var(--map-ink-quiet);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .map-feed-disclosure-label { display: inline; }
 
   .map-feed-chevron {
     display: flex;

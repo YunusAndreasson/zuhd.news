@@ -95,7 +95,7 @@ import { liveSignals, signalFor, type MarketSignal } from './_map/signals'
 import { createPaneSeam, type PaneSeam } from './_map/panes'
 import { createTimeline, type Timeline } from './_map/timeline'
 import { createSheet, type AmbientMark, type Sheet } from './_map/sheet'
-import { MAKKAH_LABEL, MAKKAH_TZ, metricName, relativeTime, solarClock, zoneOffset } from './_map/format'
+import { MAKKAH_LABEL, MAKKAH_TZ, metricName, relativeTime, shortDate, solarClock, zoneOffset } from './_map/format'
 import { createStoryPopup, type CountryStanding, type ShownStory, type StoryPopup } from './_map/popup'
 import { reducedMotion } from './_disclosure'
 import { subsolarPoint } from '@shared/sun'
@@ -291,6 +291,12 @@ const RANGES: Array<[label: string, hours: number]> = [
   ['30d', 720],
   ['90d', 2160],
 ]
+
+/** The stretch a range covers: `Past 3 days`, or `3 days to 22 Dec` scrubbed back. */
+const periodWords = (hours: number, end: number | null): string => {
+  const span = hours <= 24 ? '24 hours' : `${hours / 24} days`
+  return end === null ? `Past ${span}` : `${span} to ${shortDate(new Date(end).toISOString())}`
+}
 
 /**
  * The range the map opens on.
@@ -1732,7 +1738,7 @@ export function mount(
    * hiding its own answer; desktop only, see `docked()`.
    */
   const flyToPlace = (place: { lng: number; lat: number }) => {
-    feed.setExpanded(false, true)
+    if (feed.isExpanded()) feed.setDrawer('peek', true)
     flyCamera({ center: [place.lng, place.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 })
   }
   const openExchange = (ex: MapExchange) => {
@@ -1821,19 +1827,14 @@ export function mount(
       // has to give the map back — otherwise the camera flies somewhere the
       // reader cannot see and the card opens behind the list.
       //
-      // Instantly, and that is not a style choice. `flyTo` reads the map's
-      // padding once when the flight begins, and any `setPadding` after that
-      // goes through `jumpTo`, which calls `stop()` — so the drawer finishing
-      // its slide 200ms into a 1150ms flight *cancelled the flight*, leaving
-      // the camera exactly where it started with the story's card open over a
-      // world view. Sliding it shut and then flying is two animations racing
-      // over one camera; snapping it shut and then flying is one.
-      feed.setExpanded(false, true)
+      // `flyToStory` puts it away.
       flyToStory(p, keyboard)
     },
     onHover: (p) => setHoverSlug(p ? p.slug : null),
-    // The drawer's height is part of what the camera has to dodge.
-    onToggle: () => applyPadding(),
+    // The drawer's height is part of what the camera has to dodge. A flight
+    // about to start carries the new padding; on the reader's own pull the
+    // globe goes with the drawer.
+    onToggle: (flying) => applyPadding(flying, true),
   })
   if (!feed.element.isConnected) container.append(feed.element)
 
@@ -1939,13 +1940,24 @@ export function mount(
     left: Math.max(0, feed.element.getBoundingClientRect().right - canvas.left),
     right: Math.max(0, canvas.right - hud.getBoundingClientRect().left),
   })
+  /** The height between the phone's header and its headlines. */
+  let peekRoom = 0
+  let peekWidth = 0
   const fitZoom = (lat: number) => {
     const w = mapEl.clientWidth || window.innerWidth || 1280
     const h = mapEl.clientHeight || window.innerHeight || 800
-    const { left, right } = wideQuery.matches
-      ? railEdges(mapEl.getBoundingClientRect())
-      : { left: 0, right: 0 }
-    return globeFitZoom(globeSpan(w, h, left, right), lat)
+    if (wideQuery.matches) {
+      const { left, right } = railEdges(mapEl.getBoundingClientRect())
+      return globeFitZoom(globeSpan(w, h, left, right), lat)
+    }
+    // On a phone, whole in the room over the headlines. Kept from when they
+    // last stood there: the home view is theirs wherever the drawer is now.
+    if (!feed.element.matches('.is-closed, .is-open')) {
+      const head = document.querySelector('body.map-page > header')?.getBoundingClientRect().bottom ?? 0
+      peekRoom = feed.element.getBoundingClientRect().top - head
+      peekWidth = w
+    } else if (w !== peekWidth) peekRoom = 0
+    return globeFitZoom(globeSpan(w, peekRoom > 0 ? peekRoom : h, 0, 0), lat)
   }
 
   /**
@@ -2194,6 +2206,8 @@ export function mount(
    * lands.
    */
   let paddingPending = false
+  /** `--dur-sheet`: the globe rises and sinks with the phone's drawer. */
+  const DRAWER_MS = 260
   /**
    * Padding held back until the camera next moves on its own account (`park`).
    *
@@ -2206,7 +2220,7 @@ export function mount(
    * of a wheel over space is.
    */
   let parkedPadding: PaddingOptions | null = null
-  const writePadding = (next: PaddingOptions, park = false) => {
+  const writePadding = (next: PaddingOptions, park = false, glide = false) => {
     if (park) {
       parkedPadding = next
       return
@@ -2221,7 +2235,8 @@ export function mount(
       (k) => Math.abs((cur[k] ?? 0) - (next[k] ?? 0)) < 1,
     )
     if (same) return
-    map.setPadding(next)
+    if (glide) map.easeTo({ padding: next, duration: DRAWER_MS })
+    else map.setPadding(next)
   }
 
   /**
@@ -2258,7 +2273,7 @@ export function mount(
     popup?.setPadding(cardPadding)
   }
 
-  const applyPadding = (park = false) => {
+  const applyPadding = (park = false, glide = false) => {
     // The style can finish loading after teardown.
     if (!mounted) return
     paddingPending = false
@@ -2313,7 +2328,7 @@ export function mount(
     const header = inset(document.querySelector('body.map-page > header'))
     const headTop = header && header.w >= canvas.width - 1 ? header.h : 0
     const phone = { top: Math.min(headTop, canvas.height * 0.2), bottom, right: 0, left: 0 }
-    writePadding(phone)
+    writePadding(phone, park, glide)
     writeCardPadding(phone)
     mapEl.style.removeProperty('--map-card-room')
   }
@@ -2686,6 +2701,7 @@ export function mount(
     if (!mounted) return
     const visible = visiblePoints()
     feed.setItems(visible, scrubNow)
+    feed.setPeriod(periodWords(rangeHours, timeline && !timeline.isLive() ? scrubNow : null))
     // The contested ring is rare — a few percent of the corpus — so its key
     // entry only stands when there is one on screen to decode. A legend for a
     // mark that is not showing is the clutter the rest of this file avoids.
@@ -4096,13 +4112,22 @@ export function mount(
    * the safety net for a flight that never lands.
    */
   const flyToStory = (p: MapPoint, keyboard = false) => {
+    const dock = docked()
+    // On a phone the list is a drawer over the map, so committing to a story
+    // has to give the map back, or the camera flies somewhere the reader cannot
+    // see and the card opens behind the list. The story already open too: its
+    // card is under the drawer the row was pressed in.
+    //
+    // Instantly: `flyTo` reads the padding once, when the flight begins, and a
+    // `setPadding` after that is a `jumpTo`, which calls `stop()`. The drawer
+    // finishing its slide 200ms into a 1150ms flight cancelled the flight.
+    if (!dock) feed.stepAside()
     if (openSlug === p.slug) return
     openSlug = p.slug
     cardReturnSlug = keyboard ? p.slug : null
     feed.highlight(p.slug)
     markRead(p.slug)
 
-    const dock = docked()
     const focusCard = () => {
       if (cardReturnSlug === p.slug && openSlug === p.slug) popup?.focus()
     }
@@ -4544,6 +4569,8 @@ export function mount(
     popup?.close()
     sheet.close()
     feed.highlight(null)
+    // Before the camera leaves, which then carries the drawer's padding with it.
+    feed.comeBack(true)
     // As above: reduced motion turns this into an instant return, not a
     // suppressed one.
     const parked = parkedPadding
@@ -4765,6 +4792,7 @@ export function mount(
           const place = placeForFeature(f)
           if (place) {
             openSlug = null
+            feed.stepAside()
             void popup?.openPlace(place, scrubNow)
           }
           return
@@ -4802,6 +4830,7 @@ export function mount(
       const iso = countryAt(e.point)
       if (!iso) return
       openSlug = null
+      feed.stepAside()
       void popup?.openCountry(iso, [e.lngLat.lng, e.lngLat.lat], standingFor(iso))
     })
 
@@ -6170,6 +6199,11 @@ export function mount(
         hoverMark.show(stop ? { lng: stop.at[0], lat: stop.at[1], dx: 0, dy: 0, r: 5, loc: stop.loc } : hoverTarget(hoverSlug)),
       docked,
       onClose: () => {
+        // Once the press that closed it is over: it may have been one that opens
+        // the next card, or flies to it.
+        window.setTimeout(() => {
+          if (mounted && !openSlug && !popup?.isOpen()) feed.comeBack()
+        })
         returnFocus()
         if (!openSlug) return
         openSlug = null
@@ -6394,6 +6428,9 @@ export function mount(
     placeMarketStrip()
     placeRangeGroup()
     placeMapControls()
+    // A phone turned: the peek is the upright one's. Before anything below
+    // measures what the drawer leaves.
+    if (!popup?.isOpen()) feed.comeBack(true, true)
     // MapLibre sizes its drawing buffer from the container, and nothing else
     // here tells it the container moved — `applyPadding` and `globeFitZoom`
     // both *read* dimensions, they don't apply them. Without this the canvas
@@ -6577,10 +6614,7 @@ export function mount(
         sub: [p.loc, relativeTime(p.t, scrubNow)].filter(Boolean).join(' \u00b7 '),
         href: `/a/${p.slug}`,
         // A row's press, as the feed's `onSelect` makes it.
-        run: () => {
-          feed.setExpanded(false, true)
-          flyToStory(p, true)
-        },
+        run: () => flyToStory(p, true),
       })
     }
     for (const pl of [...places].sort((a, b) => b.count - a.count)) {
@@ -6589,7 +6623,7 @@ export function mount(
         label: pl.loc,
         sub: `${pl.count} ${pl.count === 1 ? 'story' : 'stories'}`,
         run: () => {
-          feed.setExpanded(false, true)
+          feed.stepAside()
           flyCamera({ center: [pl.lng, pl.lat], zoom: Math.max(map.getZoom(), 3.2), duration: 900 }, () => {
             // As the map's own way to a place: the place card replaces a story
             // without a close, so the story is let go of here, or its row and
@@ -6612,7 +6646,7 @@ export function mount(
         label: name,
         href: `/country/${cc}`,
         run: () => {
-          feed.setExpanded(false, true)
+          feed.stepAside()
           flyCamera({ center: at, zoom: Math.max(map.getZoom(), 2.5), duration: 900 }, () => {
             openSlug = null
             void popup?.openCountry(cc, at, standingFor(cc))
@@ -6728,7 +6762,7 @@ export function mount(
       return
     }
     if (feed.isExpanded()) {
-      feed.setExpanded(false)
+      feed.setDrawer('peek')
       return
     }
     if (popup?.isOpen() || sheet.isOpen()) {

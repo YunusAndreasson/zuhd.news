@@ -568,9 +568,29 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
    * `setDOMContent` replaces `.maplibregl-popup-content` every time.
    */
   let padding: Required<PaddingOptions> = { top: 0, bottom: 0, left: 0, right: 0 }
+
+  /**
+   * MapLibre hangs a card to the side with more room and never asks whether it
+   * is enough. On a phone the card is most of the screen, so a country tapped
+   * off the middle had a third of its card past the edge. The box moves back
+   * over the screen, and the tip stays on the place.
+   */
+  const keepOnScreen = (x: number) => {
+    const card = contentBox()
+    const w = card?.offsetWidth ?? 0
+    const across = map.getCanvas().clientWidth
+    let shift = 0
+    if (w > 0 && across < 2 * w) {
+      const side = /anchor-\S*(left|right)/.exec(popup.getElement()?.className ?? '')?.[1]
+      const left = side === 'left' ? x + 10 : side === 'right' ? x - 10 - w : x - w / 2
+      shift = Math.max(8, Math.min(left, across - 8 - w)) - left
+    }
+    map.getContainer().style.setProperty('--map-card-shift', `${Math.round(shift)}px`)
+  }
   const fit = (at: LngLatLike | null = popup.isOpen() ? popup.getLngLat() : null) => {
     if (!at) return
-    const { y } = map.project(at)
+    const { x, y } = map.project(at)
+    keepOnScreen(x)
     const h = map.getCanvas().clientHeight
     // MapLibre weighs the whole popup, the 7px tip included, against the
     // room past its 14px offset: 4px short of that and it flips a card that
@@ -580,6 +600,8 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     map.getContainer().style.setProperty('--map-card-fit', `${Math.round(Math.max(above, below))}px`)
   }
   map.on('move', () => fit())
+  // The side is MapLibre's to pick, a frame after `move` is heard here.
+  map.on('moveend', () => fit())
 
   const swap = (root: HTMLElement) => {
     const before = popup.isOpen() ? contentBox() : null
@@ -1737,6 +1759,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       fit(at)
       popup.setLngLat(at).setDOMContent(loading)
       attach()
+      fit(at)
 
       const data = await fetchCountry(iso)
       // The reader may have clicked elsewhere while this was in flight.
@@ -1749,6 +1772,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
         return
       }
       popup.setDOMContent(countryCard(data, standing))
+      fit(at)
     },
 
     openPlace(place, now) {
@@ -1763,6 +1787,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       fit([place.lng, place.lat])
       popup.setLngLat([place.lng, place.lat]).setDOMContent(placeCard(place, now))
       attach()
+      fit([place.lng, place.lat])
     },
 
     setPadding(edges) {

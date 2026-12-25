@@ -31,7 +31,7 @@ writeFileSync(
       return this
     }
     isOpen() { return this.open }
-    getElement() { return null }
+    getElement() { return globalThis.__box ?? null }
   }
   `,
 )
@@ -393,6 +393,33 @@ test('the card names the country it is about, and lets go of it', async () => {
   await popup.openCountry('TD', [19, 15])
   popup.close()
   assert.deepEqual(told, ['SD', null, 'TD', null], 'closing the card lets go of Chad')
+})
+
+test('a card wider than the room beside its place moves back over the screen', async () => {
+  await openCard(storyOf({}))
+  const { createStoryPopup } = await import(`${bundlePath}?${Math.random()}`)
+  /** Where a card `w` wide starts, hung to `side` of a place at `x` on a canvas `across` wide. */
+  const startsAt = async (x, side, across, w = 364) => {
+    const host = document.createElement('div')
+    Object.defineProperty(host, 'clientWidth', { value: across })
+    const box = document.createElement('div')
+    box.className = `maplibregl-popup maplibregl-popup-anchor-top${side ? `-${side}` : ''}`
+    box.innerHTML = '<div class="maplibregl-popup-content"></div>'
+    Object.defineProperty(box.firstElementChild, 'offsetWidth', { value: w })
+    globalThis.__box = box
+    const popup = createStoryPopup({ ...fakeMap(), project: () => ({ x, y: 0 }), getCanvas: () => host, getContainer: () => host })
+    await popup.openCountry('TD', [19, 15])
+    const hung = side === 'left' ? x + 10 : side === 'right' ? x - 10 - w : x - w / 2
+    return hung + Number.parseFloat(host.style.getPropertyValue('--map-card-shift'))
+  }
+  try {
+    assert.equal(await startsAt(118, 'left', 390), 18)
+    assert.equal(await startsAt(330, 'right', 390), 8)
+    assert.equal(await startsAt(195, '', 390), 13, 'one that fits stays where it hangs')
+    assert.equal(await startsAt(118, 'left', 1440), 128, 'and a wide canvas has the room')
+  } finally {
+    globalThis.__box = null
+  }
 })
 
 /** `/api/country/{ISO2}.json`, trimmed to what the card reads. */

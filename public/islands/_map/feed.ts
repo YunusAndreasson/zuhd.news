@@ -52,23 +52,44 @@ export interface Feed {
    * that a filter emptied it. Takes effect at the next `setItems`.
    */
   setLoadFailed(failed: boolean): void
-  /** Phone layout only — the rail is a column on a desktop and always open. */
+  /** Phone layout only: whether the list has the screen. A desktop's is a column. */
   isExpanded(): boolean
   /**
-   * `instant` skips the slide and leaves the rail at its final height before
-   * this call returns, so a caller that is about to measure the layout gets
-   * the geometry it is going to keep rather than a frame of the animation.
+   * Phone layout only. Slides the drawer, or with `instant` leaves it at its
+   * final height before this returns, for a caller about to measure or to fly.
    */
-  setExpanded(open: boolean, instant?: boolean): void
+  setDrawer(to: Drawer, instant?: boolean): void
+  /**
+   * Phone layout only. Down to its bar while a card has the map, at once: the
+   * card needs the room, and the flight to it needs the map's final size.
+   */
+  stepAside(): void
+  /**
+   * Back to the headlines, if it was not the reader who put them away; and on a
+   * screen turned on its side, away with them. `flying` as `onToggle` has it.
+   */
+  comeBack(flying?: boolean, instant?: boolean): void
+  /** What stretch of time the list holds, for the phone's bar. */
+  setPeriod(text: string): void
   destroy(): void
 }
+
+/**
+ * Where the phone's drawer stands: `peek` holds the newest headlines under the
+ * globe and is where the page opens, `closed` is its bar, with the timeline and
+ * the markets in the room it leaves, and `open` is the whole list.
+ */
+export type Drawer = 'closed' | 'peek' | 'open'
 
 export interface FeedOptions {
   /** `keyboard`: pressed with Enter, so the card should take the focus. */
   onSelect: (point: MapPoint, keyboard: boolean) => void
   onHover: (point: MapPoint | null) => void
-  /** The rail changed height, so whatever measured it needs to measure again. */
-  onToggle?: (open: boolean) => void
+  /**
+   * The drawer is going to a new height, and the layout already says which.
+   * `flying`: the camera is about to move on its own account.
+   */
+  onToggle?: (flying: boolean) => void
   /** The refresh control was pressed. */
   onRefresh?: () => void
   /** Has this reader already opened the story? Drives the greyed-out state. */
@@ -134,8 +155,16 @@ export function createFeed(opts: FeedOptions): Feed {
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false">' +
     '<path d="M3.5 10 8 5.5 12.5 10"/></svg>'
 
-  disclosure.setAttribute('aria-label', 'Stories')
-  disclosure.append(chevron)
+  const disclosureLabel = document.createElement('span')
+  disclosureLabel.className = 'map-feed-disclosure-label'
+  disclosureLabel.textContent = 'Stories'
+  disclosure.append(disclosureLabel, chevron)
+
+  // The peek's other end: the stretch the headlines are of, which is also the
+  // way to the timeline that sets it, under the drawer.
+  const period = document.createElement('button')
+  period.type = 'button'
+  period.className = 'map-feed-period'
 
   /**
    * Check for new stories without leaving the page.
@@ -199,7 +228,7 @@ export function createFeed(opts: FeedOptions): Feed {
   search.setAttribute('aria-keyshortcuts', 'Meta+K Control+K /')
   search.addEventListener('click', () => opts.onSearch?.())
 
-  head.append(count, app, disclosure, ...(opts.onSearch ? [search] : []), refresh)
+  head.append(count, app, disclosure, ...(opts.onSearch ? [search] : []), refresh, period)
 
   // Between the head and the list, and outside both: see `filterHost`.
   const filterHost = document.createElement('div')
@@ -231,7 +260,12 @@ export function createFeed(opts: FeedOptions): Feed {
     }, 4000)
   }
 
-  let expanded = false
+  /** A phone on its side has room for the globe or the headlines: no peek. */
+  const shortQuery = matchMedia('(max-height: 480px)')
+  let drawer: Drawer = shortQuery.matches ? 'closed' : 'peek'
+  root.classList.toggle('is-closed', drawer === 'closed')
+  /** The peek was put away for a card or a short screen, and is owed back. */
+  let owed = shortQuery.matches
 
   /**
    * Whether the header is a disclosure at all.
@@ -254,36 +288,82 @@ export function createFeed(opts: FeedOptions): Feed {
     }
     disclosure.removeAttribute('tabindex')
     disclosure.setAttribute('aria-controls', 'stories')
-    disclosure.setAttribute('aria-expanded', String(expanded))
+    disclosure.setAttribute('aria-expanded', String(drawer === 'open'))
   }
 
-  const setExpanded = (open: boolean, instant = false) => {
-    if (open === expanded) return
-    expanded = open
-    // `.is-instant` is `transition: none`. Added before the height changes and
-    // removed after a forced reflow, so the browser resolves the new height in
-    // one go and no transition is ever started — which means `onToggle` below
-    // reports a rail that has already finished moving.
-    if (instant) root.classList.add('is-instant')
-    root.classList.toggle('is-open', open)
+  /**
+   * The final height is laid out first, so `onToggle` measures where the drawer
+   * will stand and the camera moves with it. Then the drawer is put back where
+   * it was and let go, and the stylesheet's transition carries it over.
+   */
+  const setDrawer = (to: Drawer, instant = false, flying = false) => {
+    owed = to === 'peek' && shortQuery.matches
+    if (owed) to = 'closed'
+    if (to === drawer || !narrowQuery.matches) return
+    const from = root.offsetHeight
+    drawer = to
+    root.classList.add('is-instant')
+    root.classList.toggle('is-closed', to === 'closed')
+    root.classList.toggle('is-open', to === 'open')
     syncDisclosure()
-    if (instant) {
+    void root.offsetHeight
+    opts.onToggle?.(flying)
+    if (!instant) {
+      root.style.height = `${from}px`
       void root.offsetHeight
-      root.classList.remove('is-instant')
     }
-    opts.onToggle?.(open)
+    root.classList.remove('is-instant')
+    root.style.height = ''
   }
 
-  disclosure.addEventListener('click', () => setExpanded(!expanded))
+  const step = (by: 1 | -1) => {
+    const stands: Drawer[] = shortQuery.matches ? ['closed', 'open'] : ['closed', 'peek', 'open']
+    const to = stands[stands.indexOf(drawer) + by]
+    if (to) setDrawer(to)
+  }
+
+  // Up from the bar or the peek, and down again from the whole list.
+  disclosure.addEventListener('click', () => step(drawer === 'open' ? -1 : 1))
+  period.addEventListener('click', () => {
+    setDrawer('closed')
+    // The button goes with the peek, and the focus must not go with it.
+    disclosure.focus({ preventScroll: true })
+  })
+
+  /** A pull on the bar is a step in its direction; a press is the buttons' own. */
+  const PULL = 24
+  let pulledFrom: number | null = null
+  let pulled = false
+  head.addEventListener('pointerdown', (e) => {
+    pulledFrom = e.isPrimary && narrowQuery.matches ? e.clientY : null
+    pulled = false
+  })
+  head.addEventListener('pointermove', (e) => {
+    if (pulledFrom === null || !e.isPrimary) return
+    const by = e.clientY - pulledFrom
+    if (Math.abs(by) < PULL) return
+    pulledFrom = null
+    pulled = true
+    step(by < 0 ? 1 : -1)
+  })
+  for (const end of ['pointerup', 'pointercancel']) {
+    head.addEventListener(end, () => {
+      pulledFrom = null
+    })
+  }
+  head.addEventListener(
+    'click',
+    (e) => {
+      if (!pulled) return
+      pulled = false
+      e.preventDefault()
+      e.stopPropagation()
+    },
+    true,
+  )
+
   syncDisclosure()
   narrowQuery.addEventListener('change', syncDisclosure)
-
-  // The drawer animates its height, so the measurement taken the instant it is
-  // toggled is of a rail mid-slide. Reporting again when it settles is what
-  // makes the map's padding match where the list actually stopped.
-  root.addEventListener('transitionend', (e) => {
-    if (e.target === root && e.propertyName === 'height') opts.onToggle?.(expanded)
-  })
 
   const rows = new Map<string, HTMLLIElement>()
 
@@ -735,8 +815,9 @@ export function createFeed(opts: FeedOptions): Feed {
       for (const [key, li] of rows) li.classList.toggle('is-active', key === slug)
       if (!slug) return
       const li = rows.get(slug)
-      // Only when the list can be seen. Collapsed, the list has no height to
-      // scroll and the browser walks up to the nearest scrollable ancestor
+      // Only when the list can be seen. Collapsed, the list has its foot's
+      // padding and no more, so a row scrolled into it left the list a row
+      // down when the drawer rose again; and the browser walks up to the nearest scrollable ancestor
       // instead — which on the map page is the document, and the document is
       // the map.
       // And the list alone, by hand: `scrollIntoView` scrolls every ancestor
@@ -745,7 +826,7 @@ export function createFeed(opts: FeedOptions): Feed {
       // call scrolled `.map-shell` 152px up at 390x844: the map, its beacon
       // and the story card with it, while MapLibre still placed the card in
       // the unscrolled frame. The card's head sat 85px above the screen.
-      if (!li || list.clientHeight === 0) return
+      if (!li || (drawer === 'closed' && narrowQuery.matches) || list.clientHeight === 0) return
       const view = list.getBoundingClientRect()
       const row = li.getBoundingClientRect()
       if (row.top < view.top) list.scrollTop += row.top - view.top
@@ -759,8 +840,20 @@ export function createFeed(opts: FeedOptions): Feed {
       if (li) focusItem(li)
       else list.focus()
     },
-    isExpanded: () => expanded,
-    setExpanded,
+    isExpanded: () => drawer === 'open',
+    setDrawer: (to, instant) => setDrawer(to, instant),
+    stepAside: () => {
+      if (drawer === 'closed' || !narrowQuery.matches) return
+      setDrawer('closed', true, true)
+      owed = true
+    },
+    comeBack: (flying, instant) => {
+      if (owed || drawer === 'peek') setDrawer('peek', instant, flying)
+    },
+    setPeriod(text) {
+      period.textContent = text
+      period.setAttribute('aria-label', `${text}, change`)
+    },
     destroy() {
       clearTimeout(resultTimer)
       narrowQuery.removeEventListener('change', syncDisclosure)
