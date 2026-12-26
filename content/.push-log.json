@@ -1,77 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T18:15:12.510Z",
-    "candidateCount": 7,
-    "candidates": [
-      {
-        "slug": "2026-12-06-gulf-mediators-urge-democrats-iran-pressure",
-        "title": "Gulf Mediators Lobby Democrats",
-        "category": "politics",
-        "eventCoverage": 209,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-mangione-asks-25-year-sentence-not-a-hero",
-        "title": "Mangione Disavows Hero Status",
-        "category": "politics",
-        "eventCoverage": 174,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-brazil-court-backs-law-cut-bolsonaro-sentence",
-        "title": "Brazil Court Backs Sentence Cut",
-        "category": "politics",
-        "eventCoverage": 130,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-ebola-supply-workers-killed-drc-who-warns",
-        "title": "Ebola Supply Drivers Killed",
-        "category": "politics",
-        "eventCoverage": 82,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-ajk-poonch-jaac-sit-in-ends-six-months",
-        "title": "Poonch Sit-Ins End",
-        "category": "politics",
-        "eventCoverage": 20,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-johannesburg-data-centre-water-power-opposition",
-        "title": "Chartwell Data Centre Opposed",
-        "category": "tech",
-        "eventCoverage": 20,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-bytedance-agi-strategy-independent-research",
-        "title": "ByteDance Rejects AI Shortcuts",
-        "category": "tech",
-        "eventCoverage": 20,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-06-gulf-mediators-urge-democrats-iran-pressure",
-      "title": "Gulf Mediators Lobby Democrats",
-      "category": "politics",
-      "body": "[US](country:US) Democrats threaten to defund the naval blockade of",
-      "eventCoverage": 209,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "US Democrats threaten to defund naval blockade of Iran's oil",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-06T22:12:24.095Z",
     "candidateCount": 6,
     "candidates": [
@@ -11040,6 +10968,150 @@
         "01a2b38e-b8df-76f8-b603-bcaac176b8ca",
         "01a2b38e-b8df-76f8-b603-c3e448bf994c",
         "01a2b38e-b8df-76f8-b603-c7c17188bd7a"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-26T22:18:25.225Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-26T22:18:25.408Z",
+    "candidateCount": 15,
+    "candidates": [
+      {
+        "slug": "2026-12-26-ukraine-north-korean-missiles-kyiv-power-plant-interceptors",
+        "title": "Zelensky Blames North Korean Missiles",
+        "category": "politics",
+        "eventCoverage": 1515,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-chad-boko-haram-56-soldiers-killed-lake-chad-niger",
+        "title": "Boko Haram Hits Chad Patrol",
+        "category": "politics",
+        "eventCoverage": 351,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-ethiopia-denies-rsf-attack-sudan-border-civilians-wounded",
+        "title": "Ethiopia Denies Cross-Border Attack",
+        "category": "politics",
+        "eventCoverage": 256,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-nigeria-180-killed-rice-handouts-since-2023-minimum-wage",
+        "title": "Rice Handouts Turn Deadly",
+        "category": "economy",
+        "eventCoverage": 181,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-yemen-taiz-school-strike-displaced-seven-dead-siege",
+        "title": "Taiz School Shelter Struck",
+        "category": "politics",
+        "eventCoverage": 122,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-bangladesh-bhanga-awami-league-shutdown-highways-cut-hasina",
+        "title": "Hasina Supporters Cut Highways",
+        "category": "politics",
+        "eventCoverage": 61,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-bitcoin-first-back-to-back-annual-loss-halving-cycle-breaks",
+        "title": "Bitcoin Breaks Halving Pattern",
+        "category": "economy",
+        "eventCoverage": 59,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-south-sudan-army-helicopter-explodes-warrap-evacuation-15-dead",
+        "title": "Army Helicopter Explodes Mid-Air",
+        "category": "politics",
+        "eventCoverage": 54,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-osce-chair-deal-norway-azerbaijan-austria-armenia-georgia",
+        "title": "Europe's Security Body Picks Chairs",
+        "category": "politics",
+        "eventCoverage": 52,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-israel-strike-near-beirut-hezbollah-airport-road-blocked",
+        "title": "Israel Strikes Near Beirut",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-melitopol-moscow-bus-drone-strike-three-killed-r-280",
+        "title": "TASS Reports Bus Drone Strike",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-ilhan-omar-80-subpoenas-citizenship-investigation-relatives",
+        "title": "Omar Inquiry Reaches Relatives",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-brazil-christmas-heat-wave-health-warnings-cities",
+        "title": "Brazil Heat Sickens Thousands",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-uk-regulator-investigates-bm-facial-recognition-facewatch-cardiff",
+        "title": "Face Scan Brands Shopper",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-powassan-virus-illinois-ticks-study-first-patient-dies",
+        "title": "Tick Virus Spreads Fast",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-26-ukraine-north-korean-missiles-kyiv-power-plant-interceptors",
+      "title": "Zelensky Blames North Korean Missiles",
+      "category": "politics",
+      "body": "[Russia](country:RU) gets missiles while [Ukraine](country:UA) lacks",
+      "eventCoverage": 1515,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Russia strikes Kyiv power plant with North Korean missiles, Zelensky says",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2b46f-1a3c-709c-8fcb-acc2387decb9",
+        "01a2b46f-1a40-7395-8c86-56e4680f31cf",
+        "01a2b46f-1a39-7246-90b5-2231521455cf",
+        "01a2b46f-1a09-774f-955c-0822f607e57e",
+        "01a2b46f-1a41-7599-9ef9-3ffdd6eb2db8",
+        "01a2b46f-1a48-71ed-b89d-4e16884fa9ae",
+        "01a2b46f-1a41-7599-9ef9-411beeabc604"
       ]
     }
   }
