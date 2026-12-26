@@ -5,7 +5,7 @@
 // these pages a story left the site on its fifteenth day: the address answered
 // `Page not found` and fifteen thousand articles were on the disk and on no
 // page. Each stands here in full, with its chain of sources and its
-// corrections, under its own slug as the anchor, and `archive-redirect.js`
+// corrections, under its own slug as the anchor, and the archive route
 // brings the old address to it.
 //
 // Nothing on a page says when it was built. A day that is over is the same

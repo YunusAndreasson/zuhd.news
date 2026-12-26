@@ -1,9 +1,11 @@
+import { archiveRedirect, SLUG } from '../../shared/archive-route.js'
+
 // Pages Function: `/s/{slug}` — the map, with one story's card already open.
 //
 // A shared link used to point at `/a/{slug}`, the reader page. That kept the
 // generated OG card intact and showed a stranger the one surface this site is
 // not: the map is the front door, and a link that opens a static article hides
-// it. So sharing has its own route, and it is the only dynamic path on the site.
+// it. So sharing has its own route, and the homepage stays static.
 //
 // ── What this returns ──────────────────────────────────────────────────────
 //
@@ -48,14 +50,6 @@ const SECURITY_HEADERS = {
     "connect-src 'self' https://cloudflareinsights.com; img-src 'self' data: blob:; media-src 'self'; base-uri 'self'; " +
     "form-action 'none'; frame-ancestors 'none'",
 }
-
-/**
- * The slug shape `slugify()` in `scripts/lib/utils.js` produces: an ISO date,
- * then lowercase words. Validated before it reaches a subrequest URL, and before
- * it is written into an attribute — a share route takes its only input from
- * whoever sent the link.
- */
-const SLUG = /^\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]{0,120}$/
 
 /** The tags copied from the article. `og:url` is deliberately not among them. */
 const LIFTED = new Set([
@@ -104,15 +98,17 @@ export async function onRequestGet(context) {
   if (!SLUG.test(slug)) return Response.redirect(new URL('/', url).href, 302)
 
   const articleUrl = new URL(`/a/${slug}`, url)
-  const shellUrl = new URL('/index.html', url)
+  const shellUrl = new URL('/', url)
 
-  // Both are static assets on this same deployment, so both are edge-cached and
-  // neither routes back through a Function.
-  const [articleRes, shellRes] = await Promise.all([fetch(articleUrl), fetch(shellUrl)])
-
-  // No such article. Sending the reader to the map with nothing open would be a
-  // link that silently shows something other than what was shared; the article
-  // page's own 404 is the honest answer, and it is what `/a/{slug}` would give.
+  // Read this deployment's assets directly. Avoid sending an expired
+  // link through the article function and rewriting an entire day as a story.
+  const [articleRes, shellRes] = await Promise.all([
+    context.env.ASSETS.fetch(articleUrl),
+    context.env.ASSETS.fetch(shellUrl),
+  ])
+  if (articleRes.status === 404) {
+    return (await archiveRedirect(context, slug)) ?? articleRes
+  }
   if (!articleRes.ok) return Response.redirect(articleUrl.href, 302)
   if (!shellRes.ok) {
     // The shell is the homepage. If that is unreachable the map cannot be shown

@@ -556,6 +556,8 @@ const CF_BEACON = `<script async src="https://static.cloudflareinsights.com/beac
  * prerender.
  */
 const headCommon = `<meta charset="utf-8">
+  <link rel="describedby" type="text/plain" href="/llms.txt">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <meta name="google-site-verification" content="wE52hhFpRSdZ0DSAJM4Z57wM4AXTQ68eLrlo-zk_xLw">
   <meta name="author" content="Yunus Andreasson">
   <meta name="twitter:site" content="@${SHARE.X_HANDLE}">
@@ -677,7 +679,7 @@ const ISLAND_V = (() => {
   // dependency upgrade changes the shipped bundle without touching a source
   // file here — so the 6.10 → 6.11 MapLibre bump would have kept the old key
   // and let browsers hold the old bundle.
-  const files = [join(publicDir, 'island-loader.js'), join(ROOT, 'package-lock.json')]
+  const files = [join(publicDir, 'island-loader.js'), join(publicDir, 'get.js'), join(ROOT, 'package-lock.json')]
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name)
@@ -865,6 +867,14 @@ console.log(`  Built: ${articles.length} articles (last ${BUILD_WINDOW_DAYS}d wi
 // in the feed is a question about zuhd's publishing cadence, while what order
 // they read in is a question about the news.
 const sorted = articles.sort((a, b) => eventTime(b) - eventTime(a))
+// Only expired article links need the archive fallback. Keep recent
+// readers static, as well as the homepage, feeds and map assets.
+writeFileSync(join(DIST_DIR, '_routes.json'), JSON.stringify({
+  version: 1,
+  include: ['/api/push', '/api/tokens', '/s/*', '/a/*'],
+  exclude: Array.from(new Set(sorted.map(a => `/a/${a.slug.slice(0, 10)}-*`))),
+}))
+
 const cutoff = Date.now() - WINDOW_MS
 
 // Everything ever published, for the pages that are about more than a
@@ -2407,6 +2417,12 @@ const homepage = homepageTemplate
   .replace(/{{audioBriefing}}/g, () => audioBriefingHtml)
   .replace(/{{mapFeeds}}/g, () => mapFeeds.join(' '))
 writePage(join(DIST_DIR, 'index.html'), homepage)
+// Cloudflare Web Analytics counts paths, without query strings. These dedicated
+// Search landings share the homepage and its canonical. Keep them out of search.
+for (const market of ['ng', 'pk', 'ke']) {
+  writePage(join(DIST_DIR, `world-news-map-${market}.html`),
+    homepage.replace('<head>', '<head>\n  <meta name="robots" content="noindex">'))
+}
 console.log(`  Built: index.html (${articles.length} articles)`)
 
 

@@ -15,7 +15,9 @@
   const APPLE_PROVIDER_TOKEN = '2189605';
   // Apple takes campaign tokens of up to 30 characters.
   const APPLE_CAMPAIGN_LIMIT = 30;
-  const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  const badgesOnly = document.currentScript?.hasAttribute('data-store-links');
+  const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
+  if (!badgesOnly) UTM_KEYS.push('utm_content', 'utm_term');
   const SAFE = /^[\w.~-]{1,100}$/;
 
   // The first value of each tag only: Instagram appends its own tags to a bio link,
@@ -33,6 +35,27 @@
     APPLE_PROVIDER_TOKEN && campaign
       ? `${IOS}?pt=${APPLE_PROVIDER_TOKEN}&ct=${encodeURIComponent(campaign.slice(0, APPLE_CAMPAIGN_LIMIT))}&mt=8`
       : IOS;
+
+  // The homepage offers the same stores but must never auto-redirect. Only
+  // decorate our own links. Prompts mounted by the map can appear later.
+  if (badgesOnly) {
+    if (!campaign) return;
+    const decorate = (link) => {
+      if (!link) return;
+      if (link.href === PLAY) link.href = playUrl;
+      else if (link.href === 'https://apps.apple.com/us/app/zuhd-news/id6760964753' && campaign) {
+        link.search = new URL(iosUrl).search;
+      } else if (link.getAttribute('href') === '/get') {
+        link.href = `/get?${referrer}`;
+      }
+    };
+    document.querySelectorAll('a[href]').forEach(decorate);
+    const beforeOpen = (event) => decorate(event.target.closest?.('a[href]'));
+    for (const type of ['click', 'auxclick', 'contextmenu']) {
+      document.addEventListener(type, beforeOpen, true);
+    }
+    return;
+  }
 
   // Loaded from <head> and not deferred, so a phone goes to its store before the
   // body paints. Desktop and unknown clients fall through to both buttons.

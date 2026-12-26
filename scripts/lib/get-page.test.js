@@ -53,3 +53,29 @@ test('a campaign longer than Apple takes is cut to its 30 characters', () => {
   const url = new URL(storeFor(`?utm_campaign=${'a'.repeat(40)}`, IPHONE))
   assert.equal(url.searchParams.get('ct'), 'a'.repeat(30))
 })
+
+test('homepage tags its own links and later prompts without redirecting the visitor', () => {
+  const apple = new URL('https://apps.apple.com/us/app/zuhd-news/id6760964753')
+  const play = new URL('https://play.google.com/store/apps/details?id=news.zuhd.app')
+  const other = new URL('https://play.google.com/store/apps/details?id=another.app')
+  const anchors = [apple, play, other]
+  for (const a of anchors) Object.assign(a, { getAttribute: () => a.href })
+  const listeners = new Map()
+  const tags = 'utm_source=facebook&utm_medium=social&utm_campaign=facebook-bio'
+  runInNewContext(SCRIPT, {
+    URL, URLSearchParams, encodeURIComponent,
+    location: { search: `?${tags}&fbclid=discard&utm_term=discard&utm_content=discard`, replace: () => assert.fail('redirected') },
+    navigator: { userAgent: ANDROID },
+    document: {
+      currentScript: { hasAttribute: (name) => name === 'data-store-links' },
+      querySelectorAll: () => anchors,
+      addEventListener: (type, fn) => listeners.set(type, fn),
+    },
+  })
+  assert.equal(apple.search, '?pt=2189605&ct=facebook-bio&mt=8')
+  assert.equal(referrerOf(play), tags)
+  assert.equal(referrerOf(other), null)
+  const late = { getAttribute: () => '/get', href: '/get' }
+  listeners.get('click')({ target: { closest: () => late } })
+  assert.equal(late.href, `/get?${tags}`)
+})

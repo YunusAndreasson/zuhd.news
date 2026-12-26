@@ -53,7 +53,7 @@ export const ARCHETYPE_HEADER = `<a class="skip-link" href="#content">Skip to co
  * it also claims the maker's x and instagram, which the footer leaves to the
  * masthead's row. It is written out by hand in `templates/index.html`.
  */
-const MAKER_URL = 'https://andreassonphoto.com/about'
+const MAKER_URL = 'https://andreassonphoto.com/'
 // Not the maker's x or instagram: the masthead's row above already prints
 // those two words, and the same label twice reads as one link twice.
 const MAKER_LINKS = [
