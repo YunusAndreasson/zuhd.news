@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-05T22:16:01.552Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-05-irgc-seizes-us-drone-boat-five-tankers-explode-hormuz",
-        "title": "Iran Claims Tanker Explosions",
-        "category": "economy",
-        "eventCoverage": 481,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-machado-convoy-stones-western-venezuela-rally",
-        "title": "Machado Convoy Attacked",
-        "category": "politics",
-        "eventCoverage": 307,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-meloni-2-5-billion-energy-bill-aid-italy-election",
-        "title": "Meloni Opens Election Campaign",
-        "category": "economy",
-        "eventCoverage": 190,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-f-16-hormuz-friendly-fire-investigation",
-        "title": "F-16 Friendly-Fire Probe Opens",
-        "category": "politics",
-        "eventCoverage": 159,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-saudi-coalition-military-response-houthis-riyadh-airspace-threat",
-        "title": "Coalition Launches Yemen Operation",
-        "category": "politics",
-        "eventCoverage": 134,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-qassem-hezbollah-campaign-protests-salam-government",
-        "title": "Qassem Vows Indefinite Protests",
-        "category": "politics",
-        "eventCoverage": 114,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-plateau-attacks-barkin-ladi-62-killed",
-        "title": "Plateau Attacks Kill 62",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-ndi-nigeria-2027-election-shrinking-political-space-inec",
-        "title": "NDI Flags Nigeria Election Risks",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-lagos-2027-budget-4-7-trillion-naira-debt-repayment",
-        "title": "Lagos Proposes N4.69 Trillion Budget",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-anthropic-openai-joint-statement-cryptography-lattice",
-        "title": "AI Labs Calm Encryption Fears",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-05-chinese-trimaran-drone-arsenal-ship-containerized-weapons",
-        "title": "Chinese Drone Ship Revealed",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-05-irgc-seizes-us-drone-boat-five-tankers-explode-hormuz",
-      "title": "Iran Claims Tanker Explosions",
-      "category": "economy",
-      "body": "Revolutionary Guard navy says 5 tankers exploded east of",
-      "eventCoverage": 481,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Iran says 5 tankers exploded east of Hormuz Strait, Revolutionary Guard navy says",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-06T05:16:53.007Z",
     "candidateCount": 9,
     "candidates": [
@@ -10892,6 +10792,122 @@
         "01a2af46-b815-7467-a718-5a50e9d13518",
         "01a2af46-b816-75d0-aebc-bb47864ef050",
         "01a2af46-b816-75d0-aebc-bfaf65d2c717"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-26T05:12:51.039Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-26T05:12:51.183Z",
+    "candidateCount": 11,
+    "candidates": [
+      {
+        "slug": "2026-12-26-brazil-porto-belo-retirement-home-fire-14-dead",
+        "title": "Brazil Care Home Burns",
+        "category": "politics",
+        "eventCoverage": 153,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-kuwait-drones-iraq-kataib-hezbollah-claims-us-base-attack",
+        "title": "Iraqi Militia Hits Kuwait",
+        "category": "politics",
+        "eventCoverage": 104,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-cuba-us-warship-sea-base-playa-covarrubias-strike-fears",
+        "title": "US Warship Shadows Cuba",
+        "category": "politics",
+        "eventCoverage": 68,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-iran-designates-australian-navy-terrorist-irgc-reciprocal-law",
+        "title": "Iran Retaliates Against Australia",
+        "category": "politics",
+        "eventCoverage": 68,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-kashmir-gurez-avalanche-three-dead-angayikot-road-cut",
+        "title": "Avalanche Strikes Kashmir Village",
+        "category": "politics",
+        "eventCoverage": 41,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-uzbekistan-460-billion-economy-bank-privatisation-gold-exchange",
+        "title": "Uzbekistan Plans Bank Sales",
+        "category": "economy",
+        "eventCoverage": 39,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-india-skyroot-rocket-factory-tirupati-40-a-year-vikram",
+        "title": "Skyroot Scales Rocket Production",
+        "category": "tech",
+        "eventCoverage": 30,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-bangladesh-hasina-return-december-28-benapole-border-shutdown",
+        "title": "Bangladesh Barricades Against Hasina",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-25-gaza-israel-bombs-homes-holy-family-church-christmas-eve",
+        "title": "Christmas Eve Strikes Hit Gaza",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-japan-tepco-sells-bitcoin-miner-solar-curtailment-tokyo",
+        "title": "TEPCO Drops Bitcoin Miner",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-bytedance-seed-head-wu-yonghui-leaves-tencent-closes-youtu-lab",
+        "title": "ByteDance AI Chief Quits",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-26-cuba-us-warship-sea-base-playa-covarrubias-strike-fears",
+      "title": "US Warship Shadows Cuba",
+      "category": "politics",
+      "body": "A [US](country:US) floating military base appeared 12 km",
+      "eventCoverage": 68,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "US warship appears 12 km off Cuba as strike fears grow",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2b0c4-2668-70fd-a017-fc191b847073",
+        "01a2b0c4-2669-75df-845c-780815483d07",
+        "01a2b0c4-2669-75df-845c-7fbf3d8c2955",
+        "01a2b0c4-2673-7278-b290-0db41cc063f9",
+        "01a2b0c4-2669-75df-845c-80a8eb3f7af1",
+        "01a2b0c4-2669-75df-845c-84495ae4c1d3",
+        "01a2b0c4-2669-75df-845c-8bd5f830a5d9"
       ]
     }
   }
