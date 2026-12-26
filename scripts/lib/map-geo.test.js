@@ -1232,6 +1232,23 @@ test('the region names are the land’s, spelled out, in an ink the land can car
   }
 })
 
+test('no name on the map is set smaller than the panels beside it', () => {
+  // `--type-label`, 0.75rem. The map opens at about zoom 2.4 on a laptop and
+  // 1.4 on a phone, where every layer once opened at 8 to 11 px.
+  for (const kind of Object.keys(M.LABEL_PX)) {
+    const at = [0, 1, 1.4, 2, 2.4, 3, 5, 8].map((zoom) => M.labelPx(kind, zoom))
+    assert.ok(at[0] >= 11, `${kind} is ${at[0]}px on a phone`)
+    assert.ok(at[3] >= 12, `${kind} is ${at[3]}px on a laptop`)
+    assert.deepEqual(at, at.toSorted((a, b) => a - b), `${kind} shrinks as the map grows`)
+  }
+  assert.ok(Math.abs(M.labelPx('country', 2.4) - 14) < 1e-9)
+  assert.equal(M.labelPx('country', 9), 18)
+  for (const id of ['region-labels', 'country-labels', 'place-labels', 'sea-labels']) {
+    const layer = M.buildStyle().layers.find((l) => l.id === id)
+    assert.deepEqual(layer.layout['text-size'], M.labelSize(id.replace('-labels', '')), id)
+  }
+})
+
 test('every metric payload places its countries on a 0..1 scale', (t) => {
   const indexPath = join(ROOT, 'dist/api/metric/index.json')
   if (!existsSync(indexPath) || !existsSync(WORLD_TILE)) {

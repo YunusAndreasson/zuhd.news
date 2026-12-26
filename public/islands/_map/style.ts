@@ -11,6 +11,46 @@ import type { ExpressionSpecification, LineLayerSpecification, StyleSpecificatio
 import { MAKKAH_LABEL } from './format'
 
 /**
+ * The size of every kind of name on the map: zoom, px, zoom, px, ...
+ *
+ * None is under 12 from zoom 2 up, the smallest type the panels beside the map
+ * use (`--type-label`). Each layer had a ramp of its own that opened at 8 to
+ * 10, so the names were the smallest words on the page at the zoom a laptop
+ * opens on (about 2.4) and passed 12 only once a reader had zoomed in.
+ *
+ * Under 1.4 is a phone's opening view, the whole globe in 390 px. There the
+ * floor is 11: at 12 the names grew into each other, and it lost Hormuz and
+ * Libya and ran Gibraltar off the edge.
+ */
+export const LABEL_PX = {
+  country: [1.4, 12, 2.4, 14, 6, 18],
+  region: [1.4, 11, 2, 12, 2.4, 12.5, 6, 14.5],
+  sea: [1.4, 11, 2, 12, 2.4, 12.5, 6, 14.5],
+  place: [3, 13.5, 8, 16],
+  /** Markets, straits and their callouts. */
+  mark: [1.4, 11, 2.4, 13.5, 5, 15],
+  count: [1.4, 11, 2.4, 13, 5, 14.5],
+  makkah: [0, 12, 1.4, 13, 2.4, 15, 4, 16.5],
+  genocide: [0, 11.5, 1.4, 12.5, 2.4, 14, 4, 15.5],
+  prayer: [1.4, 11, 2, 12],
+  day: [0, 13],
+} as const satisfies Record<string, readonly number[]>
+
+/** A kind of name's `text-size`. */
+export const labelSize = (kind: keyof typeof LABEL_PX) =>
+  ['interpolate', ['linear'], ['zoom'], ...LABEL_PX[kind]] as unknown as ExpressionSpecification
+
+/** The same size in px, for what is laid out in script (`syncCallouts`). */
+export const labelPx = (kind: keyof typeof LABEL_PX, zoom: number): number => {
+  const stops: readonly number[] = LABEL_PX[kind]
+  for (let i = 2; i < stops.length; i += 2) {
+    const [z0, a, z1, b] = stops.slice(i - 2, i + 2) as [number, number, number, number]
+    if (zoom < z1) return a + (b - a) * Math.max(0, (zoom - z0) / (z1 - z0))
+  }
+  return stops[stops.length - 1] as number
+}
+
+/**
  * What MapLibre paints.
  *
  * The chrome *over* this canvas is painted by CSS, from the `--map-*` block in
@@ -1033,7 +1073,7 @@ export function buildStyle(v?: string): StyleSpecification {
         layout: {
           'text-field': ['get', 'name'],
           'text-font': ['Source Sans 3 Regular'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 1.2, 9.5, 6, 12.5],
+          'text-size': labelSize('region'),
           'text-letter-spacing': ['match', ['get', 'kind'], 'range', 0.25, 0.15],
           // Upright to the screen, like every name here: laid on the sphere, a
           // name near the limb is foreshortened to a smudge. The map never
@@ -1046,7 +1086,7 @@ export function buildStyle(v?: string): StyleSpecification {
         paint: {
           'text-color': MAP_COLOURS.labelDim,
           'text-halo-color': MAP_COLOURS.labelHalo,
-          'text-halo-width': 1,
+          'text-halo-width': 1.4,
         },
       },
       {
@@ -1104,14 +1144,7 @@ export function buildStyle(v?: string): StyleSpecification {
           'text-field': ['get', 'name'],
           // Regular caps leave the strong ink to the news.
           'text-font': ['Source Sans 3 Regular'],
-          // 8.5px was too small for the most prominent text on the map, and small
-          // type is the other half of why it was hard to read — contrast and size
-          // trade against each other, and this was short on both.
-          //
-          // Left alone when the weight came down: size is a shout channel too,
-          // and spending both at once leaves no way to tell which one was doing
-          // the shouting.
-          'text-size': ['interpolate', ['linear'], ['zoom'], 1.2, 10, 6, 14],
+          'text-size': labelSize('country'),
           // 0.14 is display letterspacing — it was set for a bold cap line and
           // reads as tracking-out at Regular, which is a second way of saying
           // "look at this". 0.08 keeps caps from setting tight and stops there.
@@ -1119,7 +1152,7 @@ export function buildStyle(v?: string): StyleSpecification {
           'text-transform': 'uppercase',
           'text-max-width': 7,
           /**
-           * Doubled, and this is the layer's density control now.
+           * This is the layer's density control.
            *
            * The obvious lever was the `area` gate above, and it is the wrong
            * one: raising it from 0.00008 to 0.0003 drops **17 of 176**
@@ -1134,8 +1167,12 @@ export function buildStyle(v?: string): StyleSpecification {
            * ones, and Lebanon arrives as the camera earns it. That is the
            * arrangement the gate's own note describes and the gate cannot
            * actually deliver.
+           *
+           * 6 and not 12, since the names were set larger (`LABEL_PX`): a name
+           * that takes more room itself needs less kept round it. At 12 the
+           * opening view lost Yemen, Niger, Angola and South Sudan.
            */
-          'text-padding': 12,
+          'text-padding': 6,
           // Without this, collision resolution is arbitrary and India loses to
           // Timor-Leste. Larger countries sort first and therefore survive.
           'symbol-sort-key': ['-', 1, ['get', 'area']],
@@ -1143,7 +1180,7 @@ export function buildStyle(v?: string): StyleSpecification {
         paint: {
           'text-color': MAP_COLOURS.countryLabel,
           'text-halo-color': MAP_COLOURS.labelHalo,
-          'text-halo-width': 1,
+          'text-halo-width': 1.4,
         },
       },
       {
@@ -1184,7 +1221,7 @@ export function buildStyle(v?: string): StyleSpecification {
         layout: {
           'text-field': ['get', 'n'],
           'text-font': ['Source Sans 3 Regular'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 8, 13],
+          'text-size': labelSize('place'),
           'text-offset': [0, 0.75],
           'text-anchor': 'top',
           'text-padding': 4,
@@ -1244,7 +1281,7 @@ export function buildStyle(v?: string): StyleSpecification {
         layout: {
           'text-field': ['get', 'name'],
           'text-font': ['Source Sans 3 Regular'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 8, 6, 12],
+          'text-size': labelSize('sea'),
           'text-letter-spacing': 0.22,
           'text-transform': 'uppercase',
           'text-max-width': 8,

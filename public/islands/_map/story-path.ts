@@ -12,7 +12,7 @@
 
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import { type At, along, arc, bearingTo } from './great-circle'
-import { MAP_COLOURS } from './style'
+import { labelSize, MAP_COLOURS } from './style'
 
 /** A day in the story's thread, and where it was told from. */
 export interface Stop {
@@ -128,7 +128,7 @@ export function createStoryPath(map: MapLibreMap, opts: { before: string; daysBe
     layout: {
       'text-field': ['get', 'day'],
       'text-font': ['Source Sans 3 Regular'],
-      'text-size': 12,
+      'text-size': labelSize('day'),
       'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
       'text-radial-offset': 0.6,
       'text-padding': 2,

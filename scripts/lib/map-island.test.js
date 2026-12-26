@@ -1080,7 +1080,7 @@ test('a failed data fetch degrades to an empty map rather than throwing', async 
  * data-driven, and `setPaintProperty` returns `isDataDriven` as its
  * `requiresRelayout` flag.
  */
-test('country hover paints from feature state and adds no filter', async () => {
+test('the border under the pointer paints from feature state, and the land does not light', async () => {
   const env = setupDom()
   globalThis.__zuhdMaps = []
   try {
@@ -1090,21 +1090,15 @@ test('country hover paints from feature state and adds no filter', async () => {
     await settle()
 
     const map = globalThis.__zuhdMaps.at(-1)
-    const hover = map.getLayer('country-hover')
-    assert.ok(hover, 'country-hover should be added')
-    assert.equal(
-      hover.filter,
-      undefined,
-      'country-hover must not carry a filter — that is the per-pointer-move reload',
-    )
-    assert.equal(
-      map.filters['country-hover'],
-      undefined,
-      'and nothing may setFilter it afterwards either',
-    )
+    const outline = map.getLayer('country-outline')
+    assert.ok(outline, 'country-outline should be added')
+    assert.equal(map.getLayer('country-hover'), undefined, 'the whole country no longer lights up')
+    // The one filter it carries is set once: rewriting one per pointer move
+    // reloaded the whole source.
+    assert.equal(map.filters['country-outline'], undefined, 'nothing may setFilter it afterwards')
 
-    const opacity = JSON.stringify(hover.paint['fill-opacity'])
-    assert.match(opacity, /feature-state/, 'the hover bit has to come from feature state')
+    const opacity = JSON.stringify(outline.paint['line-opacity'])
+    assert.match(opacity, /"feature-state","hover"/, 'the light has to come from feature state')
     assert.doesNotMatch(
       opacity,
       /global-state/,

@@ -47,6 +47,8 @@ import {
   GLOBE_ZOOM,
   bloomCssRamp,
   bloomRamp,
+  labelPx,
+  labelSize,
   LAND_NO_DATA,
   LAND_RAMP,
   MAP_COLOURS,
@@ -101,6 +103,7 @@ import { reducedMotion } from './_disclosure'
 import { subsolarPoint } from '@shared/sun'
 import { createRelief } from './_map/relief'
 import { createSeaLight } from './_map/sea-light'
+import { createBorderLight } from './_map/border-light'
 import { createStoryCountry } from './_map/story-country'
 import { createStoryPath, SAME_PLACE, type StoryPath } from './_map/story-path'
 import { arc } from './_map/great-circle'
@@ -344,6 +347,8 @@ const easeOutQuart = (t: number) => 1 - (1 - t) ** 4
 
 /** Between the docked story card and the part of the map the camera uses. */
 const DOCK_GAP = 8
+/** How far the border under the pointer comes up: under an open card's 0.9. */
+const BORDER_LIT = 0.6
 /** Half of what a story's place needs clear around it: its ring, its neighbours' dots and a name. */
 const CORNER_ROOM = 90
 
@@ -1661,23 +1666,6 @@ export function mount(
   let openSlug: string | null = null
   /** Which overlay marker the hover sheet is currently previewing. */
   let peekId: string | null = null
-  /** ISO2 of the country under the pointer, driving the land highlight. */
-  /**
-   * Which country's `hover` bit is written into the `countries` state map.
-   *
-   * This replaces a `hoverIso` that tracked where the pointer was, because with
-   * the hover bit in feature state the two questions have the same answer
-   * everywhere except one place, and that place is why the name changed:
-   * `applyMetric` clears this source's whole state map, wiping the hover bit
-   * along with every `p`. What the guard needs to know is what is *written*, not
-   * what is under the pointer — the same distinction `hoverStateWritten` makes
-   * for the stories, and for the same reason. `setFeatureState` and
-   * `removeFeatureState` both end in `_update()` whether or not they changed
-   * anything, so a write that changes nothing still dirties the source and
-   * schedules a frame. That is the 56.8-renders-a-second bug, and it is only
-   * ever avoided by comparing against what was last written.
-   */
-  let countryHoverWritten: string | null = null
   /** The country whose card is open, as last written to feature state. */
   let countrySelectedWritten: string | null = null
   /** Which prayer line the pointer is on, if any. */
@@ -2882,7 +2870,7 @@ export function mount(
       // `promoteId` lifts the slug into the feature id, which is what
       // `setFeatureState` addresses. Without it, hover has to be expressed by
       // rewriting a paint property — a full style re-evaluation per pointer
-      // move — instead of flipping one bit on one feature.
+      // move — instead of writing one value on one feature.
       promoteId: 'slug',
     })
     // Named `story-places`, not `places` — the base style already owns that name
@@ -2980,72 +2968,22 @@ export function mount(
       console.warn('[map] no-data hatch unavailable', err)
     }
 
-    // The country under the pointer, lit just enough to say "this is a thing
-    // you can click". Still driven by a filter rather than feature-state: the
-    // `countries` source now promotes `iso2` into the feature id, but that
-    // state channel is spoken for by the metric tint, and one `setFilter` per
-    // hover change costs the same as one state flip.
-    //
-    // A *lift* rather than a fill. This used to paint the hovered country a
-    // fixed `landHi`, which was fine when every country was the same tone and
-    // destroys the encoding now that the tone carries the metric — hovering
-    // Norway and hovering Eritrea would have produced the same colour, i.e.
-    // pointing at a country erased what the map was telling you about it. A
-    // translucent white reads as "raised" over whatever value is underneath.
-    map.addLayer(
-      {
-        id: 'country-hover',
-        type: 'fill',
-        source: 'countries',
-        'source-layer': COUNTRY_TILES.layer,
-        // Feature state, not a filter, and this layer was the last thing on the
-        // map still doing it the expensive way.
-        //
-        // It used to carry `filter: ['==', ['get','iso2'], '']` and have that
-        // filter *rewritten on every pointer move*. A filter change ends in
-        // `Style._updateLayer`, which marks the whole source `'reload'` — so
-        // pointing at Chad re-bucketed `countries`, which is 1.6 MB and 99k
-        // points, and then did it again for Sudan. This file already forbids
-        // exactly that one layer up, in the note on `stories`: hover is
-        // `promoteId` + `setFeatureState`, "not a `setPaintProperty` rewrite per
-        // pointer move". The rule was written for the beacons and never applied
-        // here.
-        //
-        // The source already carries `promoteId: 'iso2'` for the ground metric,
-        // so the id this addresses is the one already in use and nothing new had
-        // to be plumbed. `setFeatureState` ends in `TileManager.setFeatureState`
-        // → `updatePaintArrays`, which rewrites the paint buffers in place with
-        // no reload at all.
-        //
-        // Note this is deliberately *not* a `global-state` expression, which was
-        // the obvious modern answer and is the wrong one: `global-state` inside a
-        // paint property that also reads `['get', …]` is **data-driven**, and
-        // `StyleLayer.setPaintProperty` returns `isDataDriven` as its
-        // `requiresRelayout` flag — so it would have reloaded the source exactly
-        // like the filter did. Feature state is the only mechanism here that
-        // updates a per-feature paint value without one.
-        paint: {
-          'fill-color': '#ffffff',
-          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.06, 0],
-          // `borders` draws the edge; an outline pass here drew every
-          // country's at opacity 0, every frame.
-          'fill-antialias': false,
-        },
-      },
-      // Beside `land` and the hatch, under the lakes: see the hatch.
-      'lakes',
-    )
-
     // The slopes of the land, over its tone and under its water (`relief.ts`).
     map.addLayer(relief, 'lakes')
 
-    // The country whose card is open, drawn round in the label's ink, above
-    // the borders and under every name. A line rather than a fill or a mask:
-    // the land's tone is the metric's value, and dimming the rest of the world
-    // would change what every other country says.
+    // The country whose card is open and, fainter, the one under the pointer
+    // (`border-light.ts`), drawn round in the label's ink, above the borders
+    // and under every name. A line rather than a fill or a mask: the land's
+    // tone is the metric's value, and dimming the rest of the world would
+    // change what every other country says.
+    //
+    // From feature state, never a filter or a `global-state` expression: a
+    // filter rewritten per pointer move reloaded the whole source, 1.6 MB and
+    // 99k points, and `global-state` beside a `get` counts as data-driven and
+    // does the same.
     map.addLayer(
       {
-        id: 'country-selected',
+        id: 'country-outline',
         type: 'line',
         source: 'countries',
         'source-layer': COUNTRY_TILES.layer,
@@ -3054,7 +2992,12 @@ export function mount(
         paint: {
           'line-color': MAP_COLOURS.label,
           'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.2, 6, 2],
-          'line-opacity': ['case', ['boolean', ['feature-state', 'selected'], false], 0.9, 0],
+          'line-opacity': [
+            'case',
+            ['boolean', ['feature-state', 'selected'], false],
+            0.9,
+            ['*', BORDER_LIT, ['number', ['feature-state', 'hover'], 0]],
+          ],
         },
       },
       'country-labels',
@@ -3250,7 +3193,7 @@ export function mount(
           'text-field': ['get', 'name'],
           'text-transform': 'uppercase',
           'text-font': ['Source Sans 3 Regular'],
-          'text-size': 9,
+          'text-size': labelSize('prayer'),
           'text-letter-spacing': 0.16,
           // Dhuhr is a meridian, and line placement with the default map-aligned
           // rotation would set it bottom-to-top. The anchors still follow the
@@ -3650,12 +3593,12 @@ export function mount(
           3, ['case', ['>=', ['get', 'n'], 2], ['to-string', ['get', 'n']], ''],
         ],
         'text-font': ['Source Sans 3 Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 12],
+        'text-size': labelSize('count'),
         // Beside the flower, never on it, and free to hop when crowded — eight
         // European capitals sit within a few degrees of each other. The offset
-        // is the flower's reach (`r`, pixels) over an 11px numeral, in ems.
+        // is the flower's reach (`r`, pixels) over a 13px numeral, in ems.
         'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
-        'text-radial-offset': ['/', ['+', ['get', 'r'], 2], 11],
+        'text-radial-offset': ['/', ['+', ['get', 'r'], 2], 13],
         'text-justify': 'auto',
         'text-padding': 5,
         'text-allow-overlap': false,
@@ -3831,7 +3774,7 @@ export function mount(
       layout: {
         'text-field': ['get', 'name'],
         'text-font': ['Source Sans 3 Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 0, 12, 4, 15],
+        'text-size': labelSize('makkah'),
         'text-letter-spacing': 0.04,
         'text-anchor': 'top',
         'text-offset': [0, 0.7],
@@ -3880,7 +3823,7 @@ export function mount(
       layout: {
         'text-field': ['get', 'name'],
         'text-font': ['Source Sans 3 Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 0, 11.5, 4, 14],
+        'text-size': labelSize('genocide'),
         'text-letter-spacing': 0.1,
         'text-transform': 'uppercase',
         'text-anchor': 'top',
@@ -4240,11 +4183,11 @@ export function mount(
   }
 
   /**
-   * The country hover bit, written per id rather than per source.
+   * How lit the border under the pointer is, written per id rather than per source.
    *
    * **Never clear this source wholesale.** `removeFeatureState({source})` with
    * no id is what `applyMetric` uses, and on `countries` that map holds every
-   * country's `p` — the entire ground metric. Clearing it to unset one hover bit
+   * country's `p` — the entire ground metric. Clearing it to unlight one border
    * would blank the choropleth and leave the world fully hatched, which is the
    * "no data anywhere" failure `scheduleMetric` exists to prevent, reached from
    * the other direction. So the previous id is unset by key and nothing else is
@@ -4253,14 +4196,14 @@ export function mount(
    * Safe per-id, unlike `stories`, because `countries` is static tiles that no
    * scrub rebuilds, so there is no tile-rebuild race to write across here.
    */
-  const writeCountryHover = (iso: string | null) => {
-    if (countryHoverWritten === iso) return
-    if (countryHoverWritten) {
-      map.removeFeatureState({ ...COUNTRIES, id: countryHoverWritten }, 'hover')
-    }
-    if (iso) map.setFeatureState({ ...COUNTRIES, id: iso }, { hover: true })
-    countryHoverWritten = iso
-  }
+  const borderLight = createBorderLight({
+    write: (iso, strength) => {
+      const id = { ...COUNTRIES, id: iso }
+      if (strength === null) map.removeFeatureState(id, 'hover')
+      else map.setFeatureState(id, { hover: strength })
+    },
+    still: reducedMotion,
+  })
 
   /**
    * Whether the names may have moved since `syncCallouts` last looked. Every
@@ -4303,8 +4246,8 @@ export function mount(
     )
     const screen = [...marks.values()]
     // A name's size, near enough to keep its box off other marks: Source Sans
-    // runs about 0.56 em a character, at the labels' own `text-size` ramp.
-    const em = Math.min(12.5, Math.max(10, 10 + ((map.getZoom() - 1) * 2.5) / 4))
+    // runs about 0.56 em a character.
+    const em = labelPx('mark', map.getZoom())
     const lost: LostMark[] = screen
       .filter((m) => (m.kind === 'market' ? m.props.flag === 1 : m.props.disrupted === 1) && !named.has(m.id))
       .map((m) => {
@@ -4378,7 +4321,7 @@ export function mount(
   }
 
   /**
-   * The open card's country, outlined (`country-selected`). Per id, like the
+   * The open card's country, outlined (`country-outline`). Per id, like the
    * hover bit and for the same reason: clearing the source would wipe the
    * metric.
    */
@@ -4985,9 +4928,13 @@ export function mount(
       setHoverPrayer(onPrayer)
       if (onPrayer) showPrayerTip(onPrayer, e.point, e.lngLat)
       else hidePrayerTip()
-      const iso = overMarker ? null : countryAt(e.point)
-      writeCountryHover(iso)
-      if (!overMarker) map.getCanvas().style.cursor = iso ? 'pointer' : ''
+      // A mark on the way over a country leaves its border as it is: put out
+      // for each dot, it blinked all the way across.
+      if (!overMarker) {
+        const iso = countryAt(e.point)
+        borderLight.show(iso)
+        map.getCanvas().style.cursor = iso ? 'pointer' : ''
+      }
     }
 
     // A tip stood where the pointer was; once the map moves under it, it names
@@ -5003,7 +4950,7 @@ export function mount(
       hidePlaceTip()
       releasePeek()
       map.getCanvas().style.cursor = ''
-      writeCountryHover(null)
+      borderLight.show(null)
     })
 
     // Moving back onto the sheet itself cancels the pending dismissal.
@@ -6125,12 +6072,11 @@ export function mount(
     // figure for press freedom but none for Gini would otherwise keep its old
     // shade and quietly assert a value the new metric doesn't have for it.
     //
-    // It takes the hover bit with it, since that lives in the same state map —
-    // so the tracker has to be told, or `writeCountryHover` would compare
-    // against an id it believes is still written, skip the write, and leave the
-    // country under the pointer unlit until the reader moved to a different one.
+    // It takes the lit border with it, since that lives in the same state map:
+    // written again, or the country under the pointer stays unlit until the
+    // reader moves to a different one.
     map.removeFeatureState(COUNTRIES)
-    countryHoverWritten = null
+    borderLight.rewrite()
     // The outline went with it; put it back on the card's country.
     const selected = countrySelectedWritten
     countrySelectedWritten = null
@@ -6846,6 +6792,7 @@ export function mount(
     clearInterval(clockTimer)
     clearInterval(sunTimer)
     if (refreshFrame) cancelAnimationFrame(refreshFrame)
+    borderLight.destroy()
     window.clearTimeout(prefetchTimer)
     clearPeekClose()
     chromeObserver.disconnect()

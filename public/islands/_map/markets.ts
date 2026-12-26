@@ -25,7 +25,7 @@ import { FRESH_DAYS, fullDate, isTrading, quoteLevel, shortDate, staleLabel } fr
 import { contextDays, coverage, DAY_MS, seriesDates, windowByDate } from './series-window'
 import { glyphSvg } from './glyphs'
 import type { GLYPHS } from './glyphs'
-import { MAP_COLOURS, OVERLAY_COLOUR } from './style'
+import { labelSize, MAP_COLOURS, OVERLAY_COLOUR } from './style'
 import { patternLine, signalFor, type MarketSignal } from './signals'
 import {
   AI_CHANGE_DAYS,
@@ -294,14 +294,16 @@ export const marketLabelLayout = (): NonNullable<SymbolLayerSpecification['layou
     LABEL,
   ],
   'text-font': ['Source Sans 3 Regular'],
-  'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 12.5],
+  'text-size': labelSize('mark'),
   // Below first: that is where the basemap prints a city's name, and a label
   // that takes the slot is a label the basemap's copy yields to. Then the
   // sides, which is what lets neighbours in Europe both place.
   'text-variable-anchor': ['top', 'left', 'right', 'bottom'],
   'text-radial-offset': 0.85,
   'text-justify': 'auto',
-  'text-padding': 4,
+  // Little: the names are set larger than they were (`LABEL_PX`), and on a
+  // phone two pixels decide whether Hormuz keeps its place beside Makkah.
+  'text-padding': 2,
   'text-allow-overlap': false,
   'text-ignore-placement': false,
   // Lower places first: a flagged market, then the largest move over the range.
@@ -2502,11 +2504,11 @@ export const straitLabelLayout = (): NonNullable<SymbolLayerSpecification['layou
     STRAIT_LABEL,
   ],
   'text-font': ['Source Sans 3 Regular'],
-  'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 12.5],
+  'text-size': labelSize('mark'),
   'text-variable-anchor': ['top', 'left', 'right', 'bottom'],
   'text-radial-offset': 0.9,
   'text-justify': 'auto',
-  'text-padding': 4,
+  'text-padding': 2,
   'text-allow-overlap': false,
   'text-ignore-placement': false,
   // The strait furthest off its normal is named first.
