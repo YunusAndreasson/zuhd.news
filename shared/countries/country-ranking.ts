@@ -1,5 +1,6 @@
 import { COUNTRY_AUGMENTED, type CountryAugmented } from './country-augmented';
 import { COUNTRY_DATA, type CountryData } from './country-data';
+import { OTHER_YEARS, USUAL_YEAR } from './country-years';
 
 export type MetricKey =
   | 'population'
@@ -33,10 +34,9 @@ export type MetricKey =
 export interface MetricMeta {
   label: string;
   /** Flip the sort so "better" lands at rank #1 for metrics where lower is
-   *  more desirable (press freedom — RSF puts best at 0; Gini — 0 = perfect
-   *  equality; youth unemployment — lower is better).
+   *  more desirable (Gini — 0 = perfect equality; youth unemployment).
    *
-   *  It also turns the map's land ramp around, so on these three the lightest
+   *  It also turns the map's land ramp around, so on these two the lightest
    *  countries are the best ones rather than the largest. See `scale` below. */
   ascending?: boolean;
   /**
@@ -88,22 +88,22 @@ export const METRICS: Record<MetricKey, MetricMeta> = {
   population: {
     label: 'population',
     scale: 'log',
-    description: 'Total resident population. Observation dates vary and are unavailable.',
-    source: 'REST Countries · April 2026 snapshot',
-    sourceUrl: 'https://restcountries.com/',
+    description: 'Total resident population.',
+    source: 'World Bank',
+    sourceUrl: WB('SP.POP.TOTL'),
   },
   gdp: {
     label: 'gdp',
     scale: 'log',
     description: 'Nominal gross domestic product, current US dollars.',
-    source: 'World Bank · latest available',
+    source: 'World Bank',
     sourceUrl: WB('NY.GDP.MKTP.CD'),
   },
   gdpPerCapita: {
     label: 'gdp per capita',
     scale: 'log',
     description: 'Nominal GDP divided by population, current US dollars.',
-    source: 'World Bank · latest available',
+    source: 'World Bank',
     sourceUrl: WB('NY.GDP.PCAP.CD'),
   },
   military: {
@@ -137,7 +137,7 @@ export const METRICS: Record<MetricKey, MetricMeta> = {
     label: 'life expectancy',
     scale: 'linear',
     description: 'Life expectancy at birth, total years.',
-    source: 'World Bank · latest available',
+    source: 'World Bank',
     sourceUrl: WB('SP.DYN.LE00.IN'),
   },
   internetPct: {
@@ -250,16 +250,16 @@ export const METRICS: Record<MetricKey, MetricMeta> = {
     description:
       'Transparency International Corruption Perceptions Index. 0 = highly corrupt, 100 = very clean.',
     source: 'Transparency International via Our World in Data',
-    sourceUrl: OWID('corruption-perception-index'),
+    sourceUrl: OWID('corruption-perceptions-index'),
   },
   pressFreedomScore: {
     label: 'press freedom',
+    // Higher is freer since RSF's 2022 edition. The score ran the other way
+    // before it, and these tables held 2021's until December 2026.
     scale: 'linear',
-    ascending: true,
-    description:
-      'Reporters Without Borders Press Freedom score. 0 = most free, 100 = no press freedom.',
-    source: 'RSF via Our World in Data',
-    sourceUrl: OWID('press-freedom-index-rsf'),
+    description: 'Reporters Without Borders Press Freedom score. 0 = no press freedom, 100 = most free.',
+    source: 'RSF',
+    sourceUrl: 'https://rsf.org/en/index',
   },
   hdi: {
     label: 'human development',
@@ -272,14 +272,14 @@ export const METRICS: Record<MetricKey, MetricMeta> = {
   refugeesHosted: {
     label: 'refugees hosted',
     scale: 'log',
-    description: 'Refugees and asylum-seekers hosted, by country of asylum.',
+    description: 'Refugees hosted, as UNHCR counts them, by country of asylum.',
     source: 'UNHCR via Our World in Data',
     sourceUrl: OWID('refugee-population-by-country-or-territory-of-asylum'),
   },
   refugeesProduced: {
     label: 'refugees produced',
     scale: 'log',
-    description: 'Refugees and asylum-seekers abroad, by country of origin.',
+    description: 'Refugees abroad, as UNHCR counts them, by country of origin.',
     source: 'UNHCR via Our World in Data',
     sourceUrl: OWID('refugee-population-by-country-or-territory-of-origin'),
   },
@@ -348,6 +348,20 @@ export function getMetricValue(name: string, data: CountryData, metric: MetricKe
   if (!aug) return null;
   const v = aug[metric as keyof CountryAugmented];
   return typeof v === 'string' ? v : null;
+}
+
+/** The year a country's figure is of. Null where nobody recorded it, and for its area. */
+export function metricYear(name: string, metric: MetricKey): number | null {
+  const own = OTHER_YEARS[name]?.[metric];
+  return own !== undefined ? own : (USUAL_YEAR[metric] ?? null);
+}
+
+/** The years a whole table is of, as its legend says it: `2024`, or `2015–2025`. */
+export function metricYears(metric: MetricKey): string {
+  const years = getRanking(metric).flatMap((e) => metricYear(e.name, metric) ?? []);
+  if (!years.length) return '';
+  const [first, last] = [Math.min(...years), Math.max(...years)];
+  return first === last ? `${last}` : `${first}–${last}`;
 }
 
 const rankingCache = new Map<MetricKey, RankingEntry[]>();

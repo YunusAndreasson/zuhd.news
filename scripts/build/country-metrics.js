@@ -48,10 +48,9 @@ import { loadShared } from './shared-ts.js'
  * bunched, which on literacy or internet access is the fact worth showing.
  *
  * The direction is the `ascending` flag, which already means "lower is better"
- * for the three metrics that carry it. It now turns the ramp around too, so
- * Norway is the lightest country on press freedom rather than the darkest —
- * the picker says "press freedom" and the ramp had been painting Eritrea as the
- * brightest example of it. On the twenty-four metrics without the flag the ramp
+ * for the two metrics that carry it, Gini and youth unemployment (press freedom
+ * was a third until RSF turned its score around). It turns the ramp around too,
+ * so the lightest country is the best one. On the metrics without the flag the ramp
  * still means "more of the named thing", and the legend prints the values at
  * both ends so the direction is read off the scale rather than inferred.
  *
@@ -118,7 +117,7 @@ export const rampPositions = (entries, { scale, ascending }) => {
 
 /** @param {{ distDir: string, drawn: Set<string> }} opts `drawn`: the codes the basemap has a country for. */
 export const buildCountryMetrics = async ({ distDir, drawn }) => {
-  const [{ METRICS, getRanking }, { codeFromTopojsonName }] = await Promise.all([
+  const [{ METRICS, getRanking, metricYear, metricYears }, { codeFromTopojsonName }] = await Promise.all([
     loadShared('countries/country-ranking.ts'),
     loadShared('countries/iso.ts'),
   ])
@@ -165,6 +164,7 @@ export const buildCountryMetrics = async ({ distDir, drawn }) => {
         p: Number(p.get(entry.name).toFixed(4)),
         v: entry.value,
         r: entry.rank,
+        y: metricYear(entry.name, key),
       }
     }
 
@@ -173,7 +173,7 @@ export const buildCountryMetrics = async ({ distDir, drawn }) => {
      * print them, in the order the legend draws the gradient.
      *
      * A gradient with nothing written on it is a scale with no units, and prose
-     * alone cannot carry the direction on the three metrics that turn the ramp
+     * alone cannot carry the direction on the two metrics that turn the ramp
      * around. Printing both ends says which way it runs and how much of a thing
      * a shade is worth.
      *
@@ -194,6 +194,7 @@ export const buildCountryMetrics = async ({ distDir, drawn }) => {
         description: meta.description ?? '',
         source: meta.source ?? '',
         sourceUrl: meta.sourceUrl ?? '',
+        years: metricYears(key),
         ascending,
         scale,
         domain: { dark: ends.dark, light: ends.light },

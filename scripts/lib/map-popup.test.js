@@ -450,8 +450,8 @@ test('a country card opens on what stands out, and a press shades the land by it
   const chad = {
     ...profile('TD', 'Chad'),
     standouts: [
-      { key: 'lifeExpectancy', label: 'life expectancy', value: '55.1 yr', note: '2nd shortest of 175' },
-      { key: 'literacyPct', label: 'adult literacy', value: '31%', note: '2nd lowest of 109' },
+      { key: 'lifeExpectancy', label: 'life expectancy', value: '55.1 yr', year: 2024, note: '2nd shortest of 175' },
+      { key: 'literacyPct', label: 'adult literacy', value: '31%', year: 2019, note: '2nd lowest of 109' },
     ],
     metrics: [{ key: 'gdp', label: 'gdp', value: '$18B', rank: 130, total: 170 }],
   }
@@ -464,7 +464,7 @@ test('a country card opens on what stands out, and a press shades the land by it
   await popup.openCountry('TD', [19, 15], standingFor())
   const card = globalThis.__card
   const rows = [...card.querySelectorAll('.map-country-standout')]
-  assert.deepEqual(rows.map((b) => b.textContent), ['Life expectancy 2nd shortest of 175 55.1 yr', 'Adult literacy 2nd lowest of 109 31%'])
+  assert.deepEqual(rows.map((b) => b.textContent), ['Life expectancy 2nd shortest of 175 55.1 yr 2024', 'Adult literacy 2nd lowest of 109 31% 2019'])
   assert.equal(card.querySelector('.map-country-standing'), null, 'nobody picked the opening metric')
   assert.equal(card.querySelector('.map-country-metrics'), null, 'no second list of figures')
 

@@ -2619,7 +2619,8 @@ body.explore-page-body { --page-column: 78rem; }
   font-size: var(--type-item);
 }
 .country-preview-standout {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--space-xs);
   row-gap: 0;
 }
 .country-preview-standout-note {
@@ -8484,7 +8485,7 @@ body.map-page {
 
 .map-country-standing-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: baseline;
   gap: 0.45rem;
 }
@@ -8557,7 +8558,7 @@ body.map-page {
 
 .map-country-standout {
   display: grid;
-  grid-template-columns: 9px minmax(0, 1fr) auto;
+  grid-template-columns: 9px minmax(0, 1fr) auto auto;
   align-items: baseline;
   column-gap: 0.55rem;
   width: 100%;
@@ -8648,7 +8649,7 @@ button.map-country-metric-label {
 
 .map-country-metric {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(1.5rem, 2.75rem) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(1.5rem, 2.75rem) auto;
   align-items: baseline;
   gap: 0.5rem;
   font-size: var(--type-item);
@@ -8689,6 +8690,15 @@ button.map-country-metric-label {
 .map-country-metric-value {
   color: var(--map-ink-heading);
 }
+/* The year a figure is of: four figures wide, and as wide where there is none. */
+.map-country-metric-year,
+.country-preview-metric-year {
+  min-width: 2.3em;
+  font-size: var(--type-label);
+  font-variant-numeric: var(--figure-numerals);
+  color: var(--map-ink-quiet);
+}
+.country-preview-metric-year { color: var(--ink-quiet); }
 .map-country-metric-rank {
   color: var(--map-ink-quiet);
   font-size: var(--type-item);

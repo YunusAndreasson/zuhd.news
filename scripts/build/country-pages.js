@@ -35,9 +35,9 @@ import { ROOT } from '../lib/paths.js'
  * next cell, so announcing it twice makes a 26-row table read as 52 facts. It
  * used to carry an `aria-label` of its own, which is what produced that.
  */
-const renderMetricRow = (rankStrip, metricName, meta, value, rank, total) => {
+const renderMetricRow = (rankStrip, metricName, { meta, value, year, rank, total }) => {
   const strip = rankStrip(rank, total)
-  const source = meta.source ? escHtml(meta.source) : ''
+  const source = escHtml([meta.source, year].filter(Boolean).join(', '))
   return `
     <tr class="metric-row">
       <th scope="row" class="metric-label">${escHtml(metricName(meta.label))}${source ? `<span class="metric-source">${source}</span>` : ''}</th>
@@ -204,7 +204,7 @@ export const buildCountryPages = async ({
 }) => {
   const [
     { COUNTRY_DATA },
-    { METRICS, getMetricValue, getRanking },
+    { METRICS, getMetricValue, getRanking, metricYear },
     { countryStandouts },
     { codeFromTopojsonName },
     { displayCountryName },
@@ -340,13 +340,14 @@ export const buildCountryPages = async ({
         key: m,
         meta,
         value,
+        year: metricYear(name, m),
         rank: idx >= 0 ? rank : null,
         total: ranks.length,
       }
     }).filter(Boolean)
 
     const metricRows = metricResults
-      .map((r) => renderMetricRow(rankStrip, metricName, r.meta, r.value, r.rank, r.total))
+      .map((r) => renderMetricRow(rankStrip, metricName, r))
       .join('\n')
 
     const hazardsSection = hazardsHtml(hazardsByCountry.get(iso2), FACTS)
@@ -429,7 +430,7 @@ export const buildCountryPages = async ({
       .replace(/{{trajectories}}/g, () => trajectoriesSection)
       .replace(/{{metricRows}}/g, () => metricRows)
       .replace(/{{coverageSection}}/g, () => coverageSection)
-      .replace(/{{footerStatus}}/g, () => footerStatusLine({ sources: 'REST Countries · World Bank · OWID' }))
+      .replace(/{{footerStatus}}/g, () => footerStatusLine({ sources: 'World Bank · OWID · RSF · REST Countries' }))
 
     writePage(join(distDir, 'country', `${iso2}.html`), html)
 
@@ -465,6 +466,7 @@ export const buildCountryPages = async ({
         key: r.key,
         label: r.meta.label,
         value: r.value,
+        year: r.year,
         rank: r.rank,
         total: r.total,
       })),

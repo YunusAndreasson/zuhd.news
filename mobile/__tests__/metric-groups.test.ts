@@ -42,11 +42,9 @@ describe('rankingLeaders', () => {
   });
 
   it('leads with the best where lower is better', () => {
-    const ranking = getRanking('pressFreedomScore');
+    const ranking = getRanking('giniIndex');
     const lowest = Math.min(...ranking.map((entry) => entry.numeric));
     expect(ranking[0]?.numeric).toBe(lowest);
-    expect(rankingLeaders('pressFreedomScore')[0]).toBe(
-      displayCountryName(ranking[0]?.name ?? null),
-    );
+    expect(rankingLeaders('giniIndex')[0]).toBe(displayCountryName(ranking[0]?.name ?? null));
   });
 });

@@ -11,6 +11,7 @@
 import { join } from 'node:path'
 import { COUNTRY_DATA } from '../shared/countries/country-data.ts'
 import { CC_TO_TOPOJSON_NAME } from '../shared/countries/iso.ts'
+import { fetchJson } from './lib/http.js'
 import { ROOT } from './lib/paths.js'
 import { readJson, writeJson } from './lib/json-file.js'
 
@@ -103,11 +104,10 @@ for (const [name, data] of Object.entries(COUNTRY_DATA)) {
 console.log(`Countries: ${countries.length}\n`)
 
 // ---- World Bank bulk fetch ----
-async function fetchWorldBank(indicator, dateRange = '1990:2024') {
-  const url = `https://api.worldbank.org/v2/country/all/indicator/${indicator}?format=json&date=${dateRange}&per_page=20000`
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) })
-  if (!res.ok) throw new Error(`WB ${indicator} HTTP ${res.status}`)
-  const json = await res.json()
+async function fetchWorldBank(indicator, since) {
+  const url = `https://api.worldbank.org/v2/country/all/indicator/${indicator}?format=json&date=${since}:${new Date().getUTCFullYear()}&per_page=20000`
+  // With no user-agent of its own, node's request is refused with a 403.
+  const json = await fetchJson(url, { timeoutMs: 60_000, headers: { 'user-agent': 'Mozilla/5.0 (compatible; data-refresh)' } })
   const rows = json[1] ?? []
   // Group by iso3 (country.id is iso2 but countryiso3code is iso3)
   const byIso3 = new Map()
@@ -143,8 +143,8 @@ if (want('economy')) {
   console.log('Economy (World Bank GDP/cap + inflation)…')
   const t0 = Date.now()
   const [gdp, inflation] = await Promise.all([
-    fetchWorldBank('NY.GDP.PCAP.CD', '1990:2024'),
-    fetchWorldBank('FP.CPI.TOTL.ZG', '1990:2024'),
+    fetchWorldBank('NY.GDP.PCAP.CD', 1990),
+    fetchWorldBank('FP.CPI.TOTL.ZG', 1990),
   ])
   let ok = 0
   for (const c of countries) {
@@ -164,8 +164,8 @@ if (want('demography')) {
   console.log('Demography (World Bank fertility + population)…')
   const t0 = Date.now()
   const [fertility, pop] = await Promise.all([
-    fetchWorldBank('SP.DYN.TFRT.IN', '1960:2024'),
-    fetchWorldBank('SP.POP.TOTL', '1960:2024'),
+    fetchWorldBank('SP.DYN.TFRT.IN', 1960),
+    fetchWorldBank('SP.POP.TOTL', 1960),
   ])
   let ok = 0
   for (const c of countries) {

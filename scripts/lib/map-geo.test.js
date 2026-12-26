@@ -1329,7 +1329,7 @@ test('a metric with no figure for a country omits it rather than scoring it zero
 })
 
 test('rank 1 goes to the country the metric calls best, not worst', (t) => {
-  const path = join(ROOT, 'dist/api/metric/pressFreedomScore.json')
+  const path = join(ROOT, 'dist/api/metric/giniIndex.json')
   if (!existsSync(path)) {
     t.skip('dist/api/metric/ not built')
     return
@@ -1340,24 +1340,21 @@ test('rank 1 goes to the country the metric calls best, not worst', (t) => {
   const [worstIso] = byRank[byRank.length - 1]
 
   // getRanking() already applies METRICS[key].ascending; country-pages.js used
-  // to flip it a second time, which inverted exactly the three metrics the flag
-  // exists to correct — the page awarded rank 1 of 139 to Eritrea for press
-  // freedom. RSF scores 0 as most free, so rank 1 belongs at the low end.
-  assert.ok(payload.ascending, 'press freedom should be flagged ascending')
+  // to flip it a second time, which inverted exactly the metrics the flag exists
+  // to correct — the page awarded rank 1 of 117 to Colombia for equality. 0 is
+  // perfect equality, so rank 1 belongs at the low end.
+  assert.ok(payload.ascending, 'gini should be flagged ascending')
   assert.ok(
     Number.parseFloat(payload.values[bestIso].v) < Number.parseFloat(payload.values[worstIso].v),
-    `rank 1 (${bestIso}, ${payload.values[bestIso].v}) does not hold a lower RSF score than rank last (${worstIso}, ${payload.values[worstIso].v})`,
+    `rank 1 (${bestIso}, ${payload.values[bestIso].v}) does not hold a lower Gini than rank last (${worstIso}, ${payload.values[worstIso].v})`,
   )
-  // And the ramp now turns around with the flag, so the *freest* country is
-  // the light end. It used to be the other way: the ramp encoded magnitude
-  // only, so a picker labelled "press freedom" painted Eritrea as the world's
-  // brightest example of it and Norway as its darkest — on the metric the map
-  // opens with, which is the first thing every reader sees.
+  // And the ramp turns around with the flag, so the most equal country is the
+  // light end.
   assert.ok(
     payload.values[bestIso].p > payload.values[worstIso].p,
-    `press freedom is not flipped: ${bestIso} (${payload.values[bestIso].v}) sits at p=${payload.values[bestIso].p}, below ${worstIso} at ${payload.values[worstIso].p}`,
+    `gini is not flipped: ${bestIso} (${payload.values[bestIso].v}) sits at p=${payload.values[bestIso].p}, below ${worstIso} at ${payload.values[worstIso].p}`,
   )
-  assert.equal(payload.values[bestIso].p, 1, 'the freest country is not the lightest tone')
+  assert.equal(payload.values[bestIso].p, 1, 'the most equal country is not the lightest tone')
 })
 
 test('the map tells the time in Makkah, and the day turns there too', () => {
@@ -1523,7 +1520,7 @@ test('every metric declares a scale and both ends of it', (t) => {
     // The legend prints these either side of the gradient. Without them it is
     // 72px of bare colour — a scale with no units, readable only by someone who
     // already knows the distribution. They also carry the direction, which
-    // prose no longer can now that three metrics turn the ramp around.
+    // prose no longer can now that two metrics turn the ramp around.
     assert.ok(payload.domain?.dark, `${m.key} has no dark-end label`)
     assert.ok(payload.domain?.light, `${m.key} has no light-end label`)
     assert.notEqual(

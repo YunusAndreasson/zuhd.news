@@ -9,12 +9,15 @@
 // unemployment is unremarkable in the world and the highest among the rich.
 
 import { COUNTRY_DATA } from './country-data';
-import { getMetricValue, getRanking, METRICS, type MetricKey, type RankingEntry } from './country-ranking';
+import { USUAL_YEAR } from './country-years';
+import { getMetricValue, getRanking, METRICS, metricYear, type MetricKey, type RankingEntry } from './country-ranking';
 
 export interface Standout {
   key: MetricKey;
   label: string;
   value: string;
+  /** The year it is of. Null where nobody recorded it. */
+  year: number | null;
   /** Where it stands: `2nd lowest of 175`, `highest of 31 at similar income`. Empty where that is nowhere in particular. */
   note: string;
 }
@@ -63,8 +66,7 @@ const RULES: Record<MetricKey, Rule | null> = {
   giniIndex: { subject: 'equality', weight: 0.8, words: { high: 'most unequal', low: 'most equal' } },
   youthUnemploymentPct: { subject: 'jobs', weight: 0.8 },
   democracyIndex: { subject: 'freedom' },
-  // Its scale runs the other way: 0 is the freest press there is.
-  pressFreedomScore: { subject: 'freedom', words: { high: 'least free', low: 'freest' } },
+  pressFreedomScore: { subject: 'freedom', words: { high: 'freest', low: 'least free' } },
   corruptionCpi: { subject: 'corruption' },
   refugeesHosted: { subject: 'refugees', skip: 'low', words: MOST },
   refugeesProduced: { subject: 'refugees', skip: 'low', words: MOST },
@@ -84,12 +86,19 @@ const MIN_PEERS = 20;
  * - Poorer countries' inequality is mostly measured by what people spend, which
  *   is far more equal than what they earn, and the table mixes the two.
  * - The refugee counts are UNHCR's, without the millions registered with UNRWA.
+ * - A few thousand people are not a flight: the most of any rich country is the
+ *   largest rich country.
  */
 const misleads = (key: MetricKey, end: End, name: string, income: number): boolean =>
+  (key === 'refugeesProduced' && (getRanking(key).find((e) => e.name === name)?.numeric ?? 0) < 10_000) ||
   (key === 'youthUnemploymentPct' && end === 'low' && income < 10_000) ||
   (key === 'giniIndex' && end === 'low' && income < 15_000) ||
   (key === 'refugeesProduced' && name === 'Palestine') ||
   (key === 'refugeesHosted' && UNRWA.has(name));
+
+/** Ten years behind the rest of its table, a figure is no news of the country. */
+const isOld = (key: MetricKey, name: string): boolean =>
+  (USUAL_YEAR[key] ?? 0) - (metricYear(name, key) ?? USUAL_YEAR[key] ?? 0) > 9;
 
 /** Where UNRWA registers refugees, by `COUNTRY_DATA`'s names. */
 const UNRWA = new Set(['Palestine', 'Jordan', 'Lebanon', 'Syria']);
@@ -146,7 +155,7 @@ export function countryStandouts(name: string, count = 5): Standout[] {
 
   const found: Array<{ key: MetricKey; rule: Rule; value: string; end: End; place: Place; peer: boolean; score: number }> = [];
   for (const [key, rule] of Object.entries(RULES) as Array<[MetricKey, Rule | null]>) {
-    if (!rule) continue;
+    if (!rule || isOld(key, name)) continue;
     const table = getRanking(key);
     const value = table.find((e) => e.name === name)?.value;
     if (value == null) continue;
@@ -179,6 +188,7 @@ export function countryStandouts(name: string, count = 5): Standout[] {
       key: f.key,
       label: METRICS[f.key].label,
       value: f.value,
+      year: metricYear(name, f.key),
       note: `${f.place.joint ? 'joint ' : ''}${f.place.at === 1 ? '' : `${ordinal(f.place.at)} `}${word} of ${f.place.of}${f.peer ? ' at similar income' : ''}`,
     });
     if (out.length === count) return out;
@@ -189,7 +199,7 @@ export function countryStandouts(name: string, count = 5): Standout[] {
     const value = getMetricValue(name, data, key);
     if (value == null) continue;
     told.add(rule.subject);
-    out.push({ key, label: METRICS[key].label, value, note: '' });
+    out.push({ key, label: METRICS[key].label, value, year: metricYear(name, key), note: '' });
     if (out.length === count) break;
   }
   return out;

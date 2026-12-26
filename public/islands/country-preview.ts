@@ -81,6 +81,7 @@ const standoutsOf = (rows: Standout[]): HTMLElement => {
     row.append(
       el('span', 'country-preview-metric-label', metricName(s.label)),
       el('span', 'country-preview-metric-value t-tabular', s.value),
+      el('span', 'country-preview-metric-year t-tabular', s.year ? String(s.year) : ''),
     )
     if (s.note) row.append(el('span', 'country-preview-standout-note', s.note))
     list.append(row)

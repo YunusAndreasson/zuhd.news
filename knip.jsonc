@@ -117,10 +117,12 @@
         "scripts/build/regions.mjs",
 
         // ── Manual tools. Unreferenced by design, and each one is the only way to
-        //    do the thing it does: fetch-country-cards.js regenerates the committed
-        //    shared/data/country-cards.json, shoot.mjs is the visual-regression
+        //    do the thing it does: fetch-country-figures.js rewrites the country
+        //    tables under shared/countries, fetch-country-cards.js regenerates the
+        //    committed shared/data/country-cards.json, shoot.mjs is the visual-regression
         //    shooter map-island.test.js points at.
         "scripts/fetch-country-cards.js",
+        "scripts/fetch-country-figures.js",
         "scripts/shoot.mjs",
         // merge-palestine.mjs is a one-shot data edit, already applied, that
         // rewrote the bundled Natural Earth TopoJSON to carry one Palestine

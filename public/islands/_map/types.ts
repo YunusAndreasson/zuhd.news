@@ -367,9 +367,8 @@ export interface MetricEntry {
    * position meant every metric painted the same distribution of tones. See
    * `scripts/build/country-metrics.js` for the whole account.
    *
-   * On the three `ascending` metrics the ramp is turned around, so the lightest
-   * countries are the best ones: the picker says "press freedom" and used to
-   * paint Eritrea as the brightest example of it. On the other twenty-four,
+   * On the two `ascending` metrics the ramp is turned around, so the lightest
+   * countries are the best ones. On the others,
    * light still means more of whatever the label names — `population` has no
    * better end and must not be given one. `domain` states both ends in the
    * metric's own units so the direction is read rather than assumed.
@@ -379,6 +378,8 @@ export interface MetricEntry {
   v: string
   /** Rank, 1-based, in the metric's editorial order (see `getRanking`). */
   r: number
+  /** The year the figure is of. Null where nobody recorded it. */
+  y?: number | null
 }
 
 /** `/api/metric/{key}.json` — one metric across every country we can route. */
@@ -389,7 +390,9 @@ export interface MetricPayload {
   description: string
   source: string
   sourceUrl: string
-  /** Lower is better, so the ramp runs the other way. Three of twenty-seven. */
+  /** The years the figures are of: `2024`, or `2015–2025`. */
+  years?: string
+  /** Lower is better, so the ramp runs the other way. */
   ascending: boolean
   /** How values are spaced across the ramp — `METRICS[key].scale`. */
   scale: 'linear' | 'log'
@@ -400,7 +403,7 @@ export interface MetricPayload {
    * A gradient with nothing written on it is a scale with no units — the only
    * way to learn what a tone was worth was to already know the distribution.
    * These also carry the direction, which prose could when the ramp always
-   * meant "more" and cannot now that three metrics turn it around.
+   * meant "more" and cannot now that two metrics turn it around.
    */
   domain: { dark: string; light: string }
   /** Countries with a figure for this metric, including unroutable ones. */
@@ -440,7 +443,7 @@ export interface MetricIndexEntry {
  *     produce: the United States, the United Kingdom, Saudi Arabia, South
  *     Korea and South Africa all arrive as diagonal lines. Population covers
  *     172 and hatches almost nothing.
- *   - It is one of the three `ascending` metrics, so the ramp runs backwards
+ *   - It was one of the `ascending` metrics, so the ramp ran backwards
  *     against the reader's instinct on the one view they did not choose —
  *     the hardest case, as the default.
  *

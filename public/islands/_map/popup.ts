@@ -111,6 +111,8 @@ interface CountryMetric {
   key?: string
   label: string
   value: string | number
+  /** The year it is of. Absent from a payload cached before it. */
+  year?: number | null
   rank: number | null
   total: number
 }
@@ -133,6 +135,7 @@ export interface CountryStanding {
   label: string
   /** Formatted as the country pages print it, or null where there is no figure. */
   value: string | null
+  year?: number | null
   rank: number | null
   total: number
   /** Ramp position, 0..1. Null where the country is hatched. */
@@ -987,6 +990,9 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     button.setAttribute('aria-pressed', String(standing?.key === button.dataset.metric))
   }
 
+  /** The year a figure is of, beside it. Empty where nobody recorded it: the columns hold. */
+  const yearOf = (year: number | null | undefined) => el('span', 'map-country-metric-year', year ? String(year) : '')
+
   /** The figures that stand out about a country, and in words why (`country-standouts.ts`). */
   const standoutList = (rows: Standout[], iso: string) => {
     const list = el('ul', 'map-country-standouts')
@@ -996,7 +1002,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       name.append(el('span', 'map-country-metric-label', fmt.metricName(s.label)))
       // On the name's line where it fits: all five are read without a scroll.
       if (s.note) name.append(' ', el('span', 'map-country-standout-note', s.note))
-      button.append(name, ' ', el('span', 'map-country-metric-value', s.value))
+      button.append(name, ' ', el('span', 'map-country-metric-value', s.value), ' ', yearOf(s.year))
       const li = el('li')
       li.append(button)
       list.append(li)
@@ -1035,6 +1041,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
         ? shades(el('button', 'map-country-metric-label', name), m.key, iso)
         : el('span', 'map-country-metric-label', name),
       el('span', 'map-country-metric-value', String(m.value)),
+      yearOf(m.year),
     )
     // The percentile strip, from the arithmetic the country page uses — the
     // same module now, rather than the same expression written out again.
@@ -1075,6 +1082,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
       swatch,
       el('span', 'map-country-standing-label', fmt.metricName(s.label)),
       el('span', 'map-country-standing-value', s.value ?? 'no figure'),
+      yearOf(s.year),
     )
     box.append(head)
 
@@ -1088,7 +1096,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     }
 
     // The scale's direction, which is the one thing a tone cannot state and the
-    // reason this row exists at all — "0 = most free, 100 = no press freedom".
+    // reason this row exists at all — "0 = no press freedom, 100 = most free".
     if (s.description) box.append(el('p', 'map-country-standing-note', s.description))
     return box
   }
