@@ -15,6 +15,7 @@ import { basemapVersion, drawnCountryCodes, writeBasemap } from './build/basemap
 import { buildCountryPages } from './build/country-pages.js'
 import { buildCountryMetrics } from './build/country-metrics.js'
 import { buildEntityPages } from './build/entity-pages.js'
+import { placeFinders, storyCountries } from './build/country-at.js'
 import { locatorHtml } from './build/locator.js'
 import { printedFeed } from './build/printed-feed.js'
 import { storyChartHtml, storyChartId } from './build/story-chart.js'
@@ -1854,6 +1855,28 @@ const openingText = (a, blocks) => {
 }
 
 /**
+ * Which countries each story is about (`MapPoint.k`), for the figures the box
+ * in the map's corner shows while the story is open. On the point and not in
+ * the story's own payload, so the box opens with the card and not after it.
+ */
+const { codeFromTopojsonName } = await loadShared('countries/iso.ts')
+const countriesBySlug = new Map(
+  archive.stories
+    .filter((s) => s.slug.slice(0, 10) >= archiveCutoffDate && s.lat != null && s.lng != null)
+    .map((s) => {
+      const place = placeFinders().nameAt(s.lat, s.lng)
+      const home = place ? codeFromTopojsonName(place) : null
+      return [
+        s.slug,
+        storyCountries(
+          s.countries.filter((/** @type {string} */ iso) => ROUTABLE_COUNTRIES.has(iso)),
+          home && ROUTABLE_COUNTRIES.has(home) ? home : null,
+        ),
+      ]
+    }),
+)
+
+/**
  * One story as the map plots it. Both payloads are made here, the fortnight's
  * and the archive's: written twice, only one of them curled a title's quotes.
  *
@@ -1867,6 +1890,7 @@ const mapPointOf = (meta, { slug, t, n }) => {
   // covering a story sit in sentiment; a contested story is a different kind
   // of event from a uniformly reported one, and the map had no way to say so.
   const div = Number(meta.sentimentDivergence)
+  const about = countriesBySlug.get(slug) ?? []
   return {
     lat: Number(meta.lat),
     lng: Number(meta.lng),
@@ -1886,6 +1910,7 @@ const mapPointOf = (meta, { slug, t, n }) => {
     // the fortnight and another outside it, on a map that draws both at once.
     ...(hasCov && coverageRanks ? { w: coverageRanks(cov) } : {}),
     ...(Number.isFinite(div) && div > 0 ? { d: Math.round(div * 100) / 100 } : {}),
+    ...(about.length ? { k: about } : {}),
   }
 }
 

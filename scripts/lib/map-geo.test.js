@@ -846,6 +846,18 @@ test('thin rounds coordinates without changing the geometry type', () => {
 // The built payload the map actually consumes
 // ---------------------------------------------------------------------------
 
+test('map.json points say which countries a story is about', (t) => {
+  const path = join(ROOT, 'dist/api/map.json')
+  if (!existsSync(path)) return t.skip('dist/api/map.json not built')
+  const { points } = JSON.parse(readFileSync(path, 'utf8'))
+  const named = points.filter((/** @type {any} */ p) => p.k)
+  assert.ok(named.length > points.length * 0.9, `${named.length} of ${points.length}`)
+  for (const p of named) {
+    assert.ok(p.k.length >= 1 && p.k.length <= 3, p.slug)
+    for (const iso of p.k) assert.ok(existsSync(join(ROOT, `dist/api/country/${iso}.json`)), `${p.slug}: ${iso} has no figures`)
+  }
+})
+
 test('map.json points carry usable geometry and a live size channel', (t) => {
   const path = join(ROOT, 'dist/api/map.json')
   if (!existsSync(path)) {

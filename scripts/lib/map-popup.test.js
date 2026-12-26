@@ -487,6 +487,31 @@ test('a country card opens on what stands out, and a press shades the land by it
   }
 })
 
+test('the corner box lists a country as its card does, and is marked with the card', async () => {
+  await openCard(storyOf({}))
+  const standouts = [{ key: 'lifeExpectancy', label: 'life expectancy', value: '55.1 yr', year: 2024, note: '2nd shortest of 175' }]
+  const asked = []
+  globalThis.fetch = /** @type {any} */ (async (url, init) => {
+    asked.push([String(url), init?.cache])
+    if (String(url).includes('hazards')) return { ok: true, json: async () => ({ countries: {} }) }
+    return { ok: true, json: async () => ({ ...profile('TD', 'Chad'), standouts: String(url).includes('TD') ? standouts : [] }) }
+  })
+  const { createStoryPopup } = await import(`${bundlePath}?${Math.random()}`)
+  let shaded = 'population'
+  const figuresHost = document.createElement('div')
+  const standingFor = () => ({ key: shaded, label: shaded, value: '1', rank: 5, total: 10, p: 0.5, description: '' })
+  const popup = createStoryPopup(fakeMap(), { standingFor, shadeBy: () => {}, figuresHost })
+  const list = await popup.figuresOf('TD')
+  assert.equal(list.textContent, 'Life expectancy 2nd shortest of 175 55.1 yr 2024')
+  // Any copy the browser held, whatever its age, was what a returning reader saw.
+  assert.deepEqual(asked.find(([url]) => url.includes('TD')), ['/api/country/TD.json', 'no-cache'])
+  figuresHost.append(list)
+  shaded = 'lifeExpectancy'
+  popup.restand()
+  assert.equal(list.querySelector('button').getAttribute('aria-pressed'), 'true')
+  assert.equal(await popup.figuresOf('VA'), null, 'a country with none')
+})
+
 test('a country card states what the hazard sources count there, above its rankings', async () => {
   const card = await openCountryCard('SD', {
     SD: {

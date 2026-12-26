@@ -17,7 +17,7 @@ import { CARD_VERSION } from '../lib/card-version.js'
 import { buildCountryOgPng } from '../lib/og-image.js'
 import { escHtml } from '../lib/html.js'
 import { writePage } from '../lib/page-css.js'
-import { countryFinder } from './country-at.js'
+import { placeFinders } from './country-at.js'
 import { footerStatusLine } from '../lib/site-chrome.js'
 import { historyHtml, sinceWords, subjectFigures } from './subject-pages.js'
 import { loadShared } from './shared-ts.js'
@@ -236,17 +236,10 @@ export const buildCountryPages = async ({
 
   // Map datelined articles to their containing country (best-effort).
   // Linking lat/lng → country lets country pages surface real coverage.
-  //
-  // 1:50m first: at 1:110m Gaza is too small to be a polygon, Geneva is in France
-  // and Singapore in Malaysia. 1:110m after it, because 1:50m's coast leaves
-  // Beirut and fourteen US datelines at sea. Keyed by code, since the two
-  // resolutions do not name every country alike.
-  const topo50 = JSON.parse(readFileSync(join(ROOT, 'shared', 'data', 'countries-50m.json'), 'utf8'))
-  const countries50 = /** @type {import('geojson').FeatureCollection} */ (/** @type {unknown} */ (feature(topo50, topo50.objects.countries)))
-  const at50 = countryFinder(countries50.features)
-  const at110 = countryFinder(countries.features)
+  // Keyed by code, since the two outlines do not name every country alike.
+  const { at50, nameAt } = placeFinders()
   const articleCountry = (lat, lng) => {
-    const name = at50(lng, lat)?.properties?.name ?? at110(lng, lat)?.properties?.name
+    const name = nameAt(lat, lng)
     return name ? (codeFromTopojsonName(name) ?? name) : null
   }
   const articlesByCountry = {}

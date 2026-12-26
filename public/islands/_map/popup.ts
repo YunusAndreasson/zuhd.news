@@ -236,6 +236,8 @@ export interface StoryPopupOptions {
    * again once the story has loaded with the series it follows.
    */
   onStory?: (story: ShownStory | null) => void
+  /** A box outside the cards that lists a country's figures: `restand` marks it too. */
+  figuresHost?: HTMLElement
   /** The pointer or the keyboard is on a day of the thread, or on none. */
   onStop?: (stop: { at: [number, number]; loc: string } | null) => void
 }
@@ -292,6 +294,13 @@ export interface StoryPopup {
   focus(): void
   /** Fetch a story (and the series it charts) ahead of a click. */
   prefetch(slug: string): void
+  /** Fetch a country's figures ahead of `figuresOf`. */
+  prefetchCountry(iso: string): void
+  /**
+   * A country's figures as its card lists them, for the box in the map's corner
+   * (`story-country.ts`). Null where there are none.
+   */
+  figuresOf(iso: string): Promise<HTMLElement | null>
   /** The docked card while one is open, for the camera's padding. */
   dockBox(): HTMLElement | null
   /** Whether a node is inside the card. */
@@ -877,7 +886,10 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     if (hit) return hit
     try {
       const [res, byCountry] = await Promise.all([
-        fetch(`/api/country/${encodeURIComponent(iso)}.json`, { cache: 'force-cache' }),
+        // Asked again each visit, and answered 304 while it is unchanged.
+        // `force-cache` took any copy the browser had, whatever its age: a
+        // reader who had opened a country once kept that day's figures.
+        fetch(`/api/country/${encodeURIComponent(iso)}.json`, { cache: 'no-cache' }),
         fetchHazards(),
       ])
       if (!res.ok) return null
@@ -1024,7 +1036,7 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
 
   /** The land changed its metric with a card open: its rows and its slot follow. */
   const restand = () => {
-    for (const box of [dock, popup.getElement()]) {
+    for (const box of [dock, popup.getElement(), opts.figuresHost]) {
       for (const root of box?.querySelectorAll<HTMLElement>('[data-figures-of]') ?? []) {
         const standing = opts.standingFor?.(root.dataset.figuresOf ?? '') ?? null
         for (const b of root.querySelectorAll<HTMLButtonElement>('button[data-metric]')) markShade(b, standing)
@@ -1864,6 +1876,18 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
     },
 
     restand,
+
+    prefetchCountry(iso) {
+      void fetchCountry(iso)
+    },
+
+    async figuresOf(iso) {
+      const five = (await fetchCountry(iso))?.standouts ?? []
+      if (!five.length) return null
+      const list = standoutList(five, iso)
+      list.dataset.figuresOf = iso
+      return list
+    },
 
     setPadding(edges) {
       padding = { ...padding, ...edges }

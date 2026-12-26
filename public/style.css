@@ -5420,11 +5420,93 @@ body.map-page > footer .footer-social a[rel~='me'] { display: none; }
   body.map-page .map-mapctl.is-right {
     right: calc(var(--map-aside-w) + var(--map-inset-gap));
     width: 13rem;
+    /* The open story's country stands under the picker, a name and a figure to
+       a line: at 13rem most of its names took two. */
+    &:has(.map-story-country:not([hidden])) {
+      width: min(
+        16rem,
+        calc(100% - var(--map-rail-w) - var(--map-dock-w) - var(--map-aside-w) - 3 * var(--map-inset-gap))
+      );
+    }
     /* And less its neighbour: 8rem is the `layers` box open, with a gap. Under
        about 930px the two met in the middle of the canvas, and opening the
        layers ran them 15px into this box's `<select>`. The picker gives way,
        since a long metric name already ellipses in it. */
     max-width: calc(100% - var(--map-rail-w) - var(--map-aside-w) - 2 * var(--map-inset-gap) - 8rem);
+  }
+}
+
+.map-ground-box { display: flex; flex-direction: column; gap: 0.35rem; }
+
+/* The open story's country, under the picker (`_map/story-country.ts`): the
+   country card's five rows, with what is remarkable on a line of its own. */
+.map-story-country {
+  --row-h: calc(1.35 * (var(--type-item) + var(--type-label)));
+  container-type: inline-size;
+  margin-top: 0.15rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--map-line-divider);
+  transition: opacity var(--dur-normal) var(--ease-out);
+
+  @starting-style { opacity: 0; }
+
+  /* Five rows from the first frame, so nothing moves when they land. */
+  & .map-story-country-rows { min-height: calc(var(--rows) * (var(--row-h) + 0.3rem)); }
+}
+.map-story-country[hidden] { display: none; }
+
+.map-story-country-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+}
+.map-story-country-name {
+  padding: 0;
+  font: inherit;
+  font-size: var(--type-item);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  color: var(--map-ink-heading);
+  background: none;
+  border: none;
+}
+button.map-story-country-name {
+  color: var(--map-ink-quiet);
+  cursor: pointer;
+
+  &:is(:hover, [aria-pressed='true']) { color: var(--map-ink-heading); }
+  &[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 0.3em; }
+}
+
+.map-story-country .map-country-standouts {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.map-story-country .map-country-standout {
+  column-gap: 0.45rem;
+  padding: 0.15rem 0;
+
+  /* The name's two parts are cells of the row: the label beside the figure and
+     the note under both. */
+  & .map-country-standout-name { display: contents; }
+  & .map-country-standout-note {
+    grid-area: 2 / 2 / auto / -1;
+    margin: 0;
+    font-size: var(--type-label);
+  }
+}
+
+/* A small window beside an open story leaves about 9rem: the name, and the
+   figure under it. What is remarkable is on the country's own card. */
+@container (max-width: 12rem) {
+  .map-story-country .map-country-standout {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    &::before,
+    & .map-country-standout-note { display: none; }
+    & .map-country-metric-label { grid-column: 1 / -1; }
+    & .map-country-metric-year { text-align: left; }
   }
 }
 

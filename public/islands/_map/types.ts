@@ -70,6 +70,12 @@ export interface MapPoint {
    * decimals a move in points is printed in (`SeriesModel.places`).
    */
   f?: { l: string; m: number; u?: 'pts'; p?: number; s?: number[] }
+  /**
+   * The countries the story is about, ISO2, the one to show first in front
+   * (`storyCountries`, `scripts/build/country-at.js`). Absent where the prose
+   * names none and the dateline is at sea.
+   */
+  k?: string[]
 }
 
 /**

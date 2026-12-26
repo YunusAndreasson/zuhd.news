@@ -101,6 +101,7 @@ import { reducedMotion } from './_disclosure'
 import { subsolarPoint } from '@shared/sun'
 import { createRelief } from './_map/relief'
 import { createSeaLight } from './_map/sea-light'
+import { createStoryCountry } from './_map/story-country'
 import { createStoryPath, SAME_PLACE, type StoryPath } from './_map/story-path'
 import { arc } from './_map/great-circle'
 import { PRAYER_NOTE, PRAYERS, type PrayerId, prayerInstantAt, prayerLines } from './_map/prayer'
@@ -343,6 +344,8 @@ const easeOutQuart = (t: number) => 1 - (1 - t) ** 4
 
 /** Between the docked story card and the part of the map the camera uses. */
 const DOCK_GAP = 8
+/** Half of what a story's place needs clear around it: its ring, its neighbours' dots and a name. */
+const CORNER_ROOM = 90
 
 /**
  * How far the other stories' dots step back while one is open: one step, so
@@ -1375,6 +1378,22 @@ export function mount(
   mapCtl.className = 'map-mapctl is-left'
   const mapCtlRight = document.createElement('div')
   mapCtlRight.className = 'map-mapctl is-right'
+  /** The picker, its ramp and its key: what a panel of the rail keeps clear of. */
+  const groundBox = document.createElement('div')
+  groundBox.className = 'map-ground-box'
+  /**
+   * Under them, while a story is open, the figures of the country it is about
+   * (`_map/story-country.ts`). The desktop's alone, as the box is: on a phone
+   * the open card has the screen.
+   */
+  const storyCountry = createStoryCountry({
+    nameOf: (iso) => {
+      const topo = CC_TO_TOPOJSON_NAME[iso] ?? iso
+      return displayCountryName(topo) ?? topo
+    },
+    figuresOf: async (iso) => (await popup?.figuresOf(iso)) ?? null,
+  })
+  mapCtlRight.append(groundBox, storyCountry.element)
   mapEl.append(mapCtl, mapCtlRight)
 
   /**
@@ -2260,10 +2279,25 @@ export function mount(
     const box = popup?.dockBox()
     return box ? box.offsetLeft + box.offsetWidth + DOCK_GAP : 0
   }
+  /**
+   * How far down the box in the top right corner reaches, where the middle of
+   * what the camera has left would fall under it: with the open story's country
+   * in it, it covered the story's own place. 0 where they stand clear, on a
+   * wide window. Never past the middle: with the key open too, the place would
+   * be pushed into the timeline.
+   */
+  const cornerEdge = (left: number, right: number): number => {
+    if (storyCountry.element.hidden) return 0
+    const { clientWidth, clientHeight } = map.getContainer()
+    const middle = (left + clientWidth - right) / 2
+    if (middle + CORNER_ROOM < mapCtlRight.offsetLeft) return 0
+    return Math.min(mapCtlRight.offsetTop + mapCtlRight.offsetHeight, clientHeight * 0.45)
+  }
   /** The camera's padding with the story card docked: the rest kept as is. */
   const dockedPadding = (): PaddingOptions => {
     const base = parkedPadding ?? map.getPadding()
-    return { ...base, left: Math.max(base.left ?? 0, dockEdge()) }
+    const left = Math.max(base.left ?? 0, dockEdge())
+    return { ...base, left, top: cornerEdge(left, base.right ?? 0) }
   }
 
   /**
@@ -2304,7 +2338,8 @@ export function mount(
       const { left, right } = railEdges(canvas)
       // The camera centres in what the docked story card leaves; the card's
       // own popup padding is unchanged, since no popup is open beside it.
-      writePadding({ top: 0, bottom: 0, right, left: Math.max(left, dockEdge()) }, park)
+      const clear = Math.max(left, dockEdge())
+      writePadding({ top: cornerEdge(clear, right), bottom: 0, right, left: clear }, park)
       // The camera centres between the rails; a card must also clear the
       // timeline under the globe, which the camera has never been padded for.
       const scrub = inset(timeline?.element)
@@ -4073,6 +4108,7 @@ export function mount(
   const onStory = (story: ShownStory | null) => {
     const closing = !story && !!shownStory
     shownStory = story
+    storyCountry.show(story?.slug ?? null, (docked() && pointBySlug.get(story?.slug ?? '')?.k) || [])
     syncAddress()
     dimStories(story?.slug ?? null)
     ringStory(story?.slug ?? null, false, story?.series ?? [])
@@ -4426,7 +4462,12 @@ export function mount(
     syncHoverState()
     hoverMark.show(hoverTarget(slug))
     window.clearTimeout(prefetchTimer)
-    if (slug) prefetchTimer = window.setTimeout(() => popup?.prefetch(slug), 90)
+    if (!slug) return
+    prefetchTimer = window.setTimeout(() => {
+      popup?.prefetch(slug)
+      const about = docked() ? pointBySlug.get(slug)?.k?.[0] : undefined
+      if (about) popup?.prefetchCountry(about)
+    }, 90)
   }
 
   /**
@@ -6208,6 +6249,7 @@ export function mount(
       // on that same beacon.
       onCountry: writeCountrySelected,
       onStory,
+      figuresHost: storyCountry.element,
       // A day of the thread answers as a row of the story list does: its stop
       // is ringed, or the chevron points to it past the limb.
       onStop: (stop) =>
@@ -6400,7 +6442,7 @@ export function mount(
   const placeMapControls = () => {
     if (wideQuery.matches) {
       mapCtl.append(layersTrigger, filters)
-      mapCtlRight.append(ground, moreBtn, legend)
+      groundBox.append(ground, moreBtn, legend)
     } else {
       // The phone's own panel, in the order it has always had: the trigger, the
       // group it discloses, then the picker. `moreBtn` is the strip's control
@@ -6419,13 +6461,15 @@ export function mount(
     // is inside the rail's padding — docking to it put the panel's right edge
     // 9px inside the rail, measured, which reads as a panel that failed to
     // clear the thing it came out of rather than as one attached to it.
-    // `mapCtlRight` goes with it: the ground picker stands in the canvas's
+    // `groundBox` goes with it: the ground picker stands in the canvas's
     // top-right corner and the panel is anchored to the rail's inner edge, so
     // the two share a corner and a panel opened from the money block's top rows
     // covered the `key` button outright. Only in the wide layout — below
     // `NARROW_PX` the controls are back in `.map-hud-more` and there is no
     // floating cluster for a panel to land on.
-    marketStrip.setDock(wide ? hud : null, wide ? mapCtlRight : null)
+    // The controls and not the open story's country under them: clear of the
+    // whole box, a panel would have half the window left.
+    marketStrip.setDock(wide ? hud : null, wide ? groundBox : null)
   }
 
   // The scrubber is replaced wholesale when a refresh moves the window, so the
