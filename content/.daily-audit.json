@@ -1,40 +1,41 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "metrics": {
-    "articles": { "value": 51, "detail": "5 of 5 cycles completed, avg 12/cycle (68 yesterday)" },
+    "articles": { "value": 60, "detail": "5 of 5 cycles completed, avg 13/cycle (57 yesterday)" },
     "freshness": { "median": 0.1, "p90": 0.4, "max": 0.5, "target": 1.0, "met": true },
-    "categories": { "politics": 25, "economy": 10, "science": 3, "tech": 13 },
-    "multiSource": { "pct": 37, "target": 30, "met": true },
-    "usDatelines": { "pct": 22, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 4, "target": 5, "met": false },
+    "categories": { "politics": 37, "economy": 10, "science": 4, "tech": 9 },
+    "multiSource": { "pct": 47, "target": 30, "met": true },
+    "usDatelines": { "pct": 13, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 7, "target": 5, "met": true },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 5,
-    "imageUrlPct": 98,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AS": 15, "AM": 13, "EU": 11, "AF": 7, "ME": 5, "OC": 0 } },
-    "sciTech": { "ratio": 31, "target": 25, "met": true },
-    "topSourceShare": { "source": "CoinDesk", "pct": 14, "target": 20, "met": true },
-    "uniqueSources": 51,
+    "stateOrAdvocacyOnly": 4,
+    "imageUrlPct": 100,
+    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AS": 15, "AF": 13, "AM": 12, "ME": 12, "EU": 8, "OC": 0 } },
+    "sciTech": { "ratio": 22, "target": 25, "met": false },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 12, "target": 20, "met": true },
+    "uniqueSources": 59,
     "duplicates": 0,
-    "avgCycleDuration": 980
+    "avgCycleDuration": 863
   },
-  "experiment": "Skipped. No experiment is active, and both misses fall on a thin Christmas feed: science may go unmet by design, and Latin America is one story short of its target.",
-  "weakestArea": "Science, with 3 stories against a target of 5. The selector found no usable finding at 05:00 or 10:00 and took one in each later cycle; what it passed over was mostly year-end lists, mislabelled items and one thin study teaser. Latin America had 2 datelines of 51 (4% against 5%), after 5-8% on the four previous days.",
+  "experiment": "Skipped. No experiment is active, and the science and tech misses came from a thin Boxing Day feed: the floors already asked for more than the selector could find, so raising them would only add filler.",
+  "weakestArea": "Science and tech together made up 22% of output against a target of 25%, down from 28-37% over the previous seven days. Science had 4 stories against a target of 5, with none picked at 05:00 or 10:00, when the items tagged science were mostly mislabelled. Tech met its daily target with 9 stories but missed its cycle floor of 3 at 05:00, 18:00 and 22:00, while politics rose to 37 of 60.",
   "watching": [
-    "Cuba: Trump says a decision on military operations will come within weeks, China demands the US drop its threats, and Trinidad has withdrawn its diplomats from Havana.",
-    "Sudan: the army says it drove Rapid Support Forces fighters back into Ethiopia, a day after Abiy said no attacks would be launched from there.",
-    "Ukraine: the Christmas truce brought deaths on both sides and no extension, while Putin ordered 286,000 conscripts for 2027.",
-    "Finland: President Stubb says the object shot down on Wednesday was very likely a Russian Kh-101 cruise missile.",
-    "Nigeria: a rice handout stampede in Calabar killed 19, and a court left seven defecting governors in office less than a month before the presidential election.",
-    "Venezuela: a study puts June's earthquake dead at 34,800, against an official count of 6,509."
+    "Cuba: a US Navy sea base ship is 12 km offshore, Trump says he will decide on military action within weeks, and members of both parties in Congress call an unauthorised attack illegal.",
+    "Bangladesh: Awami League supporters cut highways at Bhanga two days before Sheikh Hasina's planned return on 28 December.",
+    "Sudan and Ethiopia: Sudan's army struck the Ethiopian border town of Metema, and Ethiopia denies that the Rapid Support Forces attacked from its soil.",
+    "Ukraine: strikes after the Christmas truce cut heat and water in Kyiv, and Ukrainian intelligence warns of a massive strike before a New Year truce.",
+    "Gaza: Israeli media report an April 15 deadline for Hamas to disarm, with force to follow.",
+    "Congo: official data put Ebola deaths at 7,021, with more than 60% of them outside treatment centres.",
+    "Nigeria: a crush in Bauchi killed about 20 women two days after 19 died in Calabar."
   ],
   "coverageGaps": [
-    "Oceania has no dateline for the third day running.",
-    "Ten datelines are countries, not cities (United States six times, China twice, India and Sudan), up from nine yesterday, and the app's dateline strip expects a city.",
-    "The Kazakhstan minerals story was picked at 14:00, 18:00 and 22:00 and dropped each time for having under 400 characters of source text, which left economy at 2 of 3 in all three cycles.",
-    "The 22:00 cycle picked 13 stories against a target of 15 and published 11, after the Kazakhstan and Thailand scam compound stories were dropped for thin source text; tech also ended at 2 of 3.",
-    "Five stories rest only on state media or advocacy outlets, the same as yesterday: two on Iran, and one each on Moldova, Turkey and Yemen.",
-    "The selector found no report explaining the prediction-market swings on the US-Iran ceasefire or OpenAI."
+    "Oceania has no dateline for the fourth day running; the selector left the Queensland cyclone for later, with landfall expected Sunday or Monday.",
+    "Economy missed its cycle floor of 3 at 05:00, 18:00 and 22:00, and two of the day's 10 economy stories were on bitcoin's price.",
+    "Ten datelines are countries, not cities (United States five times, China twice, Cuba, Germany and Nigeria), the same number as yesterday, and the app's dateline strip expects a city.",
+    "Four stories rest only on state media or advocacy outlets, down from five yesterday: Iran's army on US talks, Kyiv's heat and water cuts, the Melitopol bus strike and the South Sudan helicopter explosion.",
+    "The Thailand scam compounds story was passed over at 05:00 and 10:00 because the feed carried too little text.",
+    "The selector found no report on the China earthquake, or on the prediction-market swings on the US-Iran ceasefire and OpenAI."
   ],
-  "context": "The type errors in scripts/fetch-news-api.js were fixed at 09:24 UTC (91250ffcd), and the latest completed Checks run on master passed. Instagram failed at 18:00 with a media type error and posted in the other four cycles. The 05:00 indicator dispatch cost $18.47 for 135 new texts, and a dispatch prompt change landed at 21:45, so tomorrow's 05:00 run may cost more. The five cycles published 60 stories, but nine carry earlier dates, so today's count is 51."
+  "context": "The 05:00 indicator dispatch rewrote 196 texts for $27.40, against $18.47 yesterday; this was the first daily run since last night's prompt change. The five cycles published 66 stories, but six carry yesterday's date, so today's count is 60. The story on Claude Opus altering research data was selected and written by Claude models from a single Chinese source, and both the selector and the writer asked for an independent read."
 }
