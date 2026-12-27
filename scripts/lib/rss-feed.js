@@ -85,6 +85,42 @@ export function hackerNewsStories(algolia, bestItems) {
   return all
 }
 
+/** Algolia took 7 to 20 seconds to answer on 2026-12-27; the feeds beside it are given about 70. */
+const ALGOLIA_TIMEOUT_MS = 20_000
+
+/**
+ * The day's Hacker News stories, asked of two services: Algolia's search and
+ * Firebase's best-stories list. Either one alone is an answer. Algolia's
+ * failure was the whole source's, in ten cycles of the week to 2026-12-27,
+ * and Firebase answers in a third of a second. Throws only when Algolia
+ * failed and Firebase gave no story.
+ *
+ * @param {(url: string, opts: { timeoutMs: number }) => Promise<any>} getJson
+ * @param {number} since epoch seconds; the oldest story Algolia is asked for
+ */
+export async function readHackerNews(getJson, since) {
+  const firebase = 'https://hacker-news.firebaseio.com/v0'
+  /** @type {Error | null} */
+  let missed = null
+  const [algolia, bestAnswer] = await Promise.all([
+    getJson(`https://hn.algolia.com/api/v1/search?tags=story&numericFilters=points%3E100,num_comments%3E20,created_at_i%3E${since}&hitsPerPage=30`, { timeoutMs: ALGOLIA_TIMEOUT_MS })
+      .then((answer) => {
+        if (!Array.isArray(answer?.hits)) throw new Error(`answered without a list of hits: it holds ${documentHolds(answer)}`)
+        return answer
+      })
+      .catch((err) => {
+        missed = err
+        return null
+      }),
+    getJson(`${firebase}/beststories.json`, { timeoutMs: 8000 }).catch(() => null),
+  ])
+  // What each best story is; the search misses the ones that peaked and fell.
+  const best = await Promise.all(bestStoryIds(bestAnswer).map((id) => getJson(`${firebase}/item/${id}.json`, { timeoutMs: 5000 }).catch(() => null)))
+  const stories = hackerNewsStories(algolia, best)
+  if (missed && stories.length === 0) throw missed
+  return { stories, hits: algolia?.hits.length ?? 0, best: best.filter(Boolean).length, missed }
+}
+
 /**
  * The Hacker News stories in the order the fetcher takes them: of the ones
  * whose page was fetched, those that gave a body come first.

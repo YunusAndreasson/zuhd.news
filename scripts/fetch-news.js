@@ -8,7 +8,7 @@ import { pathOf } from './lib/datasets.js'
 import { feedPubDate, MAX_AHEAD_MS } from './lib/feed-age.js'
 import { rssItemImage } from './lib/feed-image.js'
 import { fetchSourcePage, stripTags } from './lib/fetch-source-text.js'
-import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, worthRetrying } from './lib/rss-feed.js'
+import { bodiesFirst, documentHolds, readHackerNews, worthRetrying } from './lib/rss-feed.js'
 import { HACKER_NEWS, RSS_SOURCES, capFor, sourceCountry } from './lib/rss-sources.js'
 import { runStage } from './lib/stage.js'
 import { slugify, zuhdCategory } from './lib/utils.js'
@@ -158,27 +158,10 @@ const HN_SKIP_TITLE = /^(Show HN|Ask HN|Launch HN|Tell HN):/i
 /** @returns {Promise<FeedResult>} */
 async function fetchHackerNews() {
   try {
-    const cutoff = Math.floor(Date.now() / 1000) - 24 * 3600
-    const algoliaUrl = `https://hn.algolia.com/api/v1/search?tags=story&numericFilters=points%3E100,num_comments%3E20,created_at_i%3E${cutoff}&hitsPerPage=30`
-    const bestUrl = 'https://hacker-news.firebaseio.com/v0/beststories.json'
-
     // Through `fetchJson`, which reads the status: a 429 with a JSON body was
     // parsed, found to have no hits, and counted as a quiet day on Hacker News.
-    const [algolia, bestAnswer] = await Promise.all([
-      fetchJson(algoliaUrl, { timeoutMs: 8000 }),
-      fetchJson(bestUrl, { timeoutMs: 8000 }).catch(() => null),
-    ])
-    if (!Array.isArray(algolia?.hits)) console.error(`  ✗ Hacker News: Algolia answered without a list of hits: it holds ${documentHolds(algolia)}`)
-
-    // Fetch metadata for top 15 best stories (catches peaked-and-fallen stories)
-    const bestItems = await Promise.all(
-      bestStoryIds(bestAnswer).map(id =>
-        fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { timeoutMs: 5000 }).catch(() => null)
-      )
-    )
-
-    // Merge and deduplicate by HN story ID
-    const all = hackerNewsStories(algolia, bestItems)
+    const { stories: all, hits, best, missed } = await readHackerNews(fetchJson, Math.floor(Date.now() / 1000) - 24 * 3600)
+    if (missed) console.error(`  ⚠ Hacker News: Algolia: ${missed.message}: the best-stories list alone`)
 
     // Filter and sort by comment count (discussion = newsworthy)
     const filtered = all
@@ -189,7 +172,7 @@ async function fetchHackerNews() {
       .filter(s => isRelevant({ title: s.title, category: '' }))
       .sort((a, b) => b.comments - a.comments)
 
-    console.error(`  HN Algolia: ${filtered.length} stories (${algolia?.hits?.length || 0} algolia + ${bestItems.filter(Boolean).length} best, after dedup/filter)`)
+    console.error(`  HN Algolia: ${filtered.length} stories (${hits} algolia + ${best} best, after dedup/filter)`)
 
     // Fetch article bodies for top HN stories (fetch 5; only 3 used, buffer for failures).
     // The same fetch and the same bar enrich-selection uses: a page counts as
