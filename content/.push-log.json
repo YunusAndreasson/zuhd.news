@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-07T10:14:48.916Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-07-israeli-airstrike-gaza-city-al-balawi-home-seven-killed",
-        "title": "Gaza Strike Kills Seven",
-        "category": "politics",
-        "eventCoverage": 484,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-nipah-virus-telangana-palm-toddy-bats",
-        "title": "Nipah Alert Hits Telangana",
-        "category": "science",
-        "eventCoverage": 73,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-pakistan-blames-raw-reko-diq-mine-attack",
-        "title": "Pakistan Blames India's RAW",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-el-obeid-sudan-rsf-drone-war-kordofan",
-        "title": "Drones Reach El Obeid Shelter",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-uk-intelligence-sharing-torture-risk-requests-rise",
-        "title": "UK Torture-Risk Requests Rise",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-yen-slide-takaichi-us-coordination-intervention",
-        "title": "Takaichi Pledges Yen Coordination",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-nigeria-revised-2026-budget-n66-trillion-passed",
-        "title": "Nigeria Passes Revised Budget",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-water-insecurity-909-million-unu-global-estimate",
-        "title": "Survey Counts Water-Insecure People",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-binance-moves-248600-bitcoin-quantum-ai-cryptography",
-        "title": "Binance Drains Bitcoin Wallet",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-schufa-credit-score-monopoly-algorithmwatch-study",
-        "title": "Study Challenges Schufa Monopoly",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-kairos-materials-ai-chip-materials-beijing-state-funds",
-        "title": "Beijing Funds AI Materials Startup",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-07-israeli-airstrike-gaza-city-al-balawi-home-seven-killed",
-      "title": "Gaza Strike Kills Seven",
-      "category": "politics",
-      "body": "An Israeli airstrike killed at least 7 in the Al-Quds",
-      "eventCoverage": 484,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Israeli airstrike kills at least 7 in Gaza City building, medical sources say",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-07T14:15:22.505Z",
     "candidateCount": 12,
     "candidates": [
@@ -11207,6 +11107,136 @@
         "01a2b6fe-9928-756a-9d9f-a4d065c94266",
         "01a2b6fe-9928-756a-9d9f-a9b3b190d96b",
         "01a2b6fe-9928-756a-9d9f-ae4079b21d28"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-27T14:14:27.179Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-27T14:14:27.326Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-27-drc-ebola-14000-cases-uganda-kenya-nigeria-contained-ceasefire",
+        "title": "Ebola Cases Pass 14,000",
+        "category": "science",
+        "eventCoverage": 307,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-poland-russian-drone-crash-hrubieszow-ukrainian-jamming-nato",
+        "title": "Russian Drone Crashes in Poland",
+        "category": "politics",
+        "eventCoverage": 89,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-beirut-airport-six-hour-closure-hezbollah-blockade-explosives-court",
+        "title": "Hezbollah Blockade Shuts Airport",
+        "category": "politics",
+        "eventCoverage": 79,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-uk-burnham-223-billion-frozen-russian-assets-euroclear-ukraine",
+        "title": "Britain Eyes Frozen Russian Billions",
+        "category": "economy",
+        "eventCoverage": 78,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-paris-bhv-closes-brookfield-rent-shein-unpaid-suppliers",
+        "title": "Paris Store BHV Closes",
+        "category": "economy",
+        "eventCoverage": 73,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-karachev-elektrodetal-missile-parts-plant-ukraine-fp-7-strike",
+        "title": "Ukraine Targets Missile Parts Plant",
+        "category": "economy",
+        "eventCoverage": 51,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-iran-eslami-no-nuclear-inspections-wartime-russia-small-reactors",
+        "title": "Iran Rules Out Inspections",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-india-malda-dancer-arrested-pakistan-flag-peace-section-152",
+        "title": "Police Arrest Flag Dancer",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-egypt-court-removes-judge-lina-attalah-mada-masr-retrial",
+        "title": "Egypt Court Removes Judge",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-pakistan-chenab-low-flood-salal-dam-indus-treaty-warnings",
+        "title": "Chenab Rises to Flood",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-cameroon-yaounde-stadium-crush-nine-women-tiakola-concert",
+        "title": "Concert Crush Kills Nine",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-china-electric-light-trucks-pass-half-sales-geely-farizon-byd",
+        "title": "China's Light Trucks Go Electric",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-china-foreign-patients-jd-joydoctor-ctrip-medical-tourism-apps",
+        "title": "China Courts Foreign Patients",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-27-drc-ebola-14000-cases-uganda-kenya-nigeria-contained-ceasefire",
+      "title": "Ebola Cases Pass 14,000",
+      "category": "science",
+      "body": "Ebola has killed 7,066 people, Congolese health officials",
+      "eventCoverage": 307,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Ebola kills 7,066 people in Congo as cases pass 14,000, officials say",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2b7da-5c78-7358-9464-96f0fe944c8f",
+        "01a2b7da-5c78-7358-9464-9a02ce4db5f5",
+        "01a2b7da-5c78-7358-9464-9c9c91f68f87",
+        "01a2b7da-5c79-7068-9e9e-b5418b05d0ff",
+        "01a2b7da-5c78-7358-9464-a083d3811781",
+        "01a2b7da-5c78-7358-9464-a6c75014e714",
+        "01a2b7da-5c78-7358-9464-a994513b761f"
       ]
     }
   }
