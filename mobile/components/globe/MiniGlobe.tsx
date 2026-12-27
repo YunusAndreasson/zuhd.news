@@ -59,7 +59,7 @@ import {
   StrokeJoin,
   select,
   TileMode,
-  type Transforms3d,
+  type Transforms3D,
   useTypeface,
   vec,
 } from 'react-native-skia';
@@ -1860,7 +1860,7 @@ const LANDING_NEAR_DEG = 0.5;
  *  before its landing is drawn. */
 const LANDING_NEAR_FRAC = 0.03;
 
-const NO_WARP: Transforms3d = [];
+const NO_WARP: Transforms3D = [];
 
 /** How many settled cameras keep their geometry: the story in front, the
  *  two either side of it (`prefetchSettled`), and room for a revisit. */
@@ -2946,7 +2946,7 @@ export const MiniGlobe = memo(function MiniGlobe({
   // slide; with the whole planet on screen a slide would move the planet
   // rather than turn it, so only translation fades out there. Zoom stays
   // continuous at every scale.
-  const toTransforms = (t: { x: number; y: number; scale: number }): Transforms3d => {
+  const toTransforms = (t: { x: number; y: number; scale: number }): Transforms3D => {
     'worklet';
     if (t.x === 0 && t.y === 0 && t.scale === 1) return NO_WARP;
     return [{ translateX: t.x }, { translateY: t.y }, { scale: t.scale }];
@@ -2985,8 +2985,8 @@ export const MiniGlobe = memo(function MiniGlobe({
   );
   // The drawing and hit-test use the same transform. The drawing reads the
   // derived value directly, so a tap reaction can never delay the warp.
-  const warp = useDerivedValue<Transforms3d>(() => toTransforms(display.value));
-  const prevWarp = useDerivedValue<Transforms3d>(() => {
+  const warp = useDerivedValue<Transforms3D>(() => toTransforms(display.value));
+  const prevWarp = useDerivedValue<Transforms3D>(() => {
     const previous = framePictures.value.prevCam;
     if (!previous) return NO_WARP;
     return toTransforms(
@@ -5789,8 +5789,8 @@ const GlobeCanvas = memo(function GlobeCanvas({
 }: {
   width: number;
   height: number;
-  prevWarp: Value<Transforms3d>;
-  warp: Value<Transforms3d>;
+  prevWarp: Value<Transforms3D>;
+  warp: Value<Transforms3D>;
   prevGroundPicture: Value<SkPicture>;
   groundPicture: Value<SkPicture>;
   marksPicture: SharedValueSelector<SkPicture>;
