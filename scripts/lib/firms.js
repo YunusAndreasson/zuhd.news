@@ -177,11 +177,14 @@ export function pickSource(csv, preference, now) {
 
 // --- 1. Where to ask ------------------------------------------------------
 
-const clampLat = (v) => Math.max(-90, Math.min(90, v))
-const clampLng = (v) => Math.max(-180, Math.min(180, v))
-
-/** Floor to the cell's south-west corner. */
-const cellFloor = (v, size) => Math.floor(v / size) * size
+/**
+ * Floor to the cell's south-west corner.
+ *
+ * `max` is the far edge of the world on this axis, and a point on it belongs
+ * to the last cell. Floored like any other, the North Pole opened a cell of
+ * its own from 90° to 90°, and FIRMS answers a box with no height HTTP 400.
+ */
+const cellFloor = (v, size, max) => Math.min(Math.floor(v / size) * size, max - size)
 
 /**
  * The AOI set, as a coarse world grid over the seed points.
@@ -204,8 +207,8 @@ export function aoiCells(points) {
     const lng = num(p?.lng)
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue
     if (Math.abs(lat) > 90 || Math.abs(lng) > 180) continue
-    const south = cellFloor(clampLat(lat), size)
-    const west = cellFloor(clampLng(lng), size)
+    const south = cellFloor(lat, size, 90)
+    const west = cellFloor(lng, size, 180)
     const key = `${south},${west}`
     const seen = counts.get(key)
     if (seen) seen.weight++
@@ -223,12 +226,7 @@ export function aoiCells(points) {
       key: c.key,
       weight: c.weight,
       // FIRMS wants west,south,east,north.
-      bbox: [
-        clampLng(c.west),
-        clampLat(c.south),
-        clampLng(c.west + size),
-        clampLat(c.south + size),
-      ],
+      bbox: [c.west, c.south, c.west + size, c.south + size],
     })),
     dropped: all.length - kept.length,
   }
