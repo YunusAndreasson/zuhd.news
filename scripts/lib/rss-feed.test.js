@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { XMLParser } from 'fast-xml-parser'
-import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, newestFirst, worthRetrying } from './rss-feed.js'
+import { bestStoryIds, bodiesFirst, documentHolds, hackerNewsStories, newestFirst, readHackerNews, worthRetrying } from './rss-feed.js'
 
 // --- a feed that failed: asked again, or not --------------------------------
 test('a refusal is not asked again; a timeout, a dead connection and a 5xx are', () => {
@@ -56,6 +56,24 @@ test('an answer without hits is a list with none, and the best stories still cou
     assert.deepEqual(hackerNewsStories(answer, [best(5)]).map((s) => s.title), ['Story 5'])
   }
   assert.deepEqual(hackerNewsStories({ hits: [] }, []), [])
+})
+
+test('either service alone is an answer, and neither is a failure', async () => {
+  const down = new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+  /** @param {{ search?: any, list?: any }} up what each service answers; it fails where that is absent */
+  const ask = (up) => readHackerNews(async (url) => {
+    const answer = url.includes('algolia') ? up.search : url.endsWith('beststories.json') ? up.list : best(Number(/(\d+)\.json$/.exec(url)?.[1]))
+    if (answer === undefined) throw down
+    return answer
+  }, 0)
+  const titles = async (up) => (await ask(up)).stories.map((s) => s.title)
+  assert.deepEqual(await titles({ search: { hits: [hit(1)] }, list: [5] }), ['Story 1', 'Story 5'])
+  assert.deepEqual(await titles({ list: [5] }), ['Story 5'])
+  assert.deepEqual(await titles({ search: { hits: [hit(1)] } }), ['Story 1'])
+  assert.equal((await ask({ list: [5] })).missed, down, 'the log can say which one did not answer')
+  await assert.rejects(ask({}), down)
+  await assert.rejects(ask({ search: { message: 'rate limited' }, list: null }), /without a list of hits: it holds <message>/)
+  assert.deepEqual(await titles({ search: { hits: [] }, list: [] }), [], 'a quiet day is not a failure')
 })
 
 // --- Hacker News: five pages fetched for three stories ----------------------
