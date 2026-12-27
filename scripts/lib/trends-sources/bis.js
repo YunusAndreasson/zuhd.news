@@ -11,10 +11,20 @@
 // One call covers every country the registry names (`mode: 'batched'`).
 // `detail=dataonly` matters: without it every row repeats the series' whole
 // compilation note, and two years of seven countries is megabytes of prose.
+//
+// When the service does not answer, the same table is read from the file the
+// BIS publishes beside it (`bulkRates`). The API was down from 2026-12-23
+// into the next week, HTTP 503 in 24 cycles running, while Japan's and
+// Indonesia's new rates stood in the file and the last rows read, a week from
+// lapsing (`CARRY_DAYS`), still showed the old ones.
 
-import { fetchText } from '../http.js'
+import { createInflateRaw } from 'node:zlib'
+import { fetchOk, fetchText } from '../http.js'
 
 const BIS_BASE = 'https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0'
+
+/** The whole table, every country from its first day: 4 MB of zip, 480 MB of CSV. */
+const BIS_BULK = 'https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip'
 
 /** Months of history, as `fetchFredSeries` keeps for a monthly series. */
 const MONTHS = 24
@@ -97,34 +107,97 @@ export function parseBisCsv(csv) {
   return byArea
 }
 
+/** The bulk file's first columns. The ones after them hold quoted prose, and are not read. */
+const BULK_HEADER =
+  'STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,TIME_PERIOD:Time period or range,OBS_VALUE:Observation Value,'
+
+/** A daily row of it: `…,D: Daily,GB: United Kingdom,2026-12-18,4,…`. */
+const BULK_ROW = /^[^,]*,[^,]*,[^,]*,D: Daily,([A-Z0-9]{2}): [^,]*,(\d{4}-\d{2}-\d{2}),([^,]*),/
+
+/**
+ * The daily observations of some countries from a given day on, out of the
+ * bulk file: a zip of one CSV, inflated and read as it goes, because the whole
+ * of it is more text than a string can hold.
+ *
+ * @param {Buffer} zip
+ * @param {string[]} areas
+ * @param {string} from `YYYY-MM-DD`
+ * @returns {Promise<ReturnType<typeof parseBisCsv>>}
+ */
+export async function parseBisBulk(zip, areas, from) {
+  // The archive's one entry: a 30-byte header, its name and extra field, and
+  // then the deflated file. Method 8 is deflate.
+  if (zip.length < 30 || zip.readUInt32LE(0) !== 0x04034b50 || zip.readUInt16LE(8) !== 8) throw new Error('not a zip of one deflated file')
+  const inflate = createInflateRaw()
+  inflate.setEncoding('utf8')
+  inflate.end(zip.subarray(30 + zip.readUInt16LE(26) + zip.readUInt16LE(28)))
+
+  const wanted = new Set(areas)
+  /** @type {ReturnType<typeof parseBisCsv>} */
+  const byArea = new Map()
+  let rest = ''
+  let header = true
+  for await (const chunk of inflate) {
+    const lines = (rest + chunk).split('\n')
+    rest = lines.pop() ?? ''
+    for (const line of lines) {
+      if (header) {
+        if (!line.replace(/^\uFEFF/, '').startsWith(BULK_HEADER)) throw new Error(`columns have changed: ${line.slice(0, 120)}`)
+        header = false
+        continue
+      }
+      const row = BULK_ROW.exec(line)
+      if (!row || !wanted.has(row[1]) || row[2] < from) continue
+      const value = Number(row[3])
+      if (row[3] === '' || !Number.isFinite(value)) continue
+      const list = byArea.get(row[1]) ?? []
+      list.push({ date: row[2], value })
+      byArea.set(row[1], list)
+    }
+  }
+  return byArea
+}
+
 /**
  * Policy rates for a list of BIS country codes (`GB`, `JP`, `XM` for the euro
- * area), in one request.
+ * area), in one request, or from the bulk file when that one fails.
  *
  * @param {string[]} areas
  * @returns {Promise<Record<string, NonNullable<ReturnType<typeof monthlyFromDaily>>> | null>}
  */
 export async function fetchBisPolicyRates(areas) {
   const now = new Date()
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - MONTHS, 1))
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - MONTHS, 1)).toISOString().slice(0, 10)
   const url = new URL(`${BIS_BASE}/D.${areas.join('+')}`)
-  url.searchParams.set('startPeriod', start.toISOString().slice(0, 10))
+  url.searchParams.set('startPeriod', start)
   url.searchParams.set('format', 'csv')
   url.searchParams.set('detail', 'dataonly')
 
+  /** @type {ReturnType<typeof parseBisCsv>} */
+  let byArea
   try {
-    const csv = await fetchText(url, { timeoutMs: 30_000 })
-    const byArea = parseBisCsv(csv)
-    /** @type {Record<string, NonNullable<ReturnType<typeof monthlyFromDaily>>>} */
-    const out = {}
-    for (const code of areas) {
-      const series = monthlyFromDaily(byArea.get(code) ?? [], { now })
-      if (series) out[code] = series
-      else console.error(`  ✗ bis:${code}: no current observations`)
-    }
-    return out
+    byArea = parseBisCsv(await fetchText(url, { timeoutMs: 30_000 }))
+    // An error page sent with a 200. Read as an answer, it would be every
+    // country's series judged out of date, and no row carried.
+    if (byArea.size === 0) throw new Error('an answer with no observations')
   } catch (err) {
-    console.error(`  ✗ bis: ${err.message}`)
-    return null
+    console.error(`  ⚠ bis: ${err.message}: reading the bulk file`)
+    try {
+      const res = await fetchOk(BIS_BULK, { timeoutMs: 60_000 })
+      byArea = await parseBisBulk(Buffer.from(await res.arrayBuffer()), areas, start)
+      if (byArea.size === 0) throw new Error('none of the countries in it')
+    } catch (bulkErr) {
+      console.error(`  ✗ bis: bulk file: ${bulkErr.message}`)
+      return null
+    }
   }
+
+  /** @type {Record<string, NonNullable<ReturnType<typeof monthlyFromDaily>>>} */
+  const out = {}
+  for (const code of areas) {
+    const series = monthlyFromDaily(byArea.get(code) ?? [], { now })
+    if (series) out[code] = series
+    else console.error(`  ✗ bis:${code}: no current observations`)
+  }
+  return out
 }
