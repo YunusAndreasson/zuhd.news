@@ -1,112 +1,5 @@
 [
   {
-    "timestamp": "2026-12-07T14:15:22.505Z",
-    "candidateCount": 12,
-    "candidates": [
-      {
-        "slug": "2026-12-07-tesla-spacex-merger-talks-collapse",
-        "title": "Tesla, SpaceX End Merger Talks",
-        "category": "economy",
-        "eventCoverage": 430,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-somalia-baidoa-clashes-80-soldiers-killed",
-        "title": "Baidoa Clashes Kill Soldiers",
-        "category": "politics",
-        "eventCoverage": 69,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-raf-drone-hms-prince-of-wales-red-sea-yemen",
-        "title": "RAF Downs Drone Near Carrier",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-ice-detention-tuberculosis-measles-public-health",
-        "title": "US Detention Fails Disease Control",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-bangladesh-lightning-deaths-decade-disaster-status",
-        "title": "Lightning Still Kills Bangladeshis",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-ibama-fines-soy-farmer-para-fire-manhattan",
-        "title": "Soy Farmer Fined Millions",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-opec-plus-holds-oil-quotas-into-2027",
-        "title": "Oil Alliance Holds Quotas",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-yuan-bond-market-overtakes-euro-bis",
-        "title": "Yuan Debt Passes Euro",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-gulf-arabic-ai-chatbot-benchmarks",
-        "title": "Gulf Tests Arabic Chatbots",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-openai-chief-scientist-ai-stopping-point",
-        "title": "OpenAI Scientist Urges Limit",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-lebanon-digitisation-data-protection-smex",
-        "title": "Lebanon Moves Services Online",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-otters-recovery-wales-survey",
-        "title": "Otters Return Across Wales",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-07-tesla-spacex-merger-talks-collapse",
-      "title": "Tesla, SpaceX End Merger Talks",
-      "category": "economy",
-      "body": "Tesla fell 9% premarket after SpaceX merger talks",
-      "eventCoverage": 430,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Tesla shares fall 9% as SpaceX merger talks collapse",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-07T18:17:07.772Z",
     "candidateCount": 15,
     "candidates": [
@@ -11237,6 +11130,136 @@
         "01a2b7da-5c78-7358-9464-a083d3811781",
         "01a2b7da-5c78-7358-9464-a6c75014e714",
         "01a2b7da-5c78-7358-9464-a994513b761f"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-27T18:14:18.828Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-27T18:14:18.953Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-27-caricom-offers-mediate-us-cuba-trinidad-guyana-split",
+        "title": "Caribbean Splits Over Cuba Mediation",
+        "category": "politics",
+        "eventCoverage": 435,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-bangladesh-policeman-killed-hasina-arrest-warning-benapole-convoy",
+        "title": "Hasina Faces Border Arrest",
+        "category": "politics",
+        "eventCoverage": 156,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-nepal-dolakha-helicopter-crash-hydropower-workers-air-safety",
+        "title": "Nepal Helicopter Crash Kills 4",
+        "category": "politics",
+        "eventCoverage": 128,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-india-shami-joins-rld-bjp-ally-muslim-voters-uttar-pradesh",
+        "title": "Cricketer Shami Enters Politics",
+        "category": "politics",
+        "eventCoverage": 123,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-ukraine-four-killed-kremenchuk-apartments-red-cross-warehouse-energy",
+        "title": "Russian Drone Hits Apartments",
+        "category": "politics",
+        "eventCoverage": 69,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-china-ai-hackers-payment-firms-kingdee-yonyou-bank-links",
+        "title": "AI Hackers Hit Payment Firms",
+        "category": "tech",
+        "eventCoverage": 55,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-israel-strikes-bekaa-nabi-chit-evacuation-warning-rescuers-wounded",
+        "title": "Israel Bombs Nabi Chit",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-zimbabwe-activist-matinyarare-murder-pretoria-anti-sanctions-money",
+        "title": "Slain Activist Faced Money Feud",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-pakistan-zardari-rejects-karachi-province-sindh-bhutto-anniversary",
+        "title": "Zardari Rejects Karachi Province",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-pakistan-power-distributors-privatisation-subsidy-cuts-solar-capacity-payments",
+        "title": "Pakistan Plans Power Subsidy Cuts",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-uk-boxing-day-footfall-high-streets-down-spending-three-billion",
+        "title": "Boxing Day Shoppers Stay Away",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-arianegroup-toulouse-ammonium-perchlorate-rockets-m51-missile",
+        "title": "ArianeGroup Expands Propellant Output",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-beavers-climate-shock-uralic-languages-finnish-hungarian-spread",
+        "title": "Beavers May Explain Language Spread",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-27-china-ai-hackers-payment-firms-kingdee-yonyou-bank-links",
+      "title": "AI Hackers Hit Payment Firms",
+      "category": "tech",
+      "body": "Hackers using AI targeted over 50 payment",
+      "eventCoverage": 55,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Hackers using AI target over 50 Chinese payment firms, sources say",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2b8b5-f5d9-7238-ba8c-d3a9cffaae05",
+        "01a2b8b5-f5d9-7238-ba8c-d7d508a007d2",
+        "01a2b8b5-f5da-77bd-bcfb-c97d4ef417b9",
+        "01a2b8b5-f5df-77bf-8dca-292b94b57b5f",
+        "01a2b8b5-f5da-77bd-bcfb-cfcea50fbfa5",
+        "01a2b8b5-f5da-77bd-bcfb-d356bfd8c3f4",
+        "01a2b8b5-f5da-77bd-bcfb-d4ae2dee3f09"
       ]
     }
   }
