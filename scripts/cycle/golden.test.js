@@ -5,7 +5,8 @@
 //
 // Not in `npm test`: it runs a whole cycle for each scenario, on the runner and
 // again on the shell script it replaced, about three minutes in all, and needs
-// root and `unshare` to build its sandbox. `lib/cycle-harness.test.js` is in
+// root and `unshare` to build its sandbox. Without root, a user namespace does:
+// `unshare -r npm run test:cycle`. `lib/cycle-harness.test.js` is in
 // `npm test`, and fails when the orchestrator has changed since these were
 // recorded.
 //

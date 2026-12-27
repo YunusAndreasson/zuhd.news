@@ -3,7 +3,7 @@ exit: 1
 commands
   git -C <repo> rev-parse HEAD
       + PUSH_SECRET=not-a-secret
-      + ZUHD_MODEL=claude-sonnet-5-5
+      + ZUHD_MODEL=claude-sonnet-5-6
   node scripts/fetch-news-api.js
       + ZUHD_GIT_HEAD=0123456789abcdef0123456789abcdef01234567
       + ZUHD_RUN_ID=2026-10-08_1804
