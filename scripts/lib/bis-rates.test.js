@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { monthlyFromDaily, parseBisCsv } from './trends-sources/bis.js'
+import { deflateRawSync } from 'node:zlib'
+import { fetchBisPolicyRates, monthlyFromDaily, parseBisBulk, parseBisCsv } from './trends-sources/bis.js'
 import { roundPrice } from './trends-sources/crypto.js'
 import { INDICATORS, SOURCES } from './trends-registry.js'
 import { ENTITY_RULES } from './entity-registry.js'
@@ -87,6 +88,62 @@ test('parseBisCsv: finds its columns by name, and gives nothing without them', (
   assert.deepEqual(parseBisCsv(moved).get('TR'), [{ date: '2026-09-25', value: 37 }])
   assert.equal(parseBisCsv('<html>busy</html>').size, 0)
   assert.equal(parseBisCsv('').size, 0)
+})
+
+/** The bulk file as the BIS packs it: one deflated CSV, with a name and an extra field before it. */
+function bulkZip(rows, header = 'STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,TIME_PERIOD:Time period or range,OBS_VALUE:Observation Value,COMPILATION:Compilation') {
+  const name = 'WS_CBPOL_csv_flat.csv'
+  const local = Buffer.alloc(30)
+  local.writeUInt32LE(0x04034b50, 0)
+  local.writeUInt16LE(8, 8)
+  local.writeUInt16LE(name.length, 26)
+  local.writeUInt16LE(4, 28)
+  const lines = rows.map(([freq, area, day, value]) => `dataflow,BIS:WS_CBPOL(1.0): Central bank policy rates,I,${freq},${area},${day},${value},"Until 1999, another rate"`)
+  return Buffer.concat([local, Buffer.from(name), Buffer.alloc(4), deflateRawSync(`${[header, ...lines].join('\n')}\n`), Buffer.from('PK\x01\x02 the central directory')])
+}
+
+test('parseBisBulk: the daily rows of the countries asked for, from the day asked for', async () => {
+  const zip = bulkZip([
+    ['M: Monthly', 'GB: United Kingdom', '2026-12', '4'],
+    ['D: Daily', 'GB: United Kingdom', '2024-11-29', '4.75'],
+    ['D: Daily', 'GB: United Kingdom', '2026-12-17', '4'],
+    ['D: Daily', 'GB: United Kingdom', '2026-12-18', 'NaN'],
+    ['D: Daily', 'TR: Türkiye', '2026-12-18', '36'],
+    ['D: Daily', 'US: United States', '2026-12-18', '3.5'],
+  ])
+  const by = await parseBisBulk(zip, ['GB', 'TR'], '2024-12-01')
+  assert.deepEqual([...by], [
+    ['GB', [{ date: '2026-12-17', value: 4 }]],
+    ['TR', [{ date: '2026-12-18', value: 36 }]],
+  ])
+})
+
+test('parseBisBulk: another file, other columns and a cut download are errors, not an empty table', async () => {
+  await assert.rejects(parseBisBulk(Buffer.from('<html>busy, please try again later</html>'), ['GB'], '2024-12-01'), /not a zip/)
+  await assert.rejects(parseBisBulk(bulkZip([], 'REF_AREA,OBS_VALUE'), ['GB'], '2024-12-01'), /columns have changed/)
+  const whole = bulkZip(daily('2020-01-01', '2026-12-18', () => 4).map((r) => ['D: Daily', 'GB: United Kingdom', r.date, r.value]))
+  await assert.rejects(parseBisBulk(whole.subarray(0, 600), ['GB'], '2024-12-01'), /unexpected end/)
+})
+
+test('policy rates: the bulk file answers when the API does not', async (t) => {
+  const day = (/** @type {number} */ ago) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10)
+  const zip = bulkZip([
+    ['D: Daily', 'JP: Japan', day(40), '1.25'],
+    ['D: Daily', 'JP: Japan', day(5), '1.5'],
+  ])
+  /** @type {() => Response} */
+  let api = () => new Response('Application is not available', { status: 503 })
+  let bulk = () => new Response(zip)
+  t.mock.method(globalThis, 'fetch', async (/** @type {string | URL} */ url) => (new URL(url).hostname === 'stats.bis.org' ? api() : bulk()))
+  t.mock.method(console, 'error', () => {})
+
+  assert.equal((await fetchBisPolicyRates(['JP']))?.JP.values.at(-1), 1.5)
+  // An error page with a 200 is not an answer that every series has stopped.
+  api = () => new Response('<html>busy</html>')
+  assert.equal((await fetchBisPolicyRates(['JP']))?.JP.values.at(-1), 1.5)
+  // Null is what carries the previous rows (`collectRows`).
+  bulk = () => new Response('', { status: 503 })
+  assert.equal(await fetchBisPolicyRates(['JP']), null)
 })
 
 test('roundPrice: a price keeps the decimals its size needs', () => {
