@@ -28,6 +28,14 @@
     const value = params.get(key);
     if (value && SAFE.test(value)) tags.set(key, value);
   }
+  // The short label on internal routes never carries a click or reader ID.
+  const via = params.get('via')
+  const valid = /^gs-zuhd-news-[a-z]{2}-[0-9]{2}$/
+  if (badgesOnly && via && valid.test(via) && ![...params.keys()].some(key => key.startsWith('utm_'))) {
+    tags.set('utm_source', 'google')
+    tags.set('utm_medium', 'cpc')
+    tags.set('utm_campaign', via)
+  }
   const referrer = tags.toString();
   const playUrl = referrer ? `${PLAY}&referrer=${encodeURIComponent(referrer)}` : PLAY;
   const campaign = tags.get('utm_campaign');
@@ -35,6 +43,26 @@
     APPLE_PROVIDER_TOKEN && campaign
       ? `${IOS}?pt=${APPLE_PROVIDER_TOKEN}&ct=${encodeURIComponent(campaign.slice(0, APPLE_CAMPAIGN_LIMIT))}&mt=8`
       : IOS;
+
+  const search = campaign && valid.test(campaign) && tags.get('utm_source') === 'google' && tags.get('utm_medium') === 'cpc'
+  function count(store) {
+    if (!search) return
+    // Store navigation must work even when reporting is unavailable.
+    try {
+      void fetch('/api/engagement', { method: 'POST', credentials: 'omit', referrerPolicy: 'origin',
+        keepalive: true, body: `${store}/${campaign}` }).catch(() => {})
+    } catch {}
+  }
+
+  if (search) {
+    const clicked = (event) => {
+      if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return
+      const link = event.target.closest?.('a[href]')
+      if (link?.href === playUrl) count('android')
+      if (link?.href === iosUrl || link?.href === iosUrl.replace('/app/id', '/us/app/zuhd-news/id')) count('ios')
+    }
+    for (const type of ['click', 'auxclick']) document.addEventListener(type, clicked)
+  }
 
   // The homepage offers the same stores but must never auto-redirect. Only
   // decorate our own links. Prompts mounted by the map can appear later.
@@ -47,6 +75,13 @@
         link.search = new URL(iosUrl).search;
       } else if (link.getAttribute('href') === '/get') {
         link.href = `/get?${referrer}`;
+      } else if (search && link.origin === location.origin && link.getAttribute('href')?.startsWith('/')
+        && /^\/(?:$|(?:a|day|explore|country|topic|category|entity|archive|world-news-map-[a-z]{2})(?:\/|$))/.test(link.pathname)) {
+        const url = new URL(link.href)
+        if (![...url.searchParams.keys()].some(key => key === 'via' || key.startsWith('utm_'))) {
+          url.searchParams.set('via', campaign)
+          link.href = url.href
+        }
       }
     };
     document.querySelectorAll('a[href]').forEach(decorate);
@@ -61,8 +96,8 @@
   // body paints. Desktop and unknown clients fall through to both buttons.
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document); // iPadOS desktop-mode
-  if (/Android/i.test(ua)) location.replace(playUrl);
-  else if (isIOS) location.replace(iosUrl);
+  if (/Android/i.test(ua)) { count('android'); location.replace(playUrl); }
+  else if (isIOS) { count('ios'); location.replace(iosUrl); }
 
   // A manual click-through is attributed store-side too.
   document.addEventListener('DOMContentLoaded', () => {

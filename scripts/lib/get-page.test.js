@@ -79,3 +79,24 @@ test('homepage tags its own links and later prompts without redirecting the visi
   listeners.get('click')({ target: { closest: () => late } })
   assert.equal(late.href, `/get?${tags}`)
 })
+
+test('Search follows a story to both stores without propagating click IDs', () => {
+  const apple = new URL('https://apps.apple.com/us/app/zuhd-news/id6760964753')
+  const play = new URL('https://play.google.com/store/apps/details?id=news.zuhd.app')
+  const story = new URL('https://zuhd.news/a/a-story?lang=en')
+  const external = new URL('https://other.example/a/story')
+  for (const a of [apple, play, story, external]) Object.assign(a, { getAttribute: () => a.pathname })
+  runInNewContext(SCRIPT, {
+    URL, URLSearchParams, encodeURIComponent,
+    location: { origin: 'https://zuhd.news', search: '?via=gs-zuhd-news-xx-01&gclid=discard' },
+    document: {
+      currentScript: { hasAttribute: () => true },
+      querySelectorAll: () => [apple, play, story, external],
+      addEventListener: () => {},
+    },
+  })
+  assert.equal(story.search, '?lang=en&via=gs-zuhd-news-xx-01')
+  assert.equal(external.search, '')
+  assert.equal(apple.searchParams.get('ct'), 'gs-zuhd-news-xx-01')
+  assert.equal(referrerOf(play), 'utm_source=google&utm_medium=cpc&utm_campaign=gs-zuhd-news-xx-01')
+})

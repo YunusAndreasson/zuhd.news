@@ -702,7 +702,7 @@ const BASEMAP_V = basemapVersion(ROOT)
 // The page furniture, built once from `shared/share.ts` so the store and
 // account links in six footers cannot become six different answers. See
 // `lib/site-chrome.js` — two of them had already drifted before this existed.
-const FOOTER_NAV = siteFooter(SHARE)
+const FOOTER_NAV = `${siteFooter(SHARE)}\n  <script defer src="/get.js?v={{v}}" data-store-links></script>`
 
 const loadTemplate = (name, head = headCommon) =>
   readFileSync(join(TEMPLATES_DIR, name), 'utf-8')
@@ -871,7 +871,7 @@ const sorted = articles.sort((a, b) => eventTime(b) - eventTime(a))
 // readers static, as well as the homepage, feeds and map assets.
 writeFileSync(join(DIST_DIR, '_routes.json'), JSON.stringify({
   version: 1,
-  include: ['/api/push', '/api/tokens', '/s/*', '/a/*'],
+  include: ['/api/engagement', '/api/push', '/api/tokens', '/s/*', '/a/*'],
   exclude: Array.from(new Set(sorted.map(a => `/a/${a.slug.slice(0, 10)}-*`))),
 }))
 
@@ -2419,7 +2419,7 @@ const homepage = homepageTemplate
 writePage(join(DIST_DIR, 'index.html'), homepage)
 // Cloudflare Web Analytics counts paths, without query strings. These dedicated
 // Search landings share the homepage and its canonical. Keep them out of search.
-for (const market of ['ng', 'pk', 'ke']) {
+for (const market of ['ng', 'pk', 'ke', 'in', 'xx']) {
   writePage(join(DIST_DIR, `world-news-map-${market}.html`),
     homepage.replace('<head>', '<head>\n  <meta name="robots" content="noindex">'))
 }
