@@ -79,12 +79,12 @@ jobs:
         run: npm run test:unit
 
       # The real proof that the pipeline's modules still load and agree with
-      # each other. SKIP_OG because the share-card rasteriser is the slow part
-      # and renders nothing a type error could reach.
+      # each other. As of the newest article git has here, not as of now: this
+      # branch's articles can be weeks old, and a build of the last fourteen
+      # days then has no story in it. Without share cards, whose rasteriser is
+      # the slow part and renders nothing a type error could reach.
       - name: Build
-        env:
-          SKIP_OG: '1'
-        run: node scripts/build.js
+        run: npm run build:dated
 
       - name: Published web and mobile contracts
         run: node --test scripts/lib/publisher-feed.test.js scripts/lib/share-surface.test.js

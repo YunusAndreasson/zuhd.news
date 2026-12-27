@@ -128,6 +128,7 @@ would run.
 npm install
 npm run dev      # build, watch, and serve dist/ on localhost:8788
 npm run verify   # lint, typecheck and test, before every commit
+npm run build:dated   # build as of the newest article here; the tests read dist/
 ```
 
 ## Docs
