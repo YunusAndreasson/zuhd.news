@@ -37,8 +37,9 @@
   each article on a page of its own.
 - **In the app**, for [iPhone](https://apps.apple.com/app/id6760964753) and
   [Android](https://play.google.com/store/apps/details?id=news.zuhd.app): the
-  same stories over a globe you turn with a finger, one story at a time. No
-  account.
+  same stories over a globe you turn with a finger, one story at a time, with
+  breaking-news alerts if you turn them on and widgets for the latest story and
+  the daily briefing. No account.
 - **By ear**: a spoken briefing of the day, under the wordmark on the homepage.
 - **By feed**: [RSS](https://zuhd.news/feed.xml), or the JSON the app reads,
   [`/api/feed.json`](https://zuhd.news/api/feed.json).
