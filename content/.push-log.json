@@ -1,84 +1,5 @@
 [
   {
-    "timestamp": "2026-12-07T05:13:03.012Z",
-    "candidateCount": 8,
-    "candidates": [
-      {
-        "slug": "2026-12-07-australia-under-16-ban-meta-1-5-million-accounts",
-        "title": "Meta Cuts 1.5 Million Accounts",
-        "category": "tech",
-        "eventCoverage": 76,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-sipri-arms-revenues-record-china-contractors-rebound",
-        "title": "Arms Revenues Hit Record",
-        "category": "politics",
-        "eventCoverage": 68,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-northern-cyprus-election-ctp-wins-reunification",
-        "title": "Republican Turkish Party Wins",
-        "category": "politics",
-        "eventCoverage": 58,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-standard-chartered-mobile-banking-outage-asia-gulf",
-        "title": "Standard Chartered Outage Spans Continents",
-        "category": "tech",
-        "eventCoverage": 58,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-centcom-disables-tanker-blockade-gulf-of-oman",
-        "title": "US Disables Blockade Tanker",
-        "category": "economy",
-        "eventCoverage": 54,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-lg-energy-solution-cyberattack-global-production-halt",
-        "title": "LG Energy Halts Global Plants",
-        "category": "tech",
-        "eventCoverage": 43,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-trump-giant-rate-cut-fed-expected-hike",
-        "title": "Trump Demands Giant Rate Cut",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-07-pakistan-coal-terminal-royalties-power-bills-port-qasim",
-        "title": "Coal Terminal Withholds Royalties",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-07-lg-energy-solution-cyberattack-global-production-halt",
-      "title": "LG Energy Halts Global Plants",
-      "category": "tech",
-      "body": "[South Korea](country:KR)'s largest battery maker has stopped every",
-      "eventCoverage": 43,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "LG Energy Solution halts all plants worldwide after cyberattack",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-07T10:14:48.916Z",
     "candidateCount": 11,
     "candidates": [
@@ -11163,6 +11084,129 @@
         "01a2b5eb-a2c3-746d-8c21-e661cfda9988",
         "01a2b5eb-a2c3-746d-8c21-e939adf0b2fd",
         "01a2b5eb-a2c3-746d-8c21-ec5e401fea0f"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-27T10:14:25.144Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-27T10:14:25.284Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-27-hezbollah-chief-of-staff-abu-issa-killed-nabi-sheet-strike",
+        "title": "Israel Kills Hezbollah Commander",
+        "category": "politics",
+        "eventCoverage": 622,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-yemen-ras-isa-port-saudi-coalition-four-ships-houthi-supplies",
+        "title": "Coalition Acts Against 4 Ships",
+        "category": "economy",
+        "eventCoverage": 54,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-serbia-presidential-vote-student-list-saicic-vucic-boycott",
+        "title": "Serbia Votes for President",
+        "category": "politics",
+        "eventCoverage": 53,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-space-station-jammed-clamp-second-spacewalk-cooling-pump",
+        "title": "Astronauts Retry Jammed Pump",
+        "category": "tech",
+        "eventCoverage": 53,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-bolivia-heatwave-13-dead-bermejo-villa-montes-el-nino",
+        "title": "Bolivia Heatwave Kills 13",
+        "category": "politics",
+        "eventCoverage": 50,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-russia-strikes-cargo-ship-odesa-transformer-plant-zaporizhzhia",
+        "title": "Russia Claims Cargo Ship Strike",
+        "category": "economy",
+        "eventCoverage": 42,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-north-korea-facestealer-ai-video-calls-400-million-crypto",
+        "title": "North Korea Hackers Steal Faces",
+        "category": "tech",
+        "eventCoverage": 42,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-iran-rezaei-amiri-tehran-iraq-factions-rift-dhi-qar",
+        "title": "Iran Weighs Into Iraq Rift",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-singapore-police-shoot-migrant-bus-driver-nagarajan-tamil-nadu",
+        "title": "Singapore Police Kill Driver",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-pakistan-wheat-import-committee-dar-provinces-supply-hoarding",
+        "title": "Pakistan Orders Wheat Imports",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-ecb-hernandez-de-cos-economists-survey-public-debt-default-risk",
+        "title": "Debt Tops Central Bank Risks",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-serbia-ai-database-3519-testimonies-sonic-weapon-belgrade-protest",
+        "title": "AI Sorts Protest Testimonies",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-27-hezbollah-chief-of-staff-abu-issa-killed-nabi-sheet-strike",
+      "title": "Israel Kills Hezbollah Commander",
+      "category": "politics",
+      "body": "Hezbollah confirms [Israel](country:IL) killed chief of staff Bilal Abu",
+      "eventCoverage": 622,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Israeli strike kills Hezbollah chief of staff near Beirut, group says",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2b6fe-9927-771d-bcf3-42e725b912f7",
+        "01a2b6fe-9928-756a-9d9f-9f4808ada576",
+        "01a2b6fe-9928-756a-9d9f-a20df002ec34",
+        "01a2b6fe-992b-7079-a463-1efecdc8e492",
+        "01a2b6fe-9928-756a-9d9f-a4d065c94266",
+        "01a2b6fe-9928-756a-9d9f-a9b3b190d96b",
+        "01a2b6fe-9928-756a-9d9f-ae4079b21d28"
       ]
     }
   }
