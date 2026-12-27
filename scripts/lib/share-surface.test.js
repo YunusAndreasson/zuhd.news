@@ -368,6 +368,19 @@ test('the generic card URL changes with the renderer on every surface', async t 
   }
 })
 
+// The build's clock stood as `lastmod` on 420 pages it knew no date for, five
+// times a day. No page can have changed after the newest story did.
+test('no page in the sitemap is dated later than the newest story', t => {
+  const path = join(DIST, 'sitemap.xml')
+  if (!existsSync(path)) return t.skip('site not built')
+  const entries = [...readFileSync(path, 'utf8').matchAll(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)]
+  const stories = entries.filter(([, loc]) => loc.startsWith(`${SHARE.SITE_URL}/a/`)).map(([, , day]) => Date.parse(day))
+  if (stories.length === 0) return t.skip('no story in the build window')
+  assert.ok(stories.every(Number.isFinite), 'a story has no date')
+  const late = entries.filter(([, , day]) => Date.parse(day) > Math.max(...stories)).map(([, loc]) => loc)
+  assert.deepEqual(late, [])
+})
+
 test('both stores associate the two story routes with the installed app', () => {
   const json = file => JSON.parse(readFileSync(join(ROOT, file), 'utf8'))
   const { android, ios } = json('mobile/app.json').expo

@@ -2725,20 +2725,22 @@ const STATIC_DESCRIPTIONS = {
   privacy: 'What zuhd.news and its app collect: no cookies on the site and only cookieless visit counts; in the app, usage statistics, crash reports, a push token if you turn on notifications, and ad measurement on Android unless you turn it off.',
   mcp: 'Connect an AI assistant to zuhd.news through its MCP server.',
 }
-// Build timestamp as lastmod for non-article pages (lists/indices that change
-// whenever the corpus does); articles carry their own publication date.
-const buildIso = new Date().toISOString()
+// A `lastmod` is a story's own date, on the lists the newest of theirs, and
+// left out where the build does not know when a page changed. The build's
+// clock stood on every one of those, the privacy page among them, in five
+// sitemaps a day, and Google stops reading a site's dates once they are wrong.
+const listChanged = (list) => list.length > 0 ? `<lastmod>${list.map(lastChanged).toSorted().at(-1)}</lastmod>` : ''
 const sitemapEntries = [
-  `  <url><loc>https://zuhd.news/</loc><lastmod>${buildIso}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
-  ...staticPages.map(p => `  <url><loc>https://zuhd.news/${p}</loc><lastmod>${buildIso}</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>`),
+  `  <url><loc>https://zuhd.news/</loc>${listChanged(sorted)}<changefreq>hourly</changefreq><priority>1.0</priority></url>`,
+  ...staticPages.map(p => `  <url><loc>https://zuhd.news/${p}</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`),
   ...sorted.map(a => `  <url><loc>https://zuhd.news/a/${a.slug}</loc><lastmod>${lastChanged(a)}</lastmod><priority>0.8</priority></url>`),
-  ...(countryResult.codes || []).map(cc => `  <url><loc>https://zuhd.news/country/${cc}</loc><lastmod>${buildIso}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`),
-  ...CATEGORY_ORDER.filter(c => (byCategory[c]||[]).length > 0).map(c => `  <url><loc>https://zuhd.news/c/${c}</loc><lastmod>${buildIso}</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>`),
-  ...['explore', 'subjects'].map(p => `  <url><loc>https://zuhd.news/${p}</loc><lastmod>${buildIso}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>`),
+  ...(countryResult.codes || []).map(cc => `  <url><loc>https://zuhd.news/country/${cc}</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`),
+  ...CATEGORY_ORDER.filter(c => (byCategory[c]||[]).length > 0).map(c => `  <url><loc>https://zuhd.news/c/${c}</loc>${listChanged(byCategory[c])}<changefreq>hourly</changefreq><priority>0.7</priority></url>`),
+  ...['explore', 'subjects'].map(p => `  <url><loc>https://zuhd.news/${p}</loc>${listChanged(sorted)}<changefreq>daily</changefreq><priority>0.7</priority></url>`),
   // Their own dates: a day is as old as itself, a subject as its last story.
   ...[...archive.subjects.values()].map(s => `  <url><loc>https://zuhd.news${s.href}</loc><lastmod>${s.stories.at(-1)?.day}</lastmod><priority>0.6</priority></url>`),
   ...[...archive.days.keys()].map(day => `  <url><loc>https://zuhd.news/day/${day}</loc><lastmod>${day}</lastmod><priority>0.4</priority></url>`),
-  ...(entityResult.ids || []).map(id => `  <url><loc>https://zuhd.news/e/${id}</loc><lastmod>${buildIso}</lastmod><changefreq>daily</changefreq><priority>0.5</priority></url>`),
+  ...(entityResult.ids || []).map(id => `  <url><loc>https://zuhd.news/e/${id}</loc><changefreq>daily</changefreq><priority>0.5</priority></url>`),
 ]
 writeFileSync(join(DIST_DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
