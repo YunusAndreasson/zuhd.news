@@ -358,7 +358,7 @@ const OPEN_DIM = 0.4
  * its dot: a feature-state bit (`syncHoverState`), so the lit one is the one
  * seen without a scrim over the map.
  */
-const STORY_DIM = ['case', ['boolean', ['feature-state', 'dim'], false], 0.35, 1] as unknown as ExpressionSpecification
+const STORY_DIM: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'dim'], false], 0.35, 1]
 /**
  * The dots' and the contested rings' own opacity, the hover's dim included;
  * the open story's dim (`dimStories`) multiplies it.
@@ -387,7 +387,7 @@ const beaconRadius = (w: number) => 3.4 + 4.1 * w
 /** The contested ring sits this far outside the beacon's rim. */
 const RING_GAP = 2
 /** A dot's size from its baked radius `pr`, in pixels. */
-const BEACON_SIZE = ['/', ['get', 'pr'], DOT_R] as unknown as ExpressionSpecification
+const BEACON_SIZE: ExpressionSpecification = ['/', ['get', 'pr'], DOT_R]
 /** The most stories the hover dims, one feature-state write each (`syncHoverState`). */
 const DIM_MAX = 1500
 /**
@@ -492,7 +492,7 @@ const catColour = (fallback: string) =>
     'science', CATEGORY_COLOUR.science,
     'tech', CATEGORY_COLOUR.tech,
     fallback,
-  ] as unknown as ExpressionSpecification
+  ] as ExpressionSpecification
 
 /**
  * How a place's story count becomes a wash weight.
@@ -512,7 +512,7 @@ const catColour = (fallback: string) =>
  * one — Washington brightening because American stories are better covered.
  */
 const densityWeight = (): ExpressionSpecification =>
-  ['*', ['get', 'amax'], ['sqrt', ['get', 'n']]] as unknown as ExpressionSpecification
+  ['*', ['get', 'amax'], ['sqrt', ['get', 'n']]]
 
 /**
  * Whether this browser can draw the map at all.
@@ -3706,7 +3706,7 @@ export function mount(
             ['linear'],
             ['heatmap-density'],
             ...bloomRamp(),
-          ] as unknown as ExpressionSpecification,
+          ] as ExpressionSpecification,
         },
       },
       'borders',

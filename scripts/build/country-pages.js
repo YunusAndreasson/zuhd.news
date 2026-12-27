@@ -55,7 +55,7 @@ const renderMetricRow = (rankStrip, metricName, meta, value, rank, total) => {
  * absence of a famine.
  *
  * @param {import('../lib/country-hazards.js').CountryHazards | undefined} h
- * @param {any} FACTS `shared/countries/country-facts.ts`
+ * @param {typeof import('../../shared/countries/country-facts.ts')} FACTS
  */
 const hazardsHtml = (h, FACTS) => {
   if (!h) return ''
@@ -121,9 +121,9 @@ const chartSource = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
  * the options it is built from ride beside the figure, as the options the
  * figure itself was built with.
  *
- * @param {any[]} cards `trajectoryCards` for this country
- * @param {any} TRAJECTORIES `shared/countries/country-trajectories.ts`
- * @param {any} CHART `shared/chart/series.ts`
+ * @param {ReturnType<typeof import('../../shared/countries/country-trajectories.ts').trajectoryCards>} cards
+ * @param {typeof import('../../shared/countries/country-trajectories.ts')} TRAJECTORIES
+ * @param {typeof import('../../shared/chart/series.ts')} CHART
  */
 const trajectoriesHtml = (cards, TRAJECTORIES, CHART) => {
   const { seriesModel, staticFigure, renderMarkup } = CHART
