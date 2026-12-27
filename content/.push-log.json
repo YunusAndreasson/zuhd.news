@@ -1,70 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T22:12:24.095Z",
-    "candidateCount": 6,
-    "candidates": [
-      {
-        "slug": "2026-12-06-nsa-weighs-clearances-ai-cryptography-research",
-        "title": "Spy Agency Eyes AI Cryptography Curbs",
-        "category": "tech",
-        "eventCoverage": 367,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-eisenkot-coalition-agreement-ends-netanyahu-tenure",
-        "title": "Eisenkot Readies Minority Government",
-        "category": "politics",
-        "eventCoverage": 194,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-houthi-drone-hits-faisaliah-tower-riyadh",
-        "title": "Houthi Drone Hits Riyadh Tower",
-        "category": "politics",
-        "eventCoverage": 159,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-hormuz-second-tanker-mine-iran-notam-civil-aircraft",
-        "title": "Hormuz Mines Strike Tankers",
-        "category": "economy",
-        "eventCoverage": 79,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-us-caribbean-boat-strike-two-killed-southcom",
-        "title": "US Strikes Caribbean Boat",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-06-nigeria-ndc-alleges-inec-officials-told-collaborate-apc",
-        "title": "Opposition Alleges INEC Collusion",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-06-hormuz-second-tanker-mine-iran-notam-civil-aircraft",
-      "title": "Hormuz Mines Strike Tankers",
-      "category": "economy",
-      "body": "[Iran](country:IR) says 2 tankers hit mines in Hormuz",
-      "eventCoverage": 79,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Iran says 2 tankers hit mines in Strait of Hormuz",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 5
-    }
-  },
-  {
     "timestamp": "2026-12-07T05:13:03.012Z",
     "candidateCount": 8,
     "candidates": [
@@ -11112,6 +11047,122 @@
         "01a2b46f-1a41-7599-9ef9-3ffdd6eb2db8",
         "01a2b46f-1a48-71ed-b89d-4e16884fa9ae",
         "01a2b46f-1a41-7599-9ef9-411beeabc604"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-27T05:14:04.424Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-27T05:14:04.607Z",
+    "candidateCount": 11,
+    "candidates": [
+      {
+        "slug": "2026-12-26-tel-aviv-netanyahu-rally-eisenkot-arab-parties-clashes",
+        "title": "Netanyahu Rally Turns Violent",
+        "category": "politics",
+        "eventCoverage": 374,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-bangladesh-all-out-action-order-jessore-benapole-hasina",
+        "title": "Dhaka Orders Hasina Crackdown",
+        "category": "politics",
+        "eventCoverage": 216,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-iraq-kataib-hezbollah-ultimatum-al-janoub-bank-zaidi",
+        "title": "Iraqi Militia Threatens Depositors",
+        "category": "politics",
+        "eventCoverage": 176,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-us-22-tanker-planes-florida-cuba-air-operation",
+        "title": "US Tankers Mass Near Cuba",
+        "category": "politics",
+        "eventCoverage": 166,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-dominican-republic-seizes-cuba-diesel-haina-us-oil-blockade",
+        "title": "Dominicans Seize Cuba's Diesel",
+        "category": "economy",
+        "eventCoverage": 89,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-mexico-navy-cocaine-chiapas-sheinbaum-us-pressure",
+        "title": "Mexico Nets Floating Cocaine",
+        "category": "politics",
+        "eventCoverage": 59,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-sk-hynix-hbm4e-eight-layer-early-mass-production-samsung",
+        "title": "SK Hynix Rushes AI Memory",
+        "category": "tech",
+        "eventCoverage": 29,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-blackboard-offline-security-incident-belgium-exams",
+        "title": "Blackboard Goes Dark Worldwide",
+        "category": "tech",
+        "eventCoverage": 27,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-nigeria-plateau-barkin-ladi-displaced-six-hour-attack-military",
+        "title": "Plateau's Displaced Await Security",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-26-chile-court-extends-los-bronces-copper-shutdown-january-15",
+        "title": "Court Keeps Copper Mine Shut",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-27-india-chennai-kolkata-piped-water-households-buy-jars",
+        "title": "Tap Homes Buy Water",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-26-us-22-tanker-planes-florida-cuba-air-operation",
+      "title": "US Tankers Mass Near Cuba",
+      "category": "politics",
+      "body": "Flight data show at least 22 [US](country:US) tankers reached",
+      "eventCoverage": 166,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "At least 22 US refueling tankers reach Florida near Cuba",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2b5eb-a2c3-746d-8c21-da99b221376f",
+        "01a2b5eb-a2c3-746d-8c21-de6aa2c6e3d5",
+        "01a2b5eb-a2c3-746d-8c21-e3d1757b1286",
+        "01a2b5eb-a2c7-7313-aa54-638cf11dfbbe",
+        "01a2b5eb-a2c3-746d-8c21-e661cfda9988",
+        "01a2b5eb-a2c3-746d-8c21-e939adf0b2fd",
+        "01a2b5eb-a2c3-746d-8c21-ec5e401fea0f"
       ]
     }
   }
