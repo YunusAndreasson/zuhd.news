@@ -109,16 +109,13 @@ test('AOI cells are the 10° boxes the seed points fall in', () => {
   assert.deepEqual(nairobi.bbox, [30, -10, 40, 0])
 })
 
-test('AOI cells clamp at the poles and the antimeridian', () => {
-  const { cells } = aoiCells([
-    { lat: -89.5, lng: 179.5 },
-    { lat: 88, lng: -179.5 },
-  ])
-  for (const c of cells) {
-    const [w, s, e, n] = c.bbox
-    assert.ok(w >= -180 && e <= 180, `bbox ${c.bbox} runs off the antimeridian`)
-    assert.ok(s >= -90 && n <= 90, `bbox ${c.bbox} runs off the pole`)
-  }
+test('AOI cells stay inside the poles and the antimeridian, a point on the edge included', () => {
+  const at = (lat, lng) => aoiCells([{ lat, lng }]).cells[0].bbox
+  assert.deepEqual(at(-89.5, 179.5), [170, -90, 180, -80])
+  assert.deepEqual(at(88, -179.5), [-180, 80, -170, 90])
+  // A story placed at the pole itself, as one was on 2026-12-18.
+  assert.deepEqual(at(90, 0), [0, 80, 10, 90])
+  assert.deepEqual(at(-90, 180), [170, -90, 180, -80])
 })
 
 test('the AOI cap reports what it dropped rather than truncating silently', () => {
