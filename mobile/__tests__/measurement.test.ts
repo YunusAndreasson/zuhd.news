@@ -45,7 +45,7 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('on by default on Android, off only when turned off', () => {
+describe('measurement preferences on Android and iOS', () => {
   it('a phone with nothing stored starts it at launch, with nothing asked', () => {
     const m = load();
     expect(m.isMeasurementOn()).toBe(true);
@@ -74,11 +74,36 @@ describe('on by default on Android, off only when turned off', () => {
     ['unparseable', 'not json'],
     ['another version', JSON.stringify({ allowed: false, version: 0 })],
     ['a non-boolean', JSON.stringify({ allowed: 'no', version: 1 })],
-  ])('%s reads as never set, which is on', (_name, stored) => {
+  ])('%s keeps measurement off without overwriting the preference', (_name, stored) => {
     mockKv.set(KEY, stored);
     const m = load();
-    expect(m.getMeasurementAnswer()).toBeNull();
-    expect(m.isMeasurementOn()).toBe(true);
+    expect(m.getMeasurementAnswer()).toBe(false);
+    expect(m.isMeasurementOn()).toBe(false);
+    m.startMeasurement();
+    expect(mockSettings.initializeSDK).not.toHaveBeenCalled();
+    expect(mockKv.get(KEY)).toBe(stored);
+  });
+
+  it('fails closed for this launch if storage throws and reads again next launch', () => {
+    mockKv.set(KEY, JSON.stringify({ allowed: true, version: 1 }));
+    const read = jest.spyOn(mockKv, 'get').mockImplementationOnce(() => {
+      throw new Error('storage unavailable');
+    });
+    const m = load();
+    m.startMeasurement();
+    expect(m.isMeasurementOn()).toBe(false);
+    expect(mockSettings.initializeSDK).not.toHaveBeenCalled();
+    read.mockRestore();
+    expect(load().isMeasurementOn()).toBe(true);
+  });
+
+  it('allows an explicit choice after a malformed preference', () => {
+    mockKv.set(KEY, 'not json');
+    const m = load();
+    expect(m.isMeasurementOn()).toBe(false);
+    m.setMeasurementAnswer(true);
+    expect(mockSettings.initializeSDK).toHaveBeenCalledTimes(1);
+    expect(load().isMeasurementOn()).toBe(true);
   });
 
   it('an iPhone never starts it, even with a stored yes', () => {

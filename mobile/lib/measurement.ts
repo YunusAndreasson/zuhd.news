@@ -13,7 +13,7 @@ import { createListeners } from './store-plumbing';
  * and until `initializeSDK` runs no request of the SDK's gets a response. The
  * iOS build does not contain the SDK (`expo.autolinking.ios.exclude`).
  *
- * The stored answer is the only input: none is on, a no is off. Builds before
+ * Only a missing preference defaults to on. An unreadable choice stays off. Builds before
  * 2026-11-21 asked at first launch and stored a dismissal as a no; those stay
  * off. The app logs no event of its own: what
  * Meta receives is the SDK's own install and open, so nothing here can say what
@@ -28,8 +28,7 @@ import { createListeners } from './store-plumbing';
  */
 
 const CONSENT_KEY = 'zuhd_measurement_consent_v1';
-/** Never bump: a stored answer to other words counts as none, and none is on,
- *  so a bump would turn every reader's off back on. */
+/** Migrate stored choices explicitly before changing this version. */
 const CONSENT_VERSION = 1;
 
 // react-native-fbsdk-next reads a native constant as this module loads, and that
@@ -42,7 +41,7 @@ let answer: boolean | null | undefined;
 let started = false;
 let queueHeld = false;
 
-/** Whatever cannot be read as an answer to these words is no answer. */
+/** Only a confirmed missing key means never set. A read failure could hide an opt-out. */
 function readAnswer(): boolean | null {
   try {
     const raw = Storage.getItemSync(CONSENT_KEY);
@@ -50,19 +49,19 @@ function readAnswer(): boolean | null {
     const stored = JSON.parse(raw) as { allowed?: unknown; version?: unknown };
     return stored.version === CONSENT_VERSION && typeof stored.allowed === 'boolean'
       ? stored.allowed
-      : null;
+      : false;
   } catch {
-    return null;
+    return false;
   }
 }
 
-/** On, off, or `null` for never set: what the privacy page's switch stored. */
+/** Effective choice for this launch, or `null` for a missing preference. */
 export function getMeasurementAnswer(): boolean | null {
   if (answer === undefined) answer = readAnswer();
   return answer;
 }
 
-/** Whether Meta's SDK may run: Android, unless the reader turned it off. */
+/** Whether Meta's SDK may run: Android with a valid yes or no stored preference. */
 export function isMeasurementOn(): boolean {
   return Platform.OS === 'android' && getMeasurementAnswer() !== false;
 }
