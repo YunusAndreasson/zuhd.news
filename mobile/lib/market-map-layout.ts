@@ -355,8 +355,15 @@ export function layoutMarketClusters(
     );
   };
 
+  // Whether a name would lie over another market's city. That market's leader
+  // would have to start under the text and run through it, and `clear` cannot
+  // refuse it there: `South Korea stocks` sat on China's city (2026-12-28).
+  const coversCity = (b: MarketLabelBounds, own: MarketPoint) =>
+    sorted.some((q) => q.id !== own.id && circleMeetsBox(q, b, 1));
+
   // The first place the label packer would put this market's name that
-  // nothing already holds — its own target and leader included.
+  // nothing already holds — its own target and leader included — and that
+  // keeps off the other cities, where one does.
   const nameFor = (
     point: MarketPoint,
     p: { x: number; y: number },
@@ -365,6 +372,7 @@ export function layoutMarketClusters(
     if (!label) return null;
     const led = distance2(p, point) > 4;
     const own = marketTargetBox(p);
+    let covering: MarketLabelSlot | null = null;
     for (const slot of label.slots(point, p.x, p.y)) {
       const b = slot.box;
       if (b.x0 < 0 || b.x1 > width || b.y0 < top || b.y1 > bottom) continue;
@@ -378,9 +386,11 @@ export function layoutMarketClusters(
         const leader = leaderOf(m);
         return leader !== null && segmentMeetsBox(leader.from, leader.to, b);
       });
-      if (!blocked) return slot;
+      if (blocked) continue;
+      if (!coversCity(b, point)) return slot;
+      covering ??= slot;
     }
-    return null;
+    return covering;
   };
 
   const setDown = (
@@ -398,14 +408,20 @@ export function layoutMarketClusters(
   // One market set apart from its neighbours: only where the target, its
   // leader and its name all have room.
   const placeApart = (scene: Scene, point: MarketPoint): boolean => {
+    let spare: { p: { x: number; y: number }; name: MarketLabelSlot } | null = null;
     for (const p of around(point, SPLIT_RINGS)) {
       if (!roomy(p, scene) || !clear(p, point, true, scene)) continue;
       const name = nameFor(point, p, scene);
       if (label && !name) continue;
+      if (name && coversCity(name.box, point)) {
+        spare ??= { p, name };
+        continue;
+      }
       setDown(scene, [point], p, name);
       return true;
     }
-    return false;
+    if (spare) setDown(scene, [point], spare.p, spare.name);
+    return spare !== null;
   };
 
   // A group as one target: a lone market as it always was, or a cluster.
@@ -446,14 +462,27 @@ export function layoutMarketClusters(
       };
       return;
     }
-    const p = free ?? {
+    let p = free ?? {
       x: Math.max(24, Math.min(width - 24, origin.x)),
       y: Math.max(top + 24, Math.min(bottom - 24, origin.y)),
     };
     // A lone market keeps the room it has for its name, so a market set
     // apart later cannot take it.
     const first = group[0];
-    setDown(scene, group, p, single && free && first ? nameFor(first, p, scene) : null);
+    let name = single && free && first ? nameFor(first, p, scene) : null;
+    // Where that name covers another city, a later place that names the
+    // market clear of it is taken instead.
+    if (first && name && coversCity(name.box, first)) {
+      for (const c of candidates) {
+        if (!roomy(c, scene) || !clear(c, origin, true, scene)) continue;
+        const other = nameFor(first, c, scene);
+        if (!other || coversCity(other.box, first)) continue;
+        p = c;
+        name = other;
+        break;
+      }
+    }
+    setDown(scene, group, p, name);
   };
 
   // A group of close markets, each tried on its own. The ones that do not

@@ -276,6 +276,57 @@ test('a crowded region is set apart as far as it fits, and nothing crosses', () 
   }
 });
 
+// Seoul and Shanghai at the first map screen: `South Korea stocks` was set over
+// China's city, so China's leader started under the text and ran through it.
+test("a market's name keeps off the city another market's leader starts from", () => {
+  const seoul = point('kospi', 251, 223);
+  const shanghai = point('sse', 205, 291, 'down');
+  // What holds the places east and south of Seoul, so its target goes south-west.
+  const obstacles = [
+    { x: 252, y: 222 },
+    { x: 311, y: 243 },
+    { x: 261, y: 313 },
+  ];
+  const marks = layoutMarketClusters([seoul, shanghai], obstacles, {
+    width: 400,
+    height: 700,
+    label: names,
+  });
+  expect(marks.map((m) => m.ids)).toEqual([['kospi'], ['sse']]);
+  for (const m of marks) {
+    const name = keptName(m);
+    expect(name).toBeDefined();
+    if (!name) continue;
+    for (const other of marks) {
+      if (other === m) continue;
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = other.originX + (other.x - other.originX) * t;
+        const y = other.originY + (other.y - other.originY) * t;
+        expect(x >= name.x0 && x <= name.x1 && y >= name.y0 && y <= name.y1).toBe(false);
+      }
+    }
+  }
+});
+
+// The same between two markets set apart from one group: the first one's name
+// would go under it, where the second one's city is.
+test('a market set apart names itself clear of its neighbour’s city', () => {
+  const marks = layoutMarketClusters([point('a', 200, 300), point('b', 200, 325, 'down')], [], {
+    width: 400,
+    height: 700,
+    label: names,
+  });
+  expect(marks.map((m) => m.ids)).toEqual([['a'], ['b']]);
+  const [a, b] = marks;
+  if (!a || !b) return;
+  const name = keptName(a);
+  expect(name).toBeDefined();
+  if (!name) return;
+  const covered =
+    b.originX >= name.x0 && b.originX <= name.x1 && b.originY >= name.y0 && b.originY <= name.y1;
+  expect(covered).toBe(false);
+});
+
 // While the globe moves the markets keep the layout they had at rest: laid
 // out on every frame, a swipe's rise and fall flipped groups, leaders and
 // name slots, and the markets flickered while the land slid (2026-09-26).
