@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { MAX_FONT_SCALE, SPACING } from '../constants/theme';
 import { formatNumber, spokenDelta } from '../lib/cards/format';
 import type { RangeScale } from '../lib/cards/range';
@@ -39,6 +39,11 @@ const FIGURES_WIDTH = 88;
  * row's own thirty days as the line the first page draws for the whole list
  * (`Spark`), or an AI lab's likely range (`RangeMark`). A week is one number;
  * a month has a way it went, and a score has a margin.
+ *
+ * At accessibility text sizes the slot and the reading take their own line
+ * under the name, as the root table's readings do: beside it they left
+ * `Argentina` broken inside the word. Still under their heads (`InstrumentHeads`),
+ * which end at the same edge.
  */
 export const InstrumentRow = memo(function InstrumentRow({
   row,
@@ -54,6 +59,7 @@ export const InstrumentRow = memo(function InstrumentRow({
   slot?: RowSlot;
 }) {
   const { card, exchange, chokepoint, move } = row;
+  const { fontScale } = useWindowDimensions();
   const handlePress = useCallback(() => onPress(row), [onPress, row]);
   // An exchange's row is named in words, as the strip names it — `Turkey
   // stocks`, not `BIST 100`. The index and its city follow, for the reader
@@ -140,6 +146,7 @@ export const InstrumentRow = memo(function InstrumentRow({
     <ListRow
       title={title}
       first={first}
+      stackTrailing={slot !== undefined && fontScale > 1.4}
       onPress={handlePress}
       accessibilityLabel={[
         title,
