@@ -1,112 +1,5 @@
 [
   {
-    "timestamp": "2026-12-08T10:14:19.736Z",
-    "candidateCount": 12,
-    "candidates": [
-      {
-        "slug": "2026-12-08-akhilesh-yadav-convoy-attacked-ayodhya-ram-temple",
-        "title": "Akhilesh Convoy Attacked in Ayodhya",
-        "category": "politics",
-        "eventCoverage": 215,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-eisenkot-swearing-in-trump-iran-strike-claim",
-        "title": "Likud Ties Handover to Iran",
-        "category": "politics",
-        "eventCoverage": 127,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-australia-arrest-china-spying-hong-kong-activist",
-        "title": "Australia Arrests Alleged Chinese Agent",
-        "category": "politics",
-        "eventCoverage": 109,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-nvidia-lawyer-transcript-megaspeed-export-controls",
-        "title": "Nvidia Lawyer Defends Megaspeed Vetting",
-        "category": "economy",
-        "eventCoverage": 89,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-woolworths-cyberattack-online-shopping-offline",
-        "title": "Woolworths Takes Online Shopping Down",
-        "category": "tech",
-        "eventCoverage": 84,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-nigeria-2027-election-result-sheets-vote-buying-bus",
-        "title": "Governor Offers Bus for Zero Votes",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-brazil-stf-impeachment-requests-recycled-texts",
-        "title": "Brazil Recycles Impeachment Requests",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-uk-grocery-inflation-3-2-percent-christmas",
-        "title": "UK Grocery Inflation Hits 3.2%",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-blue-origin-10-billion-series-a-new-glenn",
-        "title": "Blue Origin Takes Outside Money",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-berlin-police-ankle-tag-activist-power-plant",
-        "title": "Berlin Police Seek Activist Ankle Tag",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-alibaba-happywan-video-model-compute-cost",
-        "title": "Alibaba Prices 45-Second Video",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-08-india-monsoon-humid-heat-greenhouse-gases-study",
-        "title": "Monsoon Humid Heat Rising",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-08-woolworths-cyberattack-online-shopping-offline",
-      "title": "Woolworths Takes Online Shopping Down",
-      "category": "tech",
-      "body": "Up to 14 million Woolworths loyalty members had personal data",
-      "eventCoverage": 84,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Woolworths takes online stores offline after cyberattack exposes 14 million members' data",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 6
-    }
-  },
-  {
     "timestamp": "2026-12-08T14:16:50.743Z",
     "candidateCount": 9,
     "candidates": [
@@ -11287,6 +11180,136 @@
         "01a2bc28-7c12-76ab-aef3-cba7bc6b69a3",
         "01a2bc28-7c12-76ab-aef3-ce0cecdbba53",
         "01a2bc28-7c12-76ab-aef3-d391078e4634"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-28T14:15:12.135Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-28T14:15:12.269Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-28-california-french-camp-gurdwara-shooting-six-injured-sikhs",
+        "title": "Six Injured in Gurdwara Shooting",
+        "category": "politics",
+        "eventCoverage": 213,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-germany-record-arms-export-approvals-20-billion-euros-israel",
+        "title": "Germany Sets Arms Export Record",
+        "category": "politics",
+        "eventCoverage": 109,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-lebanon-beirut-southern-suburbs-factory-blasts-army-fire-cause",
+        "title": "Beirut Factory Blasts Wake Suburbs",
+        "category": "politics",
+        "eventCoverage": 95,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-china-demands-halt-diaz-canel-calls-attack-limited",
+        "title": "China Demands US Halt Strikes",
+        "category": "politics",
+        "eventCoverage": 82,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-india-industrial-output-growth-november-manufacturing-mining-slump",
+        "title": "India Industrial Growth Slumps",
+        "category": "economy",
+        "eventCoverage": 68,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-samsung-cloud-breach-employee-phone-numbers-lawmaker-seoul",
+        "title": "Hackers Breach Samsung Cloud",
+        "category": "tech",
+        "eventCoverage": 68,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-brazil-universities-25-political-attacks-lupa-social-media-right",
+        "title": "Campus Attacks Surge in Brazil",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-khasab-two-oil-tankers-explode-irgc-non-compliant",
+        "title": "Iran Reports New Tanker Blasts",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-israel-natural-gas-exports-urgent-review-ai-data-centres",
+        "title": "Israel Reviews Gas Exports",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-bitcoin-mining-difficulty-first-annual-decline-miners",
+        "title": "Bitcoin Mining Difficulty Falls",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-china-toy-textile-firms-borrow-ai-data-centres-debt",
+        "title": "China Firms Borrow for AI",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-pakistan-nadra-fingerprint-failures-biometric-verification-services",
+        "title": "Faint Fingerprints Lock Out Pakistanis",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-28-far-uvc-lamps-airborne-viruses-indoor-air-evidence-limits",
+        "title": "Germ-Killing Lamps Need Proof",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-28-china-demands-halt-diaz-canel-calls-attack-limited",
+      "title": "China Demands US Halt Strikes",
+      "category": "politics",
+      "body": "China says the US broke international law in",
+      "eventCoverage": 82,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "China says US strikes on Cuba violate international law",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2bd01-6a08-7621-b701-bb4eda0810de",
+        "01a2bd01-6a08-7621-b701-bfe1516bdf75",
+        "01a2bd01-6a08-7621-b701-c0a18f5da855",
+        "01a2bd01-6a0f-761c-8fbe-9e24c297e3c2",
+        "01a2bd01-6a08-7621-b701-c43c6c182d49",
+        "01a2bd01-6a08-7621-b701-cadce6faea8d",
+        "01a2bd01-6a08-7621-b701-cd3eea89b863"
       ]
     }
   }
