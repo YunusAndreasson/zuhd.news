@@ -2,13 +2,178 @@
   "version": 1,
   "stories": [
     {
+      "id": "gaza-death-toll-75000-hospital-generators-fail",
+      "label": "Gaza war death toll hits 75,000, health ministry says",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-gaza-death-toll-75000-hospital-generators-fail"
+      ],
+      "eventUri": "eng-12319607",
+      "summary": "Gaza's health ministry count of people killed in the war has reached 75,000, and it is still rising under a declared ceasefire. Lead with that number, then the new killing and the failing hospital generators in Al Jazeera's report, and the Palestinian presidency's count of 110 Palestinians killed since Eisenkot became prime minister despite his government's promise of a different approach. Attribute each figure to whoever gives it, and do not retell the shooting of the 11-year-old in Deir el-Balah, published on 28 December."
+    },
+    {
+      "id": "cuba-un-ambassador-denies-trump-talks-security-council",
+      "label": "Cuba's UN Ambassador Denies Trump's Claim of Pre-Strike Talks",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-cuba-un-ambassador-denies-trump-talks-security-council"
+      ],
+      "eventUri": "spa-4476674",
+      "summary": "New since our strike, Díaz-Canel and airline stories: Cuba's UN ambassador, Ernesto Soberón Guzmán, 'categorically' denies Trump's claim that Washington was talking to Havana hours before bombing it, denies developing drones to attack the US, and seeks an emergency Security Council meeting. Lead with the two contradictory accounts, because whether diplomacy was under way bears on the case for force. Then the limit of the remedy: Washington holds a veto in the council. Do not retell the strike or Trump's admission that no attack was imminent."
+    },
+    {
+      "id": "putin-confirms-russian-missile-entered-finland",
+      "label": "Putin admits Russian missile entered Finland",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-putin-confirms-russian-missile-entered-finland"
+      ],
+      "eventUri": "eng-12317610",
+      "summary": "New since our 25 December story, when Finland's President Stubb said the object shot down on 23 December was probably a Russian cruise missile: Putin has now confirmed that a Russian missile entered Finland. Lead with the admission and how he explains it, then what it means for a NATO member that had to shoot it down. Al Jazeera's report also says Russian strikes killed eight people in Ukraine: give those dead their place. The Hindustan Times piece is analysis, so attribute its judgements."
+    },
+    {
+      "id": "indian-seafarer-killed-drone-attack-ocean-freedom",
+      "label": "Sailor Killed In Drone Attack On Vessel Carrying 17 Indian Seafarers",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-indian-seafarer-killed-drone-attack-ocean-freedom"
+      ],
+      "eventUri": "eng-12322222",
+      "summary": "A drone attack on the Antigua and Barbuda-flagged Ocean Freedom killed an Indian seafarer; the ship, with 17 Indians aboard, was diverted to the United Arab Emirates. Lead with the sailor, and name them if a source does. The structural point is who carries the risk of a war at sea: crews from countries that are not fighting it, on ships flagged to a third. India's shipping minister did not give a location, so do not place the attack in the Strait of Hormuz or name an attacker unless a source does."
+    },
+    {
+      "id": "bangladesh-party-offices-attacked-hasina-failed-return",
+      "label": "Bangladesh continues to witness political violence after Hasina's failed bid to return home",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-bangladesh-party-offices-attacked-hasina-failed-return"
+      ],
+      "eventUri": "eng-12319183",
+      "summary": "The outcome of the return we previewed on 26 and 27 December: ousted prime minister Sheikh Hasina tried and failed to come back from India, and party offices and activists' homes have since been attacked in several districts. Lead with the failed return and the violence that followed, then who has been hurt and which parties were targeted, as far as the source says. Ordinary activists of all sides bear the cost of an unresolved question: whether the Awami League has any lawful way back into politics."
+    },
+    {
+      "id": "hormuz-two-tankers-struck-projectile-ukmto-oman",
+      "label": "UKMTO: Tanker struck by 'unknown projectile' in Hormuz",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-hormuz-two-tankers-struck-projectile-ukmto-oman"
+      ],
+      "eventUri": "rus-2190361",
+      "summary": "Material new development on our 28 December story, which carried only the Iranian Revolutionary Guards' account that two 'non-compliant' tankers exploded near Khasab: the UK's maritime agency now says two tankers were struck while transiting near Oman, one by an unknown projectile 9 nautical miles east of Kumzar. Lead with that independent account, and say plainly if the sources do not establish whether these are the same ships. The difference matters: a projectile is fired by someone. Crews and importers pay through ship traffic through the Strait of Hormuz and the price of Brent crude."
+    },
+    {
+      "id": "pentagon-removes-cxmt-china-military-list-court-ruling",
+      "label": "Why is CXMT stock climbing today?",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-pentagon-removes-cxmt-china-military-list-court-ruling"
+      ],
+      "eventUri": "eng-12320636",
+      "summary": "The Pentagon has taken CXMT, China's leading memory-chip maker, off its list of companies tied to the Chinese military, nearly two years after adding it. The surprise is the reason: it cites a federal appeals court ruling in a separate case. Lead with the removal and that ruling, then what the listing had cost the company and what changes for buyers and rival memory makers. The tension: it comes days before tighter US chip export controls become law on 1 January. Skip the share-price framing of the headline."
+    },
+    {
+      "id": "sec-proposal-bitcoin-stablecoins-brokerage-accounts",
+      "label": "How the SEC wants to make bitcoin (BTC), stablecoins, tokenized assets part of brokerage accounts",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-sec-proposal-bitcoin-stablecoins-brokerage-accounts"
+      ],
+      "eventUri": null,
+      "summary": "A proposal from the US markets regulator, the SEC, could let an ordinary brokerage account hold bitcoin, stablecoins and tokenised shares next to conventional stocks. Lead with what the rule would change for a saver, then the mechanism: who may hold the assets on a customer's behalf, and what happens to them if the broker fails, as far as the source says. Much of the comment comes from industry executives who stand to gain, so say so. It is a proposal, not a rule. Chart series: bitcoin."
+    },
+    {
+      "id": "uk-fca-warns-ai-agents-bank-logins",
+      "label": "UK watchdog warns consumers against sharing bank logins with AI agents",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-uk-fca-warns-ai-agents-bank-logins"
+      ],
+      "eventUri": "eng-12319051",
+      "summary": "Britain's Financial Conduct Authority has told people not to give AI agents their banking passwords, and told tech firms they could face regulatory action if their agents provide financial services. Lead with the warning and the risk to the customer, including who bears the loss if an agent with your login moves money, if the source addresses it. The structural point: agents act through the user's own credentials, so existing safeguards see the customer and not the software."
+    },
+    {
+      "id": "ant-lingbo-6-billion-yuan-robot-brain-shanghai",
+      "label": "60亿，上海具身最大单笔融资诞生！",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-ant-lingbo-6-billion-yuan-robot-brain-shanghai"
+      ],
+      "eventUri": null,
+      "summary": "Ant Group's robotics arm, Ant Lingbo of Shanghai, raised 6 billion yuan in an A round, its first financing according to the company database Qichacha, to build a 'general brain' for robots. Lead with the sum and who paid: more than 20 investors, among them China Telecom's AI fund, the Beijing robotics fund and industrial manufacturers. The mechanism: it sells the model that other makers' robots run on, and has open-sourced a navigation model with spatial memory. Balance it with the chief executive's own admission that industrial use is still at small-scale pilots and the technical approach has not settled. Performance figures are the company's: attribute them."
+    },
+    {
+      "id": "bitcoin-quantum-upgrade-wallet-rules-draft-bip-360",
+      "label": "BTC news: Quantum upgrade needs wallet rules, and now it has a draft",
+      "firstSeen": "2026-12-29T05:05:27.375Z",
+      "lastCovered": "2026-12-29T05:05:27.375Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2026-12-29-bitcoin-quantum-upgrade-wallet-rules-draft-bip-360"
+      ],
+      "eventUri": "eng-12316132",
+      "summary": "New since our 24 December story on the fees of quantum-resistant bitcoin signatures: a developer published a draft on Sunday setting out how wallets would carry out the upgrade. Lead with the gap it fills: a new address type protects nobody until wallets agree how to create, back up and recover the keys. Explain in plain words why a quantum computer threatens today's signatures. Both this draft and BIP-360 are early proposals, not live on Bitcoin. Use the CoinDesk piece only: the other two linked reports are about the bitcoin price and futures."
+    },
+    {
       "id": "cuban-president-diaz-canel-accuses-us-government-of-genocide",
       "label": "Cuban president Diaz-Canel accuses US government of 'genocide' in Cuba",
       "firstSeen": "2026-12-28T22:08:07.328Z",
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-cuban-president-diaz-canel-accuses-us-government-of-genocide"
@@ -23,7 +188,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-putin-received-slovak-prime-minister-fico-at-the-kremlin"
@@ -38,7 +203,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-yemeni-army-commander-leading-troops-against-houthis-killed"
@@ -53,7 +218,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-the-slow-death-of-media-freedom-in-pakistan"
@@ -68,7 +233,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-rahul-gandhi-targets-bjp-over-vanvasi-term-kiren-rijiju"
@@ -83,7 +248,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-major-airlines-halt-flights-to-cuba-after-us-air-strikes"
@@ -98,7 +263,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-oil-shrugs-off-cuba-strikes-despite-risk-of-hormuz-replay"
@@ -113,7 +278,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-trump-s-attempts-to-prop-up-coal-aren-t-working"
@@ -128,7 +293,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-anthropic-pulls-hidden-scanner-from-claude-desktop-after"
@@ -143,7 +308,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-hisilicon-hi3322-low-cost-ai-chip-everyday-devices"
@@ -158,7 +323,7 @@
       "lastCovered": "2026-12-28T22:08:07.328Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2026-12-28-scientists-turned-fish-cells-into-lasers"
@@ -173,7 +338,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-trump-admits-no-imminent-cuba-attack-congress-strikes"
@@ -188,7 +353,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-taiwan-rejects-trump-part-of-china-remark-chip-bill"
@@ -203,7 +368,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-sudan-civilian-parties-warn-ethiopia-border-war-widen"
@@ -218,7 +383,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-ras-al-ahmar-jordan-valley-plowing-ban-water-cut"
@@ -233,7 +398,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-pakistan-afghanistan-taliban-assurances-concrete-steps"
@@ -248,7 +413,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-kyrgyzstan-japarov-ex-adviser-kubandykov-detained-extortion"
@@ -263,7 +428,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-russia-oil-exports-india-china-80-percent-dependence"
@@ -278,7 +443,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-russia-ruble-64-percent-export-settlements-novak"
@@ -293,7 +458,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-pakistan-rs129-billion-power-circular-debt-ecc-grant"
@@ -308,7 +473,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-germany-d-you-wallet-hijack-demonstrated-tschirsich-hamburg"
@@ -323,7 +488,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-autistici-inventati-us-terror-sanctions-italian-collective"
@@ -338,7 +503,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-mobile-dive-iphone-local-ai-agent-controls-apps"
@@ -353,7 +518,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-zombie-ant-fungus-corpses-last-months-longer"
@@ -368,7 +533,7 @@
       "lastCovered": "2026-12-28T18:04:11.681Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2026-12-28-vega-c-italy-iride-six-radar-satellites-launch"
@@ -383,7 +548,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-lebanon-beirut-southern-suburbs-factory-blasts-army-fire-cause"
@@ -398,7 +563,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-china-demands-halt-diaz-canel-calls-attack-limited"
@@ -413,7 +578,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-germany-record-arms-export-approvals-20-billion-euros-israel"
@@ -428,7 +593,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-california-french-camp-gurdwara-shooting-six-injured-sikhs"
@@ -443,7 +608,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-brazil-universities-25-political-attacks-lupa-social-media-right"
@@ -458,7 +623,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-khasab-two-oil-tankers-explode-irgc-non-compliant"
@@ -473,7 +638,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-israel-natural-gas-exports-urgent-review-ai-data-centres"
@@ -488,7 +653,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-india-industrial-output-growth-november-manufacturing-mining-slump"
@@ -503,7 +668,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-bitcoin-mining-difficulty-first-annual-decline-miners"
@@ -518,7 +683,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-samsung-cloud-breach-employee-phone-numbers-lawmaker-seoul"
@@ -533,7 +698,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-china-toy-textile-firms-borrow-ai-data-centres-debt"
@@ -548,7 +713,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-pakistan-nadra-fingerprint-failures-biometric-verification-services"
@@ -563,7 +728,7 @@
       "lastCovered": "2026-12-28T14:07:02.617Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2026-12-28-far-uvc-lamps-airborne-viruses-indoor-air-evidence-limits"
@@ -578,7 +743,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-us-strikes-havana-naval-shipyard-cuba-drones-kremlin"
@@ -593,7 +758,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-malaysia-king-ministers-stay-anwar-zahid-barisan-reshuffle"
@@ -608,7 +773,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-japan-hangs-uematsu-sagamihara-care-home-death-row-secrecy"
@@ -623,7 +788,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-nigeria-kaduna-clinics-mallagum-no-power-water-maternal-deaths"
@@ -638,7 +803,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-27-pakistan-gilgit-baltistan-snow-karakoram-highway-closed-stranded"
@@ -653,7 +818,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-yen-weakest-since-july-boj-december-summary-import-prices"
@@ -668,7 +833,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-trump-federal-reserve-enemy-warsh-rate-hikes-debt-interest"
@@ -683,7 +848,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-congo-virtus-chemaf-475-million-copper-cobalt-gemcorp"
@@ -698,7 +863,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-israel-central-bank-yaron-resigns-eisenkot-defence-spending"
@@ -713,7 +878,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-ukraine-ground-robots-203000-missions-capture-soldiers-kharkiv"
@@ -728,7 +893,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-california-bans-dna-data-life-insurance-genetic-privacy-loophole"
@@ -743,7 +908,7 @@
       "lastCovered": "2026-12-28T10:06:46.689Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2026-12-28-mt-gox-moves-34358-bitcoin-creditors-unexplained"
@@ -758,7 +923,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-iran-vance-bessent-letter-direct-talks-whatsapp-no-reply"
@@ -773,7 +938,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-gaza-girl-11-shot-deir-al-balah-ceasefire-killings"
@@ -788,7 +953,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-nigeria-ebonyi-third-crush-toll-52-police-prosecution"
@@ -803,7 +968,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-cuba-hospitals-us-fuel-blockade-100000-await-surgery"
@@ -818,7 +983,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-rand-secret-study-us-air-force-iran-war-munitions-decade"
@@ -833,7 +998,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-iran-wartime-budget-wages-60-percent-inflation-91-percent"
@@ -848,7 +1013,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-maybank-singapore-breach-138-accounts-malaysia-keep-cash"
@@ -863,7 +1028,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-ecuador-petroecuador-crude-exports-resume-esmeraldas-oily-waste-spill"
@@ -878,7 +1043,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-singapore-charges-megaspeed-576-nvidia-servers-superphi"
@@ -893,7 +1058,7 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-india-banks-cyberattacks-saraswat-axis-maharashtra-warnings-ignored"
@@ -908,223 +1073,13 @@
       "lastCovered": "2026-12-28T05:03:48.829Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-28-india-realme-distributors-oppo-restructuring-17000-jobs"
       ],
       "eventUri": "eng-12317833",
       "summary": "Indian distributors say Chinese phone maker Realme wants to strip them down to low-margin delivery agents after eight years of building its sales network, and their association says more than 17,000 people work in that chain. The mechanism: Realme was folded into Oppo in January to cut costs, and distributors carry the stock and credit risk, with a claimed 7,500 crore rupees of phones unsold. They have asked India's commerce minister to step in. Every figure comes from the association and is unverified; Realme said on 7 December it had no plans to replace partners and has not confirmed the change."
-    },
-    {
-      "id": "saudi-jeddah-power-transformer-hit-houthis-claim-riyadh-jizan",
-      "label": "Houthis deliver strikes on facilities in Riyadh, Jeddah, Jizan",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-saudi-jeddah-power-transformer-hit-houthis-claim-riyadh-jizan"
-      ],
-      "eventUri": null,
-      "summary": "New strikes, after the 26 December report of two women killed by missile debris in Riyadh. The Houthis claim attacks on a Riyadh power plant and on a power station, oil tank and container terminal at Jeddah port; the Saudi-led coalition confirms only a hit on an electrical transformer in Jeddah. Lead with the gap between the claim and the confirmed damage, and with civilian power as the target. The only source is Russian state agency TASS, so attribute every claim to it and to the side making it."
-    },
-    {
-      "id": "serbia-saicic-wins-presidency-turnout-33-percent-student-movement",
-      "label": "Serbia's Radomir Saičić claims election win",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-serbia-saicic-wins-presidency-turnout-33-percent-student-movement"
-      ],
-      "eventUri": "eng-12317711",
-      "summary": "The result of the vote previewed this morning: the student movement's candidate, a chemistry professor with no political experience, took 83.7% in pollster Crta's preliminary count. Lead with the turnout, 33.2% against a record 69% in October's parliamentary vote, after Vučić's party boycotted. The movement now holds both parliament and the presidency but has not yet formed a government, and inherits the investigation into the Barič explosives plant blast that killed 20."
-    },
-    {
-      "id": "slovakia-fico-unannounced-moscow-flight-putin-poland-bypassed",
-      "label": "Slovak PM is going to Moscow",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-slovakia-fico-unannounced-moscow-flight-putin-poland-bypassed"
-      ],
-      "eventUri": "rus-2191293",
-      "summary": "An EU prime minister's trip surfaced through flight trackers: a Slovak government plane bypassed Poland and the Baltic states and landed at Moscow's Vnukovo airport, while Robert Fico's office and foreign ministry stayed silent. Lead with the detour and the silence. Slovak media and the opposition say he will meet Putin on Monday, which would be his fifth known meeting since the full-scale invasion; neither Bratislava nor the Kremlin had confirmed it."
-    },
-    {
-      "id": "jamaica-evacuates-118-students-cuba-caricom-flight-nassau",
-      "label": "Gov't to facilitate voluntary evacuation of Jamaican students in Cuba",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-jamaica-evacuates-118-students-cuba-caricom-flight-nassau"
-      ],
-      "eventUri": "spa-4475241",
-      "summary": "A Caribbean neighbour is now acting on the threat of a US attack on Cuba: Jamaica will pay to bring home any of its roughly 118 students there who want to leave, on a CARICOM flight from Havana to Nassau provisionally set for 29 December. Lead with the students' choice, days before exams, and the warning that further evacuations cannot be guaranteed. This is a Kingston story, distinct from the CARICOM mediation offer already covered."
-    },
-    {
-      "id": "trump-claims-cuba-building-missiles-drones-iran-warning",
-      "label": "Trump says US has 'chance to free Cuba' as he warns Iran is 'treading on very dangerous territory'",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-trump-claims-cuba-building-missiles-drones-iran-warning"
-      ],
-      "eventUri": "rus-2191443",
-      "summary": "The new element is the stated case for war: Trump now says Cuba is building missiles and drones and has them 'all over their country', and the report quotes no evidence from him. Lead with that claim as a claim, set beside at least 22 US refuelling tankers in Florida and a Navy ship off the coast. In the same interview he warned Iran it is 'overplaying' its hand while saying indirect talks continue."
-    },
-    {
-      "id": "maldives-permanent-ban-israeli-passport-holders-tourism",
-      "label": "Christmas uproar exposes clash between Maldives' religious rules and tourism economy",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-maldives-permanent-ban-israeli-passport-holders-tourism"
-      ],
-      "eventUri": "eng-12317868",
-      "summary": "The disowned Christmas circular ran on 26 December; do not retell it. The unreported development is a law: the Maldives has made its entry ban on Israeli passport holders permanent, where the April 2025 version was tied to the war in Gaza, and it reportedly covers dual nationals using another passport. Lead with that, in a country where tourism is about 21% of GDP. The sources disagree on timing (New York Post, citing Israel's Channel 12, says signed Monday; Times of Israel says ratified last month), so do not give a firm date."
-    },
-    {
-      "id": "nigeria-yobe-east-ten-senate-candidates-quit-after-deadline-buni",
-      "label": "2027 Politics Watch: INEC records contradict Yobe reports, Obi's asset declaration under scrutiny",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-nigeria-yobe-east-ten-senate-candidates-quit-after-deadline-buni"
-      ],
-      "eventUri": null,
-      "summary": "Use one thread of this roundup only: Yobe East. Ten senatorial candidates announced on 21 December that they were quitting in favour of the ruling-party governor, 64 days after the legal deadline for withdrawals, leaving 16 January voters unsure who is really on the ballot. Allegations of money and houses were reported without evidence; the state government and one candidate deny them. Peter Obi's asset declaration ran on 24 December, so leave it out."
-    },
-    {
-      "id": "somalia-us-remittance-ban-trump-fifth-of-gdp-households",
-      "label": "Trump seeks to ban remittances from US to Somalia",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-somalia-us-remittance-ban-trump-fifth-of-gdp-households"
-      ],
-      "eventUri": "eng-12318726",
-      "summary": "The people who would pay are Somali households: the IMF projects $2.8 billion in remittances for 2026, about 20% of GDP, and one estimate puts the US share at a quarter to a third. Lead with that dependence, on food, school fees and medical care, as aid falls. Trump announced a coming executive order, not yet signed, and offered no evidence for his claim that the money routinely reaches militants. Dateline it where it lands, Mogadishu."
-    },
-    {
-      "id": "nigeria-abuja-kubwa-rents-triple-tenants-cut-food",
-      "label": "Abuja residents groan under rising house rents",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-nigeria-abuja-kubwa-rents-triple-tenants-cut-food"
-      ],
-      "eventUri": null,
-      "summary": "Kubwa was the affordable edge of Nigeria's capital. Lead with one tenant's one-bedroom going from 500,000 to 1.5 million naira, and another family cutting food after theirs rose from 800,000 to 1.5 million. The mechanism: people moving into the city, dearer building materials, agency and legal fees on top, and weak tenant protection, which a legislative institute's January brief called a national problem."
-    },
-    {
-      "id": "nigeria-airfares-naira-dollar-costs-taxes-third-of-ticket",
-      "label": "High airfares reflect airline costs, not failed economic policy - Budget Office DG",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-nigeria-airfares-naira-dollar-costs-taxes-third-of-ticket"
-      ],
-      "eventUri": null,
-      "summary": "Lead with the mechanism, not the official's defence: Nigerian airlines earn in the naira but pay for aircraft, leases and parts in foreign currency, so a weaker naira raises fares. Industry figures put taxes and fees at 32-35% of a domestic ticket. Seat capacity rose 37.4% in a year to 1.19 million in September, yet families who fly because the roads are unsafe still cannot afford the trip home."
-    },
-    {
-      "id": "us-chip-export-controls-law-january-1-trump-unsigned-blackwell-china",
-      "label": "Trump Says He Won't Sign Chips Export Control Bill but It Can Become Law Without Him",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-us-chip-export-controls-law-january-1-trump-unsigned-blackwell-china"
-      ],
-      "eventUri": "eng-12318850",
-      "summary": "The decision: tighter US chip export controls become law on 1 January without Trump's signature, after he had said he would sign. Lead with what changes for hardware: exported advanced chips must carry location verification or similar safeguards, and Nvidia's Blackwell chips cannot be sold to China. Congress passed it unanimously after the Nvidia scandal; Beijing has threatened retaliation, and Trump says it seriously damages ties with China."
-    },
-    {
-      "id": "google-gemini-refuses-breaking-encryption-post-quantum-nsa-warning",
-      "label": "Google rolls out Gemini safeguards to curb cryptography risks",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-google-gemini-refuses-breaking-encryption-post-quantum-nsa-warning"
-      ],
-      "eventUri": "eng-12318523",
-      "summary": "Google DeepMind is blocking its newest Gemini models, Carbon and Neon, from helping to break widely used encryption, weeks after the NSA said undisclosed AI-lab discoveries posed 'a significant threat' to systems protecting sensitive data. Lead with what the model will now refuse, including work to weaken the hardness assumptions cryptography rests on. The tension for developers and researchers: a private company decides which mathematics its tool will do, and concedes there will be unnecessary refusals."
-    },
-    {
-      "id": "germany-d-you-digital-id-wallet-kastl-broken-privacy-promises",
-      "label": "Digitale Brieftasche „d‑you“: Von gebrochenen Versprechen und „faktischem Nutzungszwang“",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-germany-d-you-digital-id-wallet-kastl-broken-privacy-promises"
-      ],
-      "eventUri": null,
-      "summary": "Germany launches its national digital identity wallet, d-you, within days. At the Chaos Communication Congress in Hamburg, security researcher Bianca Kastl said the rushed result is an ordinary, comparatively insecure app rather than the wallet promised. Lead with the watered-down guarantee: EU law only 'enables' zero-knowledge proofs and unlinkable transactions, and does not require that use be unobservable to the state. The headline's 'de facto compulsion to use it' is the stake for citizens."
-    },
-    {
-      "id": "kea-parrots-dolphins-play-calls-joy-pnas-study",
-      "label": "Kea parrots and dolphins may use play calls to express joy beyond play",
-      "firstSeen": "2026-12-27T22:04:45.947Z",
-      "lastCovered": "2026-12-27T22:04:45.947Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-27-kea-parrots-dolphins-play-calls-joy-pnas-study"
-      ],
-      "eventUri": null,
-      "summary": "A PNAS study from the 'Joyful by Nature' project compares expressions of joy in three distantly related, socially complex species. The surprise: kea parrots and dolphins may use their play calls outside play, which would make the calls a sign of a positive state and not only a signal to play. Keep the 'may', and take the third species and the method from the full page."
     }
   ]
 }
