@@ -1,5 +1,5 @@
 // biome-ignore-all lint/correctness/noReactNativeRawText: jsdom doubles use HTML elements.
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 import { StoryCard } from '../components/map/StoryCard';
@@ -113,4 +113,20 @@ it('reads the hook before the body without a chart', () => {
   render(<Card open showChart={false} />);
   expect(screen.queryByText('Live chart')).toBeNull();
   follows('Live hook', 'Live body');
+});
+
+it('moves the age on while the card stays up', () => {
+  jest.useFakeTimers({ now: archiveStory.publishedAt! + 12 * 60_000 });
+  try {
+    const view = render(<Card open />);
+    expect(view.container.textContent).toContain('m ago');
+    const before = view.container.textContent;
+    act(() => {
+      jest.advanceTimersByTime(5 * 60_000);
+    });
+    expect(view.container.textContent).not.toBe(before);
+    view.unmount();
+  } finally {
+    jest.useRealTimers();
+  }
 });

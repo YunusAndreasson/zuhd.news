@@ -17,13 +17,18 @@ export function useStoryOpener(
   /** Handed the slug, so the reader can be offered the same open again, and
    *  whether the site has no such story (a 404), when again would not help. */
   onError: (slug: string, missing: boolean) => void,
+  /** True while a story is being fetched over the network, for the screen to
+   *  say so; false once it has opened, failed or been cancelled. */
+  onWaiting?: (waiting: boolean) => void,
 ) {
   const request = useRef<{ slug: string } | null>(null);
   const cancel = useCallback(() => {
     const active = request.current;
     request.current = null;
-    if (active) void queryClient.cancelQueries({ queryKey: storyKey(active.slug), exact: true });
-  }, []);
+    if (!active) return;
+    onWaiting?.(false);
+    void queryClient.cancelQueries({ queryKey: storyKey(active.slug), exact: true });
+  }, [onWaiting]);
   useEffect(() => cancel, [cancel]);
   const open = useCallback(
     async (slug: string) => {
@@ -46,6 +51,8 @@ export function useStoryOpener(
       }
       const active = { slug };
       request.current = active;
+      const kept = queryClient.getQueryState(storyKey(slug))?.dataUpdatedAt;
+      if (!kept || Date.now() - kept >= DAY_MS) onWaiting?.(true);
       try {
         const resolved = await queryClient.query({
           queryKey: storyKey(slug),
@@ -72,11 +79,14 @@ export function useStoryOpener(
         if (request.current === active && !(error instanceof CancelledError))
           onError(slug, error instanceof HttpError && error.status === 404);
       } finally {
-        if (request.current === active) request.current = null;
+        if (request.current === active) {
+          request.current = null;
+          onWaiting?.(false);
+        }
         pruneStories(queryClient);
       }
     },
-    [cancel, groupedRef, onOpen, onError],
+    [cancel, groupedRef, onOpen, onError, onWaiting],
   );
   return { open, cancel };
 }

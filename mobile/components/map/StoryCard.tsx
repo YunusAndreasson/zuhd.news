@@ -27,6 +27,7 @@ import {
   SPACING,
   withAlpha,
 } from '../../constants/theme';
+import { useMinute } from '../../hooks/useMinute';
 import { useTheme } from '../../hooks/useTheme';
 import { articleTime, formatTimeAgo } from '../../lib/article-utils';
 import {
@@ -401,6 +402,7 @@ export const StoryCard = memo(function StoryCard({
   // A story read once and left says `new` no more (2026-09-26, the user's
   // request); `fresh-store` spends it on leaving, never while it is in front.
   const newSpent = useNewSpent(row.slug);
+  const minute = useMinute();
   const mark = starter ? null : row.mark === 'new' && newSpent ? null : row.mark;
   const categoryInk = categoryTextColor(article.category, colors);
   const date = new Date(article.publishedAt ?? article.addedAt);
@@ -411,7 +413,7 @@ export const StoryCard = memo(function StoryCard({
         ...(archiveEdition ? { year: 'numeric' } : {}),
         timeZone: 'UTC',
       })
-    : formatTimeAgo(articleTime(article));
+    : formatTimeAgo(articleTime(article), minute);
   const delta = chart && (gaugeMove(chart)?.delta ?? chart.delta);
   const kicker = [article.category, age, mark].filter(Boolean).join(' · ');
 

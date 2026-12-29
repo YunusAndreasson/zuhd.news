@@ -961,3 +961,80 @@ it('dismiss removes lock screen playback until explicitly reopened', async () =>
   });
   expect(mockPlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
 });
+
+describe('a newer recording arriving while the briefing plays', () => {
+  const mount = (props: { date?: string; recorded?: string; playbackRequest?: number }) => {
+    const element = (next: typeof props) =>
+      createElement(BriefingChrome, {
+        ref: chrome,
+        ...next,
+        onUnavailable: noop,
+        onPlaybackError: noop,
+        onVisibilityChange: noop,
+        onStatusChange: noop,
+        topOffset: 0,
+      });
+    const view = render(element(props));
+    return (next: typeof props) => view.rerender(element(next));
+  };
+  const yesterday = { date: '2026-09-26', recorded: '2026-09-26T05:00:00Z' };
+  const today = { date: '2026-09-27', recorded: '2026-09-27T05:00:00Z' };
+  const listen = async () => {
+    const rerender = mount(yesterday);
+    await act(async () => {
+      chrome.current?.toggle();
+    });
+    status({ playing: true, currentTime: 30 });
+    mockPlayer.replace.mockClear();
+    return rerender;
+  };
+  const released = () => mockPlayer.replace.mock.calls.some(([source]) => source === null);
+
+  it('plays on, through a pause, until the bar is dismissed', async () => {
+    const rerender = await listen();
+    await act(async () => rerender(today));
+    expect(released()).toBe(false);
+    expect(mockPlayer.playing).toBe(true);
+    await act(async () => {
+      chrome.current?.toggle();
+    });
+    status({ playing: false });
+    expect(released()).toBe(false);
+    await act(async () => {
+      chrome.current?.dismiss();
+    });
+    jest.mocked(File.downloadFileAsync).mockClear();
+    await act(async () => {
+      chrome.current?.toggle();
+    });
+    expect(jest.mocked(File.downloadFileAsync).mock.lastCall?.[0]).toContain(today.date);
+  });
+
+  it('gives way to an alert for the new one', async () => {
+    const rerender = await listen();
+    await act(async () => rerender(today));
+    await act(async () => rerender({ ...today, playbackRequest: 7 }));
+    expect(jest.mocked(File.downloadFileAsync).mock.lastCall?.[0]).toContain(today.date);
+    expect(mockPlayer.playing).toBe(true);
+  });
+
+  it.each([
+    ['recorded again', { date: yesterday.date, recorded: '2026-09-26T17:00:00Z' }],
+    ['gone from the feed', {}],
+  ])('still stops a recording %s', async (_, next) => {
+    const rerender = await listen();
+    await act(async () => rerender(next));
+    expect(released()).toBe(true);
+    expect(mockPlayer.playing).toBe(false);
+  });
+
+  it('does not hold one already paused', async () => {
+    const rerender = await listen();
+    await act(async () => {
+      chrome.current?.toggle();
+    });
+    status({ playing: false });
+    await act(async () => rerender(today));
+    expect(released()).toBe(true);
+  });
+});

@@ -2,6 +2,7 @@ import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState
 import { useBriefingPlayer } from '../hooks/useBriefingPlayer';
 import { usePreferences } from '../hooks/useTheme';
 import { announce } from '../lib/announce';
+import { type HeldRecording, keepsRecording, nextHeld } from '../lib/briefing-selection';
 import { hapticImpact, hapticSwipe } from '../lib/haptics';
 import { BriefingBar } from './BriefingBar';
 import { PublisherOffer } from './PublisherOffer';
@@ -89,13 +90,37 @@ export function BriefingChrome({
   ref,
 }: BriefingChromeProps) {
   const { preferences } = usePreferences();
-  const player = useBriefingPlayer(date, duration, recorded, preferences.briefingSpeed, localOnly);
+  // The feed moving on to a newer day's recording must not take away the one
+  // being listened to: the hook drops its player when the recording changes.
+  const [presented, setPresented] = useState(false);
+  const [held, setHeld] = useState<HeldRecording | null>(null);
+  const holding = keepsRecording(held, date, playbackRequest);
+  const current = holding ? held : { date, recorded, duration };
+  const player = useBriefingPlayer(
+    current.date,
+    current.duration,
+    current.recorded,
+    preferences.briefingSpeed,
+    holding ? false : localOnly,
+  );
   // Called as functions, not as `player.toggle()`: a method call reads as a
   // change to `player`, and the compiler could not keep the callbacks below
   // memoized on the function alone.
   const { available, toggle, play, dismiss } = player;
-  const [presented, setPresented] = useState(false);
   const visible = presented && (player.state !== 'idle' || player.finished);
+
+  // Set during render, as `heard` is below.
+  const next = nextHeld(held, {
+    holding,
+    visible,
+    state: player.state,
+    date: current.date,
+    recorded: current.recorded,
+    duration: current.duration,
+    request: playbackRequest,
+    source: playbackSource,
+  });
+  if (next !== held) setHeld(next);
 
   const handleToggle = useCallback(() => {
     if (!available) {

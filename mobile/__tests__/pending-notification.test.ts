@@ -269,3 +269,38 @@ it.each([true, false])(
     }
   },
 );
+
+it('says it is fetching a briefing alert, and offers it again when that fails', async () => {
+  jest.useFakeTimers();
+  try {
+    mockLastResponse = response({ kind: 'briefing', date: '2026-11-21' });
+    const good = briefingTap(true);
+    let online = false;
+    const tap = {
+      ...good,
+      waiting: jest.fn(),
+      verify: () => (online ? good.verify() : Promise.reject(new Error('offline'))),
+    };
+    const h = renderHook(() => usePendingNotification(false, emptyGrouped, jest.fn(), tap));
+    await act(async () => {});
+    expect(tap.waiting.mock.calls).toEqual([[true]]);
+    // The system forgets the response once the app has consumed it.
+    mockClearResponse.mockImplementationOnce(() => {
+      mockLastResponse = null;
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(16000);
+    });
+    h.rerender();
+    expect(tap.waiting).toHaveBeenLastCalledWith(false);
+    const retry = tap.unavailable.mock.calls[0]?.[0] as (() => void) | undefined;
+    expect(retry).toEqual(expect.any(Function));
+    online = true;
+    await act(async () => retry?.());
+    expect(tap.play).toHaveBeenCalledTimes(1);
+    expect(tap.waiting.mock.calls).toEqual([[true], [false], [true], [false]]);
+    h.unmount();
+  } finally {
+    jest.useRealTimers();
+  }
+});

@@ -201,7 +201,7 @@ it('evicts the oldest download when a 31st story opens', async () => {
   expect(queryClient.getQueryCache().getAll()).toHaveLength(30);
 });
 
-it('cancels a slow archive lookup when the reader moves on without a second URL', async () => {
+it('says it is fetching until the reader moves on to something else', async () => {
   let finish!: (value: unknown) => void;
   fetchStory.mockImplementationOnce(
     () =>
@@ -211,9 +211,12 @@ it('cancels a slow archive lookup when the reader moves on without a second URL'
   );
   const open = jest.fn();
   const error = jest.fn();
-  const { result } = renderHook(() => useStoryOpener(grouped, open, error));
+  const waiting = jest.fn();
+  const { result } = renderHook(() => useStoryOpener(grouped, open, error, waiting));
   const pending = result.current.open('first');
+  expect(waiting.mock.calls).toEqual([[true]]);
   result.current.cancel();
+  expect(waiting.mock.calls).toEqual([[true], [false]]);
   expect(fetchStory.mock.calls[0]?.[2]?.signal?.aborted).toBe(true);
   await act(async () => {
     finish(payload('first'));
@@ -221,4 +224,23 @@ it('cancels a slow archive lookup when the reader moves on without a second URL'
   });
   expect(open).not.toHaveBeenCalled();
   expect(error).not.toHaveBeenCalled();
+});
+
+it.each(['opens', 'fails'])('stops saying so once the story %s', async (outcome) => {
+  if (outcome === 'opens') fetchStory.mockResolvedValue(payload('slow'));
+  else fetchStory.mockRejectedValue(new Error('timeout'));
+  const waiting = jest.fn();
+  const { result } = renderHook(() => useStoryOpener(grouped, jest.fn(), jest.fn(), waiting));
+  await act(() => result.current.open('slow'));
+  expect(waiting.mock.calls).toEqual([[true], [false]]);
+});
+
+it('says nothing for a story it already holds', async () => {
+  queryClient.setQueryData(storyKey('held'), articleFromStory(payload('held')));
+  const waiting = jest.fn();
+  const open = jest.fn();
+  const { result } = renderHook(() => useStoryOpener(grouped, open, jest.fn(), waiting));
+  await act(() => result.current.open('held'));
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(waiting).not.toHaveBeenCalledWith(true);
 });

@@ -212,6 +212,9 @@ const noop = () => {};
 /** The shortest a pull's `checking for new stories` stays up: long enough to
  *  read four words. */
 const REFRESH_MIN_MS = 1000;
+/** Longer than either fetch it covers can take: it is taken down when the
+ *  fetch ends, this is only the backstop. */
+const WAITING_TOAST_MS = 20_000;
 
 /** How long the menu keeps the reader's place after it closes. Long enough to
  *  look at the map and come back; after it, the menu opens at its root. */
@@ -280,6 +283,8 @@ export default function HomeScreen() {
   const deckRef = useRef<StoryDeckRef>(null);
   /** `handleReturn`, below, for `useArticles` to call inside an arrival. */
   const returnHandlerRef = useRef<((ret: AppReturn) => void) | null>(null);
+  /** Says a launch could not check for news; made with the refresh below. */
+  const staleHandlerRef = useRef<(() => void) | null>(null);
   const globeRef = useRef<MiniGlobeRef>(null);
   const { widget: widgetIntent, widgetPreview } = useLocalSearchParams<{
     widget?: string;
@@ -338,7 +343,7 @@ export default function HomeScreen() {
     tick,
     generated,
     injectArticle,
-  } = useArticles(returnHandlerRef, firstLaunch, openingSeries);
+  } = useArticles(returnHandlerRef, firstLaunch, openingSeries, staleHandlerRef);
   const archiveAvailable = useSyncExternalStore(
     widgetEditionChanges.subscribe,
     () =>
@@ -925,6 +930,16 @@ export default function HomeScreen() {
   // ---------------------------------------------------------------------
   // The deck
   // ---------------------------------------------------------------------
+  // The story or briefing still being fetched for an alert or a link is let go
+  // when the reader moves to something else, not at any touch of the screen.
+  // Both are made further down, so the moves reach them through refs.
+  const cancelPendingOpenRef = useRef<() => void>(() => {});
+  const cancelBriefingTapRef = useRef<() => void>(() => {});
+  const movedOn = useCallback(() => cancelPendingOpenRef.current(), []);
+  /** The sheet is being put down by a return, not by the reader: an alert just
+   *  tapped is still wanted. */
+  const returnCollapseRef = useRef(false);
+
   /**
    * Forget a swipe whose landing will not be reported, because the deck is
    * being moved again first (a jump, a scrub, a feed that shifted the
@@ -1070,6 +1085,7 @@ export default function HomeScreen() {
   const handleSelectArticle = useCallback(
     (slug: string, category: Category, via: StoryOpenVia = 'card') => {
       const started = Date.now();
+      movedOn();
       menuSheetRef.current?.dismiss();
       // `category` is still in the signature because callers (bookmarks,
       // notification payloads, related-story rows) know it and the feed is
@@ -1089,7 +1105,7 @@ export default function HomeScreen() {
       }
       focusStory(slug, { grow: true, via, started });
     },
-    [focusStory, injectArticle, pinStory],
+    [focusStory, injectArticle, movedOn, pinStory],
   );
   /** A saved story, from the menu. */
   const handleMenuSelectArticle = useCallback(
@@ -1250,6 +1266,7 @@ export default function HomeScreen() {
       }
       result = candidates[0] as TapResult;
       if (result.storySlug) {
+        movedOn();
         focusStory(result.storySlug, { afterBurst: true, cameraEpoch });
         return;
       }
@@ -1290,6 +1307,7 @@ export default function HomeScreen() {
         if (slug) {
           // Read at once, or the next tap on the glow would pick this story
           // again and never reach the one under it.
+          movedOn();
           focusStory(slug, { cameraEpoch, read: true });
           return;
         }
@@ -1302,7 +1320,7 @@ export default function HomeScreen() {
       setCountrySheet(result);
       countrySheetRef.current?.present();
     },
-    [focusStory, openCard, openMark],
+    [focusStory, movedOn, openCard, openMark],
   );
 
   // ---------------------------------------------------------------------
@@ -1345,6 +1363,7 @@ export default function HomeScreen() {
 
   const handleBriefingPress = useCallback(() => {
     markHintDone('masthead');
+    cancelBriefingTapRef.current();
     briefingChromeRef.current?.toggle();
   }, []);
   /** A briefing push: it plays, and one already playing goes on. A toggle
@@ -1358,10 +1377,36 @@ export default function HomeScreen() {
       serial: ++widgetSerial.current,
     });
   }, []);
-  const handleBriefingUnavailable = useCallback(() => {
+  const handleBriefingUnavailable = useCallback((retry?: () => void) => {
     hapticError();
-    toastRef.current?.show('Briefing unavailable', undefined, 'top');
+    if (!retry) {
+      toastRef.current?.show('Briefing unavailable', undefined, 'top');
+      return;
+    }
+    toastRef.current?.show(
+      'Briefing unavailable · Retry',
+      { onPress: retry, hint: 'Opens the briefing' },
+      'top',
+    );
   }, []);
+  /** Up while an alert or a link is being fetched, taken down when it is not. */
+  const showWaiting = useCallback((message: string, waiting: boolean, position?: 'top') => {
+    if (waiting) {
+      const toast = (menuOpenRef.current ? menuToastRef.current : null) ?? toastRef.current;
+      toast?.show(message, undefined, position, WAITING_TOAST_MS);
+    } else {
+      menuToastRef.current?.hide(message);
+      toastRef.current?.hide(message);
+    }
+  }, []);
+  const handleStoryWaiting = useCallback(
+    (waiting: boolean) => showWaiting('Opening story…', waiting),
+    [showWaiting],
+  );
+  const handleBriefingWaiting = useCallback(
+    (waiting: boolean) => showWaiting('Opening briefing…', waiting, 'top'),
+    [showWaiting],
+  );
   const handleBriefingPlaybackError = useCallback(() => {
     hapticError();
     if (widgetPlayback?.close) {
@@ -1558,6 +1603,7 @@ export default function HomeScreen() {
    */
   const handleDeckRelease = useCallback(
     (index: number, cameraHandled = false) => {
+      movedOn();
       const leavingIndex = deckIndexRef.current;
       deckIndexRef.current = index;
       const row = storyRowsRef.current[index];
@@ -1595,7 +1641,7 @@ export default function HomeScreen() {
         }
       }
     },
-    [flyToStory, flyToStoryIfHeld, framingFor, handleCaughtUp, setCameraFront],
+    [flyToStory, flyToStoryIfHeld, framingFor, handleCaughtUp, movedOn, setCameraFront],
   );
 
   /**
@@ -1623,9 +1669,11 @@ export default function HomeScreen() {
   const goToStory = useCallback(
     (index: number) => {
       const row = storyRowsRef.current[index];
-      if (row) focusStory(row.slug);
+      if (!row) return;
+      movedOn();
+      focusStory(row.slug);
     },
-    [focusStory],
+    [focusStory, movedOn],
   );
   const goToScrubbedStory = useCallback(
     (index: number, slug?: string, cameraEpoch?: number) => {
@@ -1641,9 +1689,10 @@ export default function HomeScreen() {
         storyCommitted.value !== index
       )
         return;
+      movedOn();
       focusStory(row.slug, { deckMoved: target === index, cameraEpoch });
     },
-    [focusStory, requestEpoch, storyCommitted],
+    [focusStory, movedOn, requestEpoch, storyCommitted],
   );
   // The card's accessibility actions slide the deck one story, exactly as a
   // swipe would; `goToStory` is a jump, for the scrubber.
@@ -1658,6 +1707,9 @@ export default function HomeScreen() {
   }, []);
   const handleDetentChange = useCallback(
     (detent: MapSheetDetent) => {
+      const returning = returnCollapseRef.current && detent === 'peek';
+      returnCollapseRef.current = false;
+      if (!returning && detent !== sheetDetentRef.current) movedOn();
       sheetDetentRef.current = detent;
       setSheetDetent(detent);
       const asked = openViaRef.current;
@@ -1676,7 +1728,7 @@ export default function HomeScreen() {
       const row = storyRowsRef.current[deckIndexRef.current];
       if (row) markRead(row.slug);
     },
-    [dismissActiveHint],
+    [dismissActiveHint, movedOn],
   );
 
   const handleMastheadAlertPress = useCallback(() => {
@@ -1776,11 +1828,13 @@ export default function HomeScreen() {
     groupedRef,
     openResolvedStory,
     reportStoryError,
+    handleStoryWaiting,
   );
   const handleCardStoryPress = useCallback(
     (slug: string) => {
       // A notification/link takes precedence over this foreground session's
       // delayed refresh, including a front flight already queued by it.
+      cancelBriefingTapRef.current();
       explicitStoryRef.current = true;
       frontFlightRef.current = false;
       pendingFocusRef.current = null;
@@ -1823,10 +1877,11 @@ export default function HomeScreen() {
       handOffSheet(disambiguationSheetRef, () => {
         const slug = candidate.storySlug;
         if (!slug) return handleCountryPress(candidate);
+        movedOn();
         if (storyRowsRef.current.some((row) => row.slug === slug)) focusStory(slug, { read: true });
         else toastRef.current?.show('This story is no longer available');
       }),
-    [handOffSheet, handleCountryPress, focusStory],
+    [handOffSheet, handleCountryPress, focusStory, movedOn],
   );
   const handleOverlayArticlePress = useCallback(
     (slug: string, category: Category) => {
@@ -1850,6 +1905,13 @@ export default function HomeScreen() {
   // The failure toast tries again with the same refresh, through a ref: the
   // refresh is the toast's own caller.
   const handleRefreshRef = useRef<() => Promise<void>>(async () => {});
+  const showRefreshFailed = useCallback(() => {
+    toastRef.current?.show(
+      refreshFailedToast(offlineRef.current, generatedRef.current),
+      { onPress: () => void handleRefreshRef.current(), hint: 'Checks for new stories again' },
+      'top',
+    );
+  }, []);
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     const startedAt = Date.now();
@@ -1874,16 +1936,13 @@ export default function HomeScreen() {
       }
     } catch {
       await held();
-      toastRef.current?.show(
-        refreshFailedToast(offlineRef.current, generatedRef.current),
-        { onPress: () => void handleRefreshRef.current(), hint: 'Checks for new stories again' },
-        'top',
-      );
+      showRefreshFailed();
     } finally {
       setRefreshing(false);
     }
-  }, [refresh]);
+  }, [refresh, showRefreshFailed]);
   handleRefreshRef.current = handleRefresh;
+  staleHandlerRef.current = showRefreshFailed;
 
   // Android's back puts a grown story down before it leaves the app. The map
   // is the root screen, so without this the one key a reader reaches for to
@@ -1901,12 +1960,15 @@ export default function HomeScreen() {
       generated,
       play: handleBriefingPush,
       unavailable: handleBriefingUnavailable,
+      waiting: handleBriefingWaiting,
     },
   );
+  cancelBriefingTapRef.current = cancelBriefingTap;
   const cancelPendingOpen = useCallback(() => {
     cancelBriefingTap();
     cancelArchive();
   }, [cancelBriefingTap, cancelArchive]);
+  cancelPendingOpenRef.current = cancelPendingOpen;
   const playFromWidget = useEffectEvent((address: string, claim: () => boolean) => {
     const request = directBriefing(address, briefing, offline);
     if (!request || !claim()) return;
@@ -2028,8 +2090,9 @@ export default function HomeScreen() {
     },
   );
   const handleReturnToStory = useCallback(() => {
+    movedOn();
     if (frontSlug && currentSlugRef.current === frontSlug) focusStory(frontSlug);
-  }, [frontSlug, focusStory]);
+  }, [frontSlug, focusStory, movedOn]);
   const returnLocation = displayLocation(storyRows[frontIndex]?.article.location ?? null);
   const leftSlugRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -2096,7 +2159,10 @@ export default function HomeScreen() {
       });
       if (landing === 'toast') showNewToast(added);
       if (landing !== 'front') return;
-      if (sheetDetentRef.current === 'full') collapseSheet();
+      if (sheetDetentRef.current === 'full') {
+        returnCollapseRef.current = true;
+        collapseSheet();
+      }
       if (deckIndexRef.current === 0 && added === 0) return;
       // Held first, so the deck's jump cannot drag the camera across the
       // stories between; no slug, so the anchor keeps index 0.
@@ -2494,10 +2560,7 @@ export default function HomeScreen() {
 
   return (
     <OfferContext value={offerContext}>
-      <View
-        onTouchStart={cancelPendingOpen}
-        style={[styles.screen, { backgroundColor: colors.bg }]}
-      >
+      <View style={[styles.screen, { backgroundColor: colors.bg }]}>
         {/* The one earth. Everything below is a layer over it — the open story
           too: the sheet rises over the globe, which slides up with it
           (`globeLiftStyle`) and is never redrawn for it. It used to

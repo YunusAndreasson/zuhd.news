@@ -1,6 +1,6 @@
 import type { Category, FeedResponse, GroupedArticles } from '@shared/types';
 import * as Notifications from 'expo-notifications';
-import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { ANALYTICS_EVENTS } from '../constants/analytics';
 import { CATEGORIES } from '../constants/theme';
@@ -12,7 +12,11 @@ interface BriefingTap {
   verify: () => Promise<FeedResponse>;
   generated: string | null;
   play: (audio: NonNullable<FeedResponse['briefing']>) => void;
-  unavailable: () => void;
+  /** `retry` is handed over when the alert's edition could not be fetched in
+   *  time, not when the publisher has no recording for it. */
+  unavailable: (retry?: () => void) => void;
+  /** True while the alert's edition is being fetched. */
+  waiting?: (waiting: boolean) => void;
 }
 
 /** A briefing alert addresses the publisher’s UTC edition. The clock used to
@@ -23,22 +27,31 @@ export function usePendingNotification(
   onSelectArticle: (slug: string, category: Category) => void,
   briefing?: BriefingTap,
 ): () => void {
-  const response = Notifications.useLastNotificationResponse();
+  const latest = Notifications.useLastNotificationResponse();
+  // A failed alert has been cleared from the system; Retry hands it back.
+  const [again, setAgain] = useState<typeof latest>(null);
+  if (latest && again) setAgain(null);
+  const response = latest ?? again;
   const handled = useRef<typeof response>(null);
   const undated = useRef<{ response: typeof response; day: string | null } | null>(null);
   const pending = useRef<{ response: typeof response; until: number } | null>(null);
+  const waitingSign = useEffectEvent(() => briefing?.waiting);
+  /** Takes the sign down; set while one is up. */
+  const stopWaiting = useRef<(() => void) | null>(null);
   const cancelBriefing = useCallback(() => {
     if (!pending.current || pending.current.response !== response || handled.current === response)
       return;
     handled.current = response;
     pending.current = null;
+    stopWaiting.current?.();
     Notifications.clearLastNotificationResponse();
   }, [response]);
   const verify = briefing?.verify;
   const generated = briefing?.generated;
-  const deliver = useEffectEvent((audio: FeedResponse['briefing']) => {
+  const deliver = useEffectEvent((audio: FeedResponse['briefing'], retry?: () => void) => {
+    stopWaiting.current?.();
     if (audio) briefing?.play(audio);
-    else briefing?.unavailable();
+    else briefing?.unavailable(retry);
   });
 
   useEffect(() => {
@@ -47,8 +60,15 @@ export function usePendingNotification(
     if (data?.kind !== 'briefing') return;
     // A verification retry belongs to this interaction only. Re-rendering
     // with a newer feed must not restart the autoplay deadline.
-    if (pending.current?.response !== response)
+    if (pending.current?.response !== response) {
       pending.current = { response, until: Date.now() + 15000 };
+      const say = waitingSign();
+      stopWaiting.current = () => {
+        stopWaiting.current = null;
+        say?.(false);
+      };
+      say?.(true);
+    }
     const until = pending.current.until;
     let day = data.date;
     if (day === undefined) {
@@ -70,7 +90,10 @@ export function usePendingNotification(
     const expire = () => {
       if (!current || handled.current === response) return;
       cancelBriefing();
-      deliver(null);
+      deliver(null, () => {
+        handled.current = null;
+        setAgain({ ...response });
+      });
     };
     const deadline = setTimeout(expire, Math.max(0, until - Date.now()));
     const subscription = AppState.addEventListener('change', (state) => {

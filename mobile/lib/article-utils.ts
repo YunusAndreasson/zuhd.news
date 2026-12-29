@@ -42,8 +42,8 @@ export function clearArticleDateFormat() {
   dayMonthFormat = undefined;
 }
 
-export function formatTimeAgo(addedAt: number): string {
-  const diffMs = Date.now() - addedAt;
+export function formatTimeAgo(addedAt: number, now = Date.now()): string {
+  const diffMs = now - addedAt;
   const diffMin = Math.floor(diffMs / 60_000);
   if (diffMin < 1) return 'now';
   if (diffMin < 60) return `${diffMin}m ago`;

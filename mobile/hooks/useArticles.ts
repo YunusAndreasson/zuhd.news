@@ -1,6 +1,7 @@
 import type { Article, Category, FeedResponse, GroupedArticles } from '@shared/types';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { STALE_THRESHOLD } from '../constants/theme';
 import {
   applyArrival,
@@ -21,6 +22,7 @@ import { noteFeed } from '../lib/fresh-store';
 import { subscribeConnectivity } from '../lib/network';
 import { archiveStory, openingStory, type Starter, selectStarter } from '../lib/opening-story';
 import { getLastSeenAt, saveLastSeenAt } from '../lib/storage';
+import { HOUR_MS } from '../lib/time';
 import { seedWidgetNews } from '../lib/widget-store';
 import { useAppResume } from './useAppResume';
 import { useClockChange } from './useClockChange';
@@ -75,11 +77,19 @@ interface ArticlesState {
  *  resumes within a minute don't re-render every visible cell. */
 const TICK_GRANULARITY_MS = 60_000;
 
+/** The one second try of a launch's failed check for news. */
+const LAUNCH_RETRY_MS = 20_000;
+/** A feed this old that could not be checked is worth telling the reader. */
+const STALE_FEED_MS = 4 * HOUR_MS;
+
 export function useArticles(
   /** Where the screen answers a return; read when one happens. */
   onReturnRef?: { readonly current: ((ret: AppReturn) => void) | null },
   firstLaunch = false,
   seriesAvailable?: (story: Starter) => boolean,
+  /** Called when the launch could not check for news and the feed on screen is
+   *  old, for the screen to say so. */
+  onStaleRef?: { readonly current: (() => void) | null },
 ): ArticlesState {
   const queryClient = useQueryClient();
   /** Null until read from storage: `noteFeed` waits for it. */
@@ -208,15 +218,38 @@ export function useArticles(
   // after the note above has run on the cached one — a first install fetches
   // through the query instead. The screen puts the reader on the new front.
   const launchCheckedRef = useRef(false);
+  const launchRetryRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(launchRetryRef.current), []);
   const hasData = query.data !== undefined;
   useEffect(() => {
     if (launchCheckedRef.current || !hasData || lastSeenAt === null) return;
     launchCheckedRef.current = true;
     if (query.isFetchedAfterMount) return;
-    void loadLatest((added) => {
-      onReturnRef?.current?.({ awayMs: Infinity, coldStart: true, added });
-    }).catch(() => {}); // Offline: keep the cached feed until the next check.
-  }, [hasData, lastSeenAt, loadLatest, onReturnRef, query.isFetchedAfterMount]);
+    const check = () =>
+      loadLatest((added) => {
+        onReturnRef?.current?.({ awayMs: Infinity, coldStart: true, added });
+      });
+    // A slow connection gets one more try, never a poll. The cached feed
+    // stands either way; an old one says it could not be checked.
+    check().catch(() => {
+      launchRetryRef.current = setTimeout(() => {
+        // Away, the return's own check takes over.
+        if (AppState.currentState !== 'active') return;
+        check().catch(() => {
+          const built = Date.parse(queryClient.getQueryData(FEED_QUERY_KEY)?.generated ?? '');
+          if (Date.now() - built >= STALE_FEED_MS) onStaleRef?.current?.();
+        });
+      }, LAUNCH_RETRY_MS);
+    });
+  }, [
+    hasData,
+    lastSeenAt,
+    loadLatest,
+    onReturnRef,
+    onStaleRef,
+    queryClient,
+    query.isFetchedAfterMount,
+  ]);
 
   // A return after more than STALE_THRESHOLD: one probe, and one arrival if
   // the site was rebuilt. The clock's tick and the return's report ride in
@@ -303,8 +336,9 @@ export function useArticles(
   // Give the live feed a short head start over the bundled story. Once the first
   // card is visible, a late network reply can add neighbours but cannot replace it.
   const [graceEnded, setGraceEnded] = useState(false);
-  const waiting =
-    firstLaunch && !categories && !graceEnded && query.fetchStatus !== 'paused' && !query.error;
+  // The same head start whenever there is no feed at all, the first visit or
+  // not: a hanging connection otherwise held "loading" for three timeouts.
+  const waiting = !categories && !graceEnded && query.fetchStatus !== 'paused' && !query.error;
   useEffect(() => {
     if (!waiting) return;
     const timeout = setTimeout(() => setGraceEnded(true), 1200);
@@ -318,7 +352,8 @@ export function useArticles(
   // After an interrupted first run, a second cold launch still has an
   // opening report to read. Hold it until a real feed arrives on reconnect.
   const needsFallback =
-    !categories && (query.fetchStatus === 'paused' || !!query.error || selection !== undefined);
+    !categories &&
+    (graceEnded || query.fetchStatus === 'paused' || !!query.error || selection !== undefined);
   const starter = useMemo(() => {
     if (!firstLaunch && !needsFallback) return null;
     const fallback = readStarter();

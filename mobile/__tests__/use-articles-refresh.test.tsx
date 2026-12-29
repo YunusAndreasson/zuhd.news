@@ -642,3 +642,82 @@ it('reports new stories just once when the connection flaps without a resume', a
   });
   expect(hook.onReturn).toHaveBeenCalledTimes(1);
 });
+
+describe('a launch whose check for news fails', () => {
+  const hoursOld = (hours: number) =>
+    mockFeed(new Date(Date.now() - hours * 3_600_000).toISOString(), ['one']);
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  async function launch(hours: number) {
+    jest.mocked(feedCache.readSync).mockReturnValueOnce(hoursOld(hours));
+    const onStale = jest.fn();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const ref = { current: onStale };
+    const hook = renderHook(() => useArticles(undefined, false, undefined, ref), { wrapper });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    return { hook, onStale };
+  }
+  const later = () =>
+    act(async () => {
+      await jest.advanceTimersByTimeAsync(600_000);
+    });
+
+  it('tries once more, then says an old feed could not be refreshed', async () => {
+    jest.mocked(probeGenerated).mockRejectedValue(new Error('timeout'));
+    const { hook, onStale } = await launch(9);
+    expect(onStale).not.toHaveBeenCalled();
+    await later();
+    expect(probeGenerated).toHaveBeenCalledTimes(2);
+    expect(onStale).toHaveBeenCalledTimes(1);
+    hook.unmount();
+  });
+
+  it('stays quiet about a recent feed', async () => {
+    jest.mocked(probeGenerated).mockRejectedValue(new Error('timeout'));
+    const { hook, onStale } = await launch(1);
+    await later();
+    expect(probeGenerated).toHaveBeenCalledTimes(2);
+    expect(onStale).not.toHaveBeenCalled();
+    hook.unmount();
+  });
+
+  it('takes the new feed when the second try reaches it', async () => {
+    jest.mocked(probeGenerated).mockRejectedValueOnce(new Error('timeout'));
+    jest.mocked(probeGenerated).mockResolvedValue('2099-01-01T00:00:00Z');
+    jest.mocked(fetchArrival).mockResolvedValue({
+      feed: mockFeed('2099-01-01T00:00:00Z', ['two']),
+      snapshots: [],
+    });
+    const { hook, onStale } = await launch(9);
+    await later();
+    expect(hook.result.current.grouped.politics?.map((a) => a.slug)).toEqual(['two']);
+    expect(onStale).not.toHaveBeenCalled();
+    hook.unmount();
+  });
+});
+
+it('a returning launch with no feed and a hanging network shows the bundled story', async () => {
+  jest.useFakeTimers();
+  jest.mocked(feedCache.readSync).mockReturnValueOnce(null);
+  jest.mocked(fetchFeed).mockReturnValueOnce(new Promise(() => {}));
+  try {
+    const hook = mount();
+    expect(hook.result.current.loading).toBe(true);
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1300);
+    });
+    expect(hook.result.current.loading).toBe(false);
+    expect(hook.result.current.starter?.slug).toBe(archiveStory.slug);
+    hook.unmount();
+  } finally {
+    jest.useRealTimers();
+  }
+});

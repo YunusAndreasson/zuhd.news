@@ -86,3 +86,12 @@ it('clears a passing word in two seconds, whatever the setting', async () => {
   act(() => jest.advanceTimersByTime(2000));
   expect(screen.queryByTestId('toast')).toBeNull();
 });
+
+it('takes down only the message it is asked to', async () => {
+  const ref = await mount();
+  act(() => ref.current?.show('Opening story…', undefined, 'bottom', 20_000));
+  act(() => ref.current?.hide('Opening briefing…'));
+  expect(screen.queryByTestId('toast')).not.toBeNull();
+  act(() => ref.current?.hide('Opening story…'));
+  expect(screen.queryByTestId('toast')).toBeNull();
+});

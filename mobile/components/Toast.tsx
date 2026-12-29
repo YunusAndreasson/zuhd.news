@@ -38,6 +38,8 @@ export interface ToastRef {
     position?: ToastPosition,
     durationMs?: number,
   ) => void;
+  /** Take `message` down, if it is still the one up. */
+  hide: (message: string) => void;
 }
 
 // Actionable toasts linger — user needs time to decide to tap. Passive
@@ -91,6 +93,7 @@ export const Toast = memo(function Toast({
   const [hint, setHint] = useState<string | undefined>(undefined);
   const onPressRef = useRef<(() => void) | undefined>(undefined);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const messageRef = useRef('');
   const actionableMsRef = useRef(TOAST_VISIBLE_ACTIONABLE_MS);
 
   useEffect(() => {
@@ -119,6 +122,7 @@ export const Toast = memo(function Toast({
     ) => {
       if (timerRef.current) clearTimeout(timerRef.current);
       setMessage(msg);
+      messageRef.current = msg;
       setPos(position);
       setHint(action?.hint);
       setVisible(true);
@@ -128,6 +132,9 @@ export const Toast = memo(function Toast({
 
       const visibleMs = durationMs ?? (action ? actionableMsRef.current : TOAST_VISIBLE_PASSIVE_MS);
       timerRef.current = setTimeout(() => setVisible(false), visibleMs);
+    },
+    hide: (msg: string) => {
+      if (messageRef.current === msg) setVisible(false);
     },
   }));
 
