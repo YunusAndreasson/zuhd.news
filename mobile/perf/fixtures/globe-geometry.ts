@@ -8,22 +8,17 @@
  * laptop's V8, several times that interpreted on a phone — for layers the
  * globe had stopped drawing when its geometry moved to the tiers in
  * `geography.ts`. The graticule and the polar circles are drawn in closed form
- * now (`sphere-circles.ts`); these are the d3 shapes they replaced, which the
- * cap-cull tests still use as awkward inputs (a meridian is a whole half great
- * circle, which no hemisphere-sized cap bounds).
+ * now (`sphere-circles.ts`); this is the d3 grid it replaced, which the
+ * `ortho-stream` tests still use as an awkward input (a meridian is a whole
+ * half great circle, which no hemisphere-sized cap bounds).
  */
 
 import countriesTopo from '@shared/data/countries-110m.json';
-import { geoCircle } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import { presimplify, simplify } from 'topojson-simplify';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import { countries } from '../../components/globe/shared';
-import {
-  GRATICULE_CAP,
-  GRATICULE_STEP,
-  POLAR_CIRCLE_RADIUS,
-} from '../../components/globe/sphere-circles';
+import { GRATICULE_CAP, GRATICULE_STEP } from '../../components/globe/sphere-circles';
 
 interface TopoWithObjects extends Topology {
   objects: Record<string, GeometryCollection>;
@@ -34,12 +29,10 @@ const countriesObj = countriesData.objects.countries;
 const landObj = countriesData.objects.land;
 if (!countriesObj || !landObj) throw new Error('missing topojson objects');
 
-// One Visvalingam-Whyatt pass at weight 0.5: land 5127 → 2081 vertices,
-// countries 10587 → 4079.
+// One Visvalingam-Whyatt pass at weight 0.5: land 5127 → 2081 vertices.
 const simplifiedData = simplify(presimplify(countriesData), 0.5) as unknown as TopoWithObjects;
 const landObjSimp = simplifiedData.objects.land;
-const countriesObjSimp = simplifiedData.objects.countries;
-if (!landObjSimp || !countriesObjSimp) throw new Error('missing simplified topojson objects');
+if (!landObjSimp) throw new Error('missing simplified topojson objects');
 
 /** The full 110m coastline. */
 export const landFull = feature(countriesData, landObj);
@@ -47,8 +40,6 @@ export const landFull = feature(countriesData, landObj);
 export const bordersMeshFull = mesh(countriesData, countriesObj, (a, b) => a !== b);
 /** The 110m coastline after a 0.5-weight simplification. */
 export const landSimplified = feature(simplifiedData, landObjSimp);
-/** Borders mesh of the same simplified topology, sharing its arcs. */
-export const bordersMeshSimplified = mesh(simplifiedData, countriesObjSimp, (a, b) => a !== b);
 /** Antarctica and Greenland. */
 export const iceSheets: GeoJSON.FeatureCollection = {
   type: 'FeatureCollection',
@@ -74,5 +65,3 @@ export const GRATICULE_LINES: GeoJSON.MultiLineString = (() => {
   }
   return { type: 'MultiLineString', coordinates: lines };
 })();
-export const ARCTIC_CIRCLE = geoCircle().center([0, 90]).radius(POLAR_CIRCLE_RADIUS)();
-export const ANTARCTIC_CIRCLE = geoCircle().center([0, -90]).radius(POLAR_CIRCLE_RADIUS)();

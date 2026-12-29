@@ -102,5 +102,3 @@ export const g = bench({
     }
   },
 });
-
-export default a;

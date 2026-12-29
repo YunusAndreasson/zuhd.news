@@ -1065,12 +1065,10 @@ interface GlobeState {
     /** Unread stories at this place. */
     count: number;
     contested: boolean;
-    /** Whether its count is printed: at least `storyCountMin`, and clear of
-     *  a larger count beside it. Decided in the reprojection. */
+    /** Whether its count is printed: at least `storyCountMin` in the
+     *  reprojection, which decides it, and clear of a larger count beside it. */
     showCount?: boolean;
   }[];
-  /** Stack counts show beside places with at least this many unread stories. */
-  storyCountMin: number;
   /** Places whose stories are all read. Tappable, below any beacon in reach. */
   readMarks: { x: number; y: number; slug: string; color: string }[];
   famineMarks: { x: number; y: number; id: string; blocks: number; alpha: number; scale: number }[];
@@ -1271,7 +1269,6 @@ const EMPTY_GLOBE: GlobeState = {
   southPole: null,
   dot: null,
   storyMarks: [],
-  storyCountMin: 3,
   readMarks: [],
   famineMarks: [],
   thermalMarks: [],
@@ -4748,7 +4745,6 @@ export const MiniGlobe = memo(function MiniGlobe({
         southPole,
         dot,
         storyMarks,
-        storyCountMin,
         readMarks,
         famineMarks,
         thermalMarks,

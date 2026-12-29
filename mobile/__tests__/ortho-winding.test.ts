@@ -1,7 +1,7 @@
 import type * as D3Geo from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import { decodeGeographyArc } from '../components/globe/geography-codec';
+import { decodeGeographyCoordinates } from '../components/globe/geography-codec';
 import { ringWoundOutward } from '../components/globe/ortho-stream';
 
 // A layer asked d3 for every polygon's area to learn which way its outer ring
@@ -20,7 +20,10 @@ const TAU = 2 * Math.PI;
 type CountryTopology = Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 function outerRings(tier: 'motion' | 'overview' | 'regional'): GeoJSON.Position[][] {
   const packed = require(`../assets/geo/countries-${tier}.json`);
-  const topology: CountryTopology = { ...packed, arcs: packed.arcs.map(decodeGeographyArc) };
+  const topology: CountryTopology = {
+    ...packed,
+    arcs: packed.arcs.map((arc: string) => decodeGeographyCoordinates(arc)),
+  };
   const rings: GeoJSON.Position[][] = [];
   const take = (geometry: GeoJSON.Geometry | null) => {
     if (geometry?.type === 'Polygon') rings.push(geometry.coordinates[0]!);

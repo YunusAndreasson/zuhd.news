@@ -135,25 +135,3 @@ export function positionAt(centers: readonly number[], position: number): number
   const b = centers[i + 1] ?? a;
   return a + (position - i) * (b - a);
 }
-
-/**
- * The hour marks that get a word under them: the half-day first, then the
- * quarters, each only where it clears every word already kept by `minGap`
- * points. On an ordinary day all three fit; a burst that crowds two marks
- * together keeps `12h`, the one a reader goes looking for.
- */
-export function labelledMarks(
-  marks: readonly { hours: number; at: number }[],
-  minGap: number,
-): { at: number; label?: string }[] {
-  const byPriority = [...marks].sort(
-    (a, b) => Math.abs(a.hours - 12) - Math.abs(b.hours - 12) || a.hours - b.hours,
-  );
-  const kept: number[] = [];
-  for (const mark of byPriority) {
-    if (kept.every((at) => Math.abs(at - mark.at) >= minGap)) kept.push(mark.at);
-  }
-  return marks.map((mark) =>
-    kept.includes(mark.at) ? { at: mark.at, label: `${mark.hours}h` } : { at: mark.at },
-  );
-}

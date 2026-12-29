@@ -47,7 +47,7 @@ import type { CardDelta } from '../../lib/cards/types';
 import { readingWidth } from '../../lib/deck-layout';
 import { hapticTick } from '../../lib/haptics';
 import { DeltaChip } from '../DeltaChip';
-import { Pressable, Text } from '../primitives';
+import { Text } from '../primitives';
 import {
   type BlockVariant,
   blockContainerStyle,
@@ -517,7 +517,6 @@ interface TrendBlockProps {
   /** A card's or a sheet's chart (`context`), or the line alone under a
    *  story's prose (`inline`). */
   variant: BlockVariant;
-  onPress?: () => void;
   /**
    * Whether dragging across the chart scrubs it.
    *
@@ -546,7 +545,6 @@ export const TrendBlock = memo(function TrendBlock({
   inverted = false,
   moveSince,
   variant,
-  onPress,
   scrubbable = true,
 }: TrendBlockProps) {
   const { colors, typography } = useTheme();
@@ -946,7 +944,7 @@ export const TrendBlock = memo(function TrendBlock({
     </View>
   );
 
-  if (!onPress && scrubbable && points.length > 1) {
+  if (scrubbable && points.length > 1) {
     return (
       <ScrubAdjustable
         label={adjustableLabel}
@@ -960,17 +958,10 @@ export const TrendBlock = memo(function TrendBlock({
       </ScrubAdjustable>
     );
   }
-  if (!onPress) {
-    return (
-      <View accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
-        {inner}
-      </View>
-    );
-  }
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11yLabel}>
+    <View accessible accessibilityRole="image" accessibilityLabel={a11yLabel}>
       {inner}
-    </Pressable>
+    </View>
   );
 });
 

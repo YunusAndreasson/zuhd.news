@@ -2,7 +2,7 @@ import { geoArea, geoBounds, geoContains, geoOrthographic, geoPath } from 'd3-ge
 import { feature, mesh } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import { geographyTier, getGlobeGeography } from '../components/globe/geography';
-import { decodeGeographyArc } from '../components/globe/geography-codec';
+import { decodeGeographyCoordinates } from '../components/globe/geography-codec';
 import { orthoView } from '../components/globe/sphere-circles';
 import { reachFor, viewAngleFor } from '../lib/globe-camera';
 
@@ -11,7 +11,7 @@ const tiers = ['motion', 'overview', 'regional', 'detail'] as const;
 
 function load(tier: (typeof tiers)[number]): CountryTopology {
   const packed = require(`../assets/geo/countries-${tier}.json`);
-  return { ...packed, arcs: packed.arcs.map(decodeGeographyArc) };
+  return { ...packed, arcs: packed.arcs.map((arc: string) => decodeGeographyCoordinates(arc)) };
 }
 
 function commands(geometry: GeoJSON.GeoJSON, lng: number, lat: number, scale: number) {

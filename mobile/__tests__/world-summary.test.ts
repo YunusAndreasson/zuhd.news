@@ -13,7 +13,6 @@ import {
   groupLadder,
   groupPath,
   groupTableRow,
-  exchangeTally,
   shippingCaption,
   shippingSummary,
   stocksCoverage,
@@ -64,11 +63,6 @@ const market = (id: string, pct: number, over: Partial<CatalogRow> = {}) =>
 const group = (key: GroupKey, rows: CatalogRow[]): CatalogGroup => ({ key, title: key, rows });
 
 describe('world stocks', () => {
-  it('counts exchanges only: an index no exchange quotes is not a market rising', () => {
-    const rows = [market('a', 2), market('b', -1), weekRow('vix', 9), weekRow('sp500', 4)];
-    expect(exchangeTally(rows)).toEqual({ total: 2, rose: 1, fell: 1 });
-  });
-
   it('averages the exchanges’ weeks, each counted once', () => {
     const summary = stocksSummary([group('stocks', [market('a', 3), market('b', -1)])]);
     expect(summary?.move).toMatchObject({ direction: 'up', magnitude: '1%', window: WEEK_WINDOW });

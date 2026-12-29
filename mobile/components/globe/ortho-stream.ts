@@ -48,8 +48,14 @@ const LIMB_STEP = 2 * DEG2RAD;
 /** d3's resampling limits. */
 const MAX_DEPTH = 16;
 const COS_MIN_DISTANCE = Math.cos(30 * DEG2RAD);
-/** Slack on the cap cull, as `cap-cull.ts` has it: far below a pixel, only
- *  there so rounding cannot drop a part grazing the cone. */
+/** Slack on the cap cull: far below a pixel, only there so rounding cannot
+ *  drop a part grazing the cone.
+ *
+ *  Each part has a bounding cap, and one wholly outside the view cone is
+ *  dropped. That is exactly what d3 would have drawn, not an approximation: a
+ *  cap no wider than a hemisphere is convex, so the great-circle edges between
+ *  its vertices stay inside it, and so does what a ring in it bounds. A wider
+ *  part is never culled by its cap. */
 const CULL_MARGIN = 1e-6;
 const COS_MARGIN = Math.cos(CULL_MARGIN);
 const SIN_MARGIN = Math.sin(CULL_MARGIN);
@@ -81,7 +87,7 @@ export interface OrthoLayer {
   /**
    * The input minus every part wholly outside the view cone, for a caller
    * that still streams through d3. The returned object is reused by the next
-   * call — `cap-cull.ts`'s contract, kept for the tests that share it.
+   * call. The d3 side of the bench streams this, and the tests.
    */
   visible(camLng: number, camLat: number, clipAngleDeg: number): GeoJSON.Geometry;
 }
@@ -1345,7 +1351,7 @@ export function createOrthoLayer(input: Input): OrthoLayer {
       shortEdgeDot = tolerance > 10 * EPS ? Math.max(COS_MIN_DISTANCE, 1 - tolerance) : 1;
       out = sink;
       // The cull: a part farther from the camera than the clip plus its own
-      // radius has nothing to draw (`cap-cull.ts`).
+      // radius has nothing to draw (see CULL_MARGIN).
       const polygonEnd = Math.min(end, polygons.length);
       for (let i = start; i < polygonEnd; i++) {
         const p = polygons[i] as PolygonPart;

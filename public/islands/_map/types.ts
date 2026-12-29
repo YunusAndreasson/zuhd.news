@@ -15,19 +15,16 @@
 // map can only fall behind the payload if the payload's own type does.
 export type {
   Chokepoint,
-  ChokepointCounts,
-  ChokepointWeather,
   ConflictEvent,
   GdacsAlert,
   GdacsDetail,
-  GdacsEventType,
   VesselField,
 } from '@shared/types'
 
 // Same reasoning one layer over: `/api/genocide.json` is the build's published
 // output of `GENOCIDE_MARKED`, so the map reads the record's own type rather
 // than a copy of it that can fall behind.
-export type { GenocideFinding, GenocideSituation } from '@shared/genocide'
+export type { GenocideSituation } from '@shared/genocide'
 
 import { DIVERGENCE_NOTABLE } from '@shared/source-framing'
 import type { Chokepoint } from '@shared/types'

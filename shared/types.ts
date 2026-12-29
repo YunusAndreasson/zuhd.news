@@ -22,23 +22,6 @@ export interface ArticleSource {
   image?: string;
 }
 
-export type BlockTone = 'favorable' | 'unfavorable' | 'neutral';
-
-export interface CompareRow {
-  label: string;
-  value: string;
-  tone?: BlockTone;
-  cc?: string;
-  /** Magnitude for rendering a proportional fill behind the row. When present
-   *  across rows, the block renders as a light bar chart (max-scaled). */
-  weight?: number;
-  /** Composition segments — when present, the row renders as a stacked
-   *  horizontal bar of colored cells in place of the single pill. Magnitudes
-   *  scale within the row width. Use for "energy mix", "GDP by sector",
-   *  "vote share by party". Single-segment rows render as today. */
-  segments?: { value: number; tone?: BlockTone; label?: string }[];
-}
-
 /** A single event marker on a trend chart — vertical hairline + small-caps
  *  label at `atIndex` (index into `values` / `periods`). */
 export interface TrendAnnotation {
@@ -57,134 +40,6 @@ export interface TrendSeries {
   label: string;
   highlight?: TrendHighlight;
 }
-
-/** Translucent envelope drawn behind the main series — typically a long-run
- *  min/max range that lets the reader see whether the latest point is
- *  historically extreme. `low.length` and `high.length` must match the block's
- *  `values.length` (or each `series.values.length` for the multi case). */
-export interface TrendBand {
-  low: number[];
-  high: number[];
-  label?: string;
-}
-
-export interface Actor {
-  name: string;
-  role: string;
-  /** Date-range served — e.g. "1985–1991" */
-  years?: string;
-  /** ISO-2 country code → flag prefix */
-  cc?: string;
-}
-
-/** A source reference on any block is an index into `ContextBrief.sources`. The
- *  renderer resolves it to a short citation caption beneath the block. */
-export interface BlockSourceRef {
-  source?: number;
-}
-
-export type ArticleBlock =
-  | ({ type: 'prose'; text: string } & BlockSourceRef)
-  | ({ type: 'compare'; rows: CompareRow[]; label?: string } & BlockSourceRef)
-  | ({
-      type: 'trend';
-      /** Single-series payload. Mutually exclusive with `series`. */
-      values?: number[];
-      /** Multi-series payload (up to 3). When present, takes precedence over
-       *  `values` and the renderer draws one path per series with a small
-       *  inline legend. */
-      series?: TrendSeries[];
-      label: string;
-      unit?: string;
-      /** Labels per point (e.g. years) — render as the time-axis tick set.
-       *  When present and parseable as dates, a real time scale is used; when
-       *  not, ticks fall back to first/last anchors. */
-      periods?: string[];
-      highlight?: TrendHighlight;
-      /** Event markers pinned to specific data points. Single-series only. */
-      annotations?: TrendAnnotation[];
-      /** Y-axis scale. `log` unlocks ranges where linear is unreadable
-       *  (GDP-per-capita-style series). All values must be > 0 for log. */
-      scale?: 'linear' | 'log';
-      /** Translucent historical envelope drawn behind the main series. */
-      band?: TrendBand;
-      /** External URL the chart links to (e.g. Polymarket event). The renderer
-       *  wires this to onPress so curious readers can verify the source. */
-      link?: string;
-    } & BlockSourceRef)
-  | ({
-      type: 'locations';
-      codes: string[];
-      label?: string;
-      caption?: string;
-      /** Optional named site markers (port, plant, base, accident site). The
-       *  renderer drops a small dot + label at the projected lat/lng. */
-      markers?: { lat: number; lng: number; label: string }[];
-      /** Optional choropleth payload — when present, country fill is driven
-       *  by a sequential color scale over `value` instead of the binary
-       *  highlight. `cc` keys must be a subset of `codes`. */
-      values?: { cc: string; value: number }[];
-      /** Caption for the choropleth scale (e.g. "refugees per capita"). */
-      valueLabel?: string;
-    } & BlockSourceRef)
-  /** Period quote — editorial texture. Renders as italic body with attribution.
-   *  `speaker` names who said it; `source` (here a number, not a string) is an
-   *  index into `ContextBrief.sources` for the citation caption. */
-  | ({ type: 'quote'; text: string; speaker?: string; year?: string } & BlockSourceRef)
-  /** Cast of characters — named actors in a historical context. */
-  | ({ type: 'actors'; people: Actor[]; label?: string } & BlockSourceRef)
-  /** Active-reading check — one question, three options, retrieval practice
-   *  right after the section it quizzes. `correct` is the index into `options`;
-   *  `explanation` fades in after the user answers and is where the actual
-   *  learning moment happens. */
-  | ({
-      type: 'quiz';
-      question: string;
-      options: string[];
-      correct: number;
-      explanation?: string;
-    } & BlockSourceRef)
-  /** Gantt-style event arc on a horizontal time axis. `events` are point
-   *  ticks; `spans` are translucent ranges (e.g. "Soviet occupation 1979–89").
-   *  Use for treaty → collapse → re-emergence stories. */
-  | ({
-      type: 'timeline';
-      events?: { year: string; label: string; emphasis?: 'start' | 'end' | 'pivot' }[];
-      spans?: { from: string; to: string; label: string; tone?: BlockTone }[];
-      label?: string;
-    } & BlockSourceRef)
-  /** Peer-position dot-on-strip — locates a subject among peers on a single
-   *  metric. Country mode keys peers by ISO-2 (`cc` + `subjectCc`) and shows a
-   *  flag in the subject label; non-country mode keys peers by free-text
-   *  `label` (cases, companies, indicators) and shows that label as-is.
-   *  Provide exactly one of `subjectCc` / `subjectLabel`. */
-  | ({
-      type: 'rank';
-      metric: string;
-      unit?: string;
-      subjectCc?: string;
-      subjectLabel?: string;
-      peers: { cc?: string; label?: string; value: number }[];
-    } & BlockSourceRef)
-  /** Sankey flow diagram — for cascades and pipelines (circular debt, energy
-   *  flows, refugee origins → hosts). Layout via d3-sankey, rendered with
-   *  Skia rectangles + Bezier ribbons. Cap 5 nodes per side, 10 links. */
-  | ({
-      type: 'sankey';
-      nodes: { id: string; label: string }[];
-      links: { source: string; target: string; value: number; label?: string }[];
-      label?: string;
-    } & BlockSourceRef)
-  /** Composition-at-a-glance — d3-hierarchy treemap of value-weighted items.
-   *  Use for budget breakdowns, GDP by sector, casualty categories. Cap 10
-   *  items so labels stay legible at 360px. */
-  | ({
-      type: 'treemap';
-      items: { label: string; value: number; tone?: BlockTone }[];
-      label?: string;
-    } & BlockSourceRef);
-
-export type BlockType = ArticleBlock['type'];
 
 /** Classes of tappable entities in article bodies. Each kind maps to a
  *  presentation style in the EntitySheet (a chart with optional framing).
@@ -254,27 +109,6 @@ interface ContextIndexEntry {
   category: Category;
   articleCount: number;
   generatedAt: string;
-}
-
-export interface TimelineEntry {
-  year?: string;
-  heading?: string;
-  body: string;
-  /** Optional structured blocks rendered alongside the prose — e.g. a stat for
-   *  "115,000 Soviet troops", a sparkline for casualty trend, a locations row
-   *  for proxy patrons. Pipeline emits these later; mobile renders them now. */
-  blocks?: ArticleBlock[];
-}
-
-export interface ContextBrief extends ContextIndexEntry {
-  id: string;
-  timeline: TimelineEntry[];
-  /** Spanning blocks rendered above the timeline — the "arc" view: one map
-   *  covering every country mentioned, one trend spanning all entry years. */
-  blocks?: ArticleBlock[];
-  /** Short citation strings ("Chatham House · 2023", "World Bank") referenced
-   *  by blocks via `block.source` (index into this array). */
-  sources?: string[];
 }
 
 /** Completed exchange-local observation and recording for a single UTC edition. */

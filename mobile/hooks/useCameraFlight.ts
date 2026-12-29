@@ -87,8 +87,6 @@ export interface CameraFlightInputs {
 }
 
 export interface CameraFlight {
-  /** 0 → 1 while a flight is under way; a finger on the globe cancels it. */
-  flightT: SharedValue<number>;
   /** Where a story flight will land; null otherwise. */
   landingAt: SharedValue<{ lat: number; lng: number; story: number } | null>;
   /** Captured on the UI thread to reject taps delivered after a newer gesture. */
@@ -489,7 +487,6 @@ export function useCameraFlight({
   );
 
   return {
-    flightT,
     landingAt,
     requestEpoch,
     setFront,

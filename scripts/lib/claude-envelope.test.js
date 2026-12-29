@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { runWithConcurrency } from './concurrency.js'
-import { ISOLATION_FLAGS, callCost, claudeArgs, claudeFailure, cleanProse, firstLine, parseClaudeEnvelope, parseClaudeEnvelopeWithUsage, parseClaudeText, spawnClaude, unquote } from './claude-envelope.js'
+import { ISOLATION_FLAGS, callCost, claudeArgs, claudeFailure, cleanProse, firstLine, parseClaudeEnvelopeWithUsage, parseClaudeText, spawnClaude, unquote } from './claude-envelope.js'
 
 // `command: 'node'` stands in for the CLI: the helper's job is the spawn, not
 // the flags, and a real `claude` call would cost money on every test run.
@@ -139,6 +139,8 @@ test('parseClaudeText unwraps a prose result and rejects anything else', () => {
 
 /** The CLI's envelope around an answer. @param {string | null} result */
 const envelope = (result) => JSON.stringify({ type: 'result', result, total_cost_usd: 0.01 })
+/** The answer alone. @param {string} stdout */
+const parseClaudeEnvelope = (stdout) => parseClaudeEnvelopeWithUsage(stdout).result
 
 test('an answer is read whole, or from its outer braces when prose is around it', () => {
   assert.deepEqual(parseClaudeEnvelope(envelope('{"1": {"angle": null, "sentiment": 0.02}}')), { 1: { angle: null, sentiment: 0.02 } })

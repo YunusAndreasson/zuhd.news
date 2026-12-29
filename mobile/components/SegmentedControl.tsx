@@ -23,8 +23,6 @@ interface SegmentedControlProps<T extends string> {
   onSelect: (value: T) => void;
   /** Names the group for screen readers ("text size"). */
   accessibilityLabel: string;
-  /** `radio` for a setting, `tab` for a filter over the list under it. */
-  role?: 'radio' | 'tab';
   /** `compact` sets the labels at caption size, for four or more segments. */
   size?: 'regular' | 'compact';
   /** Multiplies one option's label size — the text-size picker sets each size in itself. */
@@ -32,8 +30,8 @@ interface SegmentedControlProps<T extends string> {
 }
 
 /**
- * One choice among a few, all visible — the settings' text size, font and
- * appearance, and the stock markets list's filter.
+ * One choice among a few, all visible — the settings' text size, appearance
+ * and briefing speed.
  *
  * The settings used to print their options as bare words, `small default
  * large`, told apart by a step of grey: they read as a sentence rather than a
@@ -53,7 +51,6 @@ export function SegmentedControl<T extends string>({
   selected,
   onSelect,
   accessibilityLabel,
-  role = 'radio',
   size = 'regular',
   labelScale,
 }: SegmentedControlProps<T>) {
@@ -99,7 +96,7 @@ export function SegmentedControl<T extends string>({
     <View
       style={[styles.track, { backgroundColor: colors.rule }]}
       onLayout={(e) => segment.set((e.nativeEvent.layout.width - INSET * 2) / count)}
-      accessibilityRole={role === 'tab' ? 'tablist' : 'radiogroup'}
+      accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
     >
       {options.map((o) => {
@@ -115,8 +112,8 @@ export function SegmentedControl<T extends string>({
               onSelect(o.value);
             }}
             style={({ pressed }) => [styles.segment, pressed && !active && styles.pressed]}
-            accessibilityRole={role}
-            accessibilityState={role === 'tab' ? { selected: active } : { checked: active }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: active }}
             accessibilityLabel={o.accessibilityLabel ?? o.label}
           >
             {label(o, 'default')}

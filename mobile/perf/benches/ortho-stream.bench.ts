@@ -6,7 +6,6 @@
  */
 
 import { type GeoContext, geoOrthographic, geoPath } from 'd3-geo';
-import { createCapCuller } from '../../components/globe/cap-cull';
 import { createOrthoLayer, type PathSink } from '../../components/globe/ortho-stream';
 import { orthoView } from '../../components/globe/sphere-circles';
 import { bench } from '../bench-utils';
@@ -36,7 +35,7 @@ let frame = 0;
 function d3Setup() {
   const proj = geoOrthographic().translate([200, 300]).scale(K);
   const pg = geoPath().projection(proj).context(noop);
-  return { proj, pg, land: createCapCuller(landFull), borders: createCapCuller(bordersMeshFull) };
+  return { proj, pg, ...layerSetup() };
 }
 
 function d3Frame(ctx: ReturnType<typeof d3Setup>, precision: number) {
@@ -88,5 +87,3 @@ export const layerSettled = bench({
   setup: layerSetup,
   run: (ctx) => layerFrame(ctx, 0.25),
 });
-
-export default d3Moving;

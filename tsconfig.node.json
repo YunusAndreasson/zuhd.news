@@ -44,6 +44,12 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
 
+    // Dead code inside a file: a local, a parameter or a private member nobody
+    // reads, and what follows a `return`. knip has the files and the exports.
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+
     // Mirrors the `@shared` alias esbuild is given in scripts/build/islands.js
     // and scripts/build/shared-ts.js.
     "paths": { "@shared/*": ["./shared/*"] }

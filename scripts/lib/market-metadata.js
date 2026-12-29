@@ -857,8 +857,6 @@ export const MARKET_CATALOG = [
   })),
 ]
 
-export const MARKET_BY_ID = Object.fromEntries(MARKET_CATALOG.map((m) => [m.id, m]))
-
 /** The entries the fetcher actually requests. */
 export const MARKET_TRACKED = MARKET_CATALOG.filter((m) => m.available)
 

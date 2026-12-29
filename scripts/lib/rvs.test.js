@@ -85,7 +85,6 @@ test('length is measured on what the reader sees, against the article ceiling', 
 test('the word band is 52 to 78, dateline included', () => {
   const inBand = (n) => flagsOf(row({ body: bodyOf(n) })).wordInRange
   assert.deepEqual([51, 52, 78, 79].map(inBand), [false, true, true, false])
-  assert.equal(flagsOf(row({ body: bodyOf(60) })).wordCount, 60)
 })
 
 test('the voice faults: a passive hook, a hedge, a press-era phrase, a hook that says the title again', () => {

@@ -29,13 +29,13 @@ import { PbfReader } from 'pbf'
 import * as adhan from 'adhan'
 // Plain JS, so it needs no bundling — unlike the island modules below.
 import {
-  MARKET_BY_ID,
   MARKET_CATALOG,
   MARKET_TRACKED,
   instrumentMismatch,
 } from './market-metadata.js'
 
 const ROOT = new URL('../..', import.meta.url).pathname
+const MARKET_BY_ID = Object.fromEntries(MARKET_CATALOG.map((m) => [m.id, m]))
 
 /** The built world tile: every country the map draws, as one zoom-0 tile. */
 const WORLD_TILE = join(ROOT, 'dist/basemap/tiles/0/0/0.pbf')

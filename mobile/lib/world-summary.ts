@@ -123,16 +123,6 @@ function tallyOf(rows: readonly CatalogRow[]): Tally {
 }
 
 /**
- * How many exchanges rose and fell, by the move each row prints. Exchanges
- * only: the fear index and the NASDAQ-100 share the list, but a rising fear
- * index is not a market rising. The `stock markets` page and the overview
- * both count here, so the two lines are one number.
- */
-export function exchangeTally(rows: readonly CatalogRow[]): Tally {
-  return tallyOf(rows.filter((row) => row.exchange));
-}
-
-/**
  * A tally in words, the larger side first: `18 of 26 rose`. A tie prints both
  * sides, since neither leads. `tail` says against what (`against the dollar`).
  */

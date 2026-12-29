@@ -26,7 +26,7 @@
         "useExhaustiveDependencies": "warn",
         "noUnusedVariables": "error",
         "noUnusedImports": "error",
-        "noUnusedFunctionParameters": "warn"
+        "noUnusedFunctionParameters": "error"
       },
       "style": {
         "noNonNullAssertion": "warn"

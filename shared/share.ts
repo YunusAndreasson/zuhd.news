@@ -20,8 +20,6 @@ export const APP_STORE_ID = '6760964753'
 export const ANDROID_PACKAGE = 'news.zuhd.app'
 export const APP_IOS = `https://apps.apple.com/us/app/zuhd-news/id${APP_STORE_ID}`
 export const APP_ANDROID = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`
-/** The app's custom scheme (`mobile/app.json` → `expo.scheme`). */
-export const APP_SCHEME = 'zuhd-news'
 
 /** The masthead's own accounts — not the maker's, which are separate. */
 export const X_HANDLE = 'zuhd_news'

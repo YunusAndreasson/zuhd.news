@@ -111,8 +111,6 @@ describe('computeDeckLayout', () => {
     const layout = computeDeckLayout(small());
     // The longest story wants 657; the 140pt band caps it.
     expect(layout.full).toBe(640 - 128 - BAND_MIN);
-    expect(layout.storyBand).toBe(BAND_MIN);
-    expect(layout.storyRadius).toBe(64);
     expect(layout.storyCenterY).toBe(128 + BAND_MIN / 2);
   });
 
@@ -130,7 +128,7 @@ describe('computeDeckLayout', () => {
     // 10 each). STORY_LINES moves with the writer's budget;
     // `scripts/lib/article-budget.test.js` is what holds them together.
     expect(layout.full).toBe(764);
-    expect(layout.storyBand).toBe(1300 - 171 - 764);
+    expect(layout.storyCenterY).toBe(Math.round(171 + (1300 - 171 - 764) / 2));
   });
 
   it('lets the globe band cap the estimate on a real phone', () => {
@@ -140,7 +138,7 @@ describe('computeDeckLayout', () => {
     // only: `StoryMeasure` replaces it with the day's measured cards.
     const layout = computeDeckLayout(tall());
     expect(layout.full).toBe(932 - 171 - Math.round(0.2 * 932));
-    expect(layout.storyBand).toBe(Math.round(0.2 * 932));
+    expect(layout.storyCenterY).toBe(171 + Math.round(0.2 * 932) / 2);
   });
 
   it('opens to the measured card height once there is one, not the estimate', () => {
@@ -306,7 +304,7 @@ it('leaves a reachable footer and scrollable story in short landscape windows at
   const layout = computeDeckLayout(wide({ height: 320, chromeHeight: 90, fontScale: 2 }));
   expect(layout.full - layout.peek).toBeGreaterThanOrEqual(40);
   expect(layout.full - layout.dock - 16 - 40).toBeGreaterThanOrEqual(48);
-  expect(layout.storyBand).toBeGreaterThan(0);
+  expect(layout.storyCenterY).toBeGreaterThan(90);
 });
 
 it('gives an enlarged opener a scrollable resting card and a reachable expanded stop', () => {

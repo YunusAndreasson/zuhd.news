@@ -116,5 +116,3 @@ export const b200 = bench({
     }
   },
 });
-
-export default a40;

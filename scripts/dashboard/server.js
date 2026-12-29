@@ -441,7 +441,6 @@ function handleExperiment() {
         daysElapsed,
         daysTotal,
         startDate,
-        evalDate,
         dailyMetrics,
       }
     }

@@ -34,7 +34,7 @@ export type Segment = {
 
 export type EntityPressHandler = (entity: Entity) => void;
 
-export type LinkOpener = (url: string) => void;
+type LinkOpener = (url: string) => void;
 
 const defaultOpenLink: LinkOpener = openExternal;
 

@@ -119,12 +119,9 @@ export const WindowHeads = memo(function WindowHeads({
 export const WindowColumns = memo(function WindowColumns({
   rungs,
   subject,
-  scale = 1.15,
 }: {
   rungs: readonly WindowMove[];
   subject?: string;
-  /** The moves' size: a card's chip. */
-  scale?: number;
 }) {
   return (
     <View
@@ -139,12 +136,12 @@ export const WindowColumns = memo(function WindowColumns({
       ) : null}
       {rungs.map((rung) => (
         <View key={rung.label} style={styles.column}>
-          <Room scale={scale} graph={false} />
+          <Room scale={CARD_MOVE_SCALE} graph={false} />
           <Text variant="caption" tone="secondary" maxFontSizeMultiplier={MAX_FONT_SCALE.tabular}>
             {rung.label}
           </Text>
           {rung.delta ? (
-            <DeltaChip delta={rung.delta} window={false} scale={scale} />
+            <DeltaChip delta={rung.delta} window={false} scale={CARD_MOVE_SCALE} />
           ) : (
             <Text variant="caption" tone="secondary">
               —
@@ -155,6 +152,9 @@ export const WindowColumns = memo(function WindowColumns({
     </View>
   );
 });
+
+/** The size of a card's moves: its chip's. */
+const CARD_MOVE_SCALE = 1.15;
 
 /** The widest move a cell prints: two digits and a decimal, with its caret. */
 const WIDEST: CardDelta = { direction: 'down', magnitude: '88.8%' };

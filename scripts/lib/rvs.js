@@ -154,8 +154,6 @@ export const WORD_BAND_MAX = 78
 export function flagsOf(article) {
   const f = articleFlags(article, { wordBandMax: WORD_BAND_MAX })
   return {
-    charLen: f.visibleLength,
-    wordCount: f.wordCount,
     charInRange: !f.overCeiling,
     wordInRange: f.wordInRange,
     passive: f.passiveHook,

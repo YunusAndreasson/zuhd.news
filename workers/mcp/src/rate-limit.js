@@ -7,14 +7,14 @@ const MAX_API_KEY_BYTES = 512 - 'rl:key:'.length
 
 export async function checkRateLimit(request, env) {
   const kv = env.RATE_LIMIT
-  if (!kv) return { allowed: true, remaining: BUCKET_SIZE }
+  if (!kv) return { allowed: true }
 
   // A limiter that cannot reach its store must not take the endpoint down with it.
   try {
     return await takeToken(request, kv)
   } catch (err) {
     console.error(`Rate limit skipped: ${err.message}`)
-    return { allowed: true, remaining: BUCKET_SIZE }
+    return { allowed: true }
   }
 }
 
@@ -50,8 +50,6 @@ async function takeToken(request, kv) {
     const waitMs = ((1 - tokens) / refillRate) * 60000
     return {
       allowed: false,
-      remaining: 0,
-      resetMs: Math.ceil(waitMs),
       headers: rateLimitHeaders(0, Math.ceil(waitMs / 1000))
     }
   }
@@ -61,7 +59,6 @@ async function takeToken(request, kv) {
 
   return {
     allowed: true,
-    remaining: Math.floor(tokens),
     headers: rateLimitHeaders(Math.floor(tokens), 0)
   }
 }

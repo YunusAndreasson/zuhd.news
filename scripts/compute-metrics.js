@@ -37,7 +37,7 @@ export function main() {
       ? readdirSync(LOGS_DIR)
           .filter((f) => f.startsWith(`cycle-${datePrefix}`) && f.endsWith('.log'))
           .sort()
-          .map((f) => cycleRow(f, readFileSync(join(LOGS_DIR, f), 'utf-8')))
+          .map((f) => cycleRow(readFileSync(join(LOGS_DIR, f), 'utf-8')))
       : []
 
   const days = { today: readDay(names, today, read, publishedAt), yesterday: readDay(names, yesterday, read, publishedAt) }

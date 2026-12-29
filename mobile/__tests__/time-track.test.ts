@@ -1,12 +1,6 @@
 import { nearestIndex } from '../lib/arrays';
 import { HOUR_MS } from '../lib/time';
-import {
-  labelledMarks,
-  positionAt,
-  runMarks,
-  TRACK_RUN_GAP,
-  timeTrackLayout,
-} from '../lib/time-track';
+import { positionAt, runMarks, TRACK_RUN_GAP, timeTrackLayout } from '../lib/time-track';
 
 const W = 350;
 const h = (hours: number) => hours * HOUR_MS;
@@ -106,16 +100,4 @@ test('the finger lands on the nearest story, and the deck position slides betwee
   expect(nearestIndex(centers, 130)).toBe(2);
   expect(positionAt(centers, 1.5)).toBe(125);
   expect(positionAt(centers, 7)).toBe(200);
-});
-
-test('crowded marks keep the half-day word', () => {
-  const marks = labelledMarks(
-    [
-      { hours: 6, at: 100 },
-      { hours: 12, at: 110 },
-      { hours: 18, at: 260 },
-    ],
-    32,
-  );
-  expect(marks.map((m) => m.label)).toEqual([undefined, '12h', '18h']);
 });

@@ -13,7 +13,6 @@ export interface StackProps extends Omit<ViewProps, 'style'> {
   paddingX?: SpacingToken;
   paddingY?: SpacingToken;
   fill?: boolean;
-  wrap?: boolean;
   style?: ViewProps['style'];
   children?: ReactNode;
 }
@@ -27,7 +26,6 @@ export const Stack = memo(function Stack({
   paddingX,
   paddingY,
   fill,
-  wrap,
   style,
   children,
   ...rest
@@ -41,7 +39,6 @@ export const Stack = memo(function Stack({
     ...(paddingX !== undefined && { paddingHorizontal: SPACING[paddingX] }),
     ...(paddingY !== undefined && { paddingVertical: SPACING[paddingY] }),
     ...(fill && { flex: 1 }),
-    ...(wrap && { flexWrap: 'wrap' }),
   };
   return (
     <View {...rest} style={[computed, style]}>

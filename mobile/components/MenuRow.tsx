@@ -30,7 +30,6 @@ interface MenuRowProps {
   /** A live line in the description's place: what leads the list the row
    *  opens. It joins the row's spoken label. */
   teaser?: string;
-  teaserLines?: number;
   /** Spoken in the teaser's place, where the line needs its context. */
   teaserLabel?: string;
   /** A short figure before the trailing mark — a count, a size. */
@@ -55,7 +54,6 @@ export const MenuRow = memo(function MenuRow({
   description,
   hint,
   teaser,
-  teaserLines,
   teaserLabel,
   value,
   figure,
@@ -102,11 +100,7 @@ export const MenuRow = memo(function MenuRow({
         </>
       }
     >
-      {line ? (
-        <Text variant="caption" numberOfLines={teaser ? teaserLines : undefined}>
-          {line}
-        </Text>
-      ) : null}
+      {line ? <Text variant="caption">{line}</Text> : null}
     </ListRow>
   );
 });
@@ -114,12 +108,10 @@ export const MenuRow = memo(function MenuRow({
 /** A setting whose control sits under its name — a segmented choice. */
 export function MenuControlRow({
   title,
-  description,
   first,
   children,
 }: {
   title: string;
-  description?: string;
   first?: boolean;
   children: ReactNode;
 }) {
@@ -129,11 +121,6 @@ export function MenuControlRow({
       <Text variant="rowTitle" accessibilityElementsHidden importantForAccessibility="no">
         {title}
       </Text>
-      {description ? (
-        <Text variant="caption" style={styles.description}>
-          {description}
-        </Text>
-      ) : null}
       <View style={styles.control}>{children}</View>
     </View>
   );
@@ -160,7 +147,6 @@ export function SectionLabel({ label, first }: { label: string; first?: boolean 
 
 const styles = StyleSheet.create({
   ruled: { borderTopWidth: StyleSheet.hairlineWidth },
-  description: { marginTop: SPACING.xxs },
   value: { fontVariant: ['tabular-nums'] },
   block: { paddingVertical: SPACING.smPlus },
   control: { marginTop: SPACING.sm },

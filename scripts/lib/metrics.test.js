@@ -261,28 +261,22 @@ const LOG = [
 const DONE = [...LOG, '', '=== Funnel ===', 'Selected:  13', 'Deduped:   12', 'Written:   12', 'Validated: 12', 'Published: 11', '', 'Finished: Wed Oct  7 10:25:22 PM UTC 2026 — total 1261s'].join('\n')
 
 test('a cycle is read from its log: the first attempt of a stage, and no counts while it is still running', () => {
-  assert.deepEqual(cycleRow('cycle-2026-10-07_2204.log', DONE), {
-    file: 'cycle-2026-10-07_2204.log',
+  assert.deepEqual(cycleRow(DONE), {
     totalSeconds: 1261,
-    feedSeconds: 14,
     selectorSeconds: 168,
     writerSeconds: 1800,
     editorSeconds: 128,
-    selected: 13,
-    dedupBefore: 13,
-    dedupAfter: 12,
-    written: 12,
     published: 11,
     deploySuccess: true,
   })
-  const running = cycleRow('cycle-2026-10-08_2203.log', LOG.slice(0, 16).join('\n'))
-  assert.deepEqual([running.totalSeconds, running.written, running.published, running.deploySuccess, running.editorSeconds], [null, null, null, null, null])
-  assert.equal(cycleRow('x.log', DONE.replace('Deploy exit: 0', 'Deploy exit: 1')).deploySuccess, false)
+  const running = cycleRow(LOG.slice(0, 16).join('\n'))
+  assert.deepEqual([running.totalSeconds, running.published, running.deploySuccess, running.editorSeconds], [null, null, null, null])
+  assert.equal(cycleRow(DONE.replace('Deploy exit: 0', 'Deploy exit: 1')).deploySuccess, false)
 })
 
 test('the record sets a day beside the day before, and averages over the cycles that have the value', () => {
-  const done = cycleRow('a.log', DONE)
-  const running = cycleRow('b.log', LOG.slice(0, 9).join('\n'))
+  const done = cycleRow(DONE)
+  const running = cycleRow(LOG.slice(0, 9).join('\n'))
   const day = (/** @type {any[]} */ logs) => ({ articles: [row()], sourcing: computeSourcing([], 0), logs })
   const m = dailyMetrics('2026-10-08', day([done, running]), day([done]))
   assert.equal(m.date, '2026-10-08')

@@ -360,12 +360,12 @@ async function callClaude(bundle) {
   })
 
   const res = await callClaudeJson(fullPrompt, { model: MODEL, effort: EFFORT })
-  if (res.error) return { elapsedMs: res.elapsedMs, error: res.error }
+  if (res.error) return { error: res.error }
   const narrative = res.out.narrative
   if (typeof narrative !== 'string' || narrative.trim().length === 0) {
-    return { elapsedMs: res.elapsedMs, error: 'no narrative in result' }
+    return { error: 'no narrative in result' }
   }
-  return { elapsedMs: res.elapsedMs, narrative, costUsd: res.costUsd }
+  return { narrative, costUsd: res.costUsd }
 }
 
 /* The check on a narrative is `validateGrounding` (`lib/grounding.js`) with

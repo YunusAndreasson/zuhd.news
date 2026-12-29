@@ -107,7 +107,6 @@ interface GlobeGestureLayerProps {
    *  flight through this, never by stopping its tween alone. */
   cancelFlight: () => void;
   requestEpoch: SharedValue<number>;
-  stripExploring?: SharedValue<boolean>;
   tapFrame: SharedValue<GlobeTapFrame>;
   /** The clip in effect at the live camera, in degrees. */
   clip: SharedValue<number>;
@@ -152,7 +151,6 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
   cancelFlight,
   requestEpoch,
   tapFrame,
-  stripExploring,
   clip,
   storyClip,
   radius,
@@ -305,7 +303,6 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
       },
       onActivate: () => {
         'worklet';
-        if (stripExploring) stripExploring.value = true;
         takeCamera(cameraOwner, cameraLat, cameraLng, viewLat, viewLng);
       },
       onUpdate: ({ changeX, changeY, absoluteX, absoluteY, numberOfPointers }) => {
@@ -389,7 +386,6 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
       reduceMotion,
       resumedDistance,
       restingTurnable,
-      stripExploring,
       viewLat,
       viewLng,
     ],
@@ -405,7 +401,6 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
       onActivate: ({ focalX, focalY }) => {
         'worklet';
         resumedDistance.value = -1;
-        if (stripExploring) stripExploring.value = true;
         // Through `cancelFlight`, as the pan does: stopping the tween alone
         // left the flight's plan standing, so the deck read a flight still
         // under way. Any zoom release it starts is cancelled just below — the
@@ -494,7 +489,6 @@ export const GlobeGestureLayer = memo(function GlobeGestureLayer({
       resumedDistance,
       storyClip,
       restingTurnable,
-      stripExploring,
       viewLat,
       viewLng,
       zoomActive,

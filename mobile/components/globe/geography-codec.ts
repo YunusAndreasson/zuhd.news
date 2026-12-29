@@ -1,18 +1,12 @@
 import type { Transform } from 'topojson-specification';
 
 /** Lossless signed-delta packing. Keeping coordinates in strings avoids
- * thousands of numeric-array literals inflating the Hermes bytecode bundle. */
-export function decodeGeographyArc(encoded: string): number[][] {
-  return decodeArc(encoded);
-}
-
-/** Decode directly to shareable longitude/latitude pairs, without first
- * allocating integer pairs and then replacing their numeric storage. */
+ * thousands of numeric-array literals inflating the Hermes bytecode bundle.
+ *
+ * With a transform, decodes directly to shareable longitude/latitude pairs,
+ * without first allocating integer pairs and then replacing their numeric
+ * storage; without one, to the arc's own deltas. */
 export function decodeGeographyCoordinates(encoded: string, transform?: Transform): number[][] {
-  return decodeArc(encoded, transform);
-}
-
-function decodeArc(encoded: string, transform?: Transform): number[][] {
   const points: number[][] = [];
   let offset = 0;
   const number = () => {

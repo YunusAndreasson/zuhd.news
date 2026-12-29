@@ -60,7 +60,7 @@ test('a stored key of the longest allowed length gets its own bucket', async () 
   store.store.set(`key:${apiKey}`, 'owner')
   const rl = await checkRateLimit(request(`Bearer ${apiKey}`), { RATE_LIMIT: store })
   assert.ok(rl.headers, 'no key over the limit was tried')
-  assert.equal(rl.remaining, 119)
+  assert.equal(rl.headers['X-RateLimit-Remaining'], '119')
 })
 
 test('an empty bucket still refuses', async () => {

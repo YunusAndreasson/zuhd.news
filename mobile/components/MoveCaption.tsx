@@ -17,18 +17,16 @@ import { Text } from './primitives';
 export const MoveCaption = memo(function MoveCaption({
   children,
   tone,
-  numberOfLines,
   style,
 }: {
   children: string;
   /** The words' ink. A move keeps its own. */
   tone?: TextTone;
-  numberOfLines?: number;
   style?: RNTextProps['style'];
 }) {
   const runs = moveRuns(children);
   return (
-    <Text variant="caption" tone={tone} numberOfLines={numberOfLines} style={style}>
+    <Text variant="caption" tone={tone} style={style}>
       {/* A line with no move stays one string: the primitive keeps a dash
           with the word before it only in a string. */}
       {runs.some((run) => run.direction)

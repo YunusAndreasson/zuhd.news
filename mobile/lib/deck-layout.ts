@@ -195,8 +195,6 @@ export interface DeckLayout {
   radius: number;
   centerY: number;
   /** The globe while a story is open. */
-  storyBand: number;
-  storyRadius: number;
   storyCenterY: number;
 }
 
@@ -263,8 +261,6 @@ export function computeDeckLayout(input: DeckLayoutInput): DeckLayout {
     band,
     radius: Math.round(GLOBE_FILL * Math.min(width, band)),
     centerY: Math.round(topChrome + band / 2),
-    storyBand,
-    storyRadius: Math.round(GLOBE_FILL * Math.min(width, storyBand)),
     storyCenterY: Math.round(topChrome + storyBand / 2),
   };
 }

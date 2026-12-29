@@ -7,7 +7,7 @@ import {
 } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import { decodeGeographyArc } from '../components/globe/geography-codec';
+import { decodeGeographyCoordinates } from '../components/globe/geography-codec';
 import { containsPoint, createOrthoLayer, type PathSink } from '../components/globe/ortho-stream';
 import { preparePaths } from '../components/globe/path-prefetch';
 import { orthoView } from '../components/globe/sphere-circles';
@@ -137,7 +137,7 @@ const CAMERAS: [number, number][] = [
 type CountryTopology = Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 function loadTier(tier: 'motion' | 'overview' | 'regional' | 'detail'): CountryTopology {
   const packed = require(`../assets/geo/countries-${tier}.json`);
-  return { ...packed, arcs: packed.arcs.map(decodeGeographyArc) };
+  return { ...packed, arcs: packed.arcs.map((arc: string) => decodeGeographyCoordinates(arc)) };
 }
 
 describe('createOrthoLayer', () => {
@@ -406,7 +406,7 @@ describe('createOrthoLayer', () => {
     }
   });
 
-  it('culls the same parts the cap culler does and reuses its result', () => {
+  it('culls every part outside the view cone and reuses its result', () => {
     const layer = createOrthoLayer(landFull as GeoJSON.GeoJSON);
     expect(layer.partCount).toBe(124);
     const view = layer.visible(-0.13, 51.5, 25) as GeoJSON.MultiPolygon;

@@ -315,26 +315,19 @@ export function readDay(names, datePrefix, read, publishedAt) {
  * attempt, as before; and the log of the cycle this runs inside has no funnel
  * yet, so its counts are null, also as before.
  *
- * @param {string} file the log's filename
  * @param {string} text
  */
-export function cycleRow(file, text) {
+export function cycleRow(text) {
   const log = parseCycleLog(text)
   /** @param {string} id */
   const first = (id) => log.stages.find((s) => s.id === id)?.attempts[0] ?? null
   const deploy = first('deploy')
 
   return {
-    file,
     totalSeconds: log.totalSeconds,
-    feedSeconds: log.feed.seconds,
     selectorSeconds: first('selector')?.seconds ?? null,
     writerSeconds: first('writer')?.seconds ?? null,
     editorSeconds: first('editor')?.seconds ?? null,
-    selected: log.selection.count,
-    dedupBefore: log.selection.dedupBefore,
-    dedupAfter: log.selection.dedupAfter,
-    written: log.funnel?.written ?? null,
     published: log.funnel?.published ?? null,
     deploySuccess: deploy ? deploy.exit === 0 : null,
   }

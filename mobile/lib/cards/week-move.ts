@@ -51,7 +51,7 @@ import {
  * move. It returns null, and the reading stays in the menu's lists.
  */
 
-export { WEEK_DAYS, WEEK_WINDOW, type WeekMove, weekMove, yearOf } from './week';
+export { WEEK_DAYS, WEEK_WINDOW, weekMove, yearOf } from './week';
 
 // Where it was written and where its callers still find it.
 export { periodDays };

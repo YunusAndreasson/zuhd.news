@@ -73,5 +73,3 @@ export const simp = bench({
     pg(bordersSimp as never);
   },
 });
-
-export default full;

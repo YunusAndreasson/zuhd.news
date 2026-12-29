@@ -15,7 +15,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.jsonc",
 
-  // Two workspaces: the repo root (web, pipeline, edge, shared/) and the app.
+  // Every kind of finding is on: files, exports, exported types, duplicate
+  // exports, dependencies declared and not used, and packages used and not
+  // declared. `npm run deadcode` checks all three workspaces and needs every
+  // workspace's node_modules. The gates split it: `verify` here and checks.yml run
+  // `deadcode:web` (all but the app), `verify` in mobile/ and mobile.yml the app.
+  //
+  // Three workspaces: the repo root (web, pipeline, edge, shared/), the MCP
+  // worker and the app.
   "workspaces": {
     ".": {
       "entry": [
@@ -141,7 +148,6 @@
 
         // ── The edge.
         "functions/**/*.js",
-        "workers/mcp/src/index.js",
 
         // ── shared/ is declared entry rather than analysed, and the trade is
         //    deliberate. mobile/ is a workspace below, so its `@shared/*` imports
@@ -160,19 +166,25 @@
         "public/**/*.{js,ts}",
         "shared/**/*.ts",
         "functions/**/*.js",
-        "workers/mcp/src/**/*.js",
         "!scripts/tmp-*",
         "!scripts/_*"
       ],
 
-      // Resolved through a tsconfig rather than an import.
-      //
-      // `geojson` is the bare specifier for @types/geojson — a types-only package
-      // with no runtime half, so there is no `geojson` dependency for knip to find
-      // however correctly it is declared. `@shared/*` is the path alias the island
-      // bundler and mobile both resolve; it is a directory in this repo, not a
-      // package.
-      "ignoreDependencies": ["@types/.*", "geojson", "@shared/.*"]
+      // `@shared/*` is the path alias the island bundler and mobile both resolve
+      // through a tsconfig; it is a directory in this repo, not a package.
+      "ignoreDependencies": ["@shared/.*"],
+
+      // Programs of the machine, not of a package: the cycle's lock and the
+      // briefing's audio.
+      "ignoreBinaries": ["flock", "ffmpeg", "ffprobe"]
+    },
+
+    // The MCP worker, a package of its own with its own dependencies.
+    "workers/mcp": {
+      "entry": ["src/index.js", "cloudflare.config.ts"],
+      "project": ["src/**/*.js"],
+      // `cf` hands the bundling to Wrangler and needs it installed beside it.
+      "ignoreDependencies": ["wrangler"]
     },
 
     // The app. Its own package.json, so knip reads its dependencies there,

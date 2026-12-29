@@ -1,7 +1,7 @@
 name: Mobile
 
 # The app's gate, run on push and PR: the same `npm run verify` a developer
-# runs in mobile/ (the native runtime gate, typecheck, Biome, the
+# runs in mobile/ (the native runtime gate, typecheck, Biome, dead code, the
 # deprecated-API check, jest). checks.yml ignores mobile/** and this one
 # listens only to what the app is built from, so the editorial pipeline's five
 # content/ commits a day start neither.
@@ -66,17 +66,11 @@ jobs:
       - name: Generate typed routes
         run: npx expo customize tsconfig.json
 
-      - name: Verify
-        run: npm run verify
-
-      # knip runs at the root (knip.jsonc, where mobile/ is a workspace), and
-      # checks.yml skips mobile-only pushes, so the app's dead code is checked
-      # here. It reads mobile's babel and jest config, hence after mobile's
-      # install.
+      # Verify's dead-code step runs knip, which lives at the root (knip.jsonc,
+      # where mobile/ is a workspace) and reads mobile's babel and jest config.
       - name: Install root deps
         working-directory: .
         run: npm ci
 
-      - name: Dead code
-        working-directory: .
-        run: npm run deadcode
+      - name: Verify
+        run: npm run verify

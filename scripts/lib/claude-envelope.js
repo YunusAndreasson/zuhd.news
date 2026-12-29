@@ -5,13 +5,9 @@ import { spawn, spawnSync } from 'node:child_process'
 // The CLI returns `{type:"result", result:"<stringified payload>", usage,
 // total_cost_usd, duration_ms, ...}`. The `usage` object carries cache token
 // counts (cache_creation_input_tokens, cache_read_input_tokens) which let us
-// see whether prompt caching is actually firing. The two helpers below split
-// that interest:
-//
-//   parseClaudeEnvelope           — legacy: returns just the inner payload
-//   parseClaudeEnvelopeWithUsage  — returns { result, usage, total_cost_usd,
-//                                  duration_ms } so callers can log cache
-//                                  observability without re-parsing.
+// see whether prompt caching is actually firing, so `parseClaudeEnvelopeWithUsage`
+// returns { result, usage, total_cost_usd, duration_ms } and a caller can log it
+// without re-parsing.
 //
 // Occasionally the inner `result` is raw text with JSON embedded somewhere;
 // we substring between the outer braces as a fallback, and as a last resort
@@ -71,10 +67,6 @@ export function parseClaudeEnvelopeWithUsage(stdout) {
     total_cost_usd: outer.total_cost_usd,
     duration_ms: outer.duration_ms,
   }
-}
-
-export function parseClaudeEnvelope(stdout) {
-  return parseClaudeEnvelopeWithUsage(stdout).result
 }
 
 /**
