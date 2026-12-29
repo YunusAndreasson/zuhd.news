@@ -104,7 +104,7 @@ private actor NewsDownload {
   func fetch() async -> PublishedNews? {
     if let pending { return await pending.value }
     let task = Task<PublishedNews?, Never> {
-      let url = URL(string: "https://zuhd-news.pages.dev/api/widget-news.json")!
+      let url = URL(string: "https://zuhd.news/api/widget-news.json")!
       let config = URLSessionConfiguration.ephemeral
       config.timeoutIntervalForResource = 7
       config.httpShouldSetCookies = false

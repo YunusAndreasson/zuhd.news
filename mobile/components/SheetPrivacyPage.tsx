@@ -28,7 +28,7 @@ const SECTIONS: InfoSection[] = [
   },
   {
     heading: 'what the app contacts',
-    body: 'Stories, map data and audio come from one address: zuhd-news.pages.dev. The app also checks for updates when it opens, which sends its version and a random number for this install — nothing about what you read. With notifications on, the service that delivers them is contacted too. Usage statistics go to Mixpanel and crash reports to Sentry. On Android, unless you turn off ad measurement below, Meta is contacted too. No other ad network, and no font, map or image service. Source links open in your browser only when you tap them.',
+    body: 'Stories, map data and audio come from one address: zuhd.news. The app also checks for updates when it opens, which sends its version and a random number for this install — nothing about what you read. With notifications on, the service that delivers them is contacted too. Usage statistics go to Mixpanel and crash reports to Sentry. On Android, unless you turn off ad measurement below, Meta is contacted too. No other ad network, and no font, map or image service. Source links open in your browser only when you tap them.',
   },
   {
     // Shares its core sentence verbatim with SheetAboutPage's

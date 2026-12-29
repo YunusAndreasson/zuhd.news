@@ -1118,4 +1118,4 @@ export function makeSheetStyles(colors: ColorPalette) {
  */
 export const API_BASE =
   (typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_API_BASE) ||
-  'https://zuhd-news.pages.dev';
+  'https://zuhd.news';

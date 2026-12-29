@@ -544,7 +544,7 @@ index 0000000..c6bdcbc
 +    }
 +
 +    private fun fetch(context: Context): Map<String, Any?> {
-+      val connection = URL("https://zuhd-news.pages.dev/api/widget-news.json").openConnection() as HttpURLConnection
++      val connection = URL("https://zuhd.news/api/widget-news.json").openConnection() as HttpURLConnection
 +      try {
 +        connection.connectTimeout = 4000
 +        connection.readTimeout = 5000
