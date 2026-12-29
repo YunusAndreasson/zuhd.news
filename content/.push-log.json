@@ -1,91 +1,5 @@
 [
   {
-    "timestamp": "2026-12-09T05:13:46.782Z",
-    "candidateCount": 9,
-    "candidates": [
-      {
-        "slug": "2026-12-09-us-treasury-iran-oil-sanctions-economic-outcast",
-        "title": "US Sanctions Iran Shippers",
-        "category": "economy",
-        "eventCoverage": 205,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-hezbollah-nationwide-strike-lebanon-explosives-court",
-        "title": "Hezbollah Calls Lebanon Shutdown",
-        "category": "politics",
-        "eventCoverage": 202,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-afghanistan-airstrikes-balochistan-pakistan-retaliation",
-        "title": "Kabul Strikes Balochistan",
-        "category": "politics",
-        "eventCoverage": 98,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-tankers-hit-mines-strait-of-hormuz-restricted-zone",
-        "title": "Tankers Hit Hormuz Mines",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-trump-aide-emails-fed-governors-rate-cuts",
-        "title": "Trump Aide Emails Fed",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-china-november-ppi-cpi-factory-gate-inflation-slows",
-        "title": "China Factory Inflation Slows",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-anthropic-claude-bans-encryption-breaking-nsa",
-        "title": "Anthropic Bars Encryption Research",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-zcash-bonsai-quantum-safe-signatures-testnet",
-        "title": "Zcash Tests Quantum-Safe Signatures",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-google-nano-banana-3-image-layers-editing",
-        "title": "Google Nano Banana 3 Splits Layers",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-09-afghanistan-airstrikes-balochistan-pakistan-retaliation",
-      "title": "Kabul Strikes Balochistan",
-      "category": "politics",
-      "body": "[Afghanistan](country:AF) says it killed or wounded 24 Pakistani",
-      "eventCoverage": 98,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Afghanistan says it strikes Pakistan, killing or wounding 24 personnel",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 6
-    }
-  },
-  {
     "timestamp": "2026-12-09T10:13:44.363Z",
     "candidateCount": 12,
     "candidates": [
@@ -11365,6 +11279,129 @@
         "01a2c039-6636-70a8-ba66-4a5fc1a36acd",
         "01a2c039-6636-70a8-ba66-4fce93a4037d",
         "01a2c039-6636-70a8-ba66-5254b341e8ba"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-29T10:14:36.517Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-29T10:14:36.655Z",
+    "candidateCount": 12,
+    "candidates": [
+      {
+        "slug": "2026-12-29-macron-guterres-us-cuba-strikes-broke-international-law",
+        "title": "Macron Calls Cuba Strikes Unlawful",
+        "category": "politics",
+        "eventCoverage": 271,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-india-oil-shock-current-account-deficit-rupee-brent",
+        "title": "Oil Shock Strains India",
+        "category": "economy",
+        "eventCoverage": 173,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-germany-leverkusen-apartment-collapse-six-missing",
+        "title": "Six Missing in Leverkusen",
+        "category": "politics",
+        "eventCoverage": 164,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-cuba-severs-us-diplomatic-ties-halts-deportation-flights",
+        "title": "Cuba Severs US Ties",
+        "category": "politics",
+        "eventCoverage": 156,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-india-manipur-kamjong-ambush-seven-naga-killed",
+        "title": "Ambush Kills Seven Nagas",
+        "category": "politics",
+        "eventCoverage": 76,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-nigeria-zamfara-tungar-sakke-21-killed-naming-ceremony",
+        "title": "Gunmen Kill 21 in Zamfara",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-nigeria-niger-state-trailer-crash-41-dead-lapai-lambata",
+        "title": "Trailer Crash Kills 41",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-qatar-gas-carrier-bu-samra-hit-hormuz-fourth-this-month",
+        "title": "Qatari Gas Carrier Struck",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-us-10-year-treasury-yield-year-end-above-5-percent-2001",
+        "title": "US Yield Holds Above 5%",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-digger-malware-chatgpt-fake-downloads-ai-coding-logins",
+        "title": "Malware Targets AI Coding Logins",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-tipsy-chat-ai-companion-billion-valuation-apple-removal",
+        "title": "Delisted AI Companion Tops $1bn",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-neubility-delivery-robots-remote-human-operators-seoul",
+        "title": "Delivery Robots Still Need Humans",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-29-cuba-severs-us-diplomatic-ties-halts-deportation-flights",
+      "title": "Cuba Severs US Ties",
+      "category": "politics",
+      "body": "Cubans with US deportation orders can't be flown",
+      "eventCoverage": 156,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Cuba severs diplomatic ties with US and halts deportation flights",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2c14b-7da4-7669-a12f-0916b744f9c2",
+        "01a2c14b-7da4-7669-a12f-0e8007ed2e94",
+        "01a2c14b-7da4-7669-a12f-132f16e066cc",
+        "01a2c14b-7daa-70eb-9d91-984872d48f28",
+        "01a2c14b-7da4-7669-a12f-16d4dcc5654b",
+        "01a2c14b-7da4-7669-a12f-193643d1b1b3",
+        "01a2c14b-7da4-7669-a12f-1d557d1f7204"
       ]
     }
   }
