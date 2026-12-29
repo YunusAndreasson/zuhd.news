@@ -1,119 +1,5 @@
 [
   {
-    "timestamp": "2026-12-09T14:17:22.004Z",
-    "candidateCount": 13,
-    "candidates": [
-      {
-        "slug": "2026-12-09-fed-expected-rate-hike-political-pressure",
-        "title": "Fed Hike Meets Trump Pressure",
-        "category": "economy",
-        "eventCoverage": 448,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-putin-russia-will-take-all-zaporizhzhia-donetsk",
-        "title": "Russia Prepares Zaporizhzhia Assault",
-        "category": "politics",
-        "eventCoverage": 210,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-spotify-cuts-400-jobs-five-percent",
-        "title": "Spotify Cuts 400 Jobs",
-        "category": "tech",
-        "eventCoverage": 174,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-iran-shutdown-fuel-shortage-flu-sanctions",
-        "title": "Iran Shuts Offices Over Flu",
-        "category": "economy",
-        "eventCoverage": 111,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-north-korea-ballistic-missiles-before-trump-xi-summit",
-        "title": "North Korea Fires Missiles",
-        "category": "politics",
-        "eventCoverage": 105,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-darfur-nyala-child-malnutrition-deaths-drone-strikes",
-        "title": "Nyala Children Die Hungry",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-bitcoin-rebound-corporate-treasuries-selling-gamestop",
-        "title": "Corporate Holders Sell Bitcoin",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-nigeria-cbn-cardoso-chairs-islamic-financial-services-board",
-        "title": "Cardoso Chairs Islamic Finance Board",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-iceye-avio-takeover-bid-consob-filing",
-        "title": "Italy Eyes ICEYE Avio Bid",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-starlink-lobbyists-south-africa-black-economic-empowerment",
-        "title": "Starlink Lobbies Pretoria Quietly",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-german-federal-police-app-location-data-no-legal-basis",
-        "title": "Germany Doubts Police Phone Tracking",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-iraq-bans-grand-theft-auto-vi",
-        "title": "Iraq Bans GTA VI",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-ai-finds-candidate-dwarf-planet-tess-archive",
-        "title": "AI Finds Candidate Dwarf Planet",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-09-putin-russia-will-take-all-zaporizhzhia-donetsk",
-      "title": "Russia Prepares Zaporizhzhia Assault",
-      "category": "politics",
-      "body": "[Russia](country:RU)'s army says it is preparing to storm the",
-      "eventCoverage": 210,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Russia says army preparing to storm Zaporizhzhia, Putin vows to take whole region",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 6
-    }
-  },
-  {
     "timestamp": "2026-12-09T18:17:55.250Z",
     "candidateCount": 15,
     "candidates": [
@@ -11425,6 +11311,136 @@
         "01a2c225-e33e-77e7-848c-7392b7446844",
         "01a2c225-e33e-77e7-848c-74ea30f4cc6f",
         "01a2c225-e33e-77e7-848c-7a096580c942"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-29T18:15:14.229Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-29T18:15:14.399Z",
+    "candidateCount": 13,
+    "candidates": [
+      {
+        "slug": "2026-12-29-google-gemini-4-code-stolen-employee-credential",
+        "title": "Hacker Copies Gemini Code",
+        "category": "tech",
+        "eventCoverage": 278,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-uk-burnham-miliband-cannot-support-us-strikes-cuba",
+        "title": "Britain Won't Back Cuba Strikes",
+        "category": "politics",
+        "eventCoverage": 220,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-ethiopia-genda-wuha-explosions-sudan-border-gallabat",
+        "title": "War Reaches Ethiopian Border Town",
+        "category": "politics",
+        "eventCoverage": 219,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-us-house-democrats-war-powers-resolution-cuba-jeffries",
+        "title": "Democrats Move to Bar Strikes",
+        "category": "politics",
+        "eventCoverage": 178,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-uk-poundstretcher-administrators-3000-jobs-supplier-credit",
+        "title": "Poundstretcher Nears Administration",
+        "category": "economy",
+        "eventCoverage": 113,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-india-tata-trust-lifetime-trustees-regulator-tata-sons-listing",
+        "title": "Regulator Reshapes Tata Trust",
+        "category": "economy",
+        "eventCoverage": 100,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-sony-playstation-personal-data-ai-training-no-opt-out",
+        "title": "Sony Data May Train AI",
+        "category": "tech",
+        "eventCoverage": 91,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-yemen-mokha-port-saudi-airstrike-28-killed",
+        "title": "Mokha Port Strike Kills 28",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-nigeria-adc-supreme-court-atiku-candidates-inec-ballot",
+        "title": "Court Case Clouds Atiku Ticket",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-nigeria-2027-budget-education-funds-unreleased-student-loans",
+        "title": "Tinubu Promises More Student Loans",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-nigeria-ethanol-petrol-trial-drivers-bear-engine-risk",
+        "title": "Drivers Carry Ethanol Fuel Risk",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-spyware-online-ads-no-click-candiru-citizen-lab-eu",
+        "title": "Online Ads Deliver Spyware",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-29-eu-kids-act-age-checks-campaign-13-organisations",
+        "title": "Groups Fight EU Age Checks",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-29-uk-burnham-miliband-cannot-support-us-strikes-cuba",
+      "title": "Britain Won't Back Cuba Strikes",
+      "category": "politics",
+      "body": "Washington's closest ally refuses to back its Cuba",
+      "eventCoverage": 220,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Britain says it cannot support US strikes on Cuba",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2c303-8804-74df-b30a-7985febec543",
+        "01a2c303-8804-74df-b30a-7d925afea981",
+        "01a2c303-8804-74df-b30a-81afd4872b66",
+        "01a2c303-880a-75b5-a3f4-d655badee76a",
+        "01a2c303-8804-74df-b30a-8534cf8593d0",
+        "01a2c303-8804-74df-b30a-891503b52813",
+        "01a2c303-8804-74df-b30a-8ebb2bbe08e3"
       ]
     }
   }
