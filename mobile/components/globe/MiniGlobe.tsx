@@ -152,6 +152,7 @@ import {
 } from '../../lib/strait-map';
 import type { TapResult } from '../../lib/tap-result';
 import { HOUR_MS } from '../../lib/time';
+import { canvasPalette } from '../../lib/wide-color';
 import { createAtlasBuffer } from './atlas-buffer';
 import {
   CITY_LIGHT_COUNT,
@@ -2679,7 +2680,9 @@ export const MiniGlobe = memo(function MiniGlobe({
   // only by bailing on other shapes in it. `GlobeCanvas` is compiled, as it
   // was then (`__tests__/directives.test.ts`).
   'use no memo';
-  const { colors, resolvedAppearance } = useTheme();
+  const { colors: palette, resolvedAppearance } = useTheme();
+  // Nearly all of it is drawn by Skia; the few views here take only neutrals.
+  const colors = canvasPalette(palette);
   const light = resolvedAppearance === 'light';
   // Gates the globe's two *discrete* animations (zoom transition, tap pulse
   // expansion) for Reduce Motion. The scroll-driven rotation

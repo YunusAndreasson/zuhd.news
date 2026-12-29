@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Canvas, Circle, DashPathEffect, Line, Path, vec } from 'react-native-skia';
 import { BLACK, type ColorPalette } from '../constants/theme';
 import { useTheme } from '../hooks/useTheme';
+import { canvasPalette } from '../lib/wide-color';
 import { NIGHT_DEPTHS } from './globe/night';
 import { ListRow, ROW_LEADING } from './ListRow';
 import { type Mark, MarkGlyph } from './MarkGlyph';
@@ -237,7 +238,7 @@ const SECTIONS: readonly { label: string; entries: readonly KeyEntry[] }[] = [
 ];
 
 const KeyRow = memo(function KeyRow({ entry, first }: { entry: KeyEntry; first: boolean }) {
-  const { colors } = useTheme();
+  const colors = canvasPalette(useTheme().colors);
   return (
     <ListRow
       title={entry.label}

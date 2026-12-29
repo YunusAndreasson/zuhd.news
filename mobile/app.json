@@ -13,7 +13,7 @@
       "ios",
       "android"
     ],
-    "runtimeVersion": "2.29.0",
+    "runtimeVersion": "2.31.0",
     "updates": {
       "url": "https://u.expo.dev/14c4589a-a039-41ad-b3f6-23cff746c7a8",
       "excludeFromBackup": true
@@ -85,6 +85,7 @@
       ]
     },
     "plugins": [
+      "./plugins/with-display-p3.js",
       "expo-router",
       [
         "expo-font",
@@ -124,6 +125,10 @@
           "ios": {
             "image": "./assets/launch-transparent.png",
             "imageWidth": 1
+          },
+          "android": {
+            "image": "./assets/android-icon-foreground.png",
+            "imageWidth": 288
           },
           "backgroundColor": "#0F0F11"
         }

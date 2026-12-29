@@ -3,6 +3,7 @@ import { Canvas, Circle } from 'react-native-skia';
 import { useTheme } from '../hooks/useTheme';
 import type { MarkRowData } from '../lib/mark-rows';
 import type { TapResult } from '../lib/tap-result';
+import { canvasPalette } from '../lib/wide-color';
 import { ListRow, ROW_LEADING } from './ListRow';
 import { type Mark, MarkIcon } from './MarkGlyph';
 import { MoveCaption } from './MoveCaption';
@@ -38,7 +39,7 @@ const CANVAS = { width: ROW_LEADING, height: ROW_LEADING } as const;
 /** A story's place in the chooser: a framed dot for one story, rings for a
  *  place with several. */
 function StoryIcon({ several }: { several: boolean }) {
-  const { colors } = useTheme();
+  const colors = canvasPalette(useTheme().colors);
   return (
     <Canvas style={CANVAS} pointerEvents="none">
       {several ? <Circle cx={C} cy={C} r={C} color={colors.accent} opacity={0.12} /> : null}

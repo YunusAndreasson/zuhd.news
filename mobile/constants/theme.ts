@@ -79,6 +79,12 @@ export const WHITE = '#ffffff';
 
 // ---------------------------------------------------------------------------
 // Color palettes
+//
+// Android draws these numbers as sRGB. iOS draws them in Display P3
+// (`plugins/with-display-p3.js`): the categories and the tones come out richer,
+// the paper and the inks the same. Skia and SF Symbols read sRGB there, so they
+// take `canvasPalette` / `canvasColor` (`lib/wide-color.ts`), or a story's light
+// on the globe and its name in the sheet would be two colours.
 // ---------------------------------------------------------------------------
 
 export const DARK_COLORS = {

@@ -54,7 +54,9 @@ Notifications.setNotificationHandler({
 });
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
-SplashScreen.setOptions({ fade: false, duration: 0 });
+// `duration` is Android's fade from the mark to the app. iOS has nothing to fade: its launch screen
+// is the first screen's own ground (`fade: false`).
+SplashScreen.setOptions({ fade: false, duration: 200 });
 
 const MAINTENANCE_TIMEOUT_MS = 8000;
 

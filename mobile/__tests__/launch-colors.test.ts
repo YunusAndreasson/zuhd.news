@@ -30,6 +30,14 @@ it('shows one dark splash, whatever the phone’s own appearance', () => {
   expect(splash).not.toHaveProperty('image');
 });
 
+it('wears the mark on Android, where the system always shows a splash', () => {
+  // iOS launches on the plain ground: its launch screen is meant to be the first screen.
+  expect(plugin('expo-splash-screen')?.android).toEqual({
+    image: './assets/android-icon-foreground.png',
+    imageWidth: 288,
+  });
+});
+
 it('puts the dark ground behind the splash and white icons over it', () => {
   expect(config.backgroundColor?.toLowerCase()).toBe(DARK_COLORS.bg.toLowerCase());
   expect(plugin('expo-status-bar')?.style).toBe('light');

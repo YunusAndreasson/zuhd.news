@@ -8,6 +8,7 @@ import {
   LIGHT_CONTRAST_COLORS,
   paletteFor,
 } from '../constants/theme';
+import { srgbTwin } from '../lib/wide-color';
 
 // WCAG 2 relative luminance and contrast, on opaque hex only.
 function luminance(hex: string): number {
@@ -200,5 +201,33 @@ describe.each([
   it('is the palette the theme picks for the setting', () => {
     expect(paletteFor(appearance, true)).toBe(more);
     expect(paletteFor(appearance, false)).toBe(base);
+  });
+});
+
+// iOS reads the numbers as Display P3 (`plugins/with-display-p3.js`), which moves a
+// hue's luminance a little. `srgbTwin` is that reading, and what Skia is handed.
+describe.each(Object.entries(THEMES))('%s palette in Display P3', (_, colors) => {
+  it('keeps every text ink and category name at AA', () => {
+    for (const ink of [
+      colors.text,
+      colors.textSecondary,
+      colors.accent,
+      colors.toneFavorableText,
+      colors.toneUnfavorableText,
+      colors.toneNeutralText,
+      colors.categoryTextPolitics,
+      colors.categoryTextEconomy,
+      colors.categoryTextScience,
+      colors.categoryTextTech,
+      colors.categoryTextOther,
+      colors.markConflictText,
+    ]) {
+      expect(contrast(srgbTwin(ink), srgbTwin(colors.bg))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(srgbTwin(ink), srgbTwin(colors.sheetBg))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('leaves a grey a grey', () => {
+    expect(srgbTwin(colors.markOther)).toBe(colors.markOther);
   });
 });

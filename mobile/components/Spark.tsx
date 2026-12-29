@@ -6,6 +6,7 @@ import { useTheme } from '../hooks/useTheme';
 import type { MovePath } from '../lib/cards/path';
 import { sparkDirection, sparkPoints } from '../lib/cards/spark';
 import { moveTone } from '../lib/valence';
+import { canvasPalette } from '../lib/wide-color';
 
 /** The line's box. As wide as a move's cell beside it, and a row's one line
  *  tall. */
@@ -32,7 +33,7 @@ const END_DOT = 2;
  * at rest.
  */
 export const Spark = memo(function Spark({ path }: { path: MovePath }) {
-  const { colors } = useTheme();
+  const colors = canvasPalette(useTheme().colors);
   const { line, end } = useMemo(() => {
     const points = sparkPoints(path, SPARK_WIDTH, SPARK_HEIGHT, END_DOT);
     const builder = Skia.PathBuilder.Make();

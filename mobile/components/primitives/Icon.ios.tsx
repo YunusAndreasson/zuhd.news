@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import { ICON, toneColor } from '../../constants/theme';
 import { useTheme } from '../../hooks/useTheme';
+import { canvasColor } from '../../lib/wide-color';
 import { ICONS, type IconProps } from './icons';
 
 export type { IconProps } from './icons';
@@ -19,11 +20,12 @@ export const Icon = memo(function Icon({
   color,
 }: IconProps) {
   const { colors } = useTheme();
+  const ink = color ?? toneColor(tone, colors);
   return (
     <SymbolView
       name={ICONS[name].ios}
       size={ICON[size]}
-      tintColor={color ?? toneColor(tone, colors)}
+      tintColor={ink && canvasColor(ink)}
       style={styles[size]}
     />
   );

@@ -4,6 +4,7 @@ import { Canvas, Circle, Group, Path, RadialGradient, vec } from 'react-native-s
 import { type ColorPalette, straitMarkColor, withAlpha } from '../constants/theme';
 import { useTheme } from '../hooks/useTheme';
 import type { StraitState } from '../lib/strait-map';
+import { canvasPalette } from '../lib/wide-color';
 import {
   GLYPH_HALF,
   getGlyphPath,
@@ -199,7 +200,7 @@ const CANVAS = { width: BOX, height: BOX } as const;
 
 /** The mark on its plate, as a row's leading glyph. */
 export function MarkIcon({ mark }: { mark: Mark }) {
-  const { colors } = useTheme();
+  const colors = canvasPalette(useTheme().colors);
   return (
     <Canvas style={CANVAS} pointerEvents="none">
       <MarkGlyph mark={mark} colors={colors} plate />
