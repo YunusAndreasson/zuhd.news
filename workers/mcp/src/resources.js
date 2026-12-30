@@ -39,6 +39,10 @@ const READ_DIRECTLY = [
   { name: 'TMTPost', country: 'CN', region: 'East Asia', type: 'Tech journalism' },
   { name: 'Zhidx', country: 'CN', region: 'East Asia', type: 'Tech journalism' },
   { name: 'Pekingnology', country: 'CN', region: 'East Asia', type: 'Think tank publication' },
+  { name: 'Myanmar Now', country: 'MM', region: 'Southeast Asia', type: 'Independent' },
+  { name: 'The Haitian Times', country: 'US', region: 'Latin America', type: 'Independent' },
+  { name: 'Studio Tamani', country: 'ML', region: 'Africa', type: 'Independent' },
+  { name: 'Zitamar News', country: 'GB', region: 'Africa', type: 'Independent' },
   { name: 'Hacker News', country: 'US', region: 'North America', type: 'Community' }
 ]
 

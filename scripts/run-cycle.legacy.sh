@@ -308,11 +308,23 @@ DATA_GAPS=$(timeout 15 node scripts/data-gaps.js 2>/dev/null)
 if [ -n "$DATA_GAPS" ]; then
   SELECT_PROMPT="${SELECT_PROMPT}
 
-What the data the site draws says happened in the past week, with no story on zuhd.news yet to report it: a GDACS disaster alert still live, a prediction market that swung, a currency that moved hard against the dollar. Each is a sign that something happened, never the story itself. If the feed carries a report of the event behind one — the storm's landfall or track, the talks that collapsed, the decision that sank the currency — weigh it as a strong pick, and the Consequence rule still holds. A disaster is filed as politics, never science. If your recent coverage already reports what moved it, or the feed has nothing on it, skip it; the list is a signal, never a quota.
+What the data the site draws says happened, with no story on zuhd.news yet to report it: a GDACS disaster alert still live, a prediction market that swung, a currency that moved hard against the dollar, a war whose dead we have hardly reported. Each is a sign that something happened, never the story itself. If the feed carries a report of the event behind one — the storm's landfall or track, the talks that collapsed, the decision that sank the currency, any new report from inside that war — weigh it as a strong pick, and the Consequence rule still holds. The count for a war is weeks old by the time it is published: it says where to look, and is never the news. A disaster is filed as politics, never science. If your recent coverage already reports what moved it, or the feed has nothing on it, skip it; the list is a signal, never a quota.
 <data-gaps>
 ${DATA_GAPS}
 </data-gaps>"
   echo "Injecting data-gaps signal ($(echo "$DATA_GAPS" | wc -l) lines) into selector prompt" | tee -a "$LOG_FILE"
+fi
+# Inject what the site said was due that the feed now answers
+# (lib/promises.js). One short model call; fail-soft (empty → nothing).
+NOW_DUE=$(timeout 60 node scripts/due-promises.js 2>/dev/null)
+if [ -n "$NOW_DUE" ]; then
+  SELECT_PROMPT="${SELECT_PROMPT}
+
+What zuhd.news told its readers was due, whose outcome the feed now appears to carry. A reader who was told of the vote is owed the result. Check the feed story says so; if it does, weigh it as a strong pick even when the event is small, copy its \`title\` and \`link\` exactly, and lead the \`angle\` with the outcome. If it is a preview, a repeat or another matter, skip it; the list is a signal, never a quota.
+<now-due>
+${NOW_DUE}
+</now-due>"
+  echo "Injecting now-due signal ($(echo "$NOW_DUE" | wc -l) lines) into selector prompt" | tee -a "$LOG_FILE"
 fi
 # How many stories this cycle picks follows how much news arrived since the
 # last one (measured 2026-09-25 across 14 global outlets: 05:00 ≈11% of the
@@ -777,6 +789,14 @@ $ACRONYMS
   timeout 300 node scripts/extract-source-angles.js 2>&1 | tee -a "$LOG_FILE"
   echo "Source angles exit: $? — $((SECONDS - T37))s" | tee -a "$LOG_FILE"
 
+  # Stage 3.72: Commitments — what the new stories say is due, and which of
+  # those already kept they answer (lib/promises.js). Two short Haiku calls.
+  echo "" | tee -a "$LOG_FILE"
+  echo "--- Stage 3.72: Commitments ---" | tee -a "$LOG_FILE"
+  T372=$SECONDS
+  timeout 150 node scripts/note-promises.js 2>&1 | tee -a "$LOG_FILE"
+  echo "Commitments exit: $? — $((SECONDS - T372))s" | tee -a "$LOG_FILE"
+
   # Stage 3.75: Swedish desk — translate the 48h window into Swedish for
   # islam.se, which carries a small news band fed from /api/sv/feed.json.
   # Nothing Swedish is rendered on zuhd.news.
@@ -868,7 +888,7 @@ $ACRONYMS
     # Commit
     CYCLE_TIME=$(date -u +"%Y-%m-%d %H:%M UTC")
     commit_only "Editorial cycle $CYCLE_TIME: ${FUNNEL_VALIDATED:-0} articles" \
-      content/articles/ content/.last-cycle.json content/.story-ledger.json content/.context-briefs.json content/.sv.json
+      content/articles/ content/.last-cycle.json content/.story-ledger.json content/.context-briefs.json content/.sv.json content/.promises.json
     sync_remote
 
     # Deploy

@@ -46,6 +46,8 @@ import { readJson, writeJson } from './lib/json-file.js'
 import { countriesNamed, recordOffer } from './lib/records.js'
 import { runStage } from './lib/stage.js'
 import { latestTrendsPath } from './lib/trends-snapshot.js'
+import { normalizeUrl } from './lib/dedup.js'
+import { toldBefore } from './lib/promises.js'
 import { heldData } from './story-records.js'
 
 /** How far back a level counts as already carried: the duplicate gates' three days. */
@@ -61,6 +63,27 @@ function recentArticles(now) {
     if (article && Date.parse(article.meta.date) >= now - CARRIED_MS) out.push(article)
   }
   return out
+}
+
+/**
+ * What the site had said was due, on each pick that reports the outcome
+ * (`due-promises.js` found them by the feed story's link).
+ *
+ * @param {any[]} selection
+ * @param {any[]} due
+ */
+export function attachToldBefore(selection, due) {
+  const byLink = new Map(due.map((d) => [normalizeUrl(d.link), d.promise]))
+  let told = 0
+  for (const story of selection) {
+    if (!story || typeof story !== 'object') continue
+    delete story.toldBefore
+    const promise = [story.link, ...(story.sources || []).map((/** @type {any} */ s) => s?.url)].map((u) => byLink.get(normalizeUrl(u))).find(Boolean)
+    if (!promise) continue
+    story.toldBefore = toldBefore(promise)
+    told++
+  }
+  return told
 }
 
 /** Say why nothing was attached, in the line the cycle's log has always carried, and stop. */
@@ -109,6 +132,7 @@ export function main() {
     offer.indicators = [...offer.indicators, ...recordOffer({ text: storyText(story), countries: countriesNamed(story) }, records, Date.now())]
     offers.set(story, offer)
   }
+  const told = attachToldBefore(selection, readJson(pathOf('due'))?.due ?? [])
   const carried = carriedLevels(recentArticles(Date.now()), [...offers.values()].flatMap((o) => o.indicators))
 
   for (const [story, offer] of offers) {
@@ -142,9 +166,9 @@ export function main() {
   console.log(
     `Indicators: ${attached} across ${stories}/${selection.length} stories ` +
       `(series ${kinds.series}, strait ${kinds.strait}, odds ${kinds.odds}, exchange ${kinds.exchange}, record ${kinds.record}; ${carriedRows} already carried), ` +
-      `calendar ${dated}, ${stale} dropped as stale (snapshot ${trends.asOf || 'undated'})${DRY_RUN ? ' — dry run, nothing written' : ''}`,
+      `calendar ${dated}, told before ${told}, ${stale} dropped as stale (snapshot ${trends.asOf || 'undated'})${DRY_RUN ? ' — dry run, nothing written' : ''}`,
   )
-  return { counts: { ...kinds, attached, stories, picked: selection.length, carried: carriedRows, calendar: dated, stale } }
+  return { counts: { ...kinds, attached, stories, picked: selection.length, carried: carriedRows, calendar: dated, stale, told } }
 }
 
 await runStage(import.meta, 'attach-indicators', main)

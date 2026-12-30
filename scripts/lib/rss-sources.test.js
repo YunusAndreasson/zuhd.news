@@ -9,7 +9,9 @@
 // Payload, C4ISRNET, TechNode, Latin America Reports and Mondoweiss joined.
 // Later that day eight more joined, seven of them read in their own language:
 // netzpolitik.org, Agência Pública, Contracorriente, Focos, Kloop, TMTPost,
-// Zhidx, and Pekingnology. The tables below are the list as decided then.
+// Zhidx, and Pekingnology. On 2026-12-30 four joined for the wars the feed
+// hardly carried: Myanmar Now, The Haitian Times, Studio Tamani and Zitamar
+// News. The tables below are the list as decided then.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { NICHE_SOURCES } from './dedup.js'
@@ -52,6 +54,10 @@ const SOURCES_WAS = [
   { name: 'TMTPost',      url: 'https://www.tmtpost.com/rss.xml',              format: 'rss2', defaultCategory: 'tech' },
   { name: 'Zhidx',        url: 'https://zhidx.com/rss',                        format: 'rss2', defaultCategory: 'tech' },
   { name: 'Pekingnology', url: 'https://www.pekingnology.com/feed',            format: 'rss2' },
+  { name: 'Myanmar Now',  url: 'https://myanmar-now.org/en/feed/',             format: 'rss2' },
+  { name: 'The Haitian Times', url: 'https://haitiantimes.com/feed/',          format: 'rss2' },
+  { name: 'Studio Tamani', url: 'https://www.studiotamani.org/feed',           format: 'rss2' },
+  { name: 'Zitamar News', url: 'https://www.zitamar.com/rss/',                 format: 'rss2' },
 ]
 
 const SOURCE_COUNTRY_WAS = {
@@ -91,11 +97,15 @@ const SOURCE_COUNTRY_WAS = {
   'TMTPost': 'CN',
   'Zhidx': 'CN',
   'Pekingnology': 'CN',
+  'Myanmar Now': 'MM',
+  'The Haitian Times': 'US',
+  'Studio Tamani': 'ML',
+  'Zitamar News': 'GB',
   'Hacker News': 'US',
 }
 
 const MAX_PER_SOURCE_WAS = 3
-const PER_SOURCE_CAP_WAS = { 'Phys.org': 1, 'The Record': 1, 'TechNode': 2, 'Agência Pública': 2, 'TMTPost': 2, 'Zhidx': 2 }
+const PER_SOURCE_CAP_WAS = { 'Phys.org': 1, 'The Record': 1, 'TechNode': 2, 'Agência Pública': 2, 'TMTPost': 2, 'Zhidx': 2, 'Myanmar Now': 2, 'The Haitian Times': 2, 'Studio Tamani': 2, 'Zitamar News': 2 }
 const capForWas = (name) => PER_SOURCE_CAP_WAS[name] ?? MAX_PER_SOURCE_WAS
 
 const NICHE_SOURCES_WAS = new Set([
@@ -106,13 +116,14 @@ const NICHE_SOURCES_WAS = new Set([
   'Rest of World', 'The Diplomat', 'Lowy Interpreter', 'Dialogue Earth',
   'Global Voices', 'Payload', 'C4ISRNET', 'TechNode', 'Latin America Reports',
   'Mondoweiss', 'netzpolitik.org', 'Agência Pública', 'Contracorriente',
-  'Focos', 'Kloop', 'TMTPost', 'Zhidx', 'Pekingnology', 'Hacker News',
+  'Focos', 'Kloop', 'TMTPost', 'Zhidx', 'Pekingnology', 'Myanmar Now', 'The Haitian Times',
+  'Studio Tamani', 'Zitamar News', 'Hacker News',
 ])
 
-test('the feeds are the thirty-six they were, in their order, at their addresses, read the same way, for the same desks', () => {
+test('the feeds are the forty they were, in their order, at their addresses, read the same way, for the same desks', () => {
   const asDeclared = RSS_SOURCES.map(({ name, url, format, defaultCategory }) => (defaultCategory ? { name, url, format, defaultCategory } : { name, url, format }))
   assert.deepEqual(asDeclared, SOURCES_WAS)
-  assert.equal(RSS_SOURCES.length, 36)
+  assert.equal(RSS_SOURCES.length, 40)
   for (const row of RSS_SOURCES) assert.deepEqual(Object.keys(row).filter((k) => !['name', 'url', 'format', 'country', 'defaultCategory', 'cap'].includes(k)), [], row.name)
 })
 
@@ -129,8 +140,8 @@ test('a cycle takes as many of each outlet\'s items as it did', () => {
   assert.equal(MAX_PER_SOURCE, MAX_PER_SOURCE_WAS)
   for (const name of [...RSS_SOURCE_NAMES, 'Reuters']) assert.equal(capFor(name), capForWas(name), name)
   assert.deepEqual(RSS_SOURCES.filter((s) => s.cap !== undefined).map((s) => [s.name, s.cap]).sort(), Object.entries(PER_SOURCE_CAP_WAS).sort())
-  // 30 feeds at three, four at two and two at one, plus three from Hacker News: the 103 of every `Raw items:` line.
-  assert.equal(RSS_SOURCES.reduce((n, s) => n + capFor(s.name), 0) + capFor(HACKER_NEWS.name), 103)
+  // 30 feeds at three, eight at two and two at one, plus three from Hacker News: the 111 of every `Raw items:` line.
+  assert.equal(RSS_SOURCES.reduce((n, s) => n + capFor(s.name), 0) + capFor(HACKER_NEWS.name), 111)
 })
 
 test('the niche outlets are these, and the set the dedup tests against is made from them', () => {

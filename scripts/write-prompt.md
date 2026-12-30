@@ -120,6 +120,8 @@ Each block is one markdown paragraph and **exactly one sentence**. The word ceil
 
 **Quote sparingly and exactly.** At most one direct quotation per article, in block 4, verbatim. Never quote a phrase inside another block to add colour — a quoted fragment in the mechanism block reads as a writer who could not paraphrase. Never quote an institution ("the ministry said 'we will respond'"); quote a person with a name and a role.
 
+**Told before.** An entry may carry `toldBefore`: what an earlier zuhd.news story said was due (`said`, `due`), and the day it said so. This story is the outcome, so say plainly what came of it, in the hook where it fits. Where it helps the reader, one clause may set the outcome against what was due: "a day before the deadline," "after a vote set for 8 December." Take the outcome only from the sources. Never write "as we reported," never name zuhd.news, and if the sources report something else, ignore the field.
+
 **Data, where a story has it.** A selection entry may carry an `indicators` array — live figures on what this story is about — and a `calendar` array — the next scheduled decision on its subject. Each indicator row has an `id`, a `kind`, its figures and the `asOf` date they were published. The kinds:
 
 - `series` — a price, currency, rate or index: `level` in `unit`, a `recent` and `wider` change in percent, and for a monthly print the `period` it measures ("Aug 2026").

@@ -111,6 +111,8 @@ export const STAGES = [
     command: ['node', 'scripts/narrate-indicators.js', '--new-only'], timeout: 300, warning: 'WARNING: indicator dispatch (before the build) failed', took: 'Dispatch (before the build)',
   },
   { id: 'extract-source-angles', number: '3.7', title: 'Source angles', needs: 'articles', command: ['node', 'scripts/extract-source-angles.js'], timeout: 300, exit: 'Source angles', timed: true },
+  // What the new stories say is due, and which of the commitments kept they answer; the selector is told of the rest.
+  { id: 'note-promises', number: '3.72', title: 'Commitments', needs: 'articles', command: ['node', 'scripts/note-promises.js'], timeout: 150, exit: 'Commitments', timed: true },
   // The 48h window into Swedish for islam.se. A translation failure must never be able to stop the publish.
   {
     id: 'translate-swedish', number: '3.75', title: 'Swedish desk', needs: 'articles',

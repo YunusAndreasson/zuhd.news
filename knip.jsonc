@@ -37,6 +37,8 @@
         "scripts/compute-metrics.js",
         "scripts/company-gaps.js",
         "scripts/data-gaps.js",
+        "scripts/due-promises.js",
+        "scripts/note-promises.js",
         "scripts/coverage-map.js",
         "scripts/cycle/record.js",
         // Not run by run-cycle.sh but on it: the harness starts the stub by path,

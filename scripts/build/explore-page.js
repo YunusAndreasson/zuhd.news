@@ -19,6 +19,7 @@ import { join } from 'node:path'
 import { escHtml, smartQuotes } from '../lib/html.js'
 import { writePage } from '../lib/page-css.js'
 import { isoDay } from '../lib/period.js'
+import { comingUp } from '../lib/promises.js'
 import { WEEK_MS, burst, byWeek, distinct, peakOf, rising } from '../lib/pulse.js'
 import { subjectId } from '../lib/subjects.js'
 import { count, dayWords, longDay, monthWords, stories as storiesWord } from '../lib/story-rows.js'
@@ -277,6 +278,19 @@ const earlier = (archive, today, months) => {
   return archive.days.has(day) ? day : null
 }
 
+/**
+ * What our own stories said is due in the weeks ahead, each to the story that
+ * said so.
+ *
+ * @param {Archive} archive
+ * @param {import('../lib/promises.js').Promise_[]} promises
+ * @param {number} now
+ */
+const dueHtml = (archive, promises, now) =>
+  comingUp(promises.filter((p) => archive.bySlug.has(p.slug)), now)
+    .map((p) => `<li><a href="${escHtml(archive.hrefOf(archive.bySlug.get(p.slug)))}"><time datetime="${p.due}">${dayWords(p.due)}</time><span class="past-lead">${escHtml(smartQuotes(p.event))}</span></a></li>`)
+    .join('')
+
 const section = (id, title, note, body) =>
   `<section class="explore-section" id="${id}"><header><h2>${title}</h2>${note ? `<p>${note}</p>` : ''}</header>${body}</section>`
 
@@ -288,9 +302,10 @@ const section = (id, title, note, body) =>
  *   now: number,
  *   codeOf: (name: string) => string | undefined,
  *   countryPages: Set<string>,
+ *   promises?: import('../lib/promises.js').Promise_[],
  * }} opts
  */
-export function buildExplorePage({ archive, page, distDir, now, codeOf, countryPages }) {
+export function buildExplorePage({ archive, page, distDir, now, codeOf, countryPages, promises = [] }) {
   const all = counted(archive)
   const first = archive.stories[0]
   const today = [...archive.days.keys()].at(-1)
@@ -304,6 +319,7 @@ export function buildExplorePage({ archive, page, distDir, now, codeOf, countryP
   )
   const up = risingNow(archive, now)
   const told = tellings(archive, now)
+  const due = dueHtml(archive, promises, now)
   const past = [1, 3, 6, 9].flatMap((months) => {
     const day = earlier(archive, today, months)
     return day ? [{ months, day, lead: archive.leadOf(archive.days.get(day) ?? []) }] : []
@@ -315,6 +331,7 @@ export function buildExplorePage({ archive, page, distDir, now, codeOf, countryP
     `<header class="explore-header"><h1 class="t-display">Explore</h1>` +
     `<p>${count(archive.stories.length)} stories since ${dayWords(first.day)}</p>` +
     `<nav class="explore-ways" aria-label="Ways in"><a href="/subjects">All ${count(archive.subjects.size)} subjects</a><a href="/day/${today}">Today</a><a href="#days" data-island-auto="any-day">Random day</a></nav></header>` +
+    (due ? section('due', 'Due', 'Dates our stories gave', `<ol class="past due">${due}</ol>`) : '') +
     section(
       'gone',
       'Peaks',

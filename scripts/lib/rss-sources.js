@@ -79,6 +79,15 @@ export const RSS_SOURCES = [
   // Chinese officials, executives and scholars in English translation, from a
   // Beijing think tank close to the government.
   { name: 'Pekingnology', url: 'https://www.pekingnology.com/feed',            format: 'rss2', country: 'CN' },
+  // Four wars the wires carry least, from the outlets nearest them (2026-12-30):
+  // in the week to 30 November UCDP counted 57 killed in Myanmar, 45 in Haiti,
+  // 39 in Mali and 21 in Mozambique, and a month of this site held ten stories
+  // on the four together. The Irrawaddy would be the first choice for Myanmar;
+  // it refuses this server its pages, and its feed carries no text.
+  { name: 'Myanmar Now',  url: 'https://myanmar-now.org/en/feed/',             format: 'rss2', country: 'MM', cap: 2 },
+  { name: 'The Haitian Times', url: 'https://haitiantimes.com/feed/',          format: 'rss2', country: 'US', cap: 2 },
+  { name: 'Studio Tamani', url: 'https://www.studiotamani.org/feed',           format: 'rss2', country: 'ML', cap: 2 },
+  { name: 'Zitamar News', url: 'https://www.zitamar.com/rss/',                 format: 'rss2', country: 'GB', cap: 2 },
 ]
 
 /** Hacker News is read through Algolia, not from a feed, and is a source like the rest once it has been. */

@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { stormKind, dataGaps, FX_PCT, fxGaps, hazardGaps, loadDataGaps, MAX_GAPS, ODDS_POINTS, oddsGaps, readDataGaps, stormName } from './data-gaps.js'
+import { stormKind, dataGaps, FX_PCT, fxGaps, hazardGaps, loadDataGaps, MAX_GAPS, ODDS_POINTS, oddsGaps, readDataGaps, stormName, warGaps } from './data-gaps.js'
 import { namedStorms, pickTracked } from './tracked-stories.js'
 
 const NOW = Date.parse('2026-10-16T18:00:00Z')
@@ -174,11 +174,13 @@ test('loadDataGaps reads the snapshots, and says which it could not read', () =>
   const dir = mkdtempSync(join(tmpdir(), 'data-gaps-'))
   const gdacsPath = join(dir, 'gdacs.json')
   writeFileSync(gdacsPath, JSON.stringify({ alerts: [storm()] }))
-  const { gaps, skipped } = loadDataGaps({ now: NOW, gdacsPath, trendsPath: join(dir, 'missing.json'), articles: [] })
+  const conflictPath = join(dir, 'conflict.json')
+  writeFileSync(conflictPath, JSON.stringify({ windowEnd: '2026-09-30', events: [] }))
+  const { gaps, skipped } = loadDataGaps({ now: NOW, gdacsPath, trendsPath: join(dir, 'missing.json'), conflictPath, articles: [] })
   assert.deepEqual(gaps.map((g) => g.id), ['gdacs:1001234'])
   assert.equal(skipped.length, 1)
   assert.match(skipped[0], /no trends snapshot/)
-  assert.deepEqual(readDataGaps({ now: NOW, gdacsPath: join(dir, 'none.json'), trendsPath: null, articles: [] }), [])
+  assert.deepEqual(readDataGaps({ now: NOW, gdacsPath: join(dir, 'none.json'), trendsPath: null, conflictPath: join(dir, 'none.json'), articles: [] }), [])
 })
 
 test('a swing that happened early in the week and held is last week\'s news', () => {
@@ -200,4 +202,24 @@ test('a storm is asked for by what its basin calls one', () => {
   assert.equal(stormKind({ lat: 20.6, lng: -109.5 }), 'Hurricane')
   assert.equal(stormKind({ lat: 15, lng: 88 }), 'Cyclone')
   assert.equal(stormKind({ lat: -18, lng: 150 }), 'Cyclone')
+})
+
+test('a war the site has hardly reported is a gap, dated, and asks the news API for nothing', () => {
+  const conflict = {
+    windowEnd: '2026-09-30',
+    events: [
+      { iso3: 'MLI', fatalities: 30 }, { iso3: 'MLI', fatalities: 9 }, { iso3: 'HTI', fatalities: 45 },
+      { iso3: 'ISR', fatalities: 80 }, { iso3: 'BFA', fatalities: 6 }, { iso3: 'UKR', fatalities: 99 },
+    ],
+  }
+  const ukraine = ['2026-10-14', '2026-10-15'].map((d) => story('Strikes', d, { countries: ['UA'] }))
+  const gaps = warGaps(conflict, ukraine, NOW)
+  assert.deepEqual(gaps.map((g) => g.line), [
+    '- Haiti: 45 killed in the week to 30 Sept (UCDP); no story here in a fortnight',
+    '- Mali: 39 killed in the week to 30 Sept (UCDP); no story here in a fortnight',
+  ])
+  assert.deepEqual(gaps.flatMap((g) => g.keywords), [])
+  assert.match(warGaps(conflict, [...ukraine, story('Bamako cut off', '2026-10-10', { countries: ['ML'] })], NOW)[1].line, /Mali.*one story/)
+  assert.deepEqual(warGaps({ ...conflict, windowEnd: '2026-07-01' }, [], NOW), [])
+  assert.deepEqual(warGaps(null, [], NOW), [])
 })

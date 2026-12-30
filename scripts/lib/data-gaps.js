@@ -18,6 +18,8 @@
 // `dataGaps` is pure, so the choice is tested and replayed
 // (`data-gaps.test.js`); `loadDataGaps` is its one reader of disk.
 
+import { displayNameFromCode } from '../../shared/countries/iso.ts'
+import { ALPHA3_TO_ALPHA2 } from './country-codes.js'
 import { loadArticles } from './coverage-window.js'
 import { pathOf } from './datasets.js'
 import { closingSoon, daysMove, oddsScore, pointsMove, storyText, weekMove } from './indicator-offer.js'
@@ -84,11 +86,19 @@ const FRESH_DAYS = 3
 const ODDS_NO_SUBJECT = new Set(['prediction', 'polymarket', 'odds'])
 
 /** Each line costs the selector's prompt; the hazards also cost Q6 keywords. */
-export const MAX_GAPS = { hazards: 2, odds: 3, fx: 2 }
+export const MAX_GAPS = { hazards: 2, odds: 3, fx: 2, wars: 2 }
+
+/** Killed in UCDP's newest week, for a country's war to be one the site should be reporting. */
+export const WAR_DEATHS = 15
+/** And at most this many stories naming the country in a fortnight, for it not to be. */
+export const WAR_STORIES = 1
+const WAR_STORY_DAYS = 14
+/** UCDP publishes about a month behind; a count older than this says little of the war now. */
+const WAR_AGE_DAYS = 60
 
 /**
  * @typedef {Object} DataGap
- * @property {'hazard' | 'odds' | 'fx'} kind
+ * @property {'hazard' | 'odds' | 'fx' | 'war'} kind
  * @property {string} id
  * @property {string} line  as the selector reads it
  * @property {string | null} name  the word a headline about it prints, for `namedSeries`; null when it has none
@@ -255,11 +265,48 @@ export function fxGaps(indicators, articles, now) {
 }
 
 /**
- * @param {{ alerts?: any[], indicators?: any[], articles?: any[], now?: number }} input
- * @returns {DataGap[]}  hazards first, then contracts, then currencies
+ * Countries whose wars killed `WAR_DEATHS` in the newest week counted, with at
+ * most `WAR_STORIES` here in a fortnight that names them. In the month to
+ * 2026-12-30 Mali had two stories to 39 dead in a week, and Mozambique one to 21.
+ *
+ * Israel is left out: UCDP files Gaza's dead under it, and neither is a silence.
+ *
+ * @param {any} conflict  `.conflict.json`
+ * @param {any[]} articles
+ * @param {number} now
+ * @returns {DataGap[]}
  */
-export function dataGaps({ alerts = [], indicators = [], articles = [], now = Date.now() }) {
-  return [...hazardGaps(alerts, articles, now), ...oddsGaps(indicators, articles, now), ...fxGaps(indicators, articles, now)]
+export function warGaps(conflict, articles, now) {
+  const end = Date.parse(conflict?.windowEnd ?? '')
+  if (!Number.isFinite(end) || now - end > WAR_AGE_DAYS * DAY) return []
+  /** @type {Map<string, number>} */
+  const killed = new Map()
+  for (const e of conflict.events || []) {
+    const cc = ALPHA3_TO_ALPHA2[e?.iso3]
+    if (cc && cc !== 'IL' && e.fatalities > 0) killed.set(cc, (killed.get(cc) ?? 0) + e.fatalities)
+  }
+  const recent = within(articles, WAR_STORY_DAYS, now)
+  return [...killed]
+    .filter(([, deaths]) => deaths >= WAR_DEATHS)
+    .map(([cc, deaths]) => ({ cc, deaths, stories: recent.filter((a) => (a.countries || []).includes(cc) || wordRe(displayNameFromCode(cc)).test(aboutText(a))).length }))
+    .filter((c) => c.stories <= WAR_STORIES)
+    .sort((x, y) => x.stories - y.stories || y.deaths - x.deaths)
+    .slice(0, MAX_GAPS.wars)
+    .map(({ cc, deaths, stories }) => ({
+      kind: /** @type {const} */ ('war'),
+      id: `war:${cc}`,
+      line: `- ${displayNameFromCode(cc)}: ${deaths} killed in the week to ${fmtDay(conflict.windowEnd)} (UCDP); ${stories ? 'one story' : 'no story'} here in a fortnight`,
+      name: null,
+      keywords: [],
+    }))
+}
+
+/**
+ * @param {{ alerts?: any[], indicators?: any[], conflict?: any, articles?: any[], now?: number }} input
+ * @returns {DataGap[]}  hazards first, then contracts, then currencies, then wars
+ */
+export function dataGaps({ alerts = [], indicators = [], conflict = null, articles = [], now = Date.now() }) {
+  return [...hazardGaps(alerts, articles, now), ...oddsGaps(indicators, articles, now), ...fxGaps(indicators, articles, now), ...warGaps(conflict, articles, now)]
 }
 
 /**
@@ -267,19 +314,22 @@ export function dataGaps({ alerts = [], indicators = [], articles = [], now = Da
  * stories, or why there is nothing to read them from. Either snapshot may be
  * missing; the other's gaps still stand.
  *
- * @param {{ now?: number, gdacsPath?: string, trendsPath?: string | null, articles?: any[] }} [opts]
+ * @param {{ now?: number, gdacsPath?: string, trendsPath?: string | null, conflictPath?: string, articles?: any[] }} [opts]
  * @returns {{ gaps: DataGap[], skipped: string[] }}
  */
-export function loadDataGaps({ now = Date.now(), gdacsPath = pathOf('gdacs'), trendsPath = latestTrendsPath(), articles } = {}) {
+export function loadDataGaps({ now = Date.now(), gdacsPath = pathOf('gdacs'), trendsPath = latestTrendsPath(), conflictPath = pathOf('conflict'), articles } = {}) {
   const skipped = []
   const gdacs = readJson(gdacsPath)
   if (!Array.isArray(gdacs?.alerts)) skipped.push(`no GDACS alerts at ${gdacsPath}`)
   const trends = trendsPath ? readJson(trendsPath) : null
   if (!Array.isArray(trends?.indicators)) skipped.push(trendsPath ? `no trends snapshot at ${trendsPath}` : 'no trends snapshot')
+  const conflict = readJson(conflictPath)
+  if (!Array.isArray(conflict?.events)) skipped.push(`no conflict events at ${conflictPath}`)
   const gaps = dataGaps({
     alerts: gdacs?.alerts ?? [],
     indicators: trends?.indicators ?? [],
-    articles: articles ?? loadArticles(now - HAZARD_STORY_DAYS * DAY),
+    conflict,
+    articles: articles ?? loadArticles(now - WAR_STORY_DAYS * DAY),
     now,
   })
   return { gaps, skipped }

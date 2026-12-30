@@ -2438,6 +2438,8 @@ body.explore-page-body { --page-column: 78rem; }
 .past a { display: block; color: var(--ink-quiet); text-decoration: none; }
 .past a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
 .past time { margin-left: 0.5em; }
+.due time { display: block; margin-left: 0; }
+.due .past-lead { display: block; }
 .past .past-lead { margin-top: var(--space-xxs); font-size: var(--size-base); font-weight: var(--weight-semibold); line-height: 1.2; letter-spacing: var(--track-heading); color: var(--ink-heading); }
 
 .calendar > div {

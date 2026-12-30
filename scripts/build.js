@@ -2751,6 +2751,7 @@ if (archive.stories.length) {
     now: Date.now(),
     codeOf: codeFromTopojsonName,
     countryPages: ROUTABLE_COUNTRIES,
+    promises: readJson(pathOf('promises'))?.promises ?? [],
   })
   buildSubjectIndex({ archive, page: archivePage, distDir: DIST_DIR })
   console.log(

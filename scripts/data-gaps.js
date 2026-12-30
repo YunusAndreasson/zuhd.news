@@ -3,7 +3,7 @@
 // currency moves in the last cycle's snapshots that no story on the site has
 // reported (`lib/data-gaps.js`).
 //
-// Output: up to seven lines on stdout, and nothing else there: the selector
+// Output: up to nine lines on stdout, and nothing else there: the selector
 // step pastes stdout into the prompt. No lines when nothing moved; a snapshot
 // that could not be read is named on stderr (`skipped`), and the other's gaps
 // still print. A failure exits non-zero with the error on stderr, which the
@@ -23,7 +23,7 @@ export function main() {
   const { gaps, skipped } = loadDataGaps({ ...(gdacsPath ? { gdacsPath } : {}), ...(trendsPath ? { trendsPath } : {}) })
   for (const why of skipped) console.error(`data-gaps: ${why}`)
   if (gaps.length > 0) process.stdout.write(`${gaps.map((g) => g.line).join('\n')}\n`)
-  return { counts: Object.fromEntries(['hazard', 'odds', 'fx'].map((k) => [k, gaps.filter((g) => g.kind === k).length])) }
+  return { counts: Object.fromEntries(['hazard', 'odds', 'fx', 'war'].map((k) => [k, gaps.filter((g) => g.kind === k).length])) }
 }
 
 await runStage(import.meta, 'data-gaps', main)

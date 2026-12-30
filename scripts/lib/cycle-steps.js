@@ -188,11 +188,23 @@ ${movers}
   if (gaps) {
     text += `
 
-What the data the site draws says happened in the past week, with no story on zuhd.news yet to report it: a GDACS disaster alert still live, a prediction market that swung, a currency that moved hard against the dollar. Each is a sign that something happened, never the story itself. If the feed carries a report of the event behind one — the storm's landfall or track, the talks that collapsed, the decision that sank the currency — weigh it as a strong pick, and the Consequence rule still holds. A disaster is filed as politics, never science. If your recent coverage already reports what moved it, or the feed has nothing on it, skip it; the list is a signal, never a quota.
+What the data the site draws says happened, with no story on zuhd.news yet to report it: a GDACS disaster alert still live, a prediction market that swung, a currency that moved hard against the dollar, a war whose dead we have hardly reported. Each is a sign that something happened, never the story itself. If the feed carries a report of the event behind one — the storm's landfall or track, the talks that collapsed, the decision that sank the currency, any new report from inside that war — weigh it as a strong pick, and the Consequence rule still holds. The count for a war is weeks old by the time it is published: it says where to look, and is never the news. A disaster is filed as politics, never science. If your recent coverage already reports what moved it, or the feed has nothing on it, skip it; the list is a signal, never a quota.
 <data-gaps>
 ${gaps}
 </data-gaps>`
     cycle.say(`Injecting data-gaps signal (${lineCount(gaps)} lines) into selector prompt`)
+  }
+  // Inject what the site said was due that the feed now answers
+  // (lib/promises.js). One short model call; fail-soft (empty → nothing).
+  const due = (await cycle.read(['timeout', '60', 'node', 'scripts/due-promises.js'])).out
+  if (due) {
+    text += `
+
+What zuhd.news told its readers was due, whose outcome the feed now appears to carry. A reader who was told of the vote is owed the result. Check the feed story says so; if it does, weigh it as a strong pick even when the event is small, copy its \`title\` and \`link\` exactly, and lead the \`angle\` with the outcome. If it is a preview, a repeat or another matter, skip it; the list is a signal, never a quota.
+<now-due>
+${due}
+</now-due>`
+    cycle.say(`Injecting now-due signal (${lineCount(due)} lines) into selector prompt`)
   }
   const target = PICK_TARGET[cycle.startHour] ?? 13
   text += `
@@ -436,7 +448,7 @@ const DEPLOY = ['npx', 'wrangler', 'pages', 'deploy', 'dist', '--project-name', 
 /** Commit the cycle's articles, reconcile with the remote, and deploy. @param {Cycle} cycle */
 export async function publish(cycle) {
   await cycle.commitOnly(`Editorial cycle ${when.spoken(cycle.clock())}: ${cycle.funnel.validated ?? 0} articles`, [
-    'articles', 'lastCycle', 'storyLedger', 'contextBriefs', 'swedish',
+    'articles', 'lastCycle', 'storyLedger', 'contextBriefs', 'swedish', 'promises',
   ])
   await cycle.sync()
   const status = await cycle.run(DEPLOY)

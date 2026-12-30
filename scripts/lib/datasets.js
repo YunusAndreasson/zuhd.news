@@ -33,6 +33,8 @@ const catalog = {
   storyLedger: { path: 'content/.story-ledger.json', class: 'record' },
   lastCycle: { path: 'content/.last-cycle.json', class: 'record' },
   swedish: { path: 'content/.sv.json', class: 'record' },
+  // What the stories said was due, by when, and which story reported it (`lib/promises.js`).
+  promises: { path: 'content/.promises.json', class: 'record' },
   marketSignals: { path: 'content/.market-signals.json', class: 'record' },
   marketSignalState: { path: 'content/.market-signal-state.json', class: 'record' },
   indicatorDispatch: { path: 'content/.indicator-dispatch.json', class: 'record' },
@@ -103,6 +105,7 @@ const catalog = {
   newArticles: { path: '/tmp/zuhd-new-articles.txt', class: 'scratch' },
   storyContracts: { path: '/tmp/zuhd-story-contracts.json', class: 'scratch' },
   storyRecords: { path: '/tmp/zuhd-story-records.json', class: 'scratch' },
+  due: { path: '/tmp/zuhd-due.json', class: 'scratch' },
   metrics: { path: '/tmp/zuhd-metrics.json', class: 'scratch' },
   breakingPick: { path: 'content/.breaking-pick.json', class: 'scratch' },
   analyticsError: { path: 'content/.analytics-error.json', class: 'scratch' },
