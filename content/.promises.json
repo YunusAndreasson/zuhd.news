@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T19:07:03.712Z",
+  "generated": "2026-12-30T22:14:11.360Z",
   "promises": [
     {
       "id": "2026-10-04-opec-plus-seven-keep-november-output-unchanged#1",
@@ -6873,6 +6873,17 @@
       "weight": 2
     },
     {
+      "id": "2026-12-30-lebanon-tripoli-bus-israeli-drone-army-no-weapons-found#1",
+      "slug": "2026-12-30-lebanon-tripoli-bus-israeli-drone-army-no-weapons-found",
+      "title": "Israel Strikes Tripoli Bus",
+      "day": "2026-12-30",
+      "due": "2026-12-31",
+      "precision": "day",
+      "event": "UN Lebanon peacekeeping mandate expires",
+      "question": "Will the UN renew its Lebanon peacekeeping mandate, or will ceasefire monitoring end?",
+      "weight": 3
+    },
+    {
       "id": "2026-12-30-russia-ukraine-700-prisoners-each-swap-begins-belarus-border#1",
       "slug": "2026-12-30-russia-ukraine-700-prisoners-each-swap-begins-belarus-border",
       "title": "Record Swap Enters Final Stage",
@@ -8009,6 +8020,18 @@
       "event": "Court rules on Mada Masr closure",
       "question": "Will an Egyptian court order the shutdown of Mada Masr?",
       "weight": 3
+    },
+    {
+      "id": "2026-12-30-fed-minutes-almost-all-officials-more-rate-rises-gulf-pegs#1",
+      "slug": "2026-12-30-fed-minutes-almost-all-officials-more-rate-rises-gulf-pegs",
+      "title": "Fed Signals More Rate Rises",
+      "day": "2026-12-30",
+      "due": "2027-01-27",
+      "precision": "day",
+      "event": "Federal Reserve holds January policy meeting",
+      "question": "Will the Federal Reserve raise rates again at its January meeting after inflation hit 3.8%?",
+      "weight": 3,
+      "unsure": true
     },
     {
       "id": "2026-12-30-pakistan-islamabad-high-court-peca-cybercrime-bodies-not-working#1",
@@ -10907,6 +10930,28 @@
       "precision": "month",
       "event": "Ripple's quantum-proofing deadline falls in 2027",
       "question": "Will Ripple meet its 2027 quantum-proofing deadline for XRP Ledger?",
+      "weight": 2
+    },
+    {
+      "id": "2026-12-30-china-loan-interest-subsidies-extended-2027-guarantee-fund#1",
+      "slug": "2026-12-30-china-loan-interest-subsidies-extended-2027-guarantee-fund",
+      "title": "China Extends Loan Subsidies",
+      "day": "2026-12-30",
+      "due": "2027-12-31",
+      "precision": "day",
+      "event": "China's four loan subsidy programmes expire",
+      "question": "Will China extend its loan interest subsidies for borrowers and small firms beyond 2027?",
+      "weight": 2
+    },
+    {
+      "id": "2026-12-30-portugal-covas-do-barroso-lithium-mine-21400-consultation#1",
+      "slug": "2026-12-30-portugal-covas-do-barroso-lithium-mine-21400-consultation",
+      "title": "Village Fights Lithium Mine",
+      "day": "2026-12-30",
+      "due": "2027-12-31",
+      "precision": "month",
+      "event": "Savannah's Portugal lithium mining set to start",
+      "question": "Does Savannah's lithium mining in Covas do Barroso actually begin in 2027?",
       "weight": 2
     },
     {
