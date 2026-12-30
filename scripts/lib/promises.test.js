@@ -10,6 +10,7 @@ const story = {
   body: 'Banjul — [Gambia](country:GM) votes on Saturday 5 December.\n\nThe commission will declare a winner by Sunday, and the court sits on 14 January. Trade talks end before year-end.',
 }
 const raw = (over = {}) => ({ quote: 'will declare a winner by Sunday', due: '2026-12-06', precision: 'day', event: 'Gambia declares its president.', question: 'Did Barrow win a third term?', weight: 3, ...over })
+/** @returns {import('./promises.js').Promise_} */
 const promise = (over = {}) => ({ id: 'a#1', slug: story.slug, title: story.title, day: '2026-12-05', due: '2026-12-06', precision: 'day', event: 'Gambia declares its president', question: 'Did Adama Barrow win a third term in Gambia?', weight: 3, ...over })
 const at = (iso) => Date.parse(`${iso}T12:00:00Z`)
 
@@ -20,7 +21,10 @@ test('a commitment is kept with the day its words name', () => {
 })
 
 test('words that are not the story’s, or that name another day, are refused', () => {
-  const why = (over) => checkPromise(raw(over), story).why
+  const why = (over) => {
+    const out = checkPromise(raw(over), story)
+    return 'why' in out ? out.why : 'kept'
+  }
   assert.match(why({ quote: 'will declare a winner by Monday', due: '2026-12-07' }), /not the story/)
   assert.match(why({ due: '2026-12-07' }), /another weekday/)
   assert.match(why({ quote: 'the court sits on 14 January', due: '2027-01-15' }), /another day/)
@@ -40,7 +44,10 @@ test('a day the words do not fix is kept as a month, so no page prints it as a d
 
 test('what the story hangs on something else is followed up, and never printed as settled', () => {
   const agoa = { ...story, body: 'Pretoria — South Africa loses duty-free access on 1 January unless talks succeed. The court sits on 14 January.' }
-  const one = (over) => checkPromise(raw({ quote: 'loses duty-free access on 1 January', due: '2027-01-01', event: 'South Africa loses duty-free access', ...over }), agoa).promise
+  const one = (over) => {
+    const out = checkPromise(raw({ quote: 'loses duty-free access on 1 January', due: '2027-01-01', event: 'South Africa loses duty-free access', ...over }), agoa)
+    return 'promise' in out ? out.promise : assert.fail(out.why)
+  }
   assert.equal(one({}).unsure, true)
   assert.equal(one({ event: 'Deadline for South Africa trade talks' }).unsure, undefined)
   // The next sentence is not in doubt.
