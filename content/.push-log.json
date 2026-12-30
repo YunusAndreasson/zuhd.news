@@ -1,91 +1,5 @@
 [
   {
-    "timestamp": "2026-12-10T05:15:55.861Z",
-    "candidateCount": 9,
-    "candidates": [
-      {
-        "slug": "2026-12-10-colombia-president-drone-attack-pasto-narino",
-        "title": "Drone Strikes Near Colombian President",
-        "category": "politics",
-        "eventCoverage": 291,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-modi-canada-visit-carney-skips-toronto-rally",
-        "title": "Carney Skips Modi Rally",
-        "category": "politics",
-        "eventCoverage": 145,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-japan-hong-kong-airline-system-outage-ana-jal",
-        "title": "Software Outage Grounds Japanese Flights",
-        "category": "tech",
-        "eventCoverage": 130,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-kogi-school-attack-25-students-abducted-yagba-west",
-        "title": "Gunmen Abduct Kogi Students",
-        "category": "politics",
-        "eventCoverage": 84,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-met-office-2027-hottest-year-1-7c",
-        "title": "Met Office Forecasts Record 2027",
-        "category": "science",
-        "eventCoverage": 68,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-japan-firms-iran-war-oil-top-risk-2027",
-        "title": "Japan Firms Fear Oil Shock",
-        "category": "economy",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-glencore-altonorte-smelter-worker-death-chile",
-        "title": "Worker Dies at Glencore Smelter",
-        "category": "economy",
-        "eventCoverage": 1,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-10-zhipu-tianjin-token-factory-maas-contract",
-        "title": "Zhipu Leads Tianjin AI Bid",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-09-microsoft-nemesiis-iis-patch-tuesday-record",
-        "title": "NemesIIS Flaw Hits Servers",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-10-colombia-president-drone-attack-pasto-narino",
-      "title": "Drone Strikes Near Colombian President",
-      "category": "politics",
-      "body": "A drone the president says targeted him killed a",
-      "eventCoverage": 291,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Drone targeting Colombia's president kills woman in Pasto, officials say",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 6
-    }
-  },
-  {
     "timestamp": "2026-12-10T10:16:23.896Z",
     "candidateCount": 10,
     "candidates": [
@@ -11452,6 +11366,122 @@
         "01a2c55e-4cf7-7d8b-a44a-f5da7aa1b750",
         "01a2c55e-4cf7-74f1-b8ce-43e2367dd59b",
         "01a2c55e-4cf7-7e44-a395-bb54c4b9269c"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-30T10:13:30.899Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-30T10:13:31.057Z",
+    "candidateCount": 11,
+    "candidates": [
+      {
+        "slug": "2026-12-30-leverkusen-collapse-seven-dead-police-suspect-resident",
+        "title": "Police Suspect Leverkusen Blast Deliberate",
+        "category": "politics",
+        "eventCoverage": 714,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-india-nifty-second-losing-year-since-2012-fed-rupee",
+        "title": "Nifty Faces Rare Losing Year",
+        "category": "economy",
+        "eventCoverage": 128,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-kryvyi-rih-223-miners-trapped-blackout-russian-strikes",
+        "title": "Blackout Strands Kryvyi Rih Miners",
+        "category": "politics",
+        "eventCoverage": 68,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-bangladesh-turkey-t129-atak-first-attack-helicopters",
+        "title": "Bangladesh Orders Turkish Gunships",
+        "category": "politics",
+        "eventCoverage": 61,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-nigeria-oyo-local-elections-makinde-apm-wins-every-seat",
+        "title": "Governor's Party Sweeps Oyo",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-kyrgyzstan-smog-minister-two-year-promise-toktobaev",
+        "title": "Bishkek Smog Gets New Deadline",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-gold-steepest-annual-fall-13-years-war-fed-china-buying",
+        "title": "War Year Sinks Gold",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-china-police-warn-ai-hackers-company-bank-links-theft",
+        "title": "China Warns of AI Theft",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-uk-starshield-spacex-standard-terms-no-access-guarantee",
+        "title": "UK Lacks Starshield Guarantee",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-germany-works-councils-labour-law-ai-tools-monitoring-staff",
+        "title": "German Law Checks Workplace AI",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-30-modelbest-ai-written-training-framework-minicpm-5-li-yuxuan",
+        "title": "Chinese AI Builds Successor",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-30-leverkusen-collapse-seven-dead-police-suspect-resident",
+      "title": "Police Suspect Leverkusen Blast Deliberate",
+      "category": "politics",
+      "body": "A blast that killed 7 may have been deliberate, police",
+      "eventCoverage": 714,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Police suspect Leverkusen blast that killed 7 was deliberate",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2c670-da34-7b27-8d05-382f1d5c1edc",
+        "01a2c670-da34-7148-9473-fb5889850893",
+        "01a2c670-da34-7ada-8709-284b1b28abe2",
+        "01a2c670-da39-7a69-9403-27698c26c6bf",
+        "01a2c670-da34-7e66-8c4a-90a9f431a334",
+        "01a2c670-da34-7130-ac34-8fd3d71bb505",
+        "01a2c670-da34-7a92-819b-273b6b583978"
       ]
     }
   }
