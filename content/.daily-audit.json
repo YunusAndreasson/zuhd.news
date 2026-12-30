@@ -1,42 +1,42 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "metrics": {
-    "articles": { "value": 65, "detail": "5 of 5 cycles completed, avg 13/cycle (60 yesterday)" },
-    "freshness": { "median": 0.1, "p90": 0.4, "max": 0.5, "target": 1.0, "met": true },
-    "categories": { "politics": 30, "economy": 16, "science": 3, "tech": 16 },
-    "multiSource": { "pct": 42, "target": 30, "met": true },
-    "usDatelines": { "pct": 22, "target": 25, "met": true },
-    "latAmDatelines": { "pct": 8, "target": 5, "met": true },
+    "articles": { "value": 64, "detail": "5 of 5 cycles completed, avg 13/cycle (65 yesterday)" },
+    "freshness": { "median": 0.1, "p90": 0.4, "max": 1.2, "target": 1.0, "met": true },
+    "categories": { "politics": 25, "economy": 17, "science": 6, "tech": 16 },
+    "multiSource": { "pct": 41, "target": 30, "met": true },
+    "usDatelines": { "pct": 17, "target": 25, "met": true },
+    "latAmDatelines": { "pct": 3, "target": 5, "met": false },
     "sameEventDuplicates": { "value": 0, "target": 0, "met": true },
     "missingDatelines": { "value": 0, "target": 0, "met": true },
-    "stateOrAdvocacyOnly": 0,
+    "stateOrAdvocacyOnly": 3,
     "imageUrlPct": 98,
-    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "AM": 19, "AS": 14, "AF": 12, "ME": 10, "EU": 10, "OC": 0 } },
-    "sciTech": { "ratio": 29, "target": 25, "met": true },
-    "topSourceShare": { "source": "Al Jazeera Online", "pct": 15, "target": 20, "met": true },
-    "uniqueSources": 71,
+    "regions": { "count": 5, "target": 4, "met": true, "breakdown": { "EU": 17, "ME": 15, "AS": 13, "AM": 13, "AF": 6, "OC": 0 } },
+    "sciTech": { "ratio": 34, "target": 25, "met": true },
+    "topSourceShare": { "source": "Al Jazeera Online", "pct": 9, "target": 20, "met": true },
+    "uniqueSources": 74,
     "duplicates": 0,
-    "avgCycleDuration": 886
+    "avgCycleDuration": 864
   },
-  "experiment": "Skipped. No experiment is active, and the one missed target is science, whose floor may go unmet by design. A change made this week would also be measured against holiday volume.",
-  "weakestArea": "Science had 3 stories against a target of 5, the fifth day running under target. The selector found none at 05:00, 10:00 or 18:00, where the items tagged science were thin, mislabelled or not findings; 14:00 gave one and 22:00 gave two.",
+  "experiment": "Skipped. No experiment is active, and the one missed target, Latin American datelines, met its 5% target on five of the previous six days. A change made this week would also be measured against holiday volume.",
+  "weakestArea": "Latin America had 2 datelines of 64 (3%, target 5%): Buenos Aires and Havana. The selectors passed over the Trump and Panama Canal exchange twice and Codelco's 21% fall in copper output twice, the latter because its source text was under 400 characters.",
   "watching": [
-    "Cuba: Havana broke diplomatic relations with the US and halted deportation flights, House Democrats plan a war powers vote next week, and Mexico may shelter Cuban officials if Washington agrees.",
-    "Yemen: the health ministry's toll from the Saudi airstrike on Mokha port rose from 28 to 37 during the day, and rescue teams are still searching.",
-    "Strait of Hormuz: the Bu Samra was the fourth Qatari gas carrier incident this month, and Britain's maritime agency says projectiles hit two tankers off Oman.",
-    "Ukraine: a US-brokered New Year ceasefire is due to start at 21:01 GMT on Wednesday, while Kyiv says Russia has about 70 missiles ready.",
-    "Sudan and Ethiopia: explosions were reported in Genda Wuha, and Sudan wants the UN Security Council and the African Union to act.",
-    "Bangladesh: Mashrafe Mortaza is in police custody for six days as violence continues over Sheikh Hasina's attempted return.",
-    "Google: an intruder copied Gemini code, and the company has not said whether the model weights were taken.",
-    "Pakistan: the Easypaisa and JazzCash wallets were still unavailable on Tuesday night, with no confirmed cause."
+    "Ukraine: a 48-hour New Year truce was due to start around 11pm Kyiv time, a swap of 700 prisoners each runs into Thursday, and the Kremlin says new talks in Abu Dhabi are possible in January.",
+    "Red Sea: the Houthis told seven Saudi ports to evacuate, then claimed a tanker strike at Jizan; the claim rests on Iran's Mehr agency.",
+    "Cuba: Reuters reports that Israel gave Trump an unproven claim about Iranian drones there, and Rubio warned Raúl Castro's grandson of more strikes.",
+    "Lebanon: Israel struck a bus near Tripoli, its first attack in the north since June's ceasefire, and the UN peacekeeping mandate expires on Thursday.",
+    "Leverkusen: police suspect the blast that killed seven was deliberate.",
+    "Federal Reserve: almost all officials expect more rate rises, and the next meeting is on 26-27 January.",
+    "Somalia: the government has asked Washington to reconsider its planned ban on remittances.",
+    "Mada Masr: the ruling on the Egyptian outlet's closure is due on 27 January."
   ],
   "coverageGaps": [
-    "Oceania has no dateline for the seventh day running.",
-    "The Mokha strike ran twice: at 18:00 on one line in a Drop Site digest, which both the writer and the editor flagged as thin, and at 22:00 from Middle East Eye with the higher toll. The duplicate check does not count the pair.",
-    "Seven datelines are countries, not cities (the United States five times, China and the United Kingdom), down from eight yesterday; the app's dateline strip expects a city.",
-    "One selected story, on Russian crude below $50, was dropped at 18:00 because its source text stayed under 400 characters; five were dropped yesterday.",
-    "Politics took 30 of 65 stories, and 11 stories across all categories have Cuba in their slug; the 18:00 and 22:00 selectors each reached the limit of three Cuba stories per cycle.",
-    "The feed again had no report on the China earthquake, the selector noted."
+    "Oceania has no dateline for the eighth day running.",
+    "Ten datelines are countries, not cities (the United States four times, China three, and Nigeria, Slovakia and the United Arab Emirates once each), up from seven yesterday; the app's dateline strip expects a city.",
+    "Science reached its target of 5 with six stories, but the 10:00 cycle had none, and one of the 22:00 pair comes from the BMJ's light-hearted Christmas issue.",
+    "Two selected stories were lost: Spanish inflation at 10:00, whose source text stayed under 400 characters, and Palestinian prisoners at 18:00, whose source was only one-line headlines.",
+    "The three stories resting only on state media are the Houthi tanker claim and Iran's naval reach (both Mehr) and the Zaporizhzhia power loss (TASS).",
+    "The feed had too little on Haiti and Mali to write from, the 22:00 selector noted."
   ],
-  "context": "The chokepoint snapshot refreshed at 22:00, after PortWatch errors (mostly HTTP 429, quota exceeded) had held it at 27 December since the 22:09 fetch that day. The BIS policy-rate API still returns HTTP 503, and the bulk-file fallback covered it in all five cycles. Indicator dispatches wrote 165 new texts for about $23.66, of which the 05:00 daily run was $20.83."
+  "context": "Action needed: the Gemini prepaid credits are used up (HTTP 402), so the audio briefing was read entirely by the fallback voice, Chirp 3 HD, on both 29 and 30 December; yesterday's audit missed this. Instagram refused the breaking-news post at 10:00 and 14:00 (\"Only photo or video can be accepted as media type\"), as it did at 18:00 yesterday, but the 22:00 post went out. PortWatch returned HTTP 429 for five ship-traffic series at both 10:00 and 14:00 and answered at 18:00 and 22:00; indicator dispatches wrote 172 new texts for about $24.88, of which the 05:00 daily run was $22.48."
 }
