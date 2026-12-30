@@ -53,16 +53,18 @@ import type {
   ConflictEvent,
   GdacsAlert,
   GdacsDetail,
+  EruptingVolcano,
   GenocideSituation,
   IpcArea,
   MapChokepoint,
   MapExchange,
+  OutbreakZone,
   ThermalEvent,
   VesselField,
 } from './types'
 
 export interface AmbientMark {
-  source: 'conflict' | 'famine' | 'thermal' | 'gdacs'
+  source: 'conflict' | 'famine' | 'thermal' | 'gdacs' | 'outbreak' | 'volcanoes'
   id: string
 }
 
@@ -124,6 +126,8 @@ export interface Sheet {
   showGenocide(situation: GenocideSituation, pinned: boolean, docked?: boolean): void
   showThermal(event: ThermalEvent, pinned: boolean, docked?: boolean): void
   showFamine(area: IpcArea, pinned: boolean, docked?: boolean): void
+  showOutbreak(zone: OutbreakZone, pinned: boolean, docked?: boolean): void
+  showVolcano(volcano: EruptingVolcano, pinned: boolean, docked?: boolean): void
   /**
    * Makkah, the map's centre: the next prayers there and the days to the
    * year's markers, all calculated (`_map/makkah.ts`). Its countdown runs
@@ -245,6 +249,10 @@ const ledBy = (recent: string | undefined, definition: string | undefined): Node
  * difference between two small fires and is noise on a large one, so the rule is
  * magnitude-based — the same argument `axisDecimals` makes for a chart's gutter.
  */
+/** `25 Dec`, by the day the source names, whatever the reader's zone. */
+const dayLabel = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
 const thermalPower = (mw: number): string =>
   mw >= 100 ? fmt.grouped(Math.round(mw)) : mw.toFixed(1)
 
@@ -1708,6 +1716,44 @@ export function createSheet(onMark?: (mark: AmbientMark | null) => void): Sheet 
         nodes.push(links)
       }
       render(nodes, pin, docked, { source: 'famine', id: area.id })
+    },
+
+    /** A health zone's confirmed cases, and how many are of the last four weeks. */
+    showOutbreak(zone, pin, docked) {
+      const nodes: Node[] = [
+        kicker(['Ebola', 'health zone', `to ${dayLabel(zone.asOf)}`]),
+        el('h2', 'island-sheet-title', zone.name),
+        hero(fmt.grouped(zone.cases), zone.cases === 1 ? 'confirmed case' : 'confirmed cases'),
+      ]
+      const added = zone.cases - zone.before
+      const recent = el('p', 'map-sheet-stat')
+      recent.append(el('strong', undefined, added > 0 ? fmt.grouped(added) : 'None'), ' in the last four weeks')
+      nodes.push(recent)
+      if (pin) {
+        nodes.push(el('p', 'map-sheet-meta', 'DR Congo Ministry of Health, INRB-UMIE, via OCHA HDX · boundaries DSNIS, ODbL'))
+        const links = el('p', 'map-sheet-links')
+        links.append(readMore('/country/CD', 'DR Congo in profile'))
+        nodes.push(links)
+      }
+      render(nodes, pin, docked, { source: 'outbreak', id: zone.id })
+    },
+
+    showVolcano(volcano, pin, docked) {
+      const nodes: Node[] = [
+        kicker(['volcano', volcano.country]),
+        el('h2', 'island-sheet-title', volcano.name),
+      ]
+      const state = el('p', 'map-sheet-stat')
+      state.append(el('strong', undefined, volcano.fresh ? 'New activity' : 'Still erupting'), ` · ${dayLabel(volcano.at)}`)
+      nodes.push(state)
+      if (pin) {
+        nodes.push(el('p', 'map-sheet-meta', 'Smithsonian / USGS Weekly Volcanic Activity Report'))
+        const link = readMore(`https://volcano.si.edu/volcano.cfm?vn=${volcano.id}`, 'This volcano at the Smithsonian')
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        nodes.push(link)
+      }
+      render(nodes, pin, docked, { source: 'volcanoes', id: volcano.id })
     },
 
     close() {

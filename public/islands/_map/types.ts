@@ -67,9 +67,10 @@ export interface MapPoint {
    * `build.js`); absent on a story with no series and on the archive's.
    * `s` is the line itself, thinned to a score of points on a 0–99 scale:
    * enough for a shape a word long, and no reading is taken off it. `p` is the
-   * decimals a move in points is printed in (`SeriesModel.places`).
+   * decimals a move in points is printed in (`SeriesModel.places`). `t` is a
+   * record's reading, printed as it is and in no tone.
    */
-  f?: { l: string; m: number; u?: 'pts'; p?: number; s?: number[] }
+  f?: { l: string; m: number; t?: string; u?: 'pts'; p?: number; s?: number[] }
   /**
    * The countries the story is about, ISO2, the one to show first in front
    * (`storyCountries`, `scripts/build/country-at.js`). Absent where the prose
@@ -339,6 +340,32 @@ export interface IpcArea {
    */
   supersededBy?: { from: string; to: string }
 }
+
+/** One health zone of DR Congo's Ebola outbreak, `/api/outbreak.json`: confirmed
+ *  cases to `asOf`, and as they stood four weeks `before`. */
+export interface OutbreakZone {
+  id: string
+  name: string
+  lat: number
+  lng: number
+  cases: number
+  before: number
+  asOf: string
+}
+
+/** A volcano in the Smithsonian's weekly report, `/api/volcanoes.json`. */
+export interface EruptingVolcano {
+  id: string
+  name: string
+  country: string
+  lat: number
+  lng: number
+  at: string
+  /** Its first week in the report, against one that has been erupting. */
+  fresh: boolean
+}
+
+export const OUTBREAK_NOTE = 'Confirmed Ebola cases by health zone.'
 
 /**
  * On the famine chip's `title`, and the head of its card.

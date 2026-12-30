@@ -119,6 +119,9 @@ import {
   type GdacsAlert,
   type GdacsDetail,
   FAMINE_NOTE,
+  OUTBREAK_NOTE,
+  type EruptingVolcano,
+  type OutbreakZone,
   type GenocideSituation,
   type IpcArea,
   type MapChokepoint,
@@ -170,6 +173,8 @@ const DENSITY_FADE_OUT = 5
  */
 const OVERLAY_LAYERS = [
   'gdacs-marks',
+  'volcano-marks',
+  'outbreak-marks',
   'thermal-marks',
   'chokepoint-marks',
   'chokepoint-labels',
@@ -233,6 +238,8 @@ export const HIT_ORDER = [
   'story-place-count',
   'story-points',
   'gdacs-marks',
+  'volcano-marks',
+  'outbreak-marks',
   'chokepoint-marks',
   'conflict-marks',
   // The names beside a tick and a strait, last. A label is 90px of type where
@@ -887,6 +894,8 @@ export function mount(
     '<circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
     '<circle cx="8" cy="8" r="1.9"/></svg>'
 
+  /** Shown once there is an outbreak to switch (`setOverlayData`). */
+  let outbreakChip: HTMLButtonElement | null = null
   const genocideChip = document.createElement('button')
   genocideChip.type = 'button'
   genocideChip.className = 'map-filter is-on'
@@ -1592,6 +1601,8 @@ export function mount(
   let genocide: GenocideSituation[] = []
   let thermal: ThermalEvent[] = []
   let famine: IpcArea[] = []
+  let outbreak: OutbreakZone[] = []
+  let volcanoes: EruptingVolcano[] = []
 
   /** The metric currently tinting the land, and its payload once fetched. */
   let metricKey = DEFAULT_METRIC
@@ -1626,6 +1637,7 @@ export function mount(
     markets: true,
     conflict: true,
     famine: true,
+    outbreak: true,
     // A determination, and a switch all the same — see `genocideChip`. What it
     // must never gain is a *time* filter: a finding is a condition, not an
     // event, and `map-island.test.js` fails if the scrubber reaches it.
@@ -2550,6 +2562,28 @@ export function mount(
     }
   }
 
+  /** `mag` is the square root of the zone's share of 2,500 cases, so the mark's area reads as cases;
+   *  `live` is whether it had one in the last four weeks. No `t`: a count to date is a condition. */
+  const outbreakCollection = () => ({
+    type: 'FeatureCollection' as const,
+    features: outbreak.map((z) => ({
+      type: 'Feature' as const,
+      id: z.id,
+      properties: { id: z.id, mag: Math.min(1, Math.sqrt(z.cases / 2500)), live: z.cases > z.before ? 1 : 0 },
+      geometry: { type: 'Point' as const, coordinates: [z.lng, z.lat] },
+    })),
+  })
+
+  const volcanoCollection = () => ({
+    type: 'FeatureCollection' as const,
+    features: volcanoes.map((v) => ({
+      type: 'Feature' as const,
+      id: v.id,
+      properties: { id: v.id, t: Date.parse(v.at), fresh: v.fresh ? 1 : 0 },
+      geometry: { type: 'Point' as const, coordinates: [v.lng, v.lat] },
+    })),
+  })
+
   /**
    * Thermal anomalies.
    *
@@ -2682,7 +2716,9 @@ export function mount(
     const set = (id: string, on: boolean) =>
       map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
     set('gdacs-marks', layersOn.gdacs)
+    set('volcano-marks', layersOn.gdacs)
     set('thermal-marks', layersOn.thermal)
+    set('outbreak-marks', layersOn.outbreak)
     // A mark and its name together, or a name is left floating on the sea.
     set('chokepoint-marks', layersOn.straits)
     set('chokepoint-labels', layersOn.straits)
@@ -2725,7 +2761,7 @@ export function mount(
     // Unchecked: this is every step of a drag, one expression with one number
     // in it, and checking it against the style spec was all but 0.04 of the
     // 3.15 ms the three took.
-    for (const id of ['gdacs-marks', 'conflict-marks', 'thermal-marks']) {
+    for (const id of ['gdacs-marks', 'volcano-marks', 'conflict-marks', 'thermal-marks']) {
       map.setFilter(id, ['<=', ['get', 't'], scrubNow], { validate: false })
     }
   }
@@ -2836,6 +2872,9 @@ export function mount(
     writePoints(src('markets'), marketCollection(markets, marksDays, Date.now(), signals))
     writePoints(src('conflict'), conflictCollection())
     writePoints(src('famine'), famineCollection())
+    writePoints(src('outbreak'), outbreakCollection())
+    writePoints(src('volcanoes'), volcanoCollection())
+    if (outbreakChip) outbreakChip.hidden = outbreak.length === 0
     writePoints(src('genocide'), genocideCollection())
     genocideChip.hidden = genocide.length === 0
     applyTimeFilters()
@@ -2885,6 +2924,8 @@ export function mount(
     map.addSource('callout-leaders', { type: 'geojson', data: empty })
     map.addSource('conflict', { type: 'geojson', data: empty, promoteId: 'id' })
     map.addSource('famine', { type: 'geojson', data: empty, promoteId: 'id' })
+    map.addSource('outbreak', { type: 'geojson', data: empty, promoteId: 'id' })
+    map.addSource('volcanoes', { type: 'geojson', data: empty, promoteId: 'id' })
     map.addSource('genocide', { type: 'geojson', data: empty })
     // The one fixed place: the map's centre, where the clock and the calendar
     // are read.
@@ -3668,6 +3709,51 @@ export function mount(
           'nominal', 0.8,
           0.5,
         ], 0.35),
+        'icon-halo-color': MAP_COLOURS.labelHalo,
+        'icon-halo-width': 1.2,
+      },
+    })
+
+    // An outbreak by health zone, above the stories: seventy marks within a few
+    // degrees, small from afar so they read as one spread, and apart once near.
+    map.addLayer({
+      id: 'outbreak-marks',
+      type: 'symbol',
+      source: 'outbreak',
+      layout: {
+        'icon-image': 'outbreak',
+        'icon-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          0, ['interpolate', ['linear'], ['get', 'mag'], 0, 0.22, 1, 0.62],
+          5, ['interpolate', ['linear'], ['get', 'mag'], 0, 0.5, 1, 1.5],
+        ],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'symbol-sort-key': ['-', 0, ['get', 'mag']],
+      },
+      paint: {
+        'icon-color': OVERLAY_COLOUR.outbreak,
+        'icon-opacity': ambientOpacity(['case', ['==', ['get', 'live'], 1], 0.95, 0.5], 0.6),
+        'icon-halo-color': MAP_COLOURS.labelHalo,
+        'icon-halo-width': 1.2,
+      },
+    })
+
+    map.addLayer({
+      id: 'volcano-marks',
+      type: 'symbol',
+      source: 'volcanoes',
+      layout: {
+        'icon-image': 'volcano',
+        'icon-size': ['case', ['==', ['get', 'fresh'], 1], 0.85, 0.7],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+      paint: {
+        'icon-color': OVERLAY_COLOUR.gdacs,
+        'icon-opacity': ambientOpacity(['case', ['==', ['get', 'fresh'], 1], 1, 0.85], 0.45),
         'icon-halo-color': MAP_COLOURS.labelHalo,
         'icon-halo-width': 1.2,
       },
@@ -4661,6 +4747,10 @@ export function mount(
       if (heat) return sheet.showThermal(heat, pin, dock)
       const area = famine.find((x) => x.id === key)
       if (area) return sheet.showFamine(area, pin, dock)
+      const zone = outbreak.find((x) => x.id === key)
+      if (zone) return sheet.showOutbreak(zone, pin, dock)
+      const volcano = volcanoes.find((x) => x.id === key)
+      if (volcano) return sheet.showVolcano(volcano, pin, dock)
     }
 
     /**
@@ -4877,7 +4967,7 @@ export function mount(
     function resolvePointer(point: Point, lngLat: [number, number]) {
       const f = topHit(point)
       const source = f?.source
-      const ambient = source === 'conflict' || source === 'thermal' || source === 'famine' || source === 'gdacs'
+      const ambient = source === 'conflict' || source === 'thermal' || source === 'famine' || source === 'gdacs' || source === 'outbreak' || source === 'volcanoes'
       writeAmbientMark('hover', ambient && f?.id != null ? { source, id: String(f.id) } : null)
       const overMarker = f !== null
       const e = { point, lngLat: { lng: lngLat[0], lat: lngLat[1] } }
@@ -5277,7 +5367,7 @@ export function mount(
     // by "what else is drawn over the news": four hazards and, past its own
     // separator, one determination.
     for (const [key, label, colour, glyphs, note] of [
-      ['gdacs', 'disasters', OVERLAY_COLOUR.gdacs, ['hazard'], ''],
+      ['gdacs', 'disasters', OVERLAY_COLOUR.gdacs, ['hazard', 'volcano'], ''],
       // Beside `disasters`, because that adjacency is the whole point of its
       // colour: same hue, one step lighter, same subject seen by a different
       // kind of witness. Read apart, two warm marks; read together, a pair.
@@ -5298,6 +5388,8 @@ export function mount(
       // reason `markets` does: the silhouette *is* the phase here, so a single
       // swatch would name the layer and withhold the one thing the chip can teach.
       ['famine', 'famine', OVERLAY_COLOUR.famine, ['famine-3', 'famine-5'], FAMINE_NOTE],
+      // Hidden until the outbreak has a zone to draw (`setOverlayData`).
+      ['outbreak', 'outbreak', OVERLAY_COLOUR.outbreak, ['outbreak'], OUTBREAK_NOTE],
     ] as Array<[keyof typeof layersOn, string, string, GlyphId[], string]>) {
       const btn = document.createElement('button')
       btn.type = 'button'
@@ -5322,6 +5414,10 @@ export function mount(
         btn.style.setProperty('--cat-down', OVERLAY_COLOUR.marketDown)
       }
       chipGlyph(btn, glyphs, label)
+      if (key === 'outbreak') {
+        outbreakChip = btn
+        btn.hidden = true
+      }
       btn.setAttribute('aria-pressed', 'true')
       btn.addEventListener('click', () => {
         layersOn[key] = !layersOn[key]
@@ -5678,7 +5774,7 @@ export function mount(
   }
 
   const loadLayers = async () => {
-    const [g, c, gen, mk, th, ipc, flagged] = await Promise.all([
+    const [g, c, gen, mk, th, ipc, flagged, ob, vo] = await Promise.all([
       json<{ alerts: GdacsAlert[]; details?: Record<string, GdacsDetail> }>(
         '/api/gdacs.json',
         abort.signal,
@@ -5702,6 +5798,8 @@ export function mount(
       // and one arriving after the labels are placed would re-sort them in
       // front of the reader. Seven kilobytes, validated whole by `liveSignals`.
       json<unknown>('/api/market-signals.json', abort.signal),
+      json<{ zones: OutbreakZone[] }>('/api/outbreak.json', abort.signal),
+      json<{ volcanoes: EruptingVolcano[] }>('/api/volcanoes.json', abort.signal),
     ])
     if (!mounted) return
     signals = liveSignals(flagged)
@@ -5726,6 +5824,8 @@ export function mount(
       marketStrip.setVisible(layersOn.markets)
     }
     if (th?.events) thermal = th.events
+    if (ob?.zones) outbreak = ob.zones
+    if (vo?.volcanoes) volcanoes = vo.volcanoes
     if (ipc?.areas) famine = ipc.areas.filter((a) => Number.isFinite(a.lat) && Number.isFinite(a.lng))
     setOverlayData()
     layersLoaded = true

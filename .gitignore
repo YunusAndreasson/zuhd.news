@@ -16,6 +16,8 @@ mobile/.claude/
 content/**/*.tmp
 # Transient: the per-cycle social pick, regenerated (and rm'd) each cycle.
 content/.breaking-pick.json
+# The records published stories draw: rebuilt every cycle from outside sources.
+content/.records.json
 
 # visual-regression scratch (scripts/shoot.mjs). `.shots/` is the script's own
 # default output directory and was missing here — only the suffixed variants

@@ -41,10 +41,12 @@ import { argAt, hasFlag } from './lib/argv.js'
 import { tryReadArticle } from './lib/article.js'
 import { articleFilesSince } from './lib/article-files.js'
 import { pathOf } from './lib/datasets.js'
-import { carriedLevels, offerFor } from './lib/indicator-offer.js'
+import { carriedLevels, offerFor, storyText } from './lib/indicator-offer.js'
 import { readJson, writeJson } from './lib/json-file.js'
+import { countriesNamed, recordOffer } from './lib/records.js'
 import { runStage } from './lib/stage.js'
 import { latestTrendsPath } from './lib/trends-snapshot.js'
+import { heldData } from './story-records.js'
 
 /** How far back a level counts as already carried: the duplicate gates' three days. */
 const CARRIED_MS = 72 * 3600 * 1000
@@ -91,7 +93,7 @@ export function main() {
   }
   if (!Array.isArray(selection)) return skip('Selection is not an array')
 
-  const kinds = { series: 0, strait: 0, odds: 0, exchange: 0 }
+  const kinds = { series: 0, strait: 0, odds: 0, exchange: 0, record: 0 }
   let attached = 0
   let carriedRows = 0
   let stale = 0
@@ -99,8 +101,13 @@ export function main() {
   let dated = 0
 
   const offers = new Map()
+  const records = heldData()
   for (const story of selection) {
-    if (story && typeof story === 'object') offers.set(story, offerFor(story, sources))
+    if (!story || typeof story !== 'object') continue
+    const offer = offerFor(story, sources)
+    // The counts kept of what it reports, from the last cycle's data: no request here either.
+    offer.indicators = [...offer.indicators, ...recordOffer({ text: storyText(story), countries: countriesNamed(story) }, records, Date.now())]
+    offers.set(story, offer)
   }
   const carried = carriedLevels(recentArticles(Date.now()), [...offers.values()].flatMap((o) => o.indicators))
 
@@ -134,7 +141,7 @@ export function main() {
   if (!DRY_RUN) writeJson(SELECTION, selection)
   console.log(
     `Indicators: ${attached} across ${stories}/${selection.length} stories ` +
-      `(series ${kinds.series}, strait ${kinds.strait}, odds ${kinds.odds}, exchange ${kinds.exchange}; ${carriedRows} already carried), ` +
+      `(series ${kinds.series}, strait ${kinds.strait}, odds ${kinds.odds}, exchange ${kinds.exchange}, record ${kinds.record}; ${carriedRows} already carried), ` +
       `calendar ${dated}, ${stale} dropped as stale (snapshot ${trends.asOf || 'undated'})${DRY_RUN ? ' — dry run, nothing written' : ''}`,
   )
   return { counts: { ...kinds, attached, stories, picked: selection.length, carried: carriedRows, calendar: dated, stale } }

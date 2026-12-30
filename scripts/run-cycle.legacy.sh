@@ -684,6 +684,13 @@ $ACRONYMS
   IPC_EXIT=$?
   echo "IPC exit: $IPC_EXIT — $((SECONDS - T34C5))s" | tee -a "$LOG_FILE"
 
+  # Stage 3.4c6: the data the stories' records are cut from (lib/records.js).
+  echo "" | tee -a "$LOG_FILE"
+  echo "--- Stage 3.4c6: Records data ---" | tee -a "$LOG_FILE"
+  T34C6=$SECONDS
+  timeout 150 node scripts/fetch-records.js >> "$LOG_FILE" 2>&1
+  echo "Records data exit: $? — $((SECONDS - T34C6))s" | tee -a "$LOG_FILE"
+
   # Stage 3.4d: GDACS narration — Opus writes a 2-3 sentence narrative for
   # each Orange/Red alert grounded in country profile + recent weather +
   # nearby chokepoint. Cached by inputs-hash so multi-day events aren't
@@ -724,6 +731,13 @@ $ACRONYMS
   timeout 120 node scripts/find-story-contracts.js 2>&1 | tee -a "$LOG_FILE"
   echo "Story contracts exit: $? — $((SECONDS - T362))s" | tee -a "$LOG_FILE"
 
+  # Stage 3.64: Story records — the official count of what each story reports.
+  echo "" | tee -a "$LOG_FILE"
+  echo "--- Stage 3.64: Story records ---" | tee -a "$LOG_FILE"
+  T364=$SECONDS
+  timeout 90 node scripts/story-records.js 2>&1 | tee -a "$LOG_FILE"
+  echo "Story records exit: $? — $((SECONDS - T364))s" | tee -a "$LOG_FILE"
+
   # Stage 3.65: Chart desk — one batched Haiku call that sets `chart:` on
   # each new article, from the series the entity stage found for it and the
   # day's contracts. A failure leaves the batch without charts.
@@ -740,6 +754,12 @@ $ACRONYMS
   T366=$SECONDS
   timeout 120 node scripts/admit-story-contracts.js 2>&1 | tee -a "$LOG_FILE"
   echo "Admission exit: $? — $((SECONDS - T366))s" | tee -a "$LOG_FILE"
+
+  # Stage 3.66b: the records the published stories draw, for the build.
+  echo "" | tee -a "$LOG_FILE"
+  echo "--- Stage 3.66b: Records kept ---" | tee -a "$LOG_FILE"
+  timeout 60 node scripts/story-records.js --keep 2>&1 | tee -a "$LOG_FILE"
+  echo "Records kept exit: $?" | tee -a "$LOG_FILE"
   echo "" | tee -a "$LOG_FILE"
   echo "--- Stage 3.67: Indicator dispatch (before the build) ---" | tee -a "$LOG_FILE"
   T367=$SECONDS

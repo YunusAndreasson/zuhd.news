@@ -1245,6 +1245,17 @@ body.article-page-body::before {
   color: var(--ink-prose);
 }
 
+/* A record's reading and its yardstick are words, so they take a line of
+   their own under the name, from the left edge the line starts at. */
+.article-chart.is-record .article-chart-head,
+.map-popup-chart.is-record .map-popup-chart-head {
+  flex-wrap: wrap;
+  row-gap: 0.1rem;
+}
+
+.article-chart.is-record .article-chart-label,
+.map-popup-chart.is-record .map-popup-chart-label { flex-basis: 100%; }
+
 .article-chart-link:hover .article-chart-label {
   text-decoration: underline;
   text-underline-offset: 0.2em;

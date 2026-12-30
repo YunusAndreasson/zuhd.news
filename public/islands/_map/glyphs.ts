@@ -320,6 +320,32 @@ const THERMAL: Glyph = {
   ],
 }
 
+/** An outbreak's health zone: a ring about a core, sized by its cases. The only
+ *  closed ring in the alphabet but genocide's, which is a circle layer with its
+ *  own colour, its name beside it, and nothing at its centre. */
+const OUTBREAK: Glyph = {
+  parts: [
+    { kind: 'disc', c: [8, 8], r: 2.7 },
+    {
+      kind: 'outline',
+      poly: Array.from({ length: 24 }, (_, i): [number, number] => {
+        const a = (i / 24) * Math.PI * 2
+        return [8 + 5.8 * Math.cos(a), 8 + 5.8 * Math.sin(a)]
+      }),
+      width: 1.3,
+    },
+  ],
+}
+
+/** A volcano: a cone cut off at the crater and a puff over it, against the
+ *  hazard's whole triangle, whose hue and switch it shares. */
+const VOLCANO: Glyph = {
+  parts: [
+    { kind: 'fill', poly: [[6.2, 7.4], [9.8, 7.4], [14.2, 14], [1.8, 14]] },
+    { kind: 'disc', c: [8, 3.7], r: 1.9 },
+  ],
+}
+
 /** A story. Not registered as an image — `story-points` stays a circle layer,
  *  because feature-state drives its hover and `icon-size` cannot read it. This
  *  entry exists so the category chips can draw from the same table as everything
@@ -394,6 +420,8 @@ export const GLYPHS = {
   'prayer-line': PRAYER_DASH,
   hazard: HAZARD,
   thermal: THERMAL,
+  volcano: VOLCANO,
+  outbreak: OUTBREAK,
   'strait-rest': strait(4.0),
   'strait-pinch': strait(1.4),
   'strait-surge': strait(6.4),

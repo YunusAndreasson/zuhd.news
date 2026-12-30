@@ -39,6 +39,10 @@ const USES = {
   swedish: { model: SONNET, env: ['ZUHD_SV_MODEL'] },
   /** Short titles for Polymarket questions. */
   polymarketTitles: { model: SONNET, env: ['PM_TITLE_MODEL'] },
+  /** The chart desk. Haiku read the batch as well and judged it worse: over the
+   *  250 stories to 2026-12-30, on one prompt, an outside reading passed 42 of
+   *  its 66 charts and 48 of Sonnet's 70. About $0.06 a cycle. */
+  chartDesk: { model: SONNET, env: ['ZUHD_CHART_MODEL'] },
   /** Entity disambiguation and source angles, batched. */
   haiku: { model: HAIKU, env: [] },
 }

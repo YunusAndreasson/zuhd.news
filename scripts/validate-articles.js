@@ -37,6 +37,7 @@ export function main() {
   for (const m of readJson(pathOf('markets'))?.exchanges || []) knownIds.add(`mkt:${m.id}`)
   for (const c of readJson(pathOf('companies'))?.companies || []) knownIds.add(`co:${c.id}`)
   for (const l of readJson(pathOf('aiModels'))?.labs || []) knownIds.add(`ai:${l.id}`)
+  for (const r of readJson(pathOf('records'))?.records || []) knownIds.add(r.id)
 
   const accepted = []
   let checked = 0

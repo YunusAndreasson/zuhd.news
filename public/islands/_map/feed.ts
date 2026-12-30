@@ -103,7 +103,7 @@ export interface FeedOptions {
 
 /** A row's figure as its card states it (`sparkMove`), from what `map.json` carries of it. */
 export const figureText = (f: NonNullable<MapPoint['f']>): string =>
-  f.u === 'pts' ? pointsChange(f.m, f.p ?? 2).text : signedPct(f.m)
+  f.t ?? (f.u === 'pts' ? pointsChange(f.m, f.p ?? 2).text : signedPct(f.m))
 
 /** `⌘K` where the reader's keyboard has a Command key, `Ctrl K` elsewhere. */
 export const switcherKeys = (): string =>
@@ -475,7 +475,7 @@ export function createFeed(opts: FeedOptions): Feed {
     const figure = p.f ? figureText(p.f) : ''
     if (p.f && figure) {
       const fig = document.createElement('span')
-      const tone = figure.startsWith('+') ? ' is-pos' : figure.startsWith('\u2212') ? ' is-neg' : ''
+      const tone = p.f.t ? '' : figure.startsWith('+') ? ' is-pos' : figure.startsWith('\u2212') ? ' is-neg' : ''
       fig.className = `map-feed-fig${tone}`
       fig.append(' \u00b7 ', `${p.f.l} `)
       const line = p.f.s ? sparkline({ values: p.f.s, window: p.f.s.length, area: false }) : null

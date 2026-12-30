@@ -40,6 +40,9 @@ export interface EntityRecord {
   label: string
   kind: string
   change?: 'percent' | 'points'
+  /** A record's (`scripts/lib/records.js`): a count with no good direction, and its yardstick in words. */
+  tone?: 'plain'
+  note?: string
   sourceLabel?: string | null
   unit?: string
   currentFormatted: string
@@ -209,6 +212,9 @@ export const buildEntityPanel = ({
    * the whole record.
    */
   if (record.recent) body.append(el('p', classes.recent, record.recent))
+  // A record has no account of the week. What is counted, and by whom, is what
+  // its reader has to know before believing it.
+  else if (record.tone === 'plain' && record.standing) body.append(el('p', classes.recent, record.standing))
 
   // The record's second density, under the chart rather than at `/e/{id}`.
   //

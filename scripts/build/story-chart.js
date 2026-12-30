@@ -64,8 +64,9 @@ export const storyChartHtml = (id, distDir) => {
   const g = values.length ? sparkGeometry({ values, window: values.length }) : null
   if (!g) return ''
 
-  const move = sparkMove(g, record.unit, record.change)
-  const tone = move.delta > 0 ? ' is-pos' : move.delta < 0 ? ' is-neg' : ''
+  // A record's yardstick stands where a price's move does, and in no tone.
+  const move = record.tone === 'plain' ? { delta: 0, text: record.note ?? '' } : sparkMove(g, record.unit, record.change)
+  const tone = record.tone === 'plain' ? ' is-record' : move.delta > 0 ? ' is-pos' : move.delta < 0 ? ' is-neg' : ''
   const periods = Array.isArray(record.periods) ? record.periods : []
   const dated = periods.filter((_, i) => Number.isFinite(values[i]))
   const dot = sparkDot(g)

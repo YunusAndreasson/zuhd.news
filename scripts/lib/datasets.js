@@ -74,6 +74,9 @@ const catalog = {
   ipc: { path: 'content/.ipc.json', class: 'snapshot' },
   ioda: { path: 'content/.ioda.json', class: 'snapshot' },
   analytics: { path: 'content/.analytics.json', class: 'snapshot' },
+  // What the records are cut from, a megabyte nothing publishes; and the ones a story draws, which the build does.
+  recordsBase: { path: '.cache/records-base.json', class: 'snapshot' },
+  records: { path: 'content/.records.json', class: 'snapshot' },
 
   // ── Rebuildable ────────────────────────────────────────────────────────
   gdacsNarrations: { path: 'content/.gdacs-narrations.json', class: 'cache' },
@@ -99,6 +102,7 @@ const catalog = {
   selection: { path: '/tmp/zuhd-selection.json', class: 'scratch' },
   newArticles: { path: '/tmp/zuhd-new-articles.txt', class: 'scratch' },
   storyContracts: { path: '/tmp/zuhd-story-contracts.json', class: 'scratch' },
+  storyRecords: { path: '/tmp/zuhd-story-records.json', class: 'scratch' },
   metrics: { path: '/tmp/zuhd-metrics.json', class: 'scratch' },
   breakingPick: { path: 'content/.breaking-pick.json', class: 'scratch' },
   analyticsError: { path: 'content/.analytics-error.json', class: 'scratch' },

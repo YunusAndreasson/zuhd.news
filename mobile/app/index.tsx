@@ -93,6 +93,7 @@ import {
 } from '../hooks/useOverlays';
 import { usePendingNotification } from '../hooks/usePendingNotification';
 import { useReadTracking } from '../hooks/useReadTracking';
+import { useRecords } from '../hooks/useRecords';
 import { useSheetHandoff } from '../hooks/useSheetHandoff';
 import { useStoryOpener } from '../hooks/useStoryOpener';
 import { useHardwareBack } from '../hooks/useSwipeBack';
@@ -300,6 +301,7 @@ export default function HomeScreen() {
   const companiesSnapshot = useCompanies();
   const companies = useMemo(() => companiesSnapshot?.companies ?? [], [companiesSnapshot]);
   const aiModels = useAiModels();
+  const records = useRecords();
   const openingSeries = useCallback(
     (story: Starter) =>
       hasOpeningReading(
@@ -312,9 +314,10 @@ export default function HomeScreen() {
           exchanges,
           companies,
           aiModels,
+          records,
         }).get(story.slug),
       ),
-    [marketSignals, trends, chokepoints, analysis, exchanges, companies, aiModels],
+    [marketSignals, trends, chokepoints, analysis, exchanges, companies, aiModels, records],
   );
   const {
     starter,
@@ -648,8 +651,19 @@ export default function HomeScreen() {
         exchanges,
         companies,
         aiModels,
+        records,
       }),
-    [rankedInstruments, trends, chokepoints, analysis, river, exchanges, companies, aiModels],
+    [
+      rankedInstruments,
+      trends,
+      chokepoints,
+      analysis,
+      river,
+      exchanges,
+      companies,
+      aiModels,
+      records,
+    ],
   );
 
   /** The alerts the globe draws, chosen once for the globe and for the

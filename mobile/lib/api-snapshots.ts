@@ -5,6 +5,7 @@ import { isAiModelsSnapshot } from './ai-models';
 import { isCompaniesSnapshot } from './companies';
 import { fetchJsonIfChanged } from './fetchJson';
 import { isMarketsSnapshot } from './markets';
+import { isRecordsSnapshot } from './records';
 import {
   isAnalysisSnapshot,
   isChokepointSnapshot,
@@ -61,6 +62,9 @@ export const API_SNAPSHOTS = {
   // changing a few times a week; here rather than fetched when the menu
   // opens, because a menu row never appears while the menu is open.
   aiModels: snapshot('/api/ai-models.json', isAiModelsSnapshot),
+  // The official counts the stories draw, one row for each: a story's chart
+  // that arrives after the story is a line that pops into its text.
+  records: snapshot('/api/records.json', isRecordsSnapshot),
   gdacs: snapshot('/api/gdacs.json', isGdacsSnapshot),
   conflict: snapshot('/api/conflict.json', isConflictSnapshot),
   famine: snapshot('/api/ipc.json', isFamineSnapshot),

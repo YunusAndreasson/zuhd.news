@@ -1450,7 +1450,9 @@ export function createStoryPopup(map: MapLibreMap, opts: StoryPopupOptions = {})
 
       // A series quoted in percent moves in points: a yield going 4.62 to 5.22
       // rose 0.60, not 13%. `sparkMove` is the article page's figure too.
-      const move = sparkMove(spark, record.unit, record.change)
+      // A record states its yardstick there instead, and takes no tone.
+      const move = record.tone === 'plain' ? { delta: 0, text: record.note ?? '' } : sparkMove(spark, record.unit, record.change)
+      block.classList.toggle('is-record', record.tone === 'plain')
       block.classList.toggle('is-pos', move.delta > 0)
       block.classList.toggle('is-neg', move.delta < 0)
 

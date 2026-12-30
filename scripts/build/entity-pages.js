@@ -213,16 +213,20 @@ const buildEntityRecord = (ind, mentions, dispatch, bySlug, withUnit) => {
     kind: (cadence || 'indicator').toUpperCase(),
     sourceLabel: ind.sourceLabel || ind.source || '',
     unit,
-    currentFormatted: formatValue(last, unit, withUnit),
+    // A record is headed by its own reading, and where another series states its
+    // last step a record states its yardstick (`lib/records.js`).
+    currentFormatted: ind.reading ?? formatValue(last, unit, withUnit),
     current: last ?? null,
-    deltaLabel,
-    deltaTone,
+    deltaLabel: ind.note ?? deltaLabel,
+    deltaTone: ind.tone === 'plain' ? '' : deltaTone,
     values,
     periods,
     caption,
     asOf: ind.asOf || '',
     // Said only where the unit does not: a score moves in points, not per cent.
     ...(ind.change ? { change: ind.change } : {}),
+    ...(ind.tone ? { tone: ind.tone } : {}),
+    ...(ind.note != null ? { note: ind.note } : {}),
     // Spread-conditionally, the way `corrections` is added to the article
     // payloads: absent on any indicator the dispatch stage has not reached, so
     // the published shape is unchanged and every existing consumer keeps
@@ -413,6 +417,7 @@ export const buildEntityPages = async ({
           unit: record.unit || '',
           kind: record.kind,
           ...(record.change ? { change: record.change } : {}),
+          ...(record.tone ? { tone: record.tone } : {}),
           label: record.label,
           caption: record.caption,
         }).replace(/</g, '\\u003c'),

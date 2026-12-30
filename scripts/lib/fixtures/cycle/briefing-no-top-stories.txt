@@ -46,11 +46,14 @@ commands
   node scripts/fetch-ioda.js
   node scripts/fetch-firms.js
   node scripts/fetch-ipc.js
+  node scripts/fetch-records.js
   node scripts/narrate-gdacs.js
   node scripts/extract-entities.js
   node scripts/find-story-contracts.js
+  node scripts/story-records.js
   node scripts/pick-charts.js
   node scripts/admit-story-contracts.js
+  node scripts/story-records.js --keep
   node scripts/narrate-indicators.js --new-only
   node scripts/extract-source-angles.js
   node scripts/translate-swedish.js
@@ -216,6 +219,11 @@ log
   | «node:fetch-ipc»
   | IPC exit: 0 — Ns
   |
+  | --- Stage 3.4c6: Records data ---
+  | node:fetch-records: stdout
+  | «node:fetch-records»
+  | Records data exit: 0 — Ns
+  |
   | --- Stage 3.4d: GDACS narration ---
   | node:narrate-gdacs: stdout
   | «node:narrate-gdacs»
@@ -231,6 +239,11 @@ log
   | «node:find-story-contracts»
   | Story contracts exit: 0 — Ns
   |
+  | --- Stage 3.64: Story records ---
+  | node:story-records: stdout
+  | «node:story-records»
+  | Story records exit: 0 — Ns
+  |
   | --- Stage 3.65: Chart desk ---
   | node:pick-charts: stdout
   | «node:pick-charts»
@@ -240,6 +253,11 @@ log
   | node:admit-story-contracts: stdout
   | «node:admit-story-contracts»
   | Admission exit: 0 — Ns
+  |
+  | --- Stage 3.66b: Records kept ---
+  | node:story-records: stdout
+  | «node:story-records»
+  | Records kept exit: 0
   |
   | --- Stage 3.67: Indicator dispatch (before the build) ---
   | node:narrate-indicators: stdout

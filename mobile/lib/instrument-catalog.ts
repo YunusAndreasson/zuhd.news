@@ -27,6 +27,7 @@ import {
 } from './companies';
 import { type Exchange, exchangeCard, exchangeDelta, stockMarketPlace } from './markets';
 import { stripLabel } from './now';
+import { isRecordId, type RecordsSnapshot, recordCard } from './records';
 
 /**
  * Every instrument the app downloads, in the groups the menu opens.
@@ -197,6 +198,8 @@ export interface CatalogInputs {
   companies?: Company[] | null;
   /** The AI labs (`useAiModels`). Never in `ranked`: a score has no week. */
   aiModels?: AiModelsSnapshot | null;
+  /** The records stories draw (`useRecords`). In no list: a story opens them. */
+  records?: RecordsSnapshot | null;
   now?: Date;
 }
 
@@ -355,6 +358,7 @@ export function instrumentCardFor(id: string, inputs: CatalogInputs): SwipeCard 
     exchanges,
     companies,
     aiModels,
+    records,
     now = new Date(),
   } = inputs;
   const pool = new Map(ranked.map((c) => [c.id, c]));
@@ -383,6 +387,7 @@ export function instrumentCardFor(id: string, inputs: CatalogInputs): SwipeCard 
     const lab = aiModels?.labs.find((l) => aiLabCardId(l.id) === id);
     return gate(lab && aiModels ? aiLabCard(lab, aiModels.frontier, now.getTime()) : null);
   }
+  if (isRecordId(id)) return gate(recordCard(records, id));
   const pooled = take(id);
   if (pooled?.kind === 'belief') return gate(pooled);
   const settled = trends?.settled?.find((i) => i.id === id);

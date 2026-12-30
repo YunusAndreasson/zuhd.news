@@ -19,6 +19,8 @@ import { placeFinders, storyCountries } from './build/country-at.js'
 import { locatorHtml } from './build/locator.js'
 import { printedFeed } from './build/printed-feed.js'
 import { storyChartHtml, storyChartId } from './build/story-chart.js'
+import { pathOf } from './lib/datasets.js'
+import { readJson } from './lib/json-file.js'
 import { latestTrendsPath } from './lib/trends-snapshot.js'
 import { canonicalIndicatorId } from './lib/entity-registry.js'
 import { loadShared } from './build/shared-ts.js'
@@ -1462,6 +1464,22 @@ if (existsSync(aiModelsSrc)) {
   }
 }
 
+// Records — the official counts the stories draw (`lib/records.js`): deaths in a
+// war by month, an outbreak's cases, the rain at a flooded town. Each has a page
+// and a chart like any series, and is on no list of instruments. Their own file
+// beside the entity ones, for the app: a payload no installed version reads.
+const recordsSrc = pathOf('records')
+if (existsSync(recordsSrc)) {
+  try {
+    const { records = [] } = JSON.parse(readFileSync(recordsSrc, 'utf8'))
+    extraIndicators.push(...records)
+    writeFileSync(join(DIST_DIR, 'api', 'records.json'), JSON.stringify(apiStamps.hold('records', { generated, records })))
+    console.log(`  Built: api/records.json (${records.length} records)`)
+  } catch (err) {
+    console.error(`  WARNING: api/records.json not built — ${err?.message || err}`)
+  }
+}
+
 // GDACS disaster snapshot — pre-fetched alert list + EQ/TC population
 // details, one server-side fetch per cycle replacing N fetches per install.
 // Passthrough: the pipeline writes the API-shape directly, and the build
@@ -2099,6 +2117,29 @@ if (existsSync(firmsSrc)) {
   )
 }
 
+// Two marks cut from the records' data (`fetch-records.js`): the Ebola outbreak by
+// health zone, and the volcanoes the Smithsonian's weekly report has in eruption.
+// Neither needs a story beside it. Each is left out when its source went quiet
+// for longer than its family's `keep`, since the fetcher drops it then.
+const heldRecords = readJson(pathOf('recordsBase'))?.families ?? {}
+{
+  const { zones: centres } = JSON.parse(readFileSync(join(ROOT, 'shared', 'data', 'drc-health-zones.json'), 'utf8'))
+  const nameKey = (/** @type {string} */ s) => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const zones = (heldRecords.ebola?.data?.zones ?? []).flatMap((/** @type {any} */ z) => {
+    const at = centres[nameKey(z.name)]
+    return at ? [{ id: `zone-${z.code.toLowerCase()}`, name: at[0], lat: at[1], lng: at[2], cases: z.cases, before: z.before, asOf: z.asOf }] : []
+  })
+  if (zones.length) {
+    writeFileSync(join(DIST_DIR, 'api', 'outbreak.json'), JSON.stringify(apiStamps.hold('outbreak', { generated, zones })))
+    console.log(`  Built: api/outbreak.json (${zones.length} of ${heldRecords.ebola.data.zones.length} health zones placed)`)
+  }
+  const volcanoes = heldRecords.volcanoes?.data?.volcanoes ?? []
+  if (volcanoes.length) {
+    writeFileSync(join(DIST_DIR, 'api', 'volcanoes.json'), JSON.stringify(apiStamps.hold('volcanoes', { generated, volcanoes })))
+    console.log(`  Built: api/volcanoes.json (${volcanoes.length} in eruption)`)
+  }
+}
+
 // Acute food insecurity — the IPC's own area classifications, at Emergency and
 // above. Beside the disaster and thermal mirrors rather than in the corpus join
 // above, because unlike `firms.json` this layer is not *about* the corpus: an IPC
@@ -2213,7 +2254,7 @@ const indicatorMap = new Map()
   // chart naming one resolves.
   for (const ind of extraIndicators) {
     if (!indicatorMap.has(ind.id)) {
-      indicatorMap.set(ind.id, { label: ind.label, kind: ind.cadence || 'indicator', values: ind.values, unit: ind.unit, change: ind.change })
+      indicatorMap.set(ind.id, { label: ind.label, kind: ind.cadence || 'indicator', values: ind.values, unit: ind.unit, change: ind.change, reading: ind.reading, short: ind.short })
     }
   }
 }
@@ -2325,7 +2366,7 @@ console.log(`  Built: api/story/ (${storyCount} story cards)`)
     const close = model.points[model.points.length - 1]
     const points = ind.change === 'points' || ind.unit === '%'
     const move = points ? close.value - open.value : model.windowPct
-    const l = shortLabel(ind.label)
+    const l = ind.short ?? shortLabel(ind.label)
     if (!l || l.length > 24 || !Number.isFinite(move)) return null
     // The line, thinned to twenty points on a 0–99 scale, first and last kept.
     const span = model.hi - model.lo
@@ -2336,7 +2377,7 @@ console.log(`  Built: api/story/ (${storyCount} story cards)`)
           return Math.round(((p.value - model.lo) / span) * 99)
         })
       : null
-    return { l, m: Math.round(move * 100) / 100, ...(points ? { u: 'pts', p: model.places } : {}), ...(s ? { s } : {}) }
+    return { l, m: Math.round(move * 100) / 100, ...(ind.reading ? { t: ind.reading } : {}), ...(points ? { u: 'pts', p: model.places } : {}), ...(s ? { s } : {}) }
   }
   let figures = 0
   for (const p of mapPoints) {

@@ -32,6 +32,7 @@ export const STAGE_TIMEOUT_SECONDS = {
   'fetch-conflict': 120,
   'fetch-firms': 180,
   'fetch-ipc': 240,
+  'fetch-records': 150,
   'fetch-analytics': 60,
 }
 

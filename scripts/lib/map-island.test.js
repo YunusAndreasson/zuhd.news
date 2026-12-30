@@ -530,7 +530,7 @@ test('the island mounts, renders, and tears down cleanly', async () => {
     const layers = [...env.host.querySelectorAll('.map-filter[data-kind="layer"]')]
     assert.deepEqual(
       layers.map((b) => b.textContent),
-      ['disasters', 'thermal', 'conflict', 'markets', 'straits', 'famine', 'genocide'],
+      ['disasters', 'thermal', 'conflict', 'markets', 'straits', 'famine', 'outbreak', 'genocide'],
     )
     for (const f of layers) assert.equal(f.getAttribute('aria-pressed'), 'true')
 
@@ -736,6 +736,8 @@ test('every symbol mark layer opts out of collision, both ways', async () => {
     const MARKS = [
       'gdacs-marks',
       'thermal-marks',
+      'volcano-marks',
+      'outbreak-marks',
       'chokepoint-marks',
       'conflict-marks',
       'market-marks',
@@ -756,14 +758,14 @@ test('every symbol mark layer opts out of collision, both ways', async () => {
     // The dated overlays move with the scrub head. A satellite pass happened at
     // a moment, so thermal is one of them — leaving it pinned to the present
     // while the stories rewind is the quiet lie the time filters exist to stop.
-    for (const id of ['gdacs-marks', 'conflict-marks', 'thermal-marks']) {
+    for (const id of ['gdacs-marks', 'volcano-marks', 'conflict-marks', 'thermal-marks']) {
       assert.ok(map.filters[id], `${id} should carry a time filter`)
     }
     // Chokepoints and markets are statements about now; genocide and famine are
     // conditions rather than events. None of them may be filtered by time — an
     // IPC classification was as true on Tuesday as it is at the live edge, so
     // scrubbing back must not take a district out of Emergency.
-    for (const id of ['chokepoint-marks', 'market-marks', 'genocide-marks', 'famine-marks']) {
+    for (const id of ['chokepoint-marks', 'market-marks', 'genocide-marks', 'famine-marks', 'outbreak-marks']) {
       assert.equal(map.filters[id], undefined, `${id} must not be filtered by time`)
     }
 

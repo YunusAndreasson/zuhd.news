@@ -118,6 +118,9 @@ function cardSpan(
   // An AI lab's line is its releases, in index points: two of them a week
   // apart are not a week's move, and never a percentage (`aiLabCard`).
   if (card.id.startsWith('ai:')) return null;
+  // Nor a record: a count, of the dead or the sick as often as not. Its card
+  // says how it stands in words, and no arrow colours it (`recordCard`).
+  if (card.id.startsWith('rec:')) return null;
   const year = yearOf(card.asOf, new Date(now).getUTCFullYear());
   const { values, periods } = card.series;
   const move = span > 1 ? spanMove(values, periods, year, span) : dayStep(values, periods, year);
@@ -147,6 +150,9 @@ export function gaugeLevels(
 ): { days: readonly (number | null)[]; values: number[] } | null {
   if (card.kind !== 'reading' || !card.series || card.series.multi) return null;
   if (card.id.startsWith('ai:')) return null;
+  // Nor a record: a count, of the dead or the sick as often as not. Its card
+  // says how it stands in words, and no arrow colours it (`recordCard`).
+  if (card.id.startsWith('rec:')) return null;
   const year = yearOf(card.asOf, new Date(now).getUTCFullYear());
   return {
     days: periodDays(card.series.periods, year),

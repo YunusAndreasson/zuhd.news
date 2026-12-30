@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The chart desk (Stage 3.65): sets `chart:` on the cycle's new articles.
 //
-// One Haiku call over the whole batch, after the entity stage has said what
+// One Sonnet call over the whole batch, after the entity stage has said what
 // each story names and is about and after the snapshot fetches, so the series
 // it chooses from are the ones this cycle publishes. What it is asked, what is
 // kept of its answer and how often a series may repeat are `lib/chart-desk.js`.
@@ -21,15 +21,17 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { argAt, hasFlag } from './lib/argv.js'
-import { tryReadArticle } from './lib/article.js'
+import { tryReadArticle, visibleText } from './lib/article.js'
 import { articleFilesSince, batchFiles } from './lib/article-files.js'
-import { REPEAT_HOURS, applyCaps, candidatesFor, chartDeskPrompt, contractRows, parseChartDesk, recentCharts } from './lib/chart-desk.js'
+import { RECORD_REST_HOURS, applyCaps, candidatesFor, chartDeskPrompt, contractRows, parseChartDesk, recentCharts, restingRecords } from './lib/chart-desk.js'
 import { callClaudeJson, callCost } from './lib/claude-envelope.js'
 import { pathOf } from './lib/datasets.js'
 import { removeFrontmatterKey, replaceFrontmatterKey, yamlString } from './lib/frontmatter.js'
 import { readJson, writeJson, writeText } from './lib/json-file.js'
 import { modelFor } from './lib/models.js'
+import { recordsFor } from './lib/records.js'
 import { runStage } from './lib/stage.js'
+import { countriesIn, datelineOf, heldData } from './story-records.js'
 import { latestTrendsPath } from './lib/trends-snapshot.js'
 
 /** The stage is killed at 120 s (`cycle/stages.js`); the call is given 90, as
@@ -48,6 +50,7 @@ function readSources(trendsPath, now) {
     companies: readJson(pathOf('companies'))?.companies || [],
     aiModels: readJson(pathOf('aiModels')),
     storyContracts: readJson(pathOf('storyContracts'))?.stories || {},
+    storyRecords: readJson(pathOf('storyRecords'))?.stories || {},
     dispatch: readJson(pathOf('indicatorDispatch'))?.items || {},
     now,
   }
@@ -59,9 +62,10 @@ function readSources(trendsPath, now) {
  * @param {{ slug: string, title: string, body: string, meta: any }[]} articles
  * @param {import('./lib/chart-desk.js').DeskSources} sources
  * @param {Record<string, number>} recent
+ * @param {Set<string>} rested
  * @returns {Promise<{ kept: Map<string, any>, capped: any[], candidates: Map<string, any[]>, error?: string, asked: boolean }>}
  */
-async function decide(articles, sources, recent) {
+async function decide(articles, sources, recent, rested) {
   const candidates = new Map(articles.map((a) => [a.slug, candidatesFor(a, sources)]))
   const contracts = contractRows(sources)
   const offered = [...candidates.values()].reduce((n, rows) => n + rows.length, 0)
@@ -69,21 +73,21 @@ async function decide(articles, sources, recent) {
   if (offered === 0 && contracts.length === 0) {
     return { kept: new Map(articles.map((a) => [a.slug, { chart: null }])), capped: [], candidates, asked: false }
   }
-  const res = await callClaudeJson(chartDeskPrompt(articles, candidates, contracts, recent), {
-    model: modelFor('haiku'),
+  const res = await callClaudeJson(chartDeskPrompt(articles, candidates, contracts, recent, rested), {
+    model: modelFor('chartDesk'),
     timeout: CALL_TIMEOUT_MS,
     maxBuffer: 512 * 1024,
   })
   if (res.error) return { kept: new Map(), capped: [], candidates, error: res.error, asked: true }
   console.log(`  · chart-desk: ${articles.length} read, ${offered} series and ${contracts.length} contracts on offer, answered in ${(res.elapsedMs / 1000).toFixed(1)}s${callCost(res)}`)
   const picks = parseChartDesk(res.out, candidates, contracts)
-  return { ...applyCaps(articles.map((a) => a.slug), picks, recent), candidates, asked: true }
+  return { ...applyCaps(articles.map((a) => a.slug), picks, recent, rested), candidates, asked: true }
 }
 
 /** The tally a run ends on: how many charts, by role and by id. */
 function tally(decisions) {
   const set = decisions.filter((d) => d.chart)
-  const roles = { subject: 0, cause: 0, decides: 0 }
+  const roles = { subject: 0, cause: 0, decides: 0, measures: 0 }
   /** @type {Record<string, number>} */
   const ids = {}
   for (const d of set) {
@@ -114,22 +118,22 @@ async function cycle(DRY_RUN) {
     return { skipped: 'no new articles' }
   }
 
-  // What already runs under the last day's stories, by when each was
+  // What already runs under the last three days' stories, by when each was
   // published: the file's own time, as the build reads it (`addedAt`).
   const dir = pathOf('articles')
   const batch = new Set(files.map((f) => f.name))
   const published = []
-  for (const name of articleFilesSince(dir, now - REPEAT_HOURS * 3_600_000)) {
+  for (const name of articleFilesSince(dir, now - RECORD_REST_HOURS * 3_600_000)) {
     if (batch.has(name)) continue
     const path = join(dir, name)
     const at = statSync(path).mtimeMs
-    if (now - at >= REPEAT_HOURS * 3_600_000) continue
+    if (now - at >= RECORD_REST_HOURS * 3_600_000) continue
     const { article } = tryReadArticle(path)
     if (article?.meta.chart) published.push({ chart: article.meta.chart, at })
   }
   const recent = recentCharts(published, now)
 
-  const { kept, capped, candidates, error } = await decide(articles, readSources(latestTrendsPath(), now), recent)
+  const { kept, capped, candidates, error } = await decide(articles, readSources(latestTrendsPath(), now), recent, restingRecords(published, now))
   if (error) {
     console.error(`  ✗ chart-desk: ${error} — this batch keeps the charts it has`)
     return { degraded: error }
@@ -152,7 +156,7 @@ async function cycle(DRY_RUN) {
   const t = tally(decisions)
   console.log(
     `Chart desk: ${t.set} set across ${decisions.length}/${articles.length} read ` +
-      `(subject ${t.roles.subject}, cause ${t.roles.cause}, decides ${t.roles.decides}), ${capped.length} capped` +
+      `(subject ${t.roles.subject}, cause ${t.roles.cause}, decides ${t.roles.decides}, measures ${t.roles.measures}), ${capped.length} capped` +
       `${t.ids.length ? `; ${t.ids.map(([id, n]) => (n > 1 ? `${id} ×${n}` : id)).join(', ')}` : ''}${DRY_RUN ? ' — dry run, nothing written' : ''}`,
   )
   return { counts: { read: decisions.length, listed: articles.length, set: t.set, ...t.roles, capped: capped.length } }
@@ -189,6 +193,7 @@ async function replay(since, until, outPath) {
     else batches.push({ day, articles: [a] })
   }
 
+  const base = heldData()
   const published = []
   const rows = []
   let failed = 0
@@ -198,12 +203,16 @@ async function replay(since, until, outPath) {
     const sources = readSources(trendsFor(batch.day), now)
     // The finds on disk are the last cycle's, for other stories.
     sources.storyContracts = {}
+    // Its records are matched here as `story-records.js` does, from today's data and with no request.
+    sources.storyRecords = Object.fromEntries(
+      batch.articles.map((a) => [a.slug, recordsFor({ text: `${a.title}\n${visibleText(a.body)}`, countries: countriesIn(a), at: datelineOf(a) }, base, now)]),
+    )
     // A contract of that day had its paragraph that day, and has lost it since
     // if it left the deck (the dispatch prunes): today's file would hide it.
     for (const ind of sources.trends?.indicators || []) {
       if (ind?.source === 'polymarket' && !sources.dispatch[ind.id]?.standing) sources.dispatch[ind.id] = { standing: 'held that day' }
     }
-    const { kept, capped, candidates, error } = await decide(batch.articles, sources, recent)
+    const { kept, capped, candidates, error } = await decide(batch.articles, sources, recent, restingRecords(published, now))
     if (error) {
       failed++
       console.error(`  ✗ ${batch.day}: ${error}`)

@@ -19,6 +19,7 @@ test('each use has the family it was given', () => {
     session: SONNET,
     tuner: OPUS,
     socialPick: SONNET,
+    chartDesk: SONNET,
     briefing: OPUS,
     dispatch: OPUS,
     events: OPUS,
@@ -38,6 +39,7 @@ test('a use is overridden by its own variable, and an empty one is not an overri
   assert.equal(modelFor('events', { ZUHD_EVENTS_MODEL: 'x' }), 'x')
   assert.equal(modelFor('swedish', { ZUHD_SV_MODEL: 'x' }), 'x')
   assert.equal(modelFor('polymarketTitles', { PM_TITLE_MODEL: 'x' }), 'x')
+  assert.equal(modelFor('chartDesk', { ZUHD_CHART_MODEL: 'x' }), 'x')
   assert.equal(modelFor('session', { ZUHD_MODEL: '' }), SONNET)
   for (const use of /** @type {const} */ (['tuner', 'gdacs', 'haiku'])) {
     assert.equal(modelFor(use, { ZUHD_MODEL: 'x', ZUHD_SELECTOR_MODEL: 'y' }), modelFor(use, {}), `${use} takes no override`)

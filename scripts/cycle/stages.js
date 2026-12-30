@@ -90,16 +90,22 @@ export const STAGES = [
   snapshot('fetch-ioda', '3.4c3', 'IODA outage snapshot', 90, 'IODA'),
   snapshot('fetch-firms', '3.4c4', 'Thermal anomaly snapshot', 180, 'FIRMS'),
   snapshot('fetch-ipc', '3.4c5', 'IPC food insecurity snapshot', 240, 'IPC'),
+  // The counts the stories' records are cut from; each source is asked on its own clock, most of them daily.
+  snapshot('fetch-records', '3.4c6', 'Records data', 150, 'Records data'),
   // Opus writes a narrative for each Orange or Red alert, cached by its inputs.
   snapshot('narrate-gdacs', '3.4d', 'GDACS narration', 600, 'Narration'),
   { id: 'extract-entities', number: '3.6', title: 'Entity extraction', needs: 'articles', command: ['node', 'scripts/extract-entities.js'], timeout: 180, exit: 'Entities', timed: true },
   // After the entity stage, which says what each story names and is about, and the snapshot fetches it chooses from.
   // Each story's own contracts, searched for its open question, for the desk to offer beside its series.
   { id: 'find-story-contracts', number: '3.62', title: 'Story contracts', needs: 'articles', command: ['node', 'scripts/find-story-contracts.js'], timeout: 120, exit: 'Story contracts', timed: true },
+  // And its own records: the official count of what it reports, for its country or at its dateline. No model call.
+  { id: 'story-records', number: '3.64', title: 'Story records', needs: 'articles', command: ['node', 'scripts/story-records.js'], timeout: 90, exit: 'Story records', timed: true },
   { id: 'pick-charts', number: '3.65', title: 'Chart desk', needs: 'articles', command: ['node', 'scripts/pick-charts.js'], timeout: 120, exit: 'Chart desk', timed: true },
   // The contracts the desk set that the snapshot lacks, added to it; then their prose, before the build, so the
   // app draws them this cycle (the app shows no card without it). Steady state is no call.
   { id: 'admit-story-contracts', number: '3.66', title: 'Story contract admission', needs: 'articles', command: ['node', 'scripts/admit-story-contracts.js'], timeout: 120, exit: 'Admission', timed: true },
+  // The records the published stories draw, brought up to date for the build.
+  { id: 'keep-records', number: '3.66b', title: 'Records kept', needs: 'articles', command: ['node', 'scripts/story-records.js', '--keep'], timeout: 60, exit: 'Records kept' },
   {
     id: 'narrate-story-contracts', number: '3.67', title: 'Indicator dispatch (before the build)', needs: 'articles',
     command: ['node', 'scripts/narrate-indicators.js', '--new-only'], timeout: 300, warning: 'WARNING: indicator dispatch (before the build) failed', took: 'Dispatch (before the build)',

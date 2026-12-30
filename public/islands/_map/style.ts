@@ -244,6 +244,12 @@ export const OVERLAY_COLOUR = {
    */
   famine: '#a98bc9',
   /**
+   * An outbreak, by health zone. Yellow-green at 64°: the gap between economy's
+   * gold and the green of a rising market, 155° from famine, and muted like
+   * every mark that is not genocide.
+   */
+  outbreak: '#b3b857',
+  /**
    * A market's direction on the day.
    *
    * `--map-pos` and `--map-neg`, and the same pair as the site's dark `--pos`
