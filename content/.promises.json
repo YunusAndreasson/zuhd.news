@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T10:11:37.085Z",
+  "generated": "2026-12-31T14:11:39.941Z",
   "promises": [
     {
       "id": "2026-10-25-centcom-hormuz-escort-1-5-billion-barrels-mines#1",
@@ -6657,7 +6657,8 @@
       "precision": "day",
       "event": "UN peacekeeping mandate in south Lebanon expires",
       "question": "Did the UN peacekeeping mandate in south Lebanon lapse on 31 December, and was any extension agreed?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2026-12-31-lebanon-unifil-mandate-ends-after-48-years-no-replacement"
     },
     {
       "id": "2026-12-22-nigeria-closes-niger-border-crossings-mahamid-arabs-borno#1",
@@ -6780,7 +6781,8 @@
       "precision": "day",
       "event": "UN Lebanon peacekeeping mandate expires",
       "question": "Will the UN renew its Lebanon peacekeeping mandate, or will ceasefire monitoring end?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2026-12-31-lebanon-unifil-mandate-ends-after-48-years-no-replacement"
     },
     {
       "id": "2026-12-30-russia-ukraine-700-prisoners-each-swap-begins-belarus-border#1",
@@ -7026,6 +7028,17 @@
       "precision": "day",
       "event": "California bans life insurers' DNA underwriting",
       "question": "Will California's ban on insurers using DNA in underwriting take effect on 1 January?",
+      "weight": 2
+    },
+    {
+      "id": "2026-12-31-china-yuan-basket-euro-overtakes-dollar-weight-2027#1",
+      "slug": "2026-12-31-china-yuan-basket-euro-overtakes-dollar-weight-2027",
+      "title": "China Reweights Yuan Basket",
+      "day": "2026-12-31",
+      "due": "2027-01-01",
+      "precision": "day",
+      "event": "China applies new yuan basket weights",
+      "question": "Did China's new yuan basket weights take effect on 1 January?",
       "weight": 2
     },
     {
@@ -7869,6 +7882,17 @@
       "event": "Rights Commission's 60-day deadline for school plan",
       "question": "Will the Department of Basic Education deliver a binding national school plan by 22 January 2027?",
       "weight": 2
+    },
+    {
+      "id": "2026-12-31-uganda-first-crude-oil-january-22-kingfisher-tilenga#1",
+      "slug": "2026-12-31-uganda-first-crude-oil-january-22-kingfisher-tilenga",
+      "title": "Uganda Dates First Oil",
+      "day": "2026-12-31",
+      "due": "2027-01-22",
+      "precision": "day",
+      "event": "Uganda's first oil flows from Kingfisher field",
+      "question": "Did Uganda's first oil start flowing on 22 January as planned?",
+      "weight": 3
     },
     {
       "id": "2026-12-31-india-yes-bank-smbc-japan-control-62-percent-stake#1",
@@ -9648,6 +9672,17 @@
       "weight": 2
     },
     {
+      "id": "2026-12-31-lebanon-unifil-mandate-ends-after-48-years-no-replacement#1",
+      "slug": "2026-12-31-lebanon-unifil-mandate-ends-after-48-years-no-replacement",
+      "title": "Lebanon Peacekeeping Mandate Expires",
+      "day": "2026-12-31",
+      "due": "2027-03-31",
+      "precision": "day",
+      "event": "Security Council to decide Lebanon support by 31 March",
+      "question": "Will the UN Security Council agree what support Lebanon gets after the peacekeeping force ends?",
+      "weight": 3
+    },
+    {
       "id": "2026-10-08-gst-council-proposes-5-tax-option-for-passenger-transport-ve#1",
       "slug": "2026-10-08-gst-council-proposes-5-tax-option-for-passenger-transport-ve",
       "title": "India Scraps Tax Arrest Power",
@@ -9914,6 +9949,17 @@
       "precision": "month",
       "event": "Japan's record defence budget takes effect",
       "question": "Will Japan's 51% higher defence budget be in force from April 2027?",
+      "weight": 2
+    },
+    {
+      "id": "2026-12-31-uganda-first-crude-oil-january-22-kingfisher-tilenga#2",
+      "slug": "2026-12-31-uganda-first-crude-oil-january-22-kingfisher-tilenga",
+      "title": "Uganda Dates First Oil",
+      "day": "2026-12-31",
+      "due": "2027-04-30",
+      "precision": "month",
+      "event": "Uganda expects Tilenga and first export cargo",
+      "question": "Did Tilenga and Uganda's first export cargo start by late April?",
       "weight": 2
     },
     {
