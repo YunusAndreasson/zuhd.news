@@ -1,105 +1,5 @@
 [
   {
-    "timestamp": "2026-12-11T14:13:16.949Z",
-    "candidateCount": 11,
-    "candidates": [
-      {
-        "slug": "2026-12-11-russia-ballistic-missiles-kyiv-infrastructure-winter",
-        "title": "Russian Missiles Hit Kyiv Bridges",
-        "category": "politics",
-        "eventCoverage": 166,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-eu-vape-heated-tobacco-tax-2032-watered-down",
-        "title": "EU Taxes Vapes Late",
-        "category": "economy",
-        "eventCoverage": 145,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-terbufos-banned-pesticide-soweto-children-still-sold",
-        "title": "Banned Pesticide Still Sold",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-brazil-inflation-ipca-above-target-ceiling",
-        "title": "Brazil Inflation Breaches Ceiling",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-bitcoin-falls-ai-chip-selloff-nscale-pause",
-        "title": "Bitcoin Slides With Tech",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-leonardo-avio-stake-iceye-takeover-vega",
-        "title": "Leonardo Raises Avio Stake",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-nigeria-trust-in-science-survey-decline",
-        "title": "Nigerian Trust in Science Falls",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-lizards-seed-dispersal-sunny-spots",
-        "title": "Lizards Steer Seeds Toward Sun",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-czech-interior-ministry-cyberattack-passports-suspended",
-        "title": "Czech Ministry Cyberattack Halts Passports",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-zte-risc-v-ai-server-zf200-chip",
-        "title": "ZTE Unveils RISC-V AI Server",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-11-bitcoin-quantum-freeze-satoshi-coins",
-        "title": "Bitcoin Weighs Freezing Satoshi's Coins",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-11-russia-ballistic-missiles-kyiv-infrastructure-winter",
-      "title": "Russian Missiles Hit Kyiv Bridges",
-      "category": "politics",
-      "body": "[Russia](country:RU) fired 16 ballistic missiles in an hour, Zelenskyy",
-      "eventCoverage": 166,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Russia fires 16 ballistic missiles at Kyiv in one hour, Zelenskyy says",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 6
-    }
-  },
-  {
     "timestamp": "2026-12-11T22:18:54.646Z",
     "candidateCount": 15,
     "candidates": [
@@ -11627,6 +11527,150 @@
         "01a2cc73-52ef-7dfc-8597-087bdabf8c96",
         "01a2cc73-52ef-7cae-aecf-5e651f0c9bc0",
         "01a2cc73-52ef-7e80-ab14-e2f47dec637e"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2026-12-31T18:13:19.671Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2026-12-31T18:13:19.820Z",
+    "candidateCount": 15,
+    "candidates": [
+      {
+        "slug": "2026-12-31-us-intelligence-no-cuba-missile-programme-trump-strike-claim",
+        "title": "US Intelligence Undercuts Cuba Claim",
+        "category": "politics",
+        "eventCoverage": 331,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28",
+        "title": "Pollard Succeeds Guterres as Caretaker",
+        "category": "politics",
+        "eventCoverage": 182,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-brent-crude-6-percent-iran-strike-fears-biggest-year-since-2021",
+        "title": "Oil Jumps on Iran Fears",
+        "category": "economy",
+        "eventCoverage": 147,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-russia-ukraine-swap-completed-500-more-each-january-7",
+        "title": "Russia, Ukraine Finish Prisoner Swap",
+        "category": "politics",
+        "eventCoverage": 114,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-north-korea-kim-missile-units-alert-january-cuba-lesson",
+        "title": "Kim Alerts New Missile Units",
+        "category": "politics",
+        "eventCoverage": 107,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-lebanon-hezbollah-supporters-block-central-bank-hamra-beirut",
+        "title": "Hezbollah Backers Block Central Bank",
+        "category": "politics",
+        "eventCoverage": 93,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-india-nifty-sensex-final-day-first-annual-loss-11-years-oil",
+        "title": "Indian Shares Set to Fall",
+        "category": "economy",
+        "eventCoverage": 87,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-red-sea-26-drifting-naval-mines-saudi-coalition-houthis",
+        "title": "Coalition Reports Red Sea Mines",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-china-tsinghua-survey-support-for-opening-falls-us-ties",
+        "title": "Chinese Support for Opening Plunges",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-germany-pupils-school-strikes-conscription-bundestag-summer",
+        "title": "German Pupils Strike Against Conscription",
+        "category": "politics",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-pakistan-bans-109-conventional-syringes-hiv-reuse",
+        "title": "Pakistan Bans Conventional Syringes",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-florida-dengue-761-local-cases-outnumber-travel-endemic",
+        "title": "Florida Dengue Breaks Local Record",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-ukraine-starshield-russian-jamming-spacex-speed-cap-oneweb",
+        "title": "Russia Jams Ukraine's Drone Links",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-terafab-texas-satellite-images-851-acres-euv-delay",
+        "title": "Terafab Rises, Research Stalls",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2026-12-31-italy-brunello-cucinelli-data-theft-ransom-luxury-brands",
+        "title": "Hackers Hit Brunello Cucinelli",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2026-12-31-us-intelligence-no-cuba-missile-programme-trump-strike-claim",
+      "title": "US Intelligence Undercuts Cuba Claim",
+      "category": "politics",
+      "body": "US spy agencies have not concluded Cuba develops",
+      "eventCoverage": 331,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "US spy agencies find no proof Cuba develops missiles, sources say",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2cd4e-7ee0-790a-90e2-343409e3d6a4",
+        "01a2cd4e-7ee0-7cac-bf83-c8b670dd8176",
+        "01a2cd4e-7ee0-7b3a-afc1-221868e7f841",
+        "01a2cd4e-7ee8-7842-a96a-0e59f84d3e75",
+        "01a2cd4e-7ee0-7e0d-b00a-c252a3cb786c",
+        "01a2cd4e-7ee0-77b9-adf6-fd9c82ca6473",
+        "01a2cd4e-7ee0-7a37-96a9-d9c1fe09ec22"
       ]
     }
   }
