@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T14:11:39.941Z",
+  "generated": "2026-12-31T18:11:00.441Z",
   "promises": [
     {
       "id": "2026-10-25-centcom-hormuz-escort-1-5-billion-barrels-mines#1",
@@ -6680,7 +6680,8 @@
       "precision": "day",
       "event": "Guterres leaves office as UN Secretary-General",
       "question": "Did António Guterres leave the UN secretary-general post, and was a caretaker appointed?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28"
     },
     {
       "id": "2026-12-24-bangladesh-halts-india-cargo-trains-hasina-return#2",
@@ -6736,7 +6737,8 @@
       "precision": "month",
       "event": "Guterres leaves UN secretary-general post",
       "question": "Who will succeed Guterres as UN Secretary-General?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28"
     },
     {
       "id": "2026-12-30-argentina-golden-passport-500000-zero-interest-bonds-milei#1",
@@ -7039,6 +7041,17 @@
       "precision": "day",
       "event": "China applies new yuan basket weights",
       "question": "Did China's new yuan basket weights take effect on 1 January?",
+      "weight": 2
+    },
+    {
+      "id": "2026-12-31-pakistan-bans-109-conventional-syringes-hiv-reuse#1",
+      "slug": "2026-12-31-pakistan-bans-109-conventional-syringes-hiv-reuse",
+      "title": "Pakistan Bans Conventional Syringes",
+      "day": "2026-12-31",
+      "due": "2027-01-01",
+      "precision": "day",
+      "event": "Pakistan bans conventional syringes up to 10cc",
+      "question": "Did Pakistan's ban on conventional syringes take full effect on 1 January 2027?",
       "weight": 2
     },
     {
@@ -7354,6 +7367,17 @@
       "weight": 2
     },
     {
+      "id": "2026-12-31-florida-dengue-761-local-cases-outnumber-travel-endemic#1",
+      "slug": "2026-12-31-florida-dengue-761-local-cases-outnumber-travel-endemic",
+      "title": "Florida Dengue Breaks Local Record",
+      "day": "2026-12-31",
+      "due": "2027-01-06",
+      "precision": "day",
+      "event": "Hillsborough County dengue emergency expires",
+      "question": "Will Hillsborough County extend its dengue emergency again after 6 January?",
+      "weight": 2
+    },
+    {
       "id": "2026-12-17-eu-sanctions-kyrgyzstan-mbank-crypto-russia-transfers#1",
       "slug": "2026-12-17-eu-sanctions-kyrgyzstan-mbank-crypto-russia-transfers",
       "title": "EU Sanctions Kyrgyz Bank",
@@ -7396,6 +7420,18 @@
       "event": "Intelligence chiefs testify on Cuba",
       "question": "What will the national intelligence and CIA directors tell Congress about Cuba?",
       "weight": 2
+    },
+    {
+      "id": "2026-12-31-russia-ukraine-swap-completed-500-more-each-january-7#1",
+      "slug": "2026-12-31-russia-ukraine-swap-completed-500-more-each-january-7",
+      "title": "Russia, Ukraine Finish Prisoner Swap",
+      "day": "2026-12-31",
+      "due": "2027-01-07",
+      "precision": "day",
+      "event": "Russia and Ukraine tentatively exchange 500 prisoners each",
+      "question": "Did Russia and Ukraine complete the 500-each prisoner swap on 7 January?",
+      "weight": 3,
+      "unsure": true
     },
     {
       "id": "2026-12-09-paraguay-storm-asuncion-11-dead-water-cut#1",
@@ -8739,6 +8775,28 @@
       "weight": 3
     },
     {
+      "id": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28#2",
+      "slug": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28",
+      "title": "Pollard Succeeds Guterres as Caretaker",
+      "day": "2026-12-31",
+      "due": "2027-01-31",
+      "precision": "day",
+      "event": "Deadline for UN Secretary-General pick",
+      "question": "Did the UN pick a Secretary-General by 31 January 2027?",
+      "weight": 2
+    },
+    {
+      "id": "2026-12-31-north-korea-kim-missile-units-alert-january-cuba-lesson#1",
+      "slug": "2026-12-31-north-korea-kim-missile-units-alert-january-cuba-lesson",
+      "title": "Kim Alerts New Missile Units",
+      "day": "2026-12-31",
+      "due": "2027-01-31",
+      "precision": "month",
+      "event": "Two new North Korean missile units go on alert",
+      "question": "Did North Korea put two new strategic missile units on alert in January 2027?",
+      "weight": 2
+    },
+    {
       "id": "2026-12-30-snap-500-million-settlement-states-teen-design-limits#2",
       "slug": "2026-12-30-snap-500-million-settlement-states-teen-design-limits",
       "title": "Snap Settles Teen Addiction Claims",
@@ -9172,6 +9230,17 @@
       "event": "US rule's transition for existing overseas rentals ends",
       "question": "Will Chinese firms with rented Nvidia clusters abroad have to stop using them by February 2027?",
       "weight": 2
+    },
+    {
+      "id": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28#1",
+      "slug": "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28",
+      "title": "Pollard Succeeds Guterres as Caretaker",
+      "day": "2026-12-31",
+      "due": "2027-02-28",
+      "precision": "day",
+      "event": "Pollard's caretaker UN term ends",
+      "question": "Who becomes UN Secretary-General after Pollard's caretaker term ends 28 February?",
+      "weight": 3
     },
     {
       "id": "2026-11-19-google-android-developer-verification-global-2027#2",
@@ -10378,6 +10447,17 @@
       "event": "Malaysian general election due by June 2027",
       "question": "Will Malaysia hold its general election by June 2027 under the King's decree?",
       "weight": 3
+    },
+    {
+      "id": "2026-12-31-germany-pupils-school-strikes-conscription-bundestag-summer#1",
+      "slug": "2026-12-31-germany-pupils-school-strikes-conscription-bundestag-summer",
+      "title": "German Pupils Strike Against Conscription",
+      "day": "2026-12-31",
+      "due": "2027-06-30",
+      "precision": "month",
+      "event": "Bundestag may debate conscription by summer",
+      "question": "Did the Bundestag debate conscription by summer 2027?",
+      "weight": 2
     },
     {
       "id": "2026-12-18-italy-social-media-ban-children-13#3",
