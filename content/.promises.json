@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T18:11:00.441Z",
+  "generated": "2026-12-31T22:14:23.104Z",
   "promises": [
     {
       "id": "2026-10-25-centcom-hormuz-escort-1-5-billion-barrels-mines#1",
@@ -6167,7 +6167,8 @@
       "precision": "day",
       "event": "Deadline for Hormuz traffic normalising",
       "question": "Did Hormuz shipping traffic normalise by 31 December?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2026-12-31-hormuz-ship-traffic-81-percent-below-pre-war-ten-months"
     },
     {
       "id": "2026-11-10-hormuz-two-tankers-fire-mine-irgc-unauthorised-route#1",
@@ -7055,6 +7056,17 @@
       "weight": 2
     },
     {
+      "id": "2026-12-31-south-africa-rwanda-removed-agoa-january-1-concessions-rejected#1",
+      "slug": "2026-12-31-south-africa-rwanda-removed-agoa-january-1-concessions-rejected",
+      "title": "US Drops Pretoria, Kigali",
+      "day": "2026-12-31",
+      "due": "2027-01-01",
+      "precision": "day",
+      "event": "US ends duty-free access for South African exporters",
+      "question": "Will South African citrus, wine and auto-parts exporters lose duty-free US access on 1 January?",
+      "weight": 3
+    },
+    {
       "id": "2026-10-15-germany-bundestag-digital-identity-act-wallet-d-you#1",
       "slug": "2026-10-15-germany-bundestag-digital-identity-act-wallet-d-you",
       "title": "Germany Passes Digital Identity Law",
@@ -7074,7 +7086,8 @@
       "precision": "day",
       "event": "Deadline for South Africa to address US concerns",
       "question": "Did Pretoria satisfy Washington's trade concerns within the 60 days?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2026-12-31-south-africa-rwanda-removed-agoa-january-1-concessions-rejected"
     },
     {
       "id": "2026-11-18-khyber-pakhtunkhwa-illegal-gold-mining-inquiry#1",
@@ -9020,6 +9033,17 @@
       "weight": 3
     },
     {
+      "id": "2026-12-31-us-extends-ukrainians-protected-status-ends-sudanese-lebanese#2",
+      "slug": "2026-12-31-us-extends-ukrainians-protected-status-ends-sudanese-lebanese",
+      "title": "US Extends Ukrainians' Protection",
+      "day": "2026-12-31",
+      "due": "2027-02-18",
+      "precision": "day",
+      "event": "Deadline for US decision on Ukrainians' protection",
+      "question": "Will the US end or extend protection for Ukrainians by the 18 February decision deadline?",
+      "weight": 3
+    },
+    {
       "id": "2026-10-22-south-africa-court-voids-arv-tender#1",
       "slug": "2026-10-22-south-africa-court-voids-arv-tender",
       "title": "Court Voids ARV Tender",
@@ -9839,6 +9863,17 @@
       "precision": "day",
       "event": "France holds presidential first-round vote",
       "question": "Who tops France's presidential first round, and who makes the run-off?",
+      "weight": 3
+    },
+    {
+      "id": "2026-12-31-us-extends-ukrainians-protected-status-ends-sudanese-lebanese#1",
+      "slug": "2026-12-31-us-extends-ukrainians-protected-status-ends-sudanese-lebanese",
+      "title": "US Extends Ukrainians' Protection",
+      "day": "2026-12-31",
+      "due": "2027-04-19",
+      "precision": "day",
+      "event": "US protection for 103,700 Ukrainians expires",
+      "question": "Will the 103,700 Ukrainians lose US protection when it expires on 19 April?",
       "weight": 3
     },
     {
