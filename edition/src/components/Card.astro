@@ -1,0 +1,229 @@
+---
+import Place from './Place.astro'
+// A story at one of four sizes: big (a lead), mid (picture on top), row (small picture beside) or line (words only).
+import { depth } from '../lib/depth'
+import { url, type Story } from '../lib/edition'
+import { list, told } from '../lib/format'
+import Visual from './Visual.astro'
+interface Props {
+  story: Story
+  size?: 'big' | 'mid' | 'row' | 'line'
+  dek?: boolean
+  picture?: boolean
+  chart?: boolean
+  eager?: boolean
+  /** Opens on its words. The picture stands beneath them. */
+  first?: boolean
+  level?: 'h1' | 'h2' | 'h3'
+}
+const { story: s, size = 'mid', eager, chart, first, level: Head = 'h3' } = Astro.props
+const { dek = size === 'big' || size === 'mid', picture = size !== 'line' } = Astro.props
+/** What is scanned opens on its headline. Where and when come after it. */
+const under = size === 'row' || size === 'line'
+const line = depth(s).claim
+// Said once is enough.
+const claim = line && told(line, `${s.title} ${s.lead}`) < 0.6 ? line : null
+const by =
+  s.sources.length > 3
+    ? `${s.sources[0].name}, ${s.sources[1].name} and ${s.sources.length - 2} more`
+    : list([...new Set(s.sources.map((x) => x.name))])
+const visual = {
+  story: s,
+  large: size === 'big',
+  eager,
+  chart,
+  sizes: size === 'row' ? '104px' : '340px',
+}
+---
+
+<article class:list={[size, { first }]} data-added={s.addedAt}>
+  {picture && !first && <Visual {...visual} />}
+  <div class="words">
+    {!under && <Place story={s} />}
+    <Head class="title">
+      <a href={url(s)}>{s.title}</a>
+    </Head>
+    {dek && <p>{s.lead}</p>}
+    {under && <Place story={s} />}
+    {dek && size !== 'row' && claim && <p class="claim">{claim}</p>}
+    {size === 'big' && <small class="by">Reported by {by}</small>}
+    <slot name="open" />
+    {!first && <slot />}
+  </div>
+  {first && (
+    <>
+      {picture && <Visual {...visual} />}
+      <slot />
+    </>
+  )}
+</article>
+<style>
+  :is(.row, .line) :global(.place) {
+    margin-top: 5px;
+  }
+  .line :global(.place) {
+    margin-top: 2px;
+  }
+  .title {
+    margin-top: 5px;
+    font-family: var(--sans);
+    font-size: var(--story-title);
+    line-height: 1.22;
+    letter-spacing: -0.014em;
+    font-weight: 660;
+    overflow-wrap: anywhere;
+  }
+  p {
+    margin-top: 5px;
+    color: var(--soft);
+    font: var(--summary-size)/1.48 var(--copy);
+    overflow-wrap: anywhere;
+  }
+  .title a:visited {
+    color: var(--soft);
+  }
+  :is(.mid, .big) .words:not(:first-child) {
+    margin-top: 10px;
+  }
+  .row .title {
+    margin-top: 0;
+    font-weight: 620;
+  }
+  .line .title {
+    margin-top: 0;
+    font-size: var(--summary-size);
+    line-height: 1.3;
+    letter-spacing: -0.006em;
+    font-weight: 520;
+  }
+  /* A few words beside a picture fill the line they have. */
+  :is(.row, .line) .title {
+    text-wrap: pretty;
+  }
+  .mid .title {
+    font-size: var(--feature-title);
+    line-height: 1.16;
+    letter-spacing: -0.022em;
+    font-weight: 710;
+  }
+  .big .title {
+    font-size: var(--lead-title);
+    line-height: 1.01;
+    letter-spacing: var(--display-track);
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+    margin-top: 8px;
+  }
+  .big p {
+    font: calc(var(--body-size) * var(--read-scale)) / 1.44 var(--read);
+    margin-top: 10px;
+    color: var(--ink);
+  }
+  p.claim,
+  .big p.claim {
+    margin-top: 6px;
+    font: 500 calc(0.9375rem + var(--reading-step))/1.4 var(--sans);
+    color: var(--ink);
+  }
+  /* A picture may come before the headline. A row of dates is read after it. */
+  .big:not(.first):has(> :global(.plate .dates)) {
+    display: flex;
+    flex-direction: column;
+  }
+  .big:not(.first):has(> :global(.plate .dates)) > .words {
+    margin-top: 0;
+  }
+  .big:not(.first) > :global(.plate:has(.dates)) {
+    order: 1;
+    margin-top: 16px;
+  }
+  .first > .words + :global(*) {
+    margin-top: 16px;
+  }
+  .by {
+    display: block;
+    margin-top: 8px;
+    text-wrap: pretty;
+  }
+  .row p {
+    font-size: calc(0.9375rem + var(--reading-step));
+  }
+  .row,
+  :where(.mid + .mid) {
+    grid-template-columns: minmax(0, 1fr) min(31%, 104px);
+    column-gap: 12px;
+  }
+  .row {
+    display: grid;
+    align-items: start;
+  }
+  .row > :global(:first-child:not(.words)) {
+    order: 2;
+    margin-top: 4px;
+  }
+  .words:first-child {
+    grid-column: 1 / -1;
+  }
+  .first.first > .words {
+    margin-top: 0;
+  }
+  /* On a phone only the lead and the first story of each part keep a wide picture. */
+  @media (max-width: 700px) {
+    .big > :global(:first-child:not(.words, .plate)) {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .big > :global(:first-child:not(.words, .plate) :is(img, .map)) {
+      border-radius: 0;
+    }
+    .big > :global(:first-child:not(.words) figcaption) {
+      padding-inline: var(--gutter);
+    }
+    .big > :global(:first-child img:not(.tall)),
+    .big > :global(:first-child .map) {
+      aspect-ratio: 2.15 / 1 !important;
+    }
+    /* The map's own page explains it. A photograph keeps its credit. */
+    .big > :global(a:first-child figcaption) {
+      display: none;
+    }
+    .big:not(.first):has(> :global(.plate .dates)) {
+      padding-top: 14px;
+    }
+    .row p {
+      display: none;
+    }
+  }
+  /* A chart needs the whole column. Only a picture or locator fits beside a headline. */
+  @media (max-width: 530px) {
+    .mid + .mid {
+      display: grid;
+      align-items: start;
+      row-gap: 12px;
+      border-top: 1px solid var(--rule);
+      padding-top: 16px;
+    }
+    .mid + .mid > :global(:first-child:not(.words)) {
+      order: 2;
+      margin-top: 4px;
+    }
+    .mid + .mid:has(> :global(.plate)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mid + .mid > :global(.plate) {
+      margin-top: 0;
+    }
+    .mid + .mid .words {
+      display: block;
+      margin-top: 0;
+    }
+    .mid + .mid p {
+      display: none;
+    }
+    .mid + .mid .title {
+      font-size: var(--story-title);
+      line-height: 1.22;
+      font-weight: 660;
+      letter-spacing: -0.014em;
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+name: News edition
+
+# The new front page's gate. Its data is not in git (edition/RUNBOOK.md): what
+# the models wrote comes from content/edition, the rest from the live site's
+# API, as on a developer's machine.
+
+on:
+  push:
+    paths:
+      - 'edition/**'
+      - '.github/workflows/edition.yml'
+  pull_request:
+    paths:
+      - 'edition/**'
+      - '.github/workflows/edition.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: edition
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: edition/package-lock.json
+      - run: npm ci
+      - name: Data
+        run: |
+          node ../scripts/cycle/edition.js restore
+          node scripts/pull.mjs
+      - run: npm run check

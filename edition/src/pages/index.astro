@@ -1,0 +1,1002 @@
+---
+import Icon from '../components/Icon.astro'
+import StoryLink from '../components/StoryLink.astro'
+import DeskGroup from '../components/DeskGroup.astro'
+import SectionLink from '../components/SectionLink.astro'
+import Card from '../components/Card.astro'
+import Chart from '../components/Chart.astro'
+import Changed from '../components/Changed.astro'
+import Coverage from '../components/Coverage.astro'
+import Followup from '../components/Followup.astro'
+import FrontFinish from '../components/FrontFinish.astro'
+import FrontNumber from '../components/FrontNumber.astro'
+import Events from '../components/Events.astro'
+import Layout from '../components/Layout.astro'
+import Listen from '../components/Listen.astro'
+import Line from '../components/Line.astro'
+import Money from '../components/Money.astro'
+import Odds from '../components/Odds.astro'
+import Question from '../components/Question.astro'
+import Quiz from '../components/Quiz.astro'
+import Race from '../components/Race.astro'
+import Record from '../components/Record.astro'
+import Running from '../components/Running.astro'
+import Since from '../components/Since.astro'
+import Ships from '../components/Ships.astro'
+import Standing from '../components/Standing.astro'
+import Tip from '../components/Tip.astro'
+import { fit, tall } from '../lib/fit'
+import { soon } from '../lib/ahead'
+import { best, gap, tech, techBefore, techNow, tests } from '../lib/ai'
+import {
+  changes,
+  desks,
+  eventOf,
+  events,
+  made,
+  ranked,
+  running,
+  stories,
+  thread,
+  url,
+  whole as unbroken,
+  issue,
+  type Desk,
+} from '../lib/edition'
+import { chartFor, chartOf, charts, front, leading } from '../lib/charts'
+import { comparison } from '../lib/comparison'
+import { depth } from '../lib/depth'
+import { day, num, told, word } from '../lib/format'
+import { learn, quiz } from '../lib/learn'
+import { record, settled, told as outcomes } from '../lib/record'
+import { items, question } from '../lib/question'
+import { brief, drift, latest as read, measure, mentioned, straits } from '../lib/measures'
+// Every story is on this page: the front by weight, the latest by the clock, the rest under its desk.
+const [lead, ...others] = ranked
+const { standing, claim } = depth(lead)
+const intro = [lead.title, lead.lead, claim].join(' ')
+const unknown = standing.unknown
+/** What nobody can say yet stands in sight, unless the summary says it. */
+const open = !!unknown && told(unknown, intro) < 0.7
+const beside = (thread(lead)?.now ?? []).filter((s) => s !== lead).slice(0, 3)
+const whole = eventOf(lead)
+const rest = others.filter((s) => !beside.includes(s))
+/** Of the first few, those with a picture of the thing itself take the places with a large one. */
+const pictured = (list: typeof ranked, places: number) => {
+  const near = list.slice(0, places + 3)
+  const good = near
+    .filter((s) => learn(s).photo?.fit === 'subject' || chartOf(s)?.worth === 5)
+    .slice(0, places)
+  const large = [...good, ...near.filter((s) => !good.includes(s))].slice(0, places)
+  return [...large, ...list.filter((s) => !large.includes(s))]
+}
+/** Beneath a leading story that opens on a photograph, the chart that shows it best. */
+const below = learn(lead).photo ? leading(lead) : null
+/** Otherwise what the whole matter has done to the figures we follow. */
+const touched = mentioned([lead, ...beside])
+  .map(({ m }) => m)
+  .filter((m) => m.kind !== 'odds')
+  .slice(0, 2)
+const effects = below ? [] : touched
+/** The measures today's news turns on, each beside the story that makes it matter. */
+const turning = mentioned(ranked)
+  // The second story may open on its own series.
+  .filter((t) => t.s !== lead && t.m !== measure(pictured(rest.slice(0, 4), 1)[0]?.chart))
+  // One bet is enough beside things that were counted.
+  .filter((t, i, all) => t.m.kind !== 'odds' || all.findIndex((o) => o.m.kind === 'odds') === i)
+  .slice(0, 4)
+const sumOf = (list: number[]) => list.reduce((a, b) => a + b, 0)
+const today = made.toISOString().slice(0, 10)
+/** The calendar's nearest. Without one, what today's own stories are waiting for. */
+const dues = (
+  soon.length
+    ? soon.map((i) => ({ s: i.from, text: i.text, date: i.due }))
+    : ranked.flatMap((s) => {
+        const n = depth(s).next
+        return n?.date?.length === 10 && n.date >= today ? [{ s, text: n.text, date: n.date }] : []
+      })
+)
+  .sort((a, b) => a.date.localeCompare(b.date))
+  // One event is told once, whichever stories wait for it.
+  .filter((d, i, all) => !all.slice(0, i).some((o) => o.date === d.date && told(o.text, d.text) > 0.6))
+  .slice(0, 3)
+/** What has changed is shown whenever there is any. The other columns make room for it, not it for them. */
+const turns = Math.min(3, changes.length)
+/** How much of each the three columns take to end together. */
+const plan = fit({
+  lead:
+    tall.lead(lead) +
+    (open ? 20 + Math.ceil(unknown.length / 70) * 23 : 0) +
+    sumOf(beside.map((b) => 15 + Math.ceil(b.title.length / 62) * 22)) +
+    (whole ? 36 : 0) +
+    (below ? (touched.length ? 54 : 0) + 28 + tall.chart(below) : effects.length ? 210 : 0),
+  rest: (rows) => [...pictured(rest.slice(0, rows + 1), 1), ...rest.slice(rows + 1, 30)],
+  free: (s) => !turning.some((t) => t.s === s) || !!question,
+  rail:
+    234 +
+    (turns ? 38 : 0) +
+    sumOf(changes.slice(0, turns).map(tall.change)) +
+    (dues.length ? 52 : 0) +
+    sumOf(dues.map((d) => tall.due(d.text))),
+})
+const second = pictured(rest.slice(0, plan.rows + 1), 1)
+const beneath = rest.slice(second.length, second.length + plan.cards)
+const placed = second.length + beneath.length
+const also = rest.slice(placed, placed + plan.heads)
+const latest = stories.slice(0, plan.heads)
+// Preserve the ranking. A headline shown in the default view is not repeated beneath it.
+const remaining = rest.slice(placed + plan.heads)
+/** The question's chart, when none of its steps has a line. */
+const own = question?.steps.some((p) => p.m) ? null : chartFor(question?.steps.map((p) => p.from.slug) ?? [])
+// Give smaller desks more room for pictures and larger desks more room for headlines.
+const sections = (Object.keys(desks) as Desk[]).map((id) => {
+  const left = remaining.filter((s) => s.desk === id)
+  const wide = left.length <= 4 ? left.length : left.length <= 8 ? 2 : 1
+  return { id, wide, items: pictured(left, wide) }
+})
+/** Three charts that say most, of different kinds as far as they go, and not the lead's own. */
+const telling = (() => {
+  // Nor one the question of the day already draws.
+  const drawn = new Set(question?.steps.map((p) => p.series))
+  const able = charts.filter(
+    ({ s, c }) =>
+      s !== lead && s !== second[0] && s !== own?.s && !(c.form === 'line' && drawn.has(c.series)),
+  )
+  const chosen = able.filter(({ s }) => front.has(s.slug))
+  if (chosen.length === 3) return chosen
+  for (const same of [0, 1, 2])
+    for (const x of able)
+      if (
+        chosen.length < 3 &&
+        !chosen.includes(x) &&
+        chosen.filter((o) => o.c.form === x.c.form).length <= same
+      )
+        chosen.push(x)
+  return chosen
+})()
+/** One comparison set as large as the page allows, of a story drawn nowhere else here. */
+const large = comparison(new Set([lead, ...second, ...(own ? [own.s] : []), ...telling.map((t) => t.s)]))
+/** Stories whose series the page already draws. */
+const shown = new Set([
+  ...(question ? [] : turning).map((t) => t.s),
+  ...telling.map((t) => t.s),
+  ...(large ? [large.s] : []),
+])
+/** The way through the page on a phone, where it is long. */
+const jumps = [
+  ['main', 'Top stories'],
+  settled.length > 2 && ['record', 'What came of it'],
+  question && ['question', 'The question'],
+  telling.length === 3 && ['charts', 'In charts'],
+  events.length > 1 && ['continuing', 'The full stories'],
+  ['movers', 'Markets'],
+  items.length > 7 && ['away', 'Catch up'],
+].filter(Boolean) as [string, string][]
+/** What changes by the month is not printed five times a day. These three take turns: AI, straits and bets, and
+ * where our stories come from. */
+const turn = issue.serial % 3
+const pct = (v: number) => num(v * 100) + '%'
+---
+
+<Layout active="home" jumps={jumps}>
+  <Followup />
+  <div class="wrap front">
+    <div class="lead">
+      <Card story={lead} size="big" level="h1" eager first>
+        {open && (
+          <p class="open" slot="open">
+            <b>Not known</b> {unknown}
+          </p>
+        )}
+        <ul class="beside">
+          {beside.map((s) => (
+            <li>
+              <a href={url(s)}>{s.title}</a>
+            </li>
+          ))}
+          {whole && (
+            <li class="whole">
+              <a href={`/event/${whole.id}`}>{whole.name}, the whole story</a>
+            </li>
+          )}
+        </ul>
+        {below && touched.length > 0 && (
+          <p class="touched">
+            {touched.map((m) => (
+              <a href={`/data#${encodeURIComponent(m.id)}`}>
+                <b>{m.label}</b>{' '}
+                {straits.some((x) => x.id === m.id)
+                  ? drift(m).replace(/^Last week (.*) than/, '$1 tracked ships last week than')
+                  : `${brief(m)}, ${drift(m)}`}
+              </a>
+            ))}
+          </p>
+        )}
+        {effects.length > 0 && (
+          <ul class="below effects">
+            {effects.map((m) => (
+              <li>
+                <h3>
+                  <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+                </h3>
+                <p>
+                  {read(m)}. {drift(m)}
+                </p>
+                <Line
+                  values={m.values}
+                  labels={m.periods}
+                  title={m.label}
+                  format={(v) => brief(m, v)}
+                  region={m.region}
+                  height={70}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        {below && (
+          <div class:list={['below', { cut: below.form === 'dates' }]}>
+            {below.form === 'dates' && (
+              <button type="button" class="toggle browse" aria-expanded="false" aria-controls="lead-chart">
+                <span>
+                  <small>Timeline</small>
+                  {below.title}
+                </span>
+              </button>
+            )}
+            <div id="lead-chart">
+              <Chart chart={below} region={lead.region} small wide />
+            </div>
+          </div>
+        )}
+      </Card>
+      {beneath.length > 0 && (
+        <div class="beneath">
+          {beneath.map((s) => (
+            <Card story={s} level="h2" dek={!learn(s).photo} chart={false} picture={!!learn(s).photo} />
+          ))}
+        </div>
+      )}
+    </div>
+    {(turns > 0 || dues.length > 0) && (
+      <aside class="news">
+        {turns > 0 && (
+          <div class="turns">
+            <h2 class="rail">What changed</h2>
+            <Changed most={turns} />
+          </div>
+        )}
+        {dues.length > 0 && (
+          <div class="dues" id="next-events">
+            <h2 class="rail">
+              {soon.length ? (
+                <a href="/ahead">
+                  Due next <Icon name="arrow" size={16} />
+                </a>
+              ) : (
+                'Due next'
+              )}
+            </h2>
+            <ul>
+              {dues.map(({ s, text, date }) => (
+                <li>
+                  <time datetime={date}>
+                    {date.length > 7
+                      ? day(date, { day: 'numeric', month: 'short' })
+                      : day(date + '-15', { month: 'short' })}
+                  </time>
+                  <a href={url(s)}>{text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    )}
+    <div class="second stacked">
+      {second.map((s, i) => (
+        <Card level="h2" story={s} size={i ? 'row' : 'mid'} chart={!shown.has(s)} first={!i} />
+      ))}
+    </div>
+    <section class="latest" data-short>
+      <div class="pick tabs" role="group" aria-label="Story order">
+        <button type="button" aria-pressed="true">
+          More top stories
+        </button>
+        <button type="button" aria-pressed="false">
+          Latest
+        </button>
+      </div>
+      {[also, latest].map((list, i) => (
+        <div class="order" hidden={i > 0}>
+          <ol>
+            {list.map((s) => (
+              <li>
+                <Card story={s} size="line" level="h2" />
+              </li>
+            ))}
+          </ol>
+          {list.length > 4 && (
+            <button type="button" class="toggle rest">
+              {list.length === 5 ? 'One more headline' : `${list.length - 4} more headlines`}
+            </button>
+          )}
+        </div>
+      ))}
+      <a class="all" href="/latest">
+        All {stories.length} stories <Icon name="arrow" size={16} />
+      </a>
+      <Listen />
+    </section>
+    {!question && turning.length > 2 && (
+      <section class="turning">
+        <h2 class="sr">What the news turns on</h2>
+        <ul>
+          {turning.map(({ s, m }) => (
+            <li>
+              <h3>
+                <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+              </h3>
+              <p>
+                {m.kind === 'odds'
+                  ? `Betting puts the chance at ${m.values.at(-1)}%. An opinion with money behind it.`
+                  : `${read(m)}. ${drift(m)}`}
+              </p>
+              <Line
+                values={m.values}
+                labels={m.periods}
+                title={m.label}
+                format={(v) => brief(m, v)}
+                region={m.region}
+                zero={m.kind === 'odds'}
+                height={52}
+              />
+              <a class="because" href={url(s)}>
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+
+  {large && <FrontNumber story={large.s} chart={large.c} />}
+
+  {settled.length > 2 && (
+    <section class="night band outcomes" id="record">
+      <div class="wrap">
+        <SectionLink href="/record" count={record.length} cut>
+          What came of it
+        </SectionLink>
+        <p class="promise">
+          Leaders, markets and forecasters said what would happen. We went back to see whether it did.
+        </p>
+        <Record entries={outcomes} />
+      </div>
+    </section>
+  )}
+
+  <DeskGroup sections={sections.slice(0, 2)} shown={shown} />
+
+  {question && (
+    <section class="wash band">
+      <div class="wrap">
+        <Question />
+      </div>
+    </section>
+  )}
+
+  {telling.length === 3 && (
+    <section class="wrap changed telling" id="charts">
+      <SectionLink href="/charts" count={charts.length}>
+        The day in charts
+      </SectionLink>
+      <div>
+        {telling.map(({ s, c }) => (
+          <article>
+            <Chart chart={c} region={s.region} level="h3" />
+            <StoryLink story={s} />
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {events.length > 1 && (
+    <section class="wrap changed" id="continuing">
+      <h2 class="section-heading">The full stories</h2>
+      <Events />
+    </section>
+  )}
+
+  {events.length < 2 && running.length > 0 && (
+    <section class="wash band">
+      <div class="wrap">
+        <h2 class="head">How it got here</h2>
+        <Running most={3} steps={2} news={2} />
+      </div>
+    </section>
+  )}
+
+  <section class="wrap changed" id="movers">
+    <Money />
+  </section>
+
+  <DeskGroup sections={sections.slice(2)} shown={shown} />
+
+  {items.length > 7 && (
+    <section class="wrap changed" id="away">
+      <Since />
+    </section>
+  )}
+
+  {turn === 0 && (
+    <section class="wrap changed">
+      <div class="intro ai">
+        <h2 class="section-heading">
+          <a href="/ai">
+            {gap
+              ? `China’s best AI is about ${word(gap.months).toLowerCase()} months behind America’s`
+              : 'Who leads in AI'}
+          </a>
+        </h2>
+        <p>
+          {gap &&
+            `${unbroken(gap.china.name)} scores what ${unbroken(gap.equal.name)} did in ${day(gap.equal.date, { month: 'long' })}; given the margin of error, the lead is probably between ${gap.least} and ${gap.most} months. `}
+          Epoch AI combines the results of dozens of tests into a single score. {unbroken(best.name)}, from{' '}
+          {best.org}, now leads. The {tech.length} tech giants we follow have{' '}
+          {techNow < techBefore ? 'lost' : 'gained'}{' '}
+          {num((Math.abs(techNow - techBefore) / techBefore) * 100)}% of their value since {tech[0].since}.
+        </p>
+      </div>
+      <div class="race">
+        <Race height={330} labels={4} />
+        <ul class="skills">
+          {[0, 1, 2]
+            .map((i) => tests[(issue.serial + i * Math.ceil(tests.length / 3)) % tests.length])
+            .map((t) => (
+              <li>
+                <b class="figure">{pct(t.now.score)}</b>
+                <h3>{t.title}</h3>
+                <p>
+                  On the test {t.name}.{' '}
+                  {t.before ? `A year ago the best model managed ${pct(t.before.score)}.` : t.what}
+                </p>
+              </li>
+            ))}
+        </ul>
+      </div>
+      <p class="further">
+        <a href="/ai">Everything we measure about AI</a>
+      </p>
+      <Tip />
+    </section>
+  )}
+
+  <section class="changed">
+    <div class="wrap">
+      <div class="intro ruled">
+        <h2 class="section-heading">Not new, still true</h2>
+        <p>
+          News reports what changed since yesterday. What stays the same can slip out of it, however large it
+          is.
+        </p>
+      </div>
+      <Standing />
+    </div>
+  </section>
+
+  {turn === 1 && (
+    <section class="changed">
+      <div class="wrap pair">
+        <div>
+          <h2 class="section-heading">Ships through the straits</h2>
+          <Ships />
+        </div>
+        <div>
+          <h2 class="section-heading">What people expect</h2>
+          {/* Beside six straits, whose rows are lower, four end about level. */}
+          <Odds most={4} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  {turn === 2 && (
+    <section class="wrap changed">
+      <Coverage />
+    </section>
+  )}
+
+  {quiz.length > 2 && (
+    <section class="night band">
+      <div class="wrap test">
+        <div>
+          <h2>How much of this edition did you catch?</h2>
+          <p>
+            {word(quiz.length)} questions from this edition. No sign-up, and nobody is keeping score but you.
+          </p>
+        </div>
+        <Quiz />
+      </div>
+    </section>
+  )}
+  <FrontFinish />
+  <script>
+    // End scrolls to the document height. Resolve the deferred sections before
+    // the browser chooses that destination, without overriding its native action.
+    addEventListener('keydown', (event) => {
+      if (event.key === 'End') document.querySelector('main')!.classList.add('measured')
+    })
+    const picks = [...document.querySelectorAll<HTMLButtonElement>('.pick button')]
+    const lists = document.querySelectorAll<HTMLElement>('.latest .order')
+    for (const button of document.querySelectorAll<HTMLElement>('.latest .rest'))
+      button.addEventListener('click', () => {
+        document.querySelector('.latest')!.removeAttribute('data-short')
+        // The button is gone, so the first headline it brought takes the focus.
+        button.parentElement!.querySelector<HTMLElement>('li:nth-child(5) a')?.focus()
+      })
+    picks.forEach((button, i) =>
+      button.addEventListener('click', () => {
+        picks.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
+        lists.forEach((l, k) => (l.hidden = k !== i))
+      }),
+    )
+  </script>
+</Layout>
+<style>
+  .open {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    line-height: 1.42;
+  }
+  .open b {
+    margin-right: 6px;
+  }
+  /* Resolve every section's height before following a fragment. Otherwise a
+     smooth scroll can finish at the estimated position instead of the headline. */
+  @media screen and (scripting: enabled) {
+    :global(main:not(.measured, :has(:target))) > :is(.band, .changed) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 700px;
+    }
+  }
+  .front {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1.1fr) minmax(0, 0.84fr);
+    column-gap: var(--gap);
+    padding-top: var(--page-top);
+  }
+  .lead,
+  .second {
+    grid-row: 1 / span 2;
+  }
+  .front {
+    grid-template-rows: auto 1fr;
+  }
+  .second {
+    grid-column: 2;
+  }
+  .news,
+  .latest {
+    grid-column: 3;
+  }
+  .second,
+  .news,
+  .latest {
+    border-left: 1px solid var(--rule);
+    padding-left: var(--gap);
+  }
+  .beneath {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px var(--gap);
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink);
+  }
+  .second > :global(article + article) {
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .second > :global(.mid img) {
+    aspect-ratio: 2.2 / 1 !important;
+  }
+  /* The second story of the day reads as one: above the desks, below the lead. */
+  .second.second > :global(.mid .title) {
+    font-family: var(--display);
+    font-size: var(--second-title);
+    line-height: 1.06;
+    letter-spacing: var(--display-track);
+    font-weight: calc(var(--display-weight) - 40);
+  }
+  .beside:not(:empty) {
+    margin-top: 9px;
+  }
+  .beside li {
+    padding: 7px 0;
+    border-top: 1px solid var(--rule);
+    font-size: var(--story-title);
+    font-weight: 620;
+    line-height: 1.25;
+  }
+  .whole a {
+    text-decoration: underline;
+  }
+  .head {
+    font-size: var(--section-title);
+    margin-bottom: 12px;
+  }
+  .latest .rest {
+    display: none;
+  }
+  .order li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .order li {
+    padding: 6px 0;
+  }
+  .all {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+    font-weight: 700;
+    font-size: var(--ui-size);
+  }
+  /* The one band in the opening that changes the light: what was promised, held to what happened. */
+  .outcomes {
+    margin-top: var(--band);
+  }
+  @media (min-width: 701px) {
+    .outcomes :global(ul) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .promise {
+    max-width: 62ch;
+    text-wrap: balance;
+    margin: -8px 0 22px;
+    font: var(--body-size)/1.45 var(--read);
+    color: var(--soft);
+  }
+  .test {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 36px calc(var(--gap) * 1.6);
+  }
+  .test p {
+    margin-top: 14px;
+    color: var(--soft);
+  }
+  .ai,
+  .ruled {
+    max-width: none;
+  }
+  :is(.ai, .ruled) p {
+    max-width: 96ch;
+    text-wrap: pretty;
+  }
+  :is(.ai, .ruled) h2 {
+    margin-bottom: 0;
+  }
+  .race {
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
+    gap: 20px var(--gap);
+  }
+  .skills {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .skills b {
+    font-size: 40px;
+  }
+  .skills p {
+    font-size: 16px;
+    color: var(--soft);
+    margin-top: 4px;
+  }
+  .further {
+    margin-top: 12px;
+    font-weight: 650;
+  }
+  .turning {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--ink);
+    margin-top: 20px;
+    padding-top: 12px;
+  }
+  .turning ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px var(--gap);
+  }
+  .turning h3 {
+    font-size: 17px;
+  }
+  .turning p {
+    font-size: var(--label-size);
+    color: var(--soft);
+    margin-bottom: 8px;
+  }
+  .because {
+    display: block;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .telling > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px calc(var(--gap) * 1.6);
+  }
+  .telling article {
+    display: flex;
+    flex-direction: column;
+  }
+  .below {
+    margin-top: 16px;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--ink);
+  }
+  /* Where he stood, and where he stands: the same rule as on the story and the record. */
+  .below.cut {
+    border: 0;
+    padding-top: 0;
+  }
+  .below button {
+    display: none;
+  }
+  @media (max-width: 700px) and (scripting: enabled) {
+    .below:has(button) {
+      padding: 0;
+    }
+    .below button {
+      display: flex;
+      width: 100%;
+      padding: 12px 0;
+      text-align: left;
+      background: none;
+      border: 0;
+      line-height: 1.3;
+    }
+    .below small {
+      display: block;
+      margin-bottom: 3px;
+      font-size: var(--meta-size);
+      font-weight: 550;
+    }
+    .below button[aria-expanded='false'] + div,
+    .below button + div :global(.head) {
+      display: none;
+    }
+    .below button + div {
+      padding-bottom: 14px;
+    }
+  }
+  /* What the matter bears on, in the figures we follow. */
+  .touched {
+    margin-top: 12px;
+    font-size: var(--label-size);
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  .touched.touched a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+  .touched b {
+    color: var(--ink);
+  }
+  .touched.touched a:hover b {
+    text-decoration: underline;
+  }
+  .effects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px 28px;
+  }
+  .effects h3 {
+    font-size: var(--ui-size);
+  }
+  .effects p {
+    margin-bottom: 8px;
+    font-size: var(--meta-size);
+    color: var(--soft);
+  }
+  .rail {
+    margin-bottom: 8px;
+    padding-top: 8px;
+    border-top: 2px solid var(--ink);
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+  }
+  .rail a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dues {
+    margin-top: 16px;
+  }
+  .dues li {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: 6px 0;
+    border-top: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    line-height: 1.34;
+  }
+  .dues li:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+  .dues time {
+    font-weight: 700;
+  }
+  .news + .second + .latest .pick {
+    margin-top: 12px;
+    border-top: 2px solid var(--ink);
+  }
+  .changed {
+    padding-block: var(--band);
+  }
+  .changed + .changed,
+  :global(.desks) + .changed,
+  .changed + :global(.desks) {
+    padding-top: 0;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 48px calc(var(--gap) * 1.5);
+  }
+  .pair > div {
+    display: flex;
+    flex-direction: column;
+  }
+  /* The two notes end on one line, however many rows stand above them. */
+  .pair > div > :global(small) {
+    margin-top: auto;
+  }
+  .pair h2 {
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1100px) {
+    .turning ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .front {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+    .lead,
+    .second {
+      grid-row: 1;
+    }
+    .news,
+    .latest {
+      grid-column: 1 / -1;
+      border: 0;
+      padding: 20px 0 0;
+    }
+    .latest ol {
+      columns: 2;
+      column-gap: var(--gap);
+    }
+    .latest li {
+      break-inside: avoid;
+    }
+  }
+  @media (min-width: 701px) and (max-width: 1100px) {
+    .news {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .latest {
+      padding-top: 0;
+    }
+    .dues {
+      margin-top: 0;
+    }
+  }
+  @media (min-width: 701px) and (max-width: 900px) {
+    .front {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .telling > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 700px) {
+    .front {
+      padding-top: 12px;
+    }
+    .front,
+    .beneath,
+    .race,
+    .test,
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .beside a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    /* The second story comes sooner. The figure is on the story's own page. */
+    .touched {
+      display: none;
+    }
+    .beside li {
+      padding-block: 3px;
+    }
+    .lead,
+    .news,
+    .second,
+    .latest {
+      grid-area: auto;
+    }
+    /* One column follows the order of weight: the cards that fill the first column on a wide screen rank below
+       the second, so here they come after it. */
+    .lead {
+      display: contents;
+    }
+    .second {
+      order: 1;
+    }
+    .beneath {
+      order: 2;
+    }
+    .latest {
+      order: 3;
+    }
+    /* Two are enough before the next story. The third is in that story. */
+    .turns :global(li:nth-child(n + 3)) {
+      display: none;
+    }
+    .second {
+      border: 0;
+      border-top: 2px solid var(--ink);
+      margin-top: 18px;
+      padding: 14px 0 0;
+    }
+    .turning ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .because,
+    .turning li:nth-child(n + 3) {
+      display: none;
+    }
+    .latest ol {
+      columns: 1;
+    }
+  }
+  @media (max-width: 700px) and (scripting: enabled) {
+    /* A phone shows four and keeps the rest one tap away, in place. */
+    .latest[data-short] li:nth-child(n + 5) {
+      display: none;
+    }
+    .latest[data-short] .rest {
+      display: flex;
+      width: 100%;
+      border-width: 0 0 1px;
+      padding-inline: 0;
+      background: none;
+      color: var(--action);
+    }
+  }
+</style>

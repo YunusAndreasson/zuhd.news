@@ -1,0 +1,23 @@
+---
+import Layout from '../components/Layout.astro'
+---
+
+<Layout title="Page not found">
+  <div class="wrap page">
+    <h1>There is no page here</h1>
+    <p>
+      The address may be mistyped, or the story may have left the edition.{' '}
+      <a href="/latest">See every story in this edition</a>, or
+      <a href="https://zuhd.news/">search the archive</a>.
+    </p>
+  </div>
+</Layout>
+<style>
+  .page {
+    padding-block: 28px var(--band);
+  }
+  p {
+    max-width: 60ch;
+    margin-top: 16px;
+  }
+</style>

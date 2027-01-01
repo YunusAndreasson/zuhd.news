@@ -1,0 +1,118 @@
+---
+import Bubbles from '../components/Bubbles.astro'
+import Guess from '../components/Guess.astro'
+import Layout from '../components/Layout.astro'
+import Line from '../components/Line.astro'
+import { issue } from '../lib/edition'
+import { word } from '../lib/format'
+import { trends, updated } from '../lib/world'
+import { longDay } from '../lib/format'
+const better = trends.filter((t) => t.improved)
+const worse = trends.filter((t) => t.improved === false)
+const slipped = better.filter((t) => t.slipped)
+const other = trends.filter((t) => t.improved === null)
+const steady = better.filter((t) => !t.slipped)
+const groups = [
+  {
+    title: 'Better, and still improving',
+    note: 'Slow gains seldom make news, because on no single day did they happen.',
+    items: steady,
+  },
+  {
+    title: 'Better, but losing ground',
+    note: 'The long line is up. The last few years are not.',
+    items: slipped,
+  },
+  { title: 'Worse', note: 'These have moved the wrong way since the first year measured.', items: worse },
+  {
+    title: 'Neither better nor worse',
+    note: 'A change that means different things in different places.',
+    items: other,
+  },
+].filter((g) => g.items.length)
+---
+
+<Layout
+  title="The world"
+  active="world"
+  description="Every country by income and health since 1990, and what has become better and worse."
+>
+  <section class="wrap page">
+    <div class="intro">
+      <h1>There is no gap in the middle</h1>
+      <p>
+        We often speak of rich countries and poor ones, as if there were two groups. Most people live in
+        between. Press play to see how each country got to where it is, and choose one to follow.
+      </p>
+    </div>
+    <Bubbles />
+  </section>
+  <section class="night band">
+    <div class="wrap">
+      <Guess trend={trends[(issue.serial + 5) % trends.length]} />
+    </div>
+  </section>
+  <section class="wrap band">
+    <div class="intro">
+      <h2>Bad and better can both be true</h2>
+      <p>
+        {word(better.length)} of these {trends.length} measures of human life are better than when counting
+        began, {slipped.length} of them with a recent setback. {word(worse.length)} are worse.
+      </p>
+    </div>
+    {groups.map((g) => (
+      <section class="group">
+        <h3>{g.title}</h3>
+        <p>{g.note}</p>
+        <div class="grid">
+          {g.items.map((t) => (
+            <div>
+              <h4>{t.title}</h4>
+              <Line
+                values={t.values.map(([, v]) => v)}
+                labels={t.values.map(([year]) => String(year))}
+                format={t.format}
+                title={`${t.title}, whole world, ${t.start[0]} to ${t.end[0]}`}
+                height={120}
+              />
+              {t.slipped && (
+                <small>
+                  Best: {t.format(t.slipped[1])} in {t.slipped[0]}
+                </small>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+    <small>
+      World Bank, World Development Indicators, updated {longDay(updated)}. CC BY 4.0. A world average hides
+      the countries it leaves behind. <a href="/country">Find a country</a>.
+    </small>
+  </section>
+</Layout>
+<style>
+  .group {
+    margin-bottom: 56px;
+  }
+  .group > p {
+    color: var(--soft);
+    margin: 4px 0 24px;
+  }
+  .group h3 {
+    font-size: 26px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 36px var(--gap);
+  }
+  h4 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  small a {
+    text-decoration: underline;
+  }
+</style>

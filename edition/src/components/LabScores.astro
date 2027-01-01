@@ -1,0 +1,109 @@
+---
+import data from '../data/edition/ai-models.json'
+import { list, num, trillions } from '../lib/format'
+import { region } from '../lib/regions'
+interface Props {
+  profiles?: boolean
+}
+const { profiles } = Astro.props
+const { labs } = data
+const low = Math.min(...labs.map((l) => l.low))
+const high = Math.max(...labs.map((l) => l.high))
+const at = (v: number) => (high === low ? 50 : ((v - low) / (high - low)) * 100)
+---
+
+<ul class:list={['labs', { profiles }]}>
+  {labs.map((l) => (
+    <li class={region(l.iso2)} data-text={l.name + ' ' + l.model}>
+      <div>
+        <b>{l.name}</b>
+        <small>{l.model}</small>
+      </div>
+      <div class="range" aria-hidden="true">
+        <i style={`left:${at(l.low)}%;width:${at(l.high) - at(l.low)}%`} />
+        <span style={`left:${at(l.score)}%`} />
+      </div>
+      <strong>
+        {num(l.score)}
+        <span class="sr">
+          {' '}
+          points, estimated range {num(l.low)} to {num(l.high)}
+        </span>
+      </strong>
+      {profiles && (
+        <small>
+          {list(
+            [
+              l.valuation && `valued at ${trillions(l.valuation.usd)}`,
+              l.revenue && `with revenue of ${trillions(l.revenue.usd)} a year`,
+            ].filter((v): v is string => !!v),
+          ) || l.blurb.split('. ')[0].replace(/\.$/, '')}
+        </small>
+      )}
+    </li>
+  ))}
+</ul>
+<small class="credit">
+  <a href={data.sourceUrl}>{data.source}</a>, {data.license}.
+  {profiles && ' Values are from funding rounds and reports, and are estimates.'}
+</small>
+<style>
+  li {
+    display: grid;
+    grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) 3rem;
+    gap: 4px var(--gap);
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+    font-size: var(--ui-size);
+  }
+  .profiles li {
+    grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) 3rem minmax(200px, 300px);
+  }
+  small {
+    display: block;
+  }
+  .credit a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  li > small::first-letter {
+    text-transform: uppercase;
+  }
+  strong {
+    text-align: right;
+  }
+  .range {
+    position: relative;
+    height: 14px;
+    margin-inline: 7px;
+  }
+  .range::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    border-top: 1px solid var(--rule);
+  }
+  .range * {
+    position: absolute;
+    inset-block: 0;
+    background: var(--hue, var(--soft));
+  }
+  .range i {
+    opacity: 0.33;
+  }
+  .range span {
+    width: 14px;
+    translate: -50%;
+  }
+  @media (max-width: 850px) {
+    li,
+    .profiles li {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 2rem;
+      column-gap: 12px;
+    }
+    li > small {
+      grid-column: 1/-1;
+    }
+  }
+</style>

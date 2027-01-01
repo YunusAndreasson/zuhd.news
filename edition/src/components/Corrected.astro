@@ -1,0 +1,35 @@
+---
+// What this report had wrong, before its first sentence, where somebody who read it before will see it.
+import { corrections } from '../lib/corrections'
+import { longDay } from '../lib/format'
+interface Props {
+  slug: string
+}
+const own = corrections.filter((c) => c.slug === Astro.props.slug)
+---
+
+{own.length > 0 && (
+  <section id="corrections">
+    <h2>{own.length === 1 ? 'Correction' : 'Corrections'}</h2>
+    {own.map((c) => (
+      <p>
+        <b>
+          <time datetime={c.date}>{longDay(c.date)}</time>
+        </b>{' '}
+        {c.note}
+      </p>
+    ))}
+  </section>
+)}
+<style>
+  section {
+    margin: 4px 0 20px;
+    border-left: 4px solid var(--ink);
+    padding-left: 14px;
+    font-size: var(--ui-size);
+  }
+  h2 {
+    font: 720 var(--ui-size) / 1.4 var(--sans);
+    letter-spacing: 0;
+  }
+</style>

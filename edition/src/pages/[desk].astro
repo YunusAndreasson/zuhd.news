@@ -1,0 +1,313 @@
+---
+import Card from '../components/Card.astro'
+import Layout from '../components/Layout.astro'
+import Passage from '../components/Passage.astro'
+import Line from '../components/Line.astro'
+import Published from '../components/Published.astro'
+import StoryRow from '../components/StoryRow.astro'
+import { desks, ranked, stories, url, type Story } from '../lib/edition'
+import { chartOf, fits, leading, type Chart as Drawn } from '../lib/charts'
+import Chart from '../components/Chart.astro'
+import { depth, figures } from '../lib/depth'
+import { learn } from '../lib/learn'
+import { mapped } from '../lib/map'
+import { drift, measure, say, type Measure } from '../lib/measures'
+export function getStaticPaths() {
+  return Object.entries({ ...desks, latest: 'Latest news' }).map(([desk, title]) => ({
+    params: { desk },
+    props: { title },
+  }))
+}
+const { desk } = Astro.params
+const { title } = Astro.props
+
+const items = desk === 'latest' ? stories : ranked.filter((s) => s.desk === desk)
+// A desk opens on the first of its leading stories that has something to look at or more to read.
+const shows = (s: Story) => {
+  const c = leading(s)
+  return !!learn(s).photo || (!!c && fits(c, true)) || mapped(s)
+}
+const more = (s: Story) =>
+  depth(s)
+    .more.filter((m) => m.from?.url)
+    .slice(0, 2)
+const top = items.slice(0, 3).find((s) => shows(s) || more(s).length > 0) ?? items[0]
+if (desk !== 'latest') items.sort((a, b) => Number(b === top) - Number(a === top))
+const passages = top && !shows(top) ? more(top) : []
+// The measures this desk's own stories cite, most cited first.
+const cited = new Map<Measure, number>()
+if (desk !== 'latest')
+  for (const s of items) {
+    for (const id of [s.chart, ...(s.entities ?? []).map((e) => e.indicatorId)]) {
+      const m = measure(id)
+      if (m) cited.set(m, (cited.get(m) ?? 0) + 1)
+    }
+  }
+const charts = [...cited].sort((a, b) => b[1] - a[1]).map(([m]) => m)
+
+// Roughly, in pixels on a wide screen: as many rows beside the lead as it is tall, and as many charts
+// beside both as they are. The rest of the desk runs on below in two columns.
+// The lead shows its chart before a picture, as its card does.
+const own = top && leading(top)
+const shown = own && fits(own, true) ? own : null
+/** What else its stories can show: a chart drawn for one of them, or else the figure it turns on. A desk whose
+ * news no series follows, as science mostly is, still has its numbers in one place. */
+interface Telling {
+  s: Story
+  c?: Extract<Drawn, { form: 'bars' | 'share' }>
+  f?: ReturnType<typeof figures>[number]
+}
+const tellings: Telling[] =
+  desk === 'latest'
+    ? []
+    : items.flatMap((s): Telling[] => {
+        const c = chartOf(s)
+        if (c && c !== shown && c.form !== 'line' && c.form !== 'dates' && fits(c)) return [{ s, c }]
+        const f = figures(s).find(
+          (f) => /\d/.test(f.value) && f.value.length < 14 && !`${s.title} ${s.lead}`.includes(f.value),
+        )
+        return f ? [{ s, f }] : []
+      })
+const sided = charts.length + tellings.length > 1
+const narrow = sided ? 34 : 48
+const row = (s: Story, perLine: number) =>
+  32 + Math.ceil(s.title.length / perLine) * 21 + Math.ceil((s.lead.length * 0.6) / (perLine * 1.1)) * 21
+const big = top
+  ? 130 +
+    Math.ceil(top.title.length / narrow) * 44 +
+    Math.ceil(top.lead.length / (narrow * 1.7)) * 30 +
+    (shown
+      ? shown.form === 'line'
+        ? 340
+        : 110 + shown.rows.length * 46
+      : shows(top)
+        ? sided
+          ? 350
+          : 440
+        : passages.length * 130)
+  : 0
+let room = big
+const beside = desk === 'latest' ? [] : items.slice(1).filter((s) => room > 0 && (room -= row(s, 34)) > -60)
+const below = desk === 'latest' ? [] : items.slice(1).filter((s) => !beside.includes(s))
+const height = big + below.reduce((sum, s) => sum + Math.max(85, row(s, 45)), 0) / 2
+const drawn = charts.slice(0, Math.max(2, Math.min(5, Math.round((height - 20) / 235))))
+// Charts before figures, and no more than stand beside the stories.
+let free = height - 40 - drawn.length * 235
+const added = tellings
+  .toSorted((a, b) => Number(!!b.c) - Number(!!a.c))
+  .filter((t, i) => {
+    const tall = t.c ? 100 + t.c.rows.length * 46 : 120
+    if (drawn.length + i > 1 && free < tall) return false
+    free -= tall
+    return true
+  })
+const days = [...Map.groupBy(items, (s) => s.date.slice(0, 10)).values()]
+---
+
+<Layout title={title} active={desk}>
+  <div class="wrap page">
+    <div class="mast">
+      <h1>{title}</h1>
+      <span>
+        {items.length} {items.length === 1 ? 'story' : 'stories'}
+        {desk === 'latest' && ' · Newest first'}
+      </span>
+    </div>
+    <div class:list={['body', { full: !sided }]}>
+      {desk === 'latest' ? (
+        <div class="days">
+          {days.map((group) => (
+            <section>
+              <h2>
+                <Published at={group[0].date} kind="date" />
+              </h2>
+              <div class="rows">
+                {group.map((s) => (
+                  <StoryRow story={s} hour level="h3" />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div class="stories">
+          <div class:list={['top', { alone: beside.length === 0 }]}>
+            {top && (
+              <Card level="h2" story={top} size="big" eager first>
+                {passages.length > 0 && (
+                  <div class="passages">
+                    {passages.map((m) => (
+                      <Passage {...m} />
+                    ))}
+                  </div>
+                )}
+              </Card>
+            )}
+            <div class="beside">
+              {beside.map((s) => (
+                <StoryRow story={s} picture={!sided} />
+              ))}
+            </div>
+          </div>
+          {below.length > 0 && (
+            <div class="rows">
+              {below.map((s) => (
+                <StoryRow story={s} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {sided && (
+        <aside>
+          <h2>In these stories</h2>
+          {drawn.map((m) => (
+            <div>
+              <h3>
+                <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+              </h3>
+              <small>{drift(m)}</small>
+              <Line
+                values={m.values}
+                labels={m.periods}
+                title={m.label}
+                format={(v) => say(m, v).split(' ')[0]}
+                region={m.region}
+                height={90}
+              />
+            </div>
+          ))}
+          {added.map(({ s, c, f }) => (
+            <div>
+              {c && <Chart chart={c} region={s.region} small />}
+              {f && (
+                <p class="telling">
+                  <b>{f.value}</b> {f.label}
+                </p>
+              )}
+              <a class="from" href={url(s)}>
+                {s.title}
+              </a>
+            </div>
+          ))}
+        </aside>
+      )}
+    </div>
+  </div>
+</Layout>
+<script>
+  // The page is built on UTC days. A reader elsewhere gets their own, which the hours beside the stories
+  // already follow.
+  const days = document.querySelector('.days')
+  if (days && new Date().getTimezoneOffset()) {
+    const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full' })
+    const rows = [...days.querySelectorAll<HTMLElement>('article')]
+    const model = days.querySelector('section')!
+    const groups = Map.groupBy(rows, (row) => day.format(new Date(row.dataset.at!)))
+    days.replaceChildren(
+      ...[...groups].map(([name, group]) => {
+        const section = model.cloneNode(true) as HTMLElement
+        section.querySelector('h2')!.textContent = name
+        section.querySelector('.rows')!.replaceChildren(...group)
+        return section
+      }),
+    )
+  }
+</script>
+<style>
+  .mast {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .mast span {
+    font-size: var(--label-size);
+    font-weight: 550;
+    color: var(--soft);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: calc(var(--gap) * 1.4);
+  }
+  .full {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 24px var(--gap);
+    padding-bottom: 12px;
+  }
+  .top :global(.big .title) {
+    font-size: min(var(--lead-title), calc(2.25rem + var(--reading-step)));
+  }
+  .passages {
+    max-width: 62ch;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font: 1.125rem/1.5 var(--read);
+  }
+  .passages :global(p + p) {
+    margin-top: 12px;
+  }
+  /* Two columns that end together. The reader goes down the first, then the second. */
+  .rows {
+    columns: 2 420px;
+    column-gap: calc(var(--gap) * 1.6);
+  }
+  .days section + section {
+    margin-top: var(--gap);
+  }
+  .days h2 {
+    margin-bottom: 10px;
+    font: 720 1.25rem/1.2 var(--sans);
+    letter-spacing: -0.022em;
+  }
+  .beside > :global(article:first-child) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  aside {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    border-left: 1px solid var(--rule);
+    padding-left: var(--gap);
+  }
+  aside h2 {
+    font-size: 1.25rem;
+  }
+  .telling {
+    font-size: var(--label-size);
+    line-height: 1.4;
+  }
+  .telling b {
+    display: block;
+    font: var(--display-weight) 2rem/1.1 var(--display);
+    letter-spacing: var(--display-track);
+  }
+  .from {
+    display: block;
+    margin-top: 6px;
+    font-size: var(--meta-size);
+    line-height: 1.35;
+    color: var(--soft);
+  }
+  @media (max-width: 900px) {
+    aside {
+      border: 0;
+      padding: 0;
+    }
+    .top,
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

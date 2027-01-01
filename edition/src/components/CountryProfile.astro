@@ -1,0 +1,355 @@
+---
+// Where a country stands furthest from the middle of the world, with one neighbour beside it.
+import Icon from './Icon.astro'
+import type { MetricKey } from '../../../shared/countries/country-ranking'
+import { metrics, titles } from '../lib/metrics'
+import { neighbours } from '../lib/neighbours'
+import { country, inSentence, region } from '../lib/regions'
+interface Props {
+  cc: string
+}
+const { cc } = Astro.props
+interface Value {
+  p: number
+  v: string
+  r: number
+  y?: number | null
+}
+// Size says how large a country is, not what it is like, and the index of development repeats its parts.
+const size = ['population', 'area', 'gdp', 'military', 'scientificArticles', 'hdi']
+const oldest = new Date().getFullYear() - 6
+const plural = new Intl.PluralRules('en', { type: 'ordinal' })
+const ending: Record<string, string> = { one: 'st', two: 'nd', few: 'rd' }
+const nth = (n: number) => (n === 1 ? '' : n + (ending[plural.select(n)] ?? 'th') + ' ')
+const near = neighbours(cc)
+const rows = [...metrics]
+  .filter(([key]) => titles[key as MetricKey] && !size.includes(key))
+  .flatMap(([key, m]) => {
+    const values = m.values as Record<string, Value>
+    const own = values[cc]
+    // A rank made from an old figure says little about now. Those stay in the full list, with their year.
+    if (!own?.y || own.y < oldest) return []
+    // Some lists count from the lowest. Here the right end is always the most.
+    const at = (v: Value) => (1 + (m.ascending ? 1 - v.p : v.p) * 98).toFixed(1)
+    const fromTop = m.ascending ? m.total - own.r + 1 : own.r
+    const all = Object.entries(values)
+    return {
+      title: titles[key as MetricKey]!,
+      own,
+      at: at(own),
+      share: (fromTop - 0.5) / m.total,
+      high: `${nth(fromTop)}highest of ${m.total}`,
+      low: `${nth(m.total - fromTop + 1)}lowest of ${m.total}`,
+      source: m.source
+        .replace(/^zuhd — derived/, 'Worked out')
+        .split(' · ')[0]
+        .split(' via ')[0],
+      dots: all.map(([, v]) => `M${Number(at(v)) * 10} 10h0`).join(''),
+      beside: near.list.map((code) => ({
+        code,
+        at: values[code] && at(values[code]),
+        text: values[code]
+          ? `${country(code)} ${values[code].v}${values[code].y === own.y ? '' : `, ${values[code].y ?? 'no year given'}`}`
+          : `${country(code)}: no figure`,
+      })),
+    }
+  })
+  .sort((a, b) => a.share - b.share)
+// The same number on each side, so that the two columns end level. What is near the middle says little.
+const far = [rows.filter((r) => r.share < 0.4).length, rows.filter((r) => r.share > 0.6).length]
+const each = Math.min(6, Math.floor(rows.length / 2), Math.max(4, Math.min(...far)))
+const sides = [
+  { title: 'Where it stands highest', rows: rows.slice(0, each), rank: 'high' as const },
+  { title: 'Where it stands lowest', rows: rows.slice(rows.length - each).reverse(), rank: 'low' as const },
+]
+const first = near.list[0]
+---
+
+{each > 1 && (
+  <section class:list={['profile', region(cc)]} data-profile>
+    <h2>What sets {inSentence(cc)} apart</h2>
+    <p class="reads">
+      Each dot is a country, the lowest on the left.{' '}
+      <span>
+        <i class="own" /> {country(cc)}
+      </span>
+      {first && (
+        <span>
+          <i class="other" /> <span data-name>{country(first)}</span>
+        </span>
+      )}
+    </p>
+    {first && (
+      <div class="beside">
+        <fieldset>
+          <legend>{near.land ? 'Set beside a neighbour' : 'Set beside a country nearby'}</legend>
+          {near.list.map((code) => (
+            <label>
+              <input type="radio" name="beside" value={code} checked={code === first} />
+              <span>{country(code)}</span>
+            </label>
+          ))}
+        </fieldset>
+        <a href={`/country/${first}`} data-go>
+          <span>
+            Open <span data-name>{country(first)}</span>
+          </span>
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    )}
+    <div class="sides">
+      {sides.map((side) => (
+        <div>
+          <h3>{side.title}</h3>
+          <ul>
+            {side.rows.map((row) => (
+              <li>
+                <div class="name">
+                  <span>{row.title}</span>
+                  <b>{row.own.v}</b>
+                </div>
+                <div class="line" aria-hidden="true">
+                  <svg viewBox="0 0 1000 20" preserveAspectRatio="none">
+                    <path d={row.dots} />
+                  </svg>
+                  {row.beside.map(
+                    (b) =>
+                      b.at && (
+                        <i
+                          class:list={['other', { on: b.code === first }]}
+                          data-cc={b.code}
+                          style={`left:${b.at}%`}
+                        />
+                      ),
+                  )}
+                  <i class="own" style={`left:${row.at}%`} />
+                </div>
+                <div class="foot">
+                  <span>
+                    {row[side.rank]}. {row.source}, {row.own.y}
+                  </span>
+                  <span class="values">
+                    {row.beside.map((b) => (
+                      <span class:list={{ on: b.code === first }} data-cc={b.code}>
+                        {b.text}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  section {
+    margin-top: var(--band);
+    border-top: 2px solid var(--ink);
+    padding-top: 10px;
+  }
+  .reads {
+    margin-top: 8px;
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  i {
+    display: inline-block;
+    border-radius: 50%;
+  }
+  .own {
+    width: 15px;
+    height: 15px;
+    background: var(--hue, var(--ink));
+  }
+  .other {
+    width: 11px;
+    height: 11px;
+    background: var(--ink);
+  }
+  .reads > span {
+    display: inline-block;
+    margin-left: 12px;
+  }
+  .reads i {
+    margin-right: 4px;
+    vertical-align: -2px;
+  }
+  .beside {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 var(--gap);
+    margin-top: 10px;
+    font-size: var(--ui-size);
+  }
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 20px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  legend {
+    float: left;
+    padding: 0;
+    margin-right: 4px;
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--action);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    border-bottom: 2px solid transparent;
+  }
+  label:hover span {
+    border-color: var(--rule);
+  }
+  input:checked + span {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  input:focus-visible + span {
+    outline: 2px solid var(--action);
+    outline-offset: 4px;
+  }
+  .beside a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap) calc(var(--gap) * 2);
+    margin-top: 14px;
+  }
+  h3 {
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+  }
+  li {
+    border-top: 1px solid var(--rule);
+    padding: 11px 0 12px;
+  }
+  .name,
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+  }
+  .name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .name b {
+    font-size: 1.1875rem;
+    white-space: nowrap;
+  }
+  .line {
+    position: relative;
+    height: 20px;
+    margin: 5px 0 4px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: 20px;
+    overflow: visible;
+  }
+  path {
+    stroke: var(--soft);
+    stroke-opacity: 0.26;
+    stroke-width: 7px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .line i {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+  .line .other {
+    visibility: hidden;
+  }
+  .line .other.on {
+    visibility: visible;
+  }
+  .foot {
+    font-size: var(--meta-size);
+    color: var(--soft);
+  }
+  /* Every neighbour's figure keeps its place, so that choosing another moves nothing. */
+  .values {
+    display: grid;
+    color: var(--ink);
+    text-align: right;
+  }
+  .values span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .values .on {
+    visibility: visible;
+  }
+  @media (max-width: 860px) {
+    .sides {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Side by side and narrow, a source that wrapped would leave one column longer. */
+  @media (max-width: 1100px) {
+    .foot {
+      flex-direction: column;
+    }
+    .values {
+      text-align: left;
+    }
+  }
+  @media (max-width: 560px) {
+    legend {
+      width: 100%;
+      margin-top: 6px;
+    }
+  }
+</style>
+<script>
+  const profile = document.querySelector<HTMLElement>('[data-profile]')
+  const show = () => {
+    const picked = profile?.querySelector<HTMLInputElement>('input:checked')
+    if (!profile || !picked) return
+    const name = picked.nextElementSibling!.textContent!
+    for (const el of profile.querySelectorAll<HTMLElement>('[data-cc]'))
+      el.classList.toggle('on', el.dataset.cc === picked.value)
+    for (const el of profile.querySelectorAll('[data-name]')) el.textContent = name
+    profile.querySelector<HTMLAnchorElement>('[data-go]')!.href = '/country/' + picked.value
+  }
+  profile?.addEventListener('change', show)
+  // A browser that comes back to the page keeps the choice but not what it drew.
+  addEventListener('pageshow', show)
+</script>

@@ -1,0 +1,181 @@
+---
+import { scaleLabel } from '../lib/format'
+import { linePath } from '../lib/plot'
+// One series over time. Drawn at build time; the script only reads values back.
+interface Props {
+  values: (number | null)[]
+  labels: string[]
+  /** What the reader hears of the whole chart. */
+  title: string
+  format: (v: number) => string
+  region?: string
+  height?: number
+  /** A second, quieter line on the same scale. */
+  against?: { values: (number | null)[]; label: string }
+  /** A level to compare with, such as a normal. */
+  level?: { value: number; label: string }
+  zero?: boolean
+  /** For what is set by decisions: it goes up in steps, not along a slope. */
+  stepped?: boolean
+}
+const { values, labels, title, format, region, height = 200, against, level, zero, stepped } = Astro.props
+const real = (list: (number | null)[]) => list.filter((v): v is number => v !== null)
+const seen = [...real(values), ...real(against?.values ?? []), ...(level ? [level.value] : [])]
+const [min, max] = [zero ? 0 : Math.min(...seen), Math.max(...seen)]
+const pad = (max - min || Math.abs(max) || 1) * 0.08
+const [lo, hi] = [zero ? 0 : min - pad, max + pad]
+const x = (i: number) => (i / (values.length - 1)) * 100
+const y = (v: number) => ((hi - v) / (hi - lo)) * 100
+const path = (list: typeof values) => linePath(list, x, y, stepped)
+const end = values.findLastIndex((v) => v !== null)
+const start = values.findIndex((v) => v !== null)
+const last = values[end]!
+const points = values.map((v, i) => (v === null ? null : [labels[i], format(v), Number(y(v).toFixed(2))]))
+// The two scale labels give way when they would sit on the last value's own label.
+const near = (a: number) => Math.abs(y(a) - y(last)) * height < 1700
+---
+
+<div class:list={['line', region]} data-line={JSON.stringify(points)}>
+  <div class="series-plot" style={`height:${height}px`}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={title}>
+      {level && <path class="level" d={`M0 ${y(level.value)}H100`} />}
+      {against && <path class="against" d={path(against.values)} />}
+      <path class="main" d={path(values)} />
+    </svg>
+    <i class="dot" style={`left:${x(end)}%;top:${y(last)}%`}></i>
+    <i class="cursor" hidden></i>
+    <output hidden></output>
+    <input
+      type="range"
+      min="0"
+      max={values.length - 1}
+      value={end}
+      aria-label={'Read values: ' + title}
+      aria-valuetext={`${labels[end]}, ${format(last)}`}
+    />
+    <span class="end" style={`top:${y(last)}%`}>
+      {scaleLabel(format(last))}
+    </span>
+    {max !== min && !near(max) && (
+      <span class="scale" style={`top:${y(max)}%`}>
+        {scaleLabel(format(max))}
+      </span>
+    )}
+    {min !== max && !near(min) && (
+      <span class="scale" style={`top:${y(min)}%`}>
+        {scaleLabel(format(min))}
+      </span>
+    )}
+  </div>
+  <div class="ends">
+    <span>{labels[start]}</span>
+    <span>{labels[end]}</span>
+  </div>
+  {(against || level) && <small class="also">{against ? against.label : level!.label}</small>}
+</div>
+<script>
+  import { readPlot } from '../lib/plot'
+  for (const box of document.querySelectorAll<HTMLElement>('[data-line]')) {
+    const points: ([string, string, number] | null)[] = JSON.parse(box.dataset.line!)
+    const input = box.querySelector('input')!
+    const cursor = box.querySelector<HTMLElement>('.cursor')!
+    const out = box.querySelector('output')!
+    let active = -1
+    const show = (i: number) => {
+      const p = points[i]
+      if (!p || (i === active && !out.hidden)) return
+      active = i
+      const left = (i / (points.length - 1)) * 100
+      cursor.style.left = left + '%'
+      cursor.style.setProperty('--y', p[2] + '%')
+      out.textContent = `${p[0]}: ${p[1]}`
+      cursor.hidden = out.hidden = false
+      const width = out.offsetWidth
+      out.style.left = `clamp(0px, calc(${left}% - ${width / 2}px), calc(100% - ${width}px))`
+      input.setAttribute('aria-valuetext', `${p[0]}, ${p[1]}`)
+    }
+    const hide = () => {
+      if (!input.matches(':focus-visible')) cursor.hidden = out.hidden = true
+    }
+    readPlot(input, show, undefined, (i) => {
+      input.valueAsNumber = i
+      show(i)
+    })
+    input.addEventListener('focus', () => input.matches(':focus-visible') && show(input.valueAsNumber))
+    input.addEventListener('blur', hide)
+    input.addEventListener('pointerleave', hide)
+  }
+</script>
+<style>
+  .line {
+    --right: 92px;
+    font-size: 14px;
+  }
+  .series-plot {
+    margin: 26px var(--right) 0 0;
+  }
+  path {
+    stroke-linecap: round;
+  }
+  .against,
+  .level {
+    stroke: var(--soft);
+    stroke-width: 1.5;
+  }
+  .against {
+    opacity: 0.7;
+  }
+  .level {
+    stroke-dasharray: 5 5;
+  }
+  .end,
+  .scale {
+    position: absolute;
+    left: calc(100% + 12px);
+    translate: 0 -50%;
+    width: calc(var(--right) - 12px);
+    line-height: 1.15;
+  }
+  .end {
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .scale,
+  .ends,
+  .also {
+    color: var(--soft);
+  }
+  .cursor {
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: var(--soft);
+    pointer-events: none;
+  }
+  .cursor::after {
+    content: '';
+    position: absolute;
+    top: var(--y);
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  output {
+    position: absolute;
+    bottom: calc(100% + 3px);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px var(--right) 0 0;
+  }
+  .also {
+    display: block;
+    margin-top: 4px;
+  }
+</style>

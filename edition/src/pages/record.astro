@@ -1,0 +1,130 @@
+---
+import Layout from '../components/Layout.astro'
+import Record from '../components/Record.astro'
+import { url } from '../lib/edition'
+import { shortDay, num } from '../lib/format'
+import { mends, record } from '../lib/record'
+const kinds = [
+  ['happened', 'came true'],
+  ['partly', 'came partly true'],
+  ['did not happen', 'did not happen'],
+] as const
+const count = (v: string) => record.filter((e) => e.verdict === v).length
+---
+
+<Layout
+  title="The record"
+  description="We compare statements by leaders, companies and forecasters with subsequent reporting. We also list errors corrected before publication."
+>
+  <div class="wrap page">
+    <h1>The record</h1>
+    <p class="intro">
+      We follow up on selected statements about future events. Each entry compares the original statement with
+      our subsequent reporting on the outcome.
+    </p>
+    {record.length > 0 && (
+      <>
+        <ul class="tally">
+          {kinds
+            .filter(([v]) => count(v))
+            .map(([v, name]) => (
+              <li>
+                <b>{num(count(v))}</b> {name}
+              </li>
+            ))}
+        </ul>
+        <Record level="h2" entries={record} />
+        <p class="note">
+          A language model selects statements for review. We include only cases where our subsequent reporting
+          establishes the outcome. We draw no conclusions from the absence of further reporting. The results
+          cannot be used to assess the overall reliability of the people or organisations quoted.
+        </p>
+      </>
+    )}
+    {mends.length > 0 && (
+      <>
+        <h2>Errors corrected before publication</h2>
+        <p class="intro">
+          A second AI model checks new headlines and background information against the available sources.
+          This list shows up to 120 errors corrected before publication during the past seven days. If you
+          find an error we missed, please <a href="/contact#error">report it</a>.
+        </p>
+        <ol>
+          {mends.map((m) => (
+            <li>
+              <p>
+                <s>{m.was}</s>
+              </p>
+              <p class="fault">
+                <time datetime={m.at}>{shortDay(m.at)}</time> {m.fault}
+              </p>
+              <p>
+                <a href={url(m)}>{m.now}</a>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </>
+    )}
+  </div>
+</Layout>
+<style>
+  h2 {
+    margin-top: var(--band);
+    border-top: 2px solid var(--ink);
+    padding-top: 12px;
+  }
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 34px;
+    margin-bottom: var(--gap);
+    border-block: 1px solid var(--rule);
+    padding-block: 12px;
+    font-size: var(--ui-size);
+    font-weight: 580;
+  }
+  .tally li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tally b {
+    font-size: var(--section-title);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .note {
+    max-width: 660px;
+    margin-top: 24px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: 1fr 230px 1fr;
+    gap: 24px;
+    padding-block: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  s,
+  .fault {
+    color: var(--soft);
+  }
+  .fault {
+    font-size: 14px;
+  }
+  time {
+    display: block;
+    font-size: 13px;
+  }
+  @media (max-width: 800px) {
+    ol li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+    }
+  }
+</style>

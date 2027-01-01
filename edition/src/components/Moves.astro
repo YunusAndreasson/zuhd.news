@@ -1,0 +1,151 @@
+---
+// The day in prices, said the way a friend would say it: what jumped, how long
+// since it last did that, and that nearly everything else stayed where it was.
+import { say, unusual } from '../lib/measures'
+import { region } from '../lib/regions'
+interface Props {
+  most?: number
+}
+const { most = 6 } = Astro.props
+const rows = unusual.filter((m) => m.kind !== 'odds').slice(0, most)
+const way = (t: string) =>
+  (t.startsWith('−') || t.startsWith('-') ? 'Down ' : 'Up ') + t.replace(/^[−+-]/, '')
+const first = (text: string, n: number) =>
+  text
+    .split(/(?<=[a-z\d%)][.!?]) (?=[A-Z])/)
+    .slice(0, n)
+    .join(' ')
+/** The last 30 days, with the last day apart so it can be drawn heavier. */
+const draw = (values: number[]) => {
+  const v = values.slice(-30)
+  const [lo, hi] = [Math.min(...v), Math.max(...v)]
+  const p = v.map(
+    (n, i) =>
+      `${((i / (v.length - 1)) * 292 + 2).toFixed(1)} ${(74 - ((n - lo) / (hi - lo || 1)) * 66).toFixed(1)}`,
+  )
+  return { all: 'M' + p.join('L'), last: 'M' + p.slice(-2).join('L'), end: p.at(-1)!.split(' ') }
+}
+---
+
+{rows.length > 0 ? (
+  <ul class="jumps">
+    {rows.map((m) => {
+      const d = draw(m.values)
+      return (
+        <li class={m.region ?? region(m.cc)}>
+          <h3>
+            <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+          </h3>
+          <b class="big figure">{way(m.text)}</b>
+          <svg viewBox="0 0 300 80" aria-hidden="true">
+            <path d={d.all} />
+            <path class="last" d={d.last} />
+            <circle cx={d.end[0]} cy={d.end[1]} r="6" />
+          </svg>
+          <div>
+            <p>
+              {m.record}. Now {say(m)}.
+            </p>
+            {!m.why && m.about && <p class="why">{first(m.about, 1)}</p>}
+            {m.why && <p class="why">In the news: {first(m.why, 1)}</p>}
+          </div>
+        </li>
+      )
+    })}
+  </ul>
+) : (
+  <p class="none">Nothing we follow made an unusual move.</p>
+)}
+<p class="rule">
+  <a href="/data">Explore all data</a>
+  Unusual means at least three times the size of that thing’s typical day. The heavy line is the last day.
+</p>
+<style>
+  .jumps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    row-gap: 6px;
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    font-size: var(--story-title);
+  }
+  @media (min-width: 1440px) {
+    .jumps:has(li:nth-child(6)) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .big {
+    display: block;
+    font-size: var(--section-title);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  svg {
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 4px;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: var(--soft);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .last {
+    stroke: var(--hue, var(--ink));
+    stroke-width: 5;
+  }
+  circle {
+    fill: var(--hue, var(--ink));
+  }
+  p {
+    font-size: var(--ui-size);
+    line-height: 1.4;
+  }
+  .rule {
+    margin-top: var(--gap);
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  .rule a {
+    font-weight: 700;
+    color: var(--ink);
+    margin-right: 12px;
+  }
+  .why {
+    margin-top: 6px;
+    color: var(--soft);
+  }
+  @media (max-width: 820px) {
+    .jumps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    .jumps:has(li:nth-child(3):last-child) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li:nth-child(n + 5) {
+      display: none;
+    }
+    .why {
+      display: none;
+    }
+    p {
+      font-size: var(--label-size);
+    }
+  }
+</style>

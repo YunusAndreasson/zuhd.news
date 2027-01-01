@@ -1,0 +1,26 @@
+---
+// Where a story happened, when it was reported, and whether it is new to this reader.
+import Published from './Published.astro'
+import type { Story } from '../lib/edition'
+interface Props {
+  story: Story
+}
+const { story: s } = Astro.props
+---
+
+<div class:list={['place', s.location ? s.region : 'nowhere']}>
+  {s.location && <span>{s.location}</span>}
+  <Published at={s.date} />
+  <em hidden={!s.fresh}>New</em>
+</div>
+<style>
+  .place {
+    font-size: var(--meta-size);
+  }
+  .nowhere::before {
+    display: none;
+  }
+  .place span {
+    font-weight: 600;
+  }
+</style>

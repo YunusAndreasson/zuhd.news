@@ -1,0 +1,44 @@
+---
+import { url, type fortnight } from '../lib/edition'
+import { shortDay } from '../lib/format'
+interface Props {
+  reports: typeof fortnight
+}
+const { reports } = Astro.props
+---
+
+<ul>
+  {reports.map((p) => (
+    <li>
+      <a href={url(p)}>
+        <small>{shortDay(p.time)}</small>
+        <span>{p.title}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  li {
+    border-top: 1px solid var(--rule);
+  }
+  a {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    padding: 10px 0;
+    font: 600 var(--summary-size)/1.35 var(--sans);
+    overflow-wrap: anywhere;
+  }
+  small {
+    font-weight: 400;
+    font-size: var(--meta-size);
+  }
+  a:hover {
+    text-decoration: none;
+  }
+  a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+</style>

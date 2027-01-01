@@ -1,0 +1,77 @@
+---
+// Every country on one line, and this one among them.
+import type { Metric } from '../lib/metrics'
+import { country, region } from '../lib/regions'
+interface Props {
+  metric: Metric
+  cc: string
+  title: string
+}
+const { metric, cc, title } = Astro.props
+const plain = (s: string) => s.replace(/^≤ ?(.*)/, '$1 or less').replace(/^≥ ?(.*)/, '$1 or more')
+const own = metric.values[cc]
+const x = (p: number) => 6 + p * 388
+const others = Object.entries(metric.values)
+  .filter(([code]) => code !== cc)
+  .map(([, v]) => `M${Math.round(x(v.p))} 9h0`)
+  .join('')
+---
+
+<figure class={region(cc)}>
+  <figcaption>
+    <span>{title}</span>
+    <b>{own.v}</b>
+  </figcaption>
+  <svg
+    viewBox="0 0 400 18"
+    role="img"
+    aria-label={`${title}: ${country(cc)} ${own.v}, ${own.r} of ${metric.total} countries`}
+  >
+    <path d={others} />
+    <circle cx={x(own.p)} cy="9" r="6.5" />
+  </svg>
+  <div>
+    <span>{plain(metric.domain.dark)}</span>
+    <span>
+      {own.r} of {metric.total}
+    </span>
+    <span>{plain(metric.domain.light)}</span>
+  </div>
+</figure>
+<style>
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  b {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  svg {
+    width: 100%;
+    margin: 4px 0 2px;
+    overflow: visible;
+  }
+  path {
+    stroke: var(--soft);
+    stroke-opacity: 0.28;
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+  circle {
+    fill: var(--hue, var(--ink));
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--soft);
+  }
+</style>

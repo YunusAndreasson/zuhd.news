@@ -1,0 +1,88 @@
+---
+// A page about the paper itself: plain text, and the other pages of its kind beside it.
+import Layout from './Layout.astro'
+import { trust } from '../lib/site'
+interface Props {
+  page: keyof typeof trust
+  title: string
+  description: string
+}
+const { page, title, description } = Astro.props
+---
+
+<Layout title={title} description={description}>
+  <div class="wrap page">
+    <h1>{title}</h1>
+    <div class="guide">
+      <article>
+        <slot />
+      </article>
+      <nav aria-label="About zuhd.news">
+        {Object.entries(trust).map(([id, name]) => (
+          <a href={'/' + id} aria-current={id === page ? 'page' : undefined}>
+            {name}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </div>
+</Layout>
+<style>
+  .guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: var(--band);
+    margin-top: var(--gap);
+    align-items: start;
+  }
+  nav {
+    border-top: 2px solid var(--ink);
+  }
+  nav a {
+    display: block;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    font-weight: 580;
+    line-height: 1.3;
+  }
+  nav [aria-current] {
+    color: var(--action);
+    font-weight: 720;
+  }
+  article > :global(:first-child) {
+    margin-top: 0;
+  }
+  article :global(h2) {
+    margin: 36px 0 8px;
+  }
+  article :global(h3) {
+    margin: 26px 0 6px;
+    font-size: var(--feature-title);
+  }
+  article :global(:is(p, ul, dl)) {
+    max-width: 65ch;
+    margin-bottom: 14px;
+  }
+  article :global(:is(p, ul, dl):not(.standfirst)) {
+    font: var(--body-size) / 1.6 var(--copy);
+  }
+  article :global(a) {
+    color: var(--action);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  article :global(ul) {
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  article :global(li + li) {
+    margin-top: 6px;
+  }
+  @media (max-width: 900px) {
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

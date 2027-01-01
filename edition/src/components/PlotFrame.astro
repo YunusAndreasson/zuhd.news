@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro'
+// Keep axes at reading size when the SVG shrinks. The enlarged view keeps
+// every label and lets readers pan without moving the rest of the page.
+interface Props {
+  id: string
+  width: number
+  height: number
+  label: string
+  xTicks: [number, string | number][]
+  yTicks?: [number, string | number][]
+}
+const { id, width, height, label, xTicks, yTicks } = Astro.props
+---
+
+<div class="frame">
+  <div class="tools">
+    <slot name="status" />
+    <label class="choice zoom">
+      <input type="checkbox" aria-controls={id} />
+      <Icon name="expand" size={16} /> Enlarge chart
+    </label>
+  </div>
+  <div class="scroll">
+    <div class="plot" id={id}>
+      <div class="axes" aria-hidden="true">
+        {xTicks.map(([x, v]) => (
+          <div class="vertical" style={'left:' + (x / width) * 100 + '%'}>
+            <span>{v}</span>
+          </div>
+        ))}
+        <div>
+          {yTicks?.map(([y, v]) => (
+            <div class="horizontal" style={'top:' + (y / height) * 100 + '%'}>
+              <span>{v}</span>
+            </div>
+          ))}
+          <slot name="y" />
+        </div>
+      </div>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+        <slot />
+      </svg>
+    </div>
+  </div>
+</div>
+<style>
+  .frame {
+    container-type: inline-size;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+  }
+  .zoom {
+    margin-left: auto;
+  }
+  .scroll {
+    padding: 26px 24px 36px var(--axis-space, 36px);
+  }
+  .plot {
+    position: relative;
+    container-type: inline-size;
+  }
+  svg {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+  }
+  .axes :global(.horizontal),
+  .vertical {
+    position: absolute;
+    color: var(--soft);
+    font-size: var(--meta-size);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .axes :global(.horizontal) {
+    width: 100%;
+    border-top: 1px solid var(--rule);
+  }
+  .vertical {
+    height: 100%;
+  }
+  #world-plot .vertical {
+    border-left: 1px solid var(--rule);
+  }
+  .axes :global(.horizontal span) {
+    position: absolute;
+    right: calc(100% + 6px);
+    transform: translateY(-50%);
+  }
+  .vertical span {
+    position: absolute;
+    top: calc(100% + 6px);
+    transform: translateX(-50%);
+  }
+  @container (width < 920px) {
+    .zoom {
+      display: inline-flex;
+    }
+    .tools:has(:checked) + .scroll .plot {
+      min-width: 1060px;
+    }
+  }
+  @container (width < 820px) {
+    svg :global(.name) {
+      display: none;
+    }
+  }
+  @container (width < 700px) {
+    .axes:has(.vertical:nth-child(6)) .vertical:nth-child(even) span {
+      display: none;
+    }
+  }
+  @container (width < 430px) {
+    #world-plot .vertical:nth-child(4n + 3) span {
+      display: none;
+    }
+    #world-plot .vertical:nth-child(9) span {
+      transform: translateX(-70%);
+    }
+    .axes :global(.horizontal),
+    .vertical {
+      font-size: 12px;
+    }
+  }
+</style>

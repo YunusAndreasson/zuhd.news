@@ -1,0 +1,417 @@
+---
+import LabScores from '../components/LabScores.astro'
+import PlotFrame from '../components/PlotFrame.astro'
+import Card from '../components/Card.astro'
+import Layout from '../components/Layout.astro'
+import Race from '../components/Race.astro'
+import Skills from '../components/Skills.astro'
+import Tip from '../components/Tip.astro'
+import { best, compute, doubling, gap, span, tech, techBefore, techNow, time } from '../lib/ai'
+import { made, stories } from '../lib/edition'
+import { day, longDay, num, trillions, word } from '../lib/format'
+import { region } from '../lib/regions'
+const about = stories
+  .filter(
+    (s) =>
+      s.desk !== 'politics' &&
+      (/\b(AI|chips?|Nvidia|OpenAI|Anthropic|DeepSeek|Grok)\b/.test(s.title) ||
+        (s.text.match(/\b(AI|artificial intelligence)\b/g) ?? []).length > 1),
+  )
+  .slice(0, 8)
+// Time a model can work for, on a scale where each step is ten times the last.
+const TW = 1100
+const TH = 440
+const t0 = Date.parse('2019-06-01')
+const t1 = made.getTime()
+const years = (start: number, step: number) =>
+  Array.from({ length: Math.floor((made.getUTCFullYear() - start) / step) + 1 }, (_, i) => start + i * step)
+const tx = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * TW
+const ty = (m: number) =>
+  TH - ((Math.log10(m) - Math.log10(0.03)) / (Math.log10(3000) - Math.log10(0.03))) * TH
+const ends = time && {
+  first: time.steps[0],
+  last: time.steps[time.steps.length - 1],
+  count: time.steps.length,
+}
+const human: [number, string][] = [
+  [0.05, '3 sec'],
+  [1, '1 min'],
+  [10, '10 min'],
+  [60, '1 hour'],
+  [480, '8 hours'],
+  [2400, '40 hours'],
+]
+
+// Computing used to train each model, same kind of scale.
+const c0 = Date.parse('2012-01-01')
+const cx = (d: string) => ((Date.parse(d) - c0) / (t1 - c0)) * TW
+const cy = (f: number) => TH - ((Math.log10(f) - 16) / (27.5 - 16)) * TH
+const big = doubling.records.at(-1)!
+const gpt3 = compute.find((m) => /^GPT-3 175B/.test(m.name))
+const widest = Math.max(...tech.flatMap((c) => [c.before, c.marketValue]))
+---
+
+<Layout
+  title="AI"
+  active="ai"
+  description="Which models lead, what they can do, and what it costs: the AI race in charts."
+>
+  <section class="wrap page">
+    <div class="split">
+      <div>
+        <div class="intro">
+          <h1>
+            {gap
+              ? `China’s best AI is about ${word(gap.months).toLowerCase()} months behind America’s`
+              : 'Who leads in AI'}
+          </h1>
+          {gap && (
+            <p>
+              {gap.china.name} is the strongest Chinese model measured. The first American model to do as well
+              was {gap.equal.name}, on {longDay(gap.equal.date)}. The best of all is now {best.name}, from{' '}
+              {best.org}.
+            </p>
+          )}
+        </div>
+        <Race height={430} labels={6} />
+        <details class="explain">
+          <summary class="toggle">What does the score mean?</summary>
+          <p>
+            Epoch AI gives models dozens of different tests and combines the results into one number, the way
+            an exam board combines papers. It has no top mark. The points only mean something beside each
+            other: the first GPT-4, in March 2023, scored 123. Each score is an estimate, so two models a
+            point or two apart may be equally good.
+          </p>
+        </details>
+      </div>
+      {about.length > 0 && (
+        <section class="news stacked">
+          <h2>In the news</h2>
+          {about.slice(0, 6).map((s) => (
+            <Card story={s} size="row" />
+          ))}
+        </section>
+      )}
+    </div>
+  </section>
+
+  <section class="wash band">
+    <div class="wrap">
+      <div class="intro">
+        <h2>What the best model can do</h2>
+        <p>
+          One number hides what is easy and what is still hard. Move the date and see when each skill arrived.
+        </p>
+      </div>
+      <Skills />
+    </div>
+  </section>
+
+  {time && ends && (
+    <section class="wrap band">
+      <div class="intro">
+        <h2>From a few seconds of work to {span(ends.last.score)}</h2>
+        <p>
+          How long would the job take a person? This is the length of software task the best model finishes
+          half the time. In {time.steps[0].date.slice(0, 4)} it was {span(time.steps[0].score)}.
+        </p>
+      </div>
+      <div class="duration">
+        <PlotFrame
+          id="duration-plot"
+          width={TW}
+          height={TH}
+          label={`The length of task AI can finish has grown from ${span(time.steps[0].score)} to ${span(ends.last.score)}.`}
+          xTicks={years(2020, 1).map((y) => [tx(`${y}-01-01`), y])}
+          yTicks={human.map(([m, name]) => [ty(m), name])}
+        >
+          <path
+            class="path"
+            d={'M' + time.steps.map((s) => `${tx(s.date).toFixed(1)} ${ty(s.score).toFixed(1)}`).join('L')}
+          />
+          {time.steps.map((s, i) => (
+            <>
+              <circle
+                class={region(s.cc)}
+                cx={tx(s.date)}
+                cy={ty(s.score)}
+                r="8"
+                data-tip={`${s.model}, ${longDay(s.date)}: ${span(s.score)}`}
+              />
+              {(i === 0 || i === 1 || i === ends.count - 1) && (
+                <text class="name" x={tx(s.date) - 14} y={ty(s.score) - 12} text-anchor={i ? 'end' : 'start'}>
+                  {s.model.replace(/ \(.*/, '')}
+                </text>
+              )}
+            </>
+          ))}
+        </PlotFrame>
+      </div>
+      <small>
+        METR, via Epoch AI. Last measured on a model from{' '}
+        {day(ends.last.date, { month: 'long', year: 'numeric' })}. The longest times are rough: there are few
+        tasks that long to test with.
+      </small>
+    </section>
+  )}
+
+  <section class="night band">
+    <div class="wrap">
+      <div class="intro">
+        <h2>
+          {tech.length} tech giants {techNow < techBefore ? 'lost' : 'gained'}{' '}
+          {trillions(Math.abs(techNow - techBefore))} since{' '}
+          {day(
+            new Date(
+              Date.parse(`${tech[0].since} ${made.getUTCFullYear()} UTC`) > t1
+                ? Date.parse(`${tech[0].since} ${made.getUTCFullYear() - 1} UTC`)
+                : Date.parse(`${tech[0].since} ${made.getUTCFullYear()} UTC`),
+            ).toISOString(),
+            { day: 'numeric', month: 'long' },
+          )}
+        </h2>
+        <p>What each company is worth now, beside what it was worth then.</p>
+      </div>
+      <ul class="worth">
+        {tech.map((c) => (
+          <li class={region(c.iso2)}>
+            <a href={`/data#co:${c.id}`}>
+              <b>{c.name}</b>
+              <small>{c.about}</small>
+            </a>
+            <div class="bars">
+              <i style={`width:${(c.before / widest) * 100}%`} />
+              <b style={`width:${(c.marketValue / widest) * 100}%`} />
+            </div>
+            <span>{trillions(c.marketValue)}</span>
+            <strong>
+              {Math.abs(c.change) < 0.005
+                ? 'No change'
+                : `${c.change < 0 ? 'Down' : 'Up'} ${num(Math.abs(c.change) * 100)}%`}
+            </strong>
+          </li>
+        ))}
+      </ul>
+      <small>
+        Outline: worth on {tech[0].since}, worked out from the share price. Filled: now. Yahoo Finance.
+      </small>
+    </div>
+  </section>
+
+  <section class="wrap band">
+    <div class="intro">
+      <h2>The labs</h2>
+      <p>
+        Each lab’s best model. The bar is the range its true score probably lies in, so where two bars overlap
+        the order is not settled.
+      </p>
+    </div>
+    <LabScores profiles />
+  </section>
+
+  <section class="wash band">
+    <div class="wrap">
+      <div class="intro">
+        <h2>The computing doubles every {num(doubling.months)} months</h2>
+        <p>
+          Models improve partly because each is trained with far more computing than the last.
+          {gpt3 &&
+            ` ${big.name} took about ${num(Math.round(big.flop / gpt3.flop / 100) * 100)} times as much as GPT-3 did in 2020.`}{' '}
+          Each line up represents 100 times as many floating-point operations.
+        </p>
+      </div>
+      <PlotFrame
+        id="compute-plot"
+        width={TW}
+        height={TH}
+        label="Computing used to train AI models since 2012, rising steadily on a scale where each line is a hundred times the one below."
+        xTicks={years(2012, 2).map((y) => [cx(`${y}-01-01`), y])}
+        yTicks={['10¹⁷', '10¹⁹', '10²¹', '10²³', '10²⁵', '10²⁷'].map((value, i) => [
+          cy(10 ** (17 + 2 * i)),
+          value,
+        ])}
+      >
+        {compute
+          .filter((m) => m.date >= '2012' && m.flop > 1e16)
+          .map((m) => (
+            <circle
+              class:list={['dot', region(m.cc)]}
+              cx={cx(m.date).toFixed(1)}
+              cy={cy(m.flop).toFixed(1)}
+              r="5"
+              data-tip={`${m.name}, ${m.org}, ${m.date.slice(0, 4)}`}
+            />
+          ))}
+        {doubling.records
+          .filter((m) => /^(AlphaGo Lee|GPT-3 175B|GPT-4 |Grok 4|GPT-6)/.test(m.name) || m === big)
+          .map((m) => (
+            <text
+              class="name"
+              x={cx(m.date) - (m !== big && cx(m.date) > TW - 140 ? 40 : 0)}
+              y={cy(m.flop) - (m === big ? 19 : 14)}
+              text-anchor={cx(m.date) > TW - 140 ? 'end' : 'middle'}
+            >
+              {m.name.replace(/ (175B )?\(.*\)/, '')}
+            </text>
+          ))}
+      </PlotFrame>
+      <small>
+        Epoch AI. Most labs no longer say how much they use, so recent figures are estimates and many models
+        are missing.
+      </small>
+    </div>
+  </section>
+
+  <Tip />
+</Layout>
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    gap: var(--gap);
+  }
+  .news {
+    border-left: 1px solid var(--rule);
+    padding-left: var(--gap);
+  }
+  .news h2 {
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 960px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .news {
+      border: 0;
+      padding: 0;
+    }
+  }
+  .page .intro {
+    max-width: 1000px;
+  }
+  .page .intro p {
+    max-width: 62ch;
+  }
+  .explain {
+    margin-top: 20px;
+    max-width: 66ch;
+  }
+  .explain p {
+    margin-top: 8px;
+  }
+  .duration {
+    --axis-space: 66px;
+  }
+  .wash {
+    --axis-space: 44px;
+  }
+  @container (width < 310px) {
+    .wash :global(.horizontal:nth-child(even) span) {
+      display: none;
+    }
+  }
+  @container (width < 380px) {
+    .duration :global(.horizontal:is(:nth-child(3), :nth-child(5)) span) {
+      display: none;
+    }
+  }
+  .name {
+    font-size: 17px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 5;
+  }
+  .wash .name {
+    stroke: var(--wash);
+  }
+  @container (width < 650px) {
+    .duration .path {
+      stroke-width: 5;
+    }
+    circle {
+      r: 11px;
+    }
+    .dot {
+      r: 7px;
+    }
+  }
+  .path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  circle {
+    fill: var(--hue, var(--soft));
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .dot {
+    fill-opacity: 0.55;
+    stroke: none;
+  }
+  circle:hover {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .worth li {
+    display: grid;
+    grid-template-columns: 190px 1fr 120px 100px;
+    gap: 20px;
+    align-items: center;
+    padding: 7px 0;
+  }
+  li small {
+    display: block;
+  }
+  .bars {
+    position: relative;
+    height: 26px;
+  }
+  .bars * {
+    position: absolute;
+    inset: 0 auto 0 0;
+  }
+  .bars i {
+    border: 1.5px solid var(--soft);
+  }
+  .bars b {
+    background: var(--hue);
+  }
+  .worth span,
+  .worth strong {
+    text-align: right;
+  }
+  .worth {
+    margin-bottom: var(--gap);
+  }
+  .worth li + li {
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 760px) {
+    .worth li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+    }
+    .worth a {
+      grid-column: 1/-1;
+    }
+    .worth .bars {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .worth span {
+      grid-column: 1;
+      grid-row: 3;
+      text-align: left;
+      font-size: var(--label-size);
+      color: var(--soft);
+    }
+    .worth strong {
+      grid-column: 2;
+      grid-row: 3;
+      font-size: var(--label-size);
+    }
+  }
+</style>

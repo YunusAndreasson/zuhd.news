@@ -1,0 +1,29 @@
+---
+import Plain from '../components/Plain.astro'
+import { EMAIL, PUBLISHER } from '../lib/site'
+---
+
+<Plain
+  page="contact"
+  title="Contact us"
+  description="How to contact zuhd.news, report an error or get help with the app."
+>
+  <p class="standfirst">
+    Email us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+  </p>
+  <h2 id="error">Report an error</h2>
+  <p>
+    If you find an error, <a href={`mailto:${EMAIL}?subject=Correction`}>email us</a> with a link to the story
+    and a description of what is wrong. Please include a source if you have one. Published corrections are
+    listed on our <a href="/corrections">corrections page</a>.
+  </p>
+  <h2 id="app">App support</h2>
+  <p>Please tell us which device you use and describe the problem.</p>
+  <h2 id="data">Privacy requests</h2>
+  <p>
+    Use the same email address to ask about your personal data or request its deletion. Your rights are
+    explained in our <a href="/privacy">privacy policy</a>.
+  </p>
+  <h2 id="publisher">Publisher</h2>
+  <p>{PUBLISHER}</p>
+</Plain>

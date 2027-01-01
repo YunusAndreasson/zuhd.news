@@ -1,0 +1,245 @@
+---
+// The whole of a running event on one page, from everything we have reported on it.
+import Card from '../../components/Card.astro'
+import Layout from '../../components/Layout.astro'
+import Line from '../../components/Line.astro'
+import Map from '../../components/Map.astro'
+import { depth } from '../../lib/depth'
+import { events, story, url } from '../../lib/edition'
+import { shortDay } from '../../lib/format'
+import { eventView } from '../../lib/map'
+import { brief, drift, latest, mentioned, stands } from '../../lib/measures'
+export function getStaticPaths() {
+  return events.map((e) => ({ params: { id: e.id }, props: { e } }))
+}
+const { e } = Astro.props
+const now = e.now.map(story).filter((s) => s !== undefined)
+const charts = mentioned(now)
+  .slice(0, 2)
+  .map(({ m }) => m)
+const next = now
+  .flatMap((s) => {
+    const n = depth(s).next
+    return n ? [{ s, ...n }] : []
+  })
+  .slice(0, 3)
+const lists = [
+  ['Known', 'Both sides, an independent body or plain evidence bear these out.', e.known],
+  ['Claimed', 'These rest on one party’s word.', e.claimed],
+  ['Not known', 'Our reports leave these open.', e.unknown],
+] as const
+---
+
+<Layout title={e.name} description={e.lede.text}>
+  <div class="wrap page">
+    <div class="opening">
+      <header>
+        <h1 class="story-heading">{e.name}</h1>
+        <p class="standfirst">{e.lede.text}</p>
+      </header>
+      {eventView(e) && <Map event={e} eager />}
+    </div>
+    <section class="facts">
+      {lists.map(
+        ([name, note, items]) =>
+          items.length > 0 && (
+            <div>
+              <h2>{name}</h2>
+              <small>{note}</small>
+              <ul>
+                {items.map((k) => (
+                  <li>
+                    {k.text}{' '}
+                    <a class="cite" href={url(k.from[0])}>
+                      {shortDay(k.from[0].date)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ),
+      )}
+    </section>
+    <div class="body report-layout">
+      <article>
+        {e.parts.map((p) => (
+          <section class="report-copy">
+            <h2>{p.head}</h2>
+            <p>{p.text}</p>
+            <small>
+              {p.from.length > 1 ? 'From our reports' : 'From our report'}{' '}
+              {p.from.map((r, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={url(r)}>
+                    {r.title} ({shortDay(r.date)})
+                  </a>
+                </>
+              ))}
+            </small>
+          </section>
+        ))}
+      </article>
+      <aside>
+        {now.length > 0 && <h2>In this edition</h2>}
+        {now.map((s) => (
+          <Card story={s} size="row" />
+        ))}
+        {next.length > 0 && (
+          <section class="context">
+            <h2>What comes next</h2>
+            {next.map((n) => (
+              <p>
+                <a href={url(n.s)}>{n.text}</a>
+              </p>
+            ))}
+          </section>
+        )}
+        {charts.map((m) => (
+          <section class="context">
+            <h2>
+              <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+            </h2>
+            <p class="note">
+              {m.kind === 'odds'
+                ? `Betting puts the chance at ${m.values.at(-1)}%`
+                : `${stands(m) || `${latest(m)}.`} ${drift(m)}`}
+            </p>
+            <Line
+              values={m.values}
+              labels={m.periods}
+              title={m.label}
+              format={(v) => brief(m, v)}
+              region={m.region}
+              zero={m.kind === 'odds'}
+              height={110}
+            />
+          </section>
+        ))}
+        <section class="context">
+          <h2>Every report used here</h2>
+          <ol>
+            {e.reports.toReversed().map((r) => (
+              <li>
+                <time datetime={r.date}>{shortDay(r.date)}</time>
+                <a href={url(r)}>{r.title}</a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+</Layout>
+<style>
+  header p {
+    max-width: 68ch;
+    margin: 12px 0 var(--gap);
+  }
+  /* The map stands beside the account, so what is known starts on the first screen. */
+  @media (min-width: 1000px) {
+    .opening:has(> :global(figure)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: calc(var(--gap) * 1.6);
+      align-items: start;
+    }
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 24px var(--gap);
+    margin-top: var(--gap);
+  }
+  .facts > div {
+    border-top: 2px solid var(--ink);
+    padding-top: 10px;
+  }
+  .facts li {
+    padding: 9px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .facts small {
+    display: block;
+    text-wrap: balance;
+  }
+  .facts ul {
+    margin-top: 10px;
+  }
+  /* The three are read against each other, so they begin on one line. */
+  @media (min-width: 960px) {
+    .facts small {
+      min-block-size: 2lh;
+    }
+  }
+  .facts h2,
+  aside > h2 {
+    font-size: 1.25rem;
+  }
+  .cite,
+  article small a {
+    font-size: var(--label-size);
+    color: var(--soft);
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+  article small a {
+    white-space: normal;
+  }
+  .body {
+    margin-top: var(--band);
+  }
+  article section + section {
+    margin-top: var(--band);
+  }
+  .report-copy {
+    gap: 8px;
+  }
+  article small {
+    max-width: 78ch;
+  }
+  aside {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  aside section {
+    margin-top: 16px;
+  }
+  aside section p a {
+    color: inherit;
+  }
+  aside section p {
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .note {
+    font-size: var(--ui-size);
+    color: var(--soft);
+    margin-bottom: 8px;
+  }
+  aside li {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    line-height: 1.35;
+  }
+  aside ol {
+    margin-top: 8px;
+  }
+  time {
+    color: var(--soft);
+    font-size: var(--label-size);
+  }
+  /* The whole map, so that no name is cut at the sides. */
+  @media (max-width: 900px) {
+    .page > :global(figure .map) {
+      aspect-ratio: 1400 / 800;
+    }
+  }
+</style>

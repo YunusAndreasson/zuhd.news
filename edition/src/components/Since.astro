@@ -1,0 +1,206 @@
+---
+// What a reader missed. How long they were away is theirs to say; for one who comes back it is already set.
+import { events, made, story, url } from '../lib/edition'
+import { shortDay } from '../lib/format'
+import { items as all } from '../lib/question'
+// The running stories have accounts of their own just above, so here is the rest of the world, if there is enough.
+const told = new Set(events.flatMap((e) => [...e.reports.map((r) => r.slug), ...e.now]))
+const names = new Set(events.map((e) => e.name.toLowerCase()))
+const others = all.filter((i) => !told.has(i.slug) && !names.has(i.about.toLowerCase()))
+const items = others.length > 9 ? others : all
+const spans = [
+  [2, '2 days'],
+  [4, '4 days'],
+  [7, '1 week'],
+  [14, '2 weeks'],
+] as const
+const at = made.getTime()
+const MOST = 9
+/** Before the script runs, a week. */
+const week = items
+  .filter((i) => Date.parse(i.date) >= at - 7 * 864e5)
+  // Two steps of one running story are enough here: its own page has the rest.
+  .filter((i, n, all) => all.slice(0, n).filter((o) => o.about === i.about).length < 2)
+  .slice(0, MOST)
+---
+
+{items.length > 7 && (
+  <div class="away" data-made={at} data-most={MOST}>
+    <div class="top section-heading">
+      <h2>Catch up</h2>
+      <div role="group" aria-label="For how long">
+        {spans.map(([n, name]) => (
+          <button class="choice" type="button" data-days={n} aria-pressed={n === 7 ? 'true' : 'false'}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+    <ul id="catch-up" aria-live="polite">
+      {items.map((i) => (
+        <li data-at={Date.parse(i.date)} data-about={i.about} hidden={!week.includes(i)}>
+          <a class="report" href={url(i)}>
+            <h3>
+              <span>{i.about[0].toUpperCase() + i.about.slice(1)}</span>
+              <time datetime={i.date}>{shortDay(i.date)}</time>
+            </h3>
+            <p>{i.text}</p>
+          </a>
+          {i.now && (
+            <details class="now">
+              <summary>Since then</summary>
+              <p>{story(i.now.slug) ? <a href={url(i.now)}>{i.now.text}</a> : i.now.text}</p>
+            </details>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="empty">No updates in this period. Try a longer interval.</p>
+    <button class="toggle" type="button" aria-controls="catch-up" aria-expanded="false">
+      More updates
+    </button>
+  </div>
+)}
+<script>
+  import { onVisit } from '../lib/visit'
+  const box = document.querySelector<HTMLElement>('.away')
+  if (box) {
+    const [made, most] = [Number(box.dataset.made), Number(box.dataset.most)]
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-days]')]
+    const more = box.querySelector<HTMLButtonElement>('.toggle')!
+    more.addEventListener('click', () => {
+      const open = more.ariaExpanded !== 'true'
+      more.ariaExpanded = String(open)
+      more.textContent = open ? 'Fewer updates' : 'More updates'
+      if (!open) more.scrollIntoView({ block: 'nearest' })
+    })
+    const show = (days: number) => {
+      let n = 0
+      // They stand in order of weight, so the first to fit are the ones that matter most.
+      const told = new Map<string, number>()
+      for (const li of box.querySelectorAll<HTMLElement>('li')) {
+        const about = li.dataset.about!
+        const steps = told.get(about) ?? 0
+        const fits = Number(li.dataset.at) >= made - days * 864e5 && steps < 2 && n < most
+        li.hidden = !fits
+        if (!fits) continue
+        told.set(about, steps + 1)
+        n++
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days))
+    }
+    for (const b of buttons) b.addEventListener('click', () => show(Number(b.dataset.days)))
+    onVisit(made, (from) => {
+      const gone = (made - from) / 864e5
+      if (from && gone > 1.5)
+        show(Number((buttons.find((b) => Number(b.dataset.days) >= gone) ?? buttons.at(-1)!).dataset.days))
+    })
+  }
+</script>
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .top div {
+    display: flex;
+    min-width: 0;
+    gap: 6px;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px var(--gap);
+  }
+  li {
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .report {
+    display: block;
+    text-decoration: none;
+  }
+  h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: var(--story-title);
+    overflow-wrap: anywhere;
+  }
+  time {
+    flex: none;
+    color: var(--soft);
+    font-size: var(--meta-size);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .report:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  p {
+    font: var(--summary-size)/1.48 var(--copy);
+  }
+  .empty,
+  .toggle {
+    display: none;
+  }
+  ul:not(:has(li:not([hidden]))) + .empty {
+    display: block;
+  }
+  .now a {
+    color: inherit;
+    text-decoration-color: var(--control);
+  }
+  .now {
+    margin-top: 5px;
+    color: var(--soft);
+  }
+  .now summary {
+    font-size: var(--label-size);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  @media (max-width: 1000px) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 700px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top div {
+      width: 100%;
+      gap: 4px;
+    }
+    .choice {
+      flex: 1;
+      text-wrap: balance;
+      padding: 0 2px;
+      font-size: var(--meta-size);
+    }
+  }
+  @media (max-width: 700px) and (scripting: enabled) {
+    .away:has(.toggle[aria-expanded='false']) li:nth-child(n + 6 of :not([hidden])) {
+      display: none;
+    }
+    ul:has(li:nth-child(6 of :not([hidden]))) ~ .toggle {
+      display: flex;
+      width: 100%;
+      background: none;
+      border-inline: 0;
+      margin-top: 14px;
+      padding-inline: 0;
+    }
+  }
+</style>

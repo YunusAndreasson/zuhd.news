@@ -1,0 +1,152 @@
+---
+// Two counted things, set as large as the page allows, over bars drawn to one scale.
+import StoryLink from './StoryLink.astro'
+import { split, type Bars } from '../lib/comparison'
+import type { Story } from '../lib/edition'
+interface Props {
+  story: Story
+  chart: Bars
+}
+const { story, chart } = Astro.props
+const top = Math.max(...chart.rows.map((r) => r.value))
+const rows = chart.rows.map((r) => ({ ...r, ...split(r.shown)!, width: (r.value / top) * 100 }))
+/** The one the story is about stands first. Where the desk marked none, that is the greater. */
+const main = rows.find((r) => r.main) ?? rows.find((r) => r.value === top)
+rows.sort((a, b) => Number(b === main) - Number(a === main))
+---
+
+<section class="wrap number" aria-labelledby="number">
+  <div class="text">
+    <div>
+      <h2 id="number">{chart.title}</h2>
+      <p>{chart.sub}</p>
+      {chart.note && <small>{chart.note}</small>}
+    </div>
+    <StoryLink story={story} />
+  </div>
+  <ul>
+    {rows.map((r) => (
+      <li class:list={{ main: r === main }}>
+        <p>
+          <b class="figure">{r.figure}</b>
+          <span>
+            {r.unit && <b class="unit">{r.unit}</b>} {r.label}
+          </span>
+        </p>
+        <i style={`width:${r.width}%`} aria-hidden="true" />
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .number {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+    gap: 20px calc(var(--gap) * 2);
+    margin-top: var(--band);
+    padding-top: 14px;
+    border-top: 2px solid var(--ink);
+  }
+  ul {
+    order: -1;
+    display: grid;
+    gap: 20px;
+    align-content: space-between;
+  }
+  li p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+    margin-bottom: 10px;
+  }
+  .figure {
+    font-size: clamp(2.75rem, 5vw, 4.25rem);
+    color: var(--soft);
+    font-variant-numeric: lining-nums;
+  }
+  .main .figure {
+    font-size: clamp(4.75rem, 12.5vw, 11.25rem);
+    line-height: 0.86;
+    color: var(--ink);
+  }
+  li span {
+    flex: 1 1 11ch;
+    max-width: 30ch;
+    font-size: var(--story-title);
+    line-height: 1.3;
+    color: var(--soft);
+  }
+  .main span {
+    color: var(--ink);
+  }
+  .unit {
+    display: block;
+    line-height: 1.1;
+  }
+  .main .unit {
+    margin-bottom: 4px;
+    font: calc(var(--display-weight) - 40) var(--section-title)/1.05 var(--display);
+    letter-spacing: var(--display-track);
+  }
+  i {
+    display: block;
+    height: 16px;
+    min-width: 2px;
+    background: var(--control);
+  }
+  .main i {
+    background: var(--ink);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h2 {
+    font-size: var(--section-title);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .text p {
+    margin-top: 10px;
+    font-size: var(--ui-size);
+    line-height: 1.45;
+  }
+  small {
+    display: block;
+    margin-top: 8px;
+    font-size: var(--label-size);
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  @media (max-width: 1000px) {
+    .number {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      column-gap: var(--gap);
+    }
+  }
+  @media (max-width: 700px) {
+    .number {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* The heading, the figures, then the way to the story. */
+    .text {
+      display: contents;
+    }
+    ul {
+      order: 0;
+    }
+    .text > :global(a) {
+      order: 1;
+      margin-top: 0;
+    }
+    .text > div {
+      order: -1;
+    }
+    i {
+      height: 12px;
+    }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+// What people with money on it think will happen, then and now.
+import { stories } from '../lib/edition'
+import { num } from '../lib/format'
+import { change, measures } from '../lib/measures'
+interface Props {
+  most?: number
+}
+const { most = 6 } = Astro.props
+const cited = new Set(stories.map((s) => s.chart))
+const rows = measures
+  .filter((m) => m.kind === 'odds' && m.values.at(-1)! > 3 && m.values.at(-1)! < 97)
+  .sort(
+    (a, b) =>
+      Number(cited.has(b.id)) - Number(cited.has(a.id)) || Math.abs(change(b).by) - Math.abs(change(a).by),
+  )
+  .slice(0, most)
+  .sort((a, b) => b.values.at(-1)! - a.values.at(-1)!)
+---
+
+<ul>
+  {rows.map((m) => {
+    const [was, now] = [m.values[0], m.values.at(-1)!]
+    return (
+      <li class={m.region}>
+        <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+        <span class="num">{num(now)}%</span>
+        <div class="track" title={`${m.periods[0]}: ${num(was)}%`}>
+          <i style={`left:${Math.min(was, now)}%;width:${Math.abs(now - was)}%`} />
+          <s style={`left:${was}%`} />
+          <b style={`left:${now}%`} />
+        </div>
+      </li>
+    )
+  })}
+</ul>
+<small>
+  Chances, as bet on Polymarket. Filled: now. Ring: at the start of the series, up to a month ago. A price is
+  an opinion with money behind it, not a forecast.
+</small>
+<style>
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 14px;
+    padding: 9px 0;
+  }
+  .num {
+    font-weight: 700;
+  }
+  .track {
+    grid-column: 1 / -1;
+    position: relative;
+    height: 14px;
+    margin-inline: 7px;
+  }
+  .track::before {
+    content: '';
+    position: absolute;
+    inset: 6.5px -7px auto;
+    height: 1px;
+    background: var(--rule);
+  }
+  .track * {
+    position: absolute;
+    top: 0;
+  }
+  i {
+    height: 4px;
+    margin-top: 5px;
+    background: var(--hue, var(--soft));
+    opacity: 0.5;
+  }
+  b,
+  s {
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: var(--hue, var(--soft));
+  }
+  s {
+    background: var(--paper);
+    border: 2px solid var(--hue, var(--soft));
+  }
+  ul {
+    margin-bottom: 14px;
+  }
+</style>

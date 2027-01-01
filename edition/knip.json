@@ -1,0 +1,4 @@
+{
+  "entry": ["public/theme.js", "scripts/relief.mjs"],
+  "project": ["src/**/*.{astro,ts,js,mjs}", "scripts/**/*.mjs", "public/**/*.js"]
+}

@@ -1,0 +1,152 @@
+---
+// News is what changed. These did not change today, and are true today.
+import { conflict, ebola, genocide, hunger } from '../lib/context'
+import { day, list, num, people } from '../lib/format'
+import { country, inSentence, region } from '../lib/regions'
+import { made } from '../lib/edition'
+const crisis = hunger.reduce((s, h) => s + h.crisis, 0)
+const famine = hunger.filter((h) => h.famine > 0)
+/** Assessments more than a year old say so. */
+const dated = hunger.filter((h) => made.getTime() - Date.parse(`1 ${h.vintage} UTC`) > 360 * 864e5)
+const worst = hunger.slice(0, 8)
+/** The year it is now in, counting the first. */
+const nth = (since: string) => {
+  const [y, m] = since.split('-').map(Number)
+  const months = (made.getUTCFullYear() - y) * 12 + made.getUTCMonth() + 1 - m
+  const n = Math.floor(months / 12) + 1
+  return n + (n > 3 && n < 21 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'))
+}
+---
+
+<div class="standing">
+  <section>
+    <h3>Genocide, as found by UN inquiries</h3>
+    {genocide.map((g) => (
+      <div class="finding">
+        <b class="figure">{g.name}</b>
+        <p>
+          In its {nth(g.since)} year, since {day(g.since + '-01', { month: 'long', year: 'numeric' })}.{' '}
+          <a href={g.url} title={g.document}>
+            {g.document.replace(/, [A-Z]+\/.*$/, '')}
+          </a>
+        </p>
+      </div>
+    ))}
+  </section>
+  <section>
+    <h3>{people(crisis)} people in a food crisis</h3>
+    <ul>
+      {worst.map((h) => (
+        <li class={region(h.cc)}>
+          <a href={`/country/${h.cc}`}>{country(h.cc)}</a>
+          <div class="bar">
+            <i style={`width:${(h.crisis / worst[0].crisis) * 100}%`} />
+          </div>
+          <span>{num(h.crisis / 1e6, 1)}</span>
+        </li>
+      ))}
+    </ul>
+    <small>
+      Millions of people who cannot meet their food needs, in the {worst.length} largest of {hunger.length}{' '}
+      crises.
+      {famine.length > 0 &&
+        ` In ${list(famine.map((f) => `${inSentence(f.cc)}, ${people(f.famine)}`))} people are at the famine level.`}{' '}
+      IPC, latest assessment of each country
+      {dated.length > 0 && `, for ${list(dated.map((h) => `${inSentence(h.cc)} of ${h.vintage}`))}`}.
+    </small>
+  </section>
+  <section>
+    <h3>{num(conflict.killed)} people killed in recorded fighting in a week</h3>
+    <ul>
+      {conflict.countries.slice(0, 8).map((c) => (
+        <li class={region(c.cc)}>
+          {c.cc ? <a href={`/country/${c.cc}`}>{country(c.cc)}</a> : <span>{c.name}</span>}
+          <div class="bar">
+            <i style={`width:${(c.killed / conflict.countries[0].killed) * 100}%`} />
+          </div>
+          <span>{num(c.killed)}</span>
+        </li>
+      ))}
+    </ul>
+    <small>
+      Deaths in events that could be placed on a map, {conflict.span}. Counts arrive weeks late and miss many.
+      Uppsala Conflict Data Program.
+    </small>
+  </section>
+  {ebola && (
+    <section>
+      <h3>
+        {num(ebola.cases)} <a href="/country/CD">Ebola cases in DR Congo</a>,{' '}
+        {num(ebola.cases - ebola.before)} of them in four weeks
+      </h3>
+      <ul class="africa">
+        {ebola.zones.slice(0, 8).map((z) => (
+          <li>
+            <span>{z.name}</span>
+            <div class="bar">
+              <i style={`width:${(z.cases / ebola!.zones[0].cases) * 100}%`} />
+            </div>
+            <span>{num(z.cases)}</span>
+          </li>
+        ))}
+      </ul>
+      <small>
+        Confirmed cases so far, in the eight hardest-hit of {ebola.zones.length} health zones, to{' '}
+        {day(ebola.asOf)}. Health ministry of DR Congo.
+      </small>
+    </section>
+  )}
+</div>
+<style>
+  .standing {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 40px var(--gap);
+  }
+  @media (min-width: 1240px) {
+    /* The findings are two short lines, the counts beside them are tables. */
+    .standing:has(> :nth-child(4):last-child) {
+      grid-template-columns: 0.8fr repeat(3, minmax(0, 1fr));
+    }
+  }
+  h3 {
+    margin-bottom: 16px;
+  }
+  .finding {
+    margin-bottom: 20px;
+  }
+  .finding b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 34px;
+  }
+  .finding p {
+    font-size: 16px;
+    color: var(--soft);
+  }
+  li {
+    display: grid;
+    grid-template-columns: 110px 1fr 58px;
+    gap: 12px;
+    align-items: center;
+    min-height: 32px;
+    font-size: 15px;
+  }
+  .bar {
+    background: var(--land);
+    height: 12px;
+  }
+  i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--hue, var(--soft));
+  }
+  li span:last-child {
+    text-align: right;
+    font-weight: 650;
+  }
+  ul {
+    margin-bottom: 12px;
+  }
+</style>

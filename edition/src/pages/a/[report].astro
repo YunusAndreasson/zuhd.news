@@ -1,0 +1,123 @@
+---
+// An earlier report of ours, as it was printed, with what has come of it as far as this edition knows.
+import Byline from '../../components/Byline.astro'
+import Corrected from '../../components/Corrected.astro'
+import Card from '../../components/Card.astro'
+import Layout from '../../components/Layout.astro'
+import { changes, earlier, events, plain, ranked, stories, url } from '../../lib/edition'
+import { longDay } from '../../lib/format'
+import { record } from '../../lib/record'
+import { country } from '../../lib/regions'
+export function getStaticPaths() {
+  return earlier.map(({ slug, report }) => ({ params: { report: slug }, props: { r: report } }))
+}
+const { r } = Astro.props
+const { report } = Astro.params
+const text = r.text.map(plain)
+const event = events.find((e) => e.reports.some((x) => x.slug === report))
+const then = record.find((e) => e.from.slug === report)
+const turned = changes.find((c) => c.from.slug === report)
+const now = event ? ranked.filter((s) => event.now.includes(s.slug)).slice(0, 4) : []
+const names = new Set(r.text.flatMap((t) => [...t.matchAll(/\]\(country:([A-Z]{2})\)/g)].map((m) => m[1])))
+// The country the report is about is named first. One mentioned in passing says little about what to read next.
+const [home] = names
+const near = [
+  ...new Set([...(turned ? [turned.story] : []), ...now, ...stories.filter((s) => s.cc && s.cc === home)]),
+].slice(0, 4)
+---
+
+<Layout title={r.title} description={text[0]}>
+  <article class="wrap page report-layout">
+    <div class="text">
+      <p class="when">
+        <b>From the archive</b> <time datetime={r.date}>{longDay(r.date)}</time>
+      </p>
+      <h1 class="story-heading">{r.title}</h1>
+      <Byline sources={r.sources} />
+      <Corrected slug={report} />
+      <p class="standfirst">{text[0]}</p>
+      <div class="report-copy">
+        {text.slice(1).map((p) => (
+          <p>{p}</p>
+        ))}
+        {event && (
+          <div class="callout cut">
+            <p>
+              For the latest on this story, read <a href={`/event/${event.id}`}>{event.name}</a>.
+            </p>
+          </div>
+        )}
+        {turned && (
+          <div class="callout cut">
+            <p>
+              <b>What came next</b> {turned.now} <a href={url(turned.story)}>{turned.story.title}</a>
+            </p>
+          </div>
+        )}
+        {then && (
+          <div class="callout cut">
+            <p>
+              <b>What came of it</b> {then.came} <a href={url(then.then)}>{then.then.title}</a>
+            </p>
+          </div>
+        )}
+      </div>
+      <section class="context" id="sources">
+        <h2>Who reported it</h2>
+        <ul>
+          {r.sources.map((s) => (
+            <li>
+              <a href={s.url}>{s.name}</a>
+              {s.country && country(s.country)}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+    {near.length > 0 && (
+      <aside class="context stacked">
+        <h2>In this edition</h2>
+        {near.map((s) => (
+          <Card story={s} size="row" />
+        ))}
+      </aside>
+    )}
+  </article>
+</Layout>
+<style>
+  .when {
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  .when b {
+    color: var(--ink);
+    margin-right: 6px;
+  }
+  h1 {
+    margin-block: 8px 0.4em;
+  }
+  .standfirst {
+    margin-bottom: 1em;
+  }
+  .callout b {
+    display: block;
+  }
+  .text section {
+    margin-top: var(--band);
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 7px;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    color: var(--soft);
+  }
+  li a {
+    color: var(--ink);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+</style>

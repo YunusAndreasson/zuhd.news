@@ -1,0 +1,401 @@
+---
+import PlotFrame from './PlotFrame.astro'
+import RegionKey from './RegionKey.astro'
+// Hans Rosling's chart: income across, health up, one bubble a country, and time to press play on.
+import Tip from './Tip.astro'
+import { first, bubbleCountries } from '../lib/world'
+import { country, region, regions } from '../lib/regions'
+import { W, H, FROM, TO, x, y, r, sides } from '../lib/bubbles'
+const at = TO - first
+const dots = bubbleCountries.toSorted((a, b) => (b[1].population![at] ?? 0) - (a[1].population![at] ?? 0))
+const names = dots.map(([cc]) => [cc, country(cc)] as const).sort((a, b) => a[1].localeCompare(b[1]))
+---
+
+<figure id="bubbles">
+  <div class="controls">
+    <div class="playback">
+      <button class="button" id="play">
+        Play from {FROM}
+      </button>
+      <input id="year" type="range" min={FROM} max={TO} value={TO} aria-label="Year" />
+      <b id="year-label" aria-hidden="true">
+        {TO}
+      </b>
+    </div>
+    <label>
+      Measure
+      <select id="side">
+        {Object.entries(sides).map(([id, s]) => (
+          <option value={id}>{s.label}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Follow
+      <select id="follow">
+        <option value="">No country</option>
+        {names.map(([cc, name]) => (
+          <option value={cc}>{name}</option>
+        ))}
+      </select>
+    </label>
+  </div>
+  <RegionKey target="dots" />
+  <PlotFrame
+    id="world-plot"
+    width={W}
+    height={H}
+    label={`Every country in ${TO} by income per person and life expectancy. Richer countries live longer, with no gap between two groups.`}
+    xTicks={[500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000].map((v) => [
+      x(v),
+      '$' + v.toLocaleString('en-GB'),
+    ])}
+  >
+    <p class="selected" slot="status" hidden>
+      <a></a> <span></span>
+    </p>
+    <div slot="y">
+      {Object.entries(sides).map(([id, s]) => (
+        <div data-axis={id} hidden={id !== 'life'}>
+          {s.ticks.map((v) => (
+            <div class="horizontal" style={'top:' + (y(v, s) / H) * 100 + '%'}>
+              <span>{v}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <text id="big" x={W / 2} y={H / 2 + 100}>
+      {TO}
+    </text>
+    <polyline id="trail" />
+    <g id="dots">
+      {dots.map(([cc, c]) => {
+        const [p, i, l] = [c.population![at], c.income![at], c.life![at]]
+        const area = region(cc)
+        const place = area ? country(cc) + ', ' + regions[area] : country(cc)
+        return (
+          <a
+            href={`/country/${cc}`}
+            tabindex="-1"
+            id={'b-' + cc}
+            data-region={area ?? ''}
+            data-tip={place}
+            aria-label={place}
+          >
+            <circle
+              cx={i ? x(i).toFixed(1) : 0}
+              cy={l ? y(l).toFixed(1) : 0}
+              r={p ? r(p).toFixed(1) : 0}
+              visibility={i && l && p ? undefined : 'hidden'}
+            />
+          </a>
+        )
+      })}
+    </g>
+    <text id="name"></text>
+  </PlotFrame>
+  <figcaption>
+    <b>Annual income per person, adjusted for prices.</b> Each vertical grid line doubles the income. Bubble
+    size shows population. World Bank, {FROM} to {TO}. A country is left out of a year it has no figure for,
+    as Somalia, Syria and others are in some.
+  </figcaption>
+</figure>
+<Tip />
+<script>
+  import { W, FROM, TO, x, y, r, sides } from '../lib/bubbles'
+  import { whenVisible } from '../lib/visible'
+  import type { BubbleRow } from '../lib/world'
+  const el = <T extends Element>(s: string) => document.querySelector<T>('#bubbles ' + s)!
+  const year = el<HTMLInputElement>('#year')
+  const side = el<HTMLSelectElement>('#side')
+  const follow = el<HTMLSelectElement>('#follow')
+  const play = el<HTMLButtonElement>('#play')
+  let first = 0
+  const label = el<SVGTextElement>('#name')
+  const trail = el('#trail')
+  const dots = el('#dots')
+  const big = el('#big')
+  const yearLabel = el('#year-label')
+  const display = el<HTMLElement>('.selected')
+  const profile = el<HTMLAnchorElement>('.selected a')
+  const figures = el('.selected span')
+  const graph = el('svg')
+  const axis = () => sides[side.value as keyof typeof sides]
+  const describe = (row: BubbleRow, t: number) => {
+    const s = axis()
+    const income = value(row[4], t - first)
+    const up = value(row[s.col], t - first)
+    return income != null && up != null
+      ? `$${dollars.format(Math.round(income))} a year, ${s.say(s.of(up))}`
+      : 'No data for this year'
+  }
+  const dollars = new Intl.NumberFormat('en-GB')
+  let rows: { row: BubbleRow; mark: SVGAElement; dot: SVGCircleElement }[] = []
+  let loading: Promise<void> | undefined
+  const load = () =>
+    (loading ??= fetch('/bubbles.json')
+      .then((r) => {
+        if (!r.ok) throw new Error(r.statusText)
+        return r.json()
+      })
+      .then((d: { first: number; rows: BubbleRow[] }) => {
+        first = d.first
+        rows = d.rows.flatMap((row) => {
+          const mark = document.querySelector<SVGAElement>('#b-' + row[0])
+          const dot = mark?.querySelector('circle')
+          return mark && dot ? [{ mark, dot, row }] : []
+        })
+      })
+      .catch((error) => {
+        loading = undefined
+        throw error
+      }))
+  whenVisible([play], load)
+  // The shared tooltip reads data-tip on pointerover. Format only the hovered country,
+  // instead of formatting every country for every animation frame.
+  let position = TO
+  dots.addEventListener('pointerover', (e) => {
+    const link = (e.target as Element).closest<SVGAElement>('a')
+    const row = rows.find(({ mark }) => mark === link)?.row
+    if (!link || !row) return
+    link.setAttribute('data-tip', `${link.getAttribute('aria-label')}: ${describe(row, position)}`)
+  })
+  // Between two years, a straight line; across a missing one, nothing.
+  const value = (list: (number | null)[], t: number) => {
+    const i = Math.floor(t)
+    const [a, b] = [list[i], list[Math.min(i + 1, list.length - 1)]]
+    if (a == null) return null
+    return b == null || t === i ? a : a + (b - a) * (t - i)
+  }
+  function draw(t: number) {
+    const s = axis()
+    position = t
+    const followed = follow.value
+    const index = t - first
+    let chosen: BubbleRow | undefined
+    label.textContent = ''
+    for (const { row, mark, dot } of rows) {
+      const pop = value(row[3], index)
+      const income = value(row[4], index)
+      const up = value(row[s.col], index)
+      if (row[0] === followed) chosen = row
+      const known = pop != null && income != null && up != null
+      if (known === dot.hasAttribute('visibility')) {
+        if (known) dot.removeAttribute('visibility')
+        else dot.setAttribute('visibility', 'hidden')
+      }
+      mark.classList.toggle('on', row[0] === followed)
+      if (!known) continue
+      dot.setAttribute('cx', x(income).toFixed(1))
+      dot.setAttribute('cy', y(s.of(up), s).toFixed(1))
+      dot.setAttribute('r', r(pop).toFixed(1))
+      if (row[0] === followed) {
+        label.textContent = row[1]
+        label.setAttribute('text-anchor', x(income) < 180 ? 'start' : x(income) > W - 180 ? 'end' : 'middle')
+        label.setAttribute('x', String(x(income)))
+        const top = y(s.of(up), s) - r(pop)
+        label.setAttribute('y', String(top < 25 ? y(s.of(up), s) + r(pop) + 26 : top - 8))
+      }
+    }
+    const path: string[] = []
+    if (chosen)
+      for (let n = FROM; n <= t; n++) {
+        const income = chosen[4][n - first]
+        const up = chosen[s.col][n - first]
+        if (income != null && up != null) path.push(x(income).toFixed(1) + ',' + y(s.of(up), s).toFixed(1))
+      }
+    trail.setAttribute('points', path.join(' '))
+    dots.classList.toggle('dim', !!chosen)
+    const yearShown = String(Math.floor(t))
+    if (big.textContent !== yearShown || !frame) {
+      big.textContent = yearLabel.textContent = yearShown
+      graph.setAttribute(
+        'aria-label',
+        `Countries by annual income per person and ${s.label.toLowerCase()} in ${yearShown}`,
+      )
+      display.hidden = !chosen
+      if (chosen) {
+        profile.href = '/country/' + chosen[0]
+        profile.textContent = chosen[1]
+        figures.textContent = describe(chosen, Math.floor(t))
+      }
+    }
+  }
+  function ticks() {
+    for (const group of document.querySelectorAll<HTMLElement>('#bubbles [data-axis]'))
+      group.hidden = group.dataset.axis !== side.value
+  }
+  let frame = 0
+  let request = 0
+  const ready = async () => {
+    const current = ++request
+    try {
+      await load()
+      return current === request
+    } catch {
+      play.textContent = 'Could not load. Retry'
+      return false
+    }
+  }
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    frame = 0
+    play.textContent = 'Play from ' + FROM
+  }
+  play.addEventListener('click', async () => {
+    if (frame) return stop()
+    if (!(await ready())) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const begun = performance.now()
+    play.textContent = 'Stop'
+    let previous = -1
+    const run = (now: number) => {
+      const t = Math.min(TO, FROM + Math.max(0, now - begun) / 340)
+      const current = Math.floor(t)
+      if (current !== previous) year.valueAsNumber = current
+      if (!still || current !== previous) draw(still ? current : t)
+      previous = current
+      if (t < TO) frame = requestAnimationFrame(run)
+      else stop()
+    }
+    frame = requestAnimationFrame(run)
+  })
+  const redraw = async () => {
+    stop()
+    if (!rows.length && !(await ready())) return
+    draw(year.valueAsNumber)
+  }
+  side.addEventListener('input', ticks)
+  for (const control of [year, side, follow]) control.addEventListener('input', redraw)
+</script>
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px var(--gap);
+    margin-block: var(--gap) 12px;
+  }
+  .playback {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 350px;
+  }
+  .playback button {
+    min-width: 154px;
+    justify-content: center;
+  }
+  #year {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    margin: 0;
+  }
+  #year-label {
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  select {
+    min-height: 44px;
+    width: 230px;
+    min-width: 0;
+    padding: 0 10px;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+  .controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--ui-size);
+    font-weight: 600;
+  }
+  .selected {
+    font-size: var(--ui-size);
+  }
+  .selected a {
+    font-weight: 650;
+    color: inherit;
+    margin-right: 6px;
+  }
+  @container (width < 700px) {
+    #name {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .playback {
+      grid-column: 1/-1;
+    }
+    .controls label {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      font-size: var(--label-size);
+    }
+    select {
+      width: 100%;
+      font-weight: 500;
+    }
+  }
+  @media (max-width: 680px) {
+    .selected {
+      flex-basis: 100%;
+      min-height: 2lh;
+    }
+    .controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .playback {
+      gap: 10px;
+    }
+    .playback button {
+      min-width: 130px;
+      padding: 0 10px;
+      font-size: var(--label-size);
+    }
+  }
+  #big {
+    font-size: 300px;
+    font-weight: 760;
+    letter-spacing: -0.05em;
+    text-anchor: middle;
+    fill: var(--wash);
+  }
+  circle {
+    fill: var(--hue, var(--soft));
+    fill-opacity: 0.88;
+    stroke: var(--paper);
+    stroke-width: 1.2;
+  }
+  a:hover circle,
+  .on circle {
+    stroke: var(--ink);
+    stroke-width: 3;
+    fill-opacity: 1;
+  }
+  #dots [data-muted]:not(.on, :hover) circle,
+  .dim a:not(.on, :hover) circle {
+    fill-opacity: 0.25;
+  }
+  #trail {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  #name {
+    font-size: 20px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 5;
+  }
+</style>

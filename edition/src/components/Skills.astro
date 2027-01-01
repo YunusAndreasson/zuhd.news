@@ -1,0 +1,146 @@
+---
+// What the best model of the day could do. Drag the date back and watch it unlearn.
+import { tests } from '../lib/ai'
+import { day } from '../lib/format'
+import { made } from '../lib/edition'
+const first = 2024 * 12 + 1 // February 2024: before it, few of these had been tried.
+const now = made.getUTCFullYear() * 12 + made.getUTCMonth()
+const pct = (v: number) => Math.round(v * 100)
+---
+
+<div
+  class="skills"
+  data-skills={JSON.stringify(tests.map((t) => t.steps.map((s) => [s.date, s.score, s.model])))}
+>
+  <div class="controls">
+    <button class="button" type="button">
+      Play from 2024
+    </button>
+    <input type="range" min={first} max={now} value={now} aria-label="Date" />
+    <output>{day(made.getTime(), { month: 'long', year: 'numeric' })}</output>
+  </div>
+  <ul>
+    {tests.map((t) => (
+      <li>
+        <h3>{t.title}</h3>
+        <div class="bar">
+          <i style={`width:${pct(t.now.score)}%`} />
+        </div>
+        <b class="num">{pct(t.now.score)}%</b>
+        <p>{t.what}</p>
+        <small>
+          {t.name}. <span class="model">{t.now.model}</span>
+        </small>
+      </li>
+    ))}
+  </ul>
+  <small>
+    Best result by any model released by then. Tests: {tests.map((t) => t.name).join(', ')}. Collected by
+    Epoch AI, CC BY. Test scores flatter: real work is messier than an exam.
+  </small>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-skills]')) {
+    const tests: [string, number, string][][] = JSON.parse(box.dataset.skills!)
+    const range = box.querySelector('input')!
+    const play = box.querySelector('button')!
+    const rows = [...box.querySelectorAll('li')]
+    const draw = () => {
+      const [y, m] = [Math.floor(range.valueAsNumber / 12), range.valueAsNumber % 12]
+      const until = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10)
+      const label = new Date(Date.UTC(y, m, 1)).toLocaleDateString('en-GB', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+      box.querySelector('output')!.textContent = label
+      range.setAttribute('aria-valuetext', label)
+      tests.forEach((steps, i) => {
+        const at = steps.findLast((s) => s[0] <= until)
+        const v = at ? Math.round(at[1] * 100) : 0
+        rows[i].querySelector('i')!.style.width = v + '%'
+        rows[i].querySelector('b')!.textContent = at ? v + '%' : 'Not tried'
+        rows[i].querySelector('.model')!.textContent = at ? at[2] : 'No result yet'
+      })
+    }
+    range.addEventListener('input', draw)
+    let timer = 0
+    const stop = () => {
+      clearInterval(timer)
+      timer = 0
+      play.textContent = 'Play from 2024'
+    }
+    play.addEventListener('click', () => {
+      if (timer) return stop()
+      range.value = range.min
+      draw()
+      play.textContent = 'Stop'
+      timer = window.setInterval(() => {
+        range.value = String(range.valueAsNumber + 1)
+        draw()
+        if (range.value === range.max) stop()
+      }, 260)
+    })
+    range.addEventListener('pointerdown', stop)
+  }
+</script>
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .controls input {
+    flex: 1 1 200px;
+  }
+  output {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    min-width: 215px;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 34px var(--gap);
+    margin-bottom: 28px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 14px;
+    align-items: center;
+    align-content: start;
+  }
+  h3,
+  p,
+  small {
+    grid-column: 1 / -1;
+  }
+  .bar {
+    height: 14px;
+    background: var(--land);
+  }
+  i {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.25s;
+  }
+  b {
+    font-size: 22px;
+    min-width: 58px;
+    text-align: right;
+  }
+  p {
+    font-size: 16px;
+    color: var(--soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    i {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,650 @@
+---
+// What the world's money did, and what stood behind it. Every figure is worked out in lib/money.ts, which the
+// front page reads too.
+import LabPrices from '../components/LabPrices.astro'
+import Layout from '../components/Layout.astro'
+import Line from '../components/Line.astro'
+import Moves from '../components/Moves.astro'
+import RegionKey from '../components/RegionKey.astro'
+import Streak from '../components/Streak.astro'
+import Swings from '../components/Swings.astro'
+import { ranked, stories, url, type Story } from '../lib/edition'
+import { day, list, num, shortDay, trillions, word } from '../lib/format'
+import {
+  banks,
+  companies,
+  crypto,
+  gas,
+  materials,
+  money,
+  percent,
+  periods,
+  signals,
+  stocks,
+  stocksInDollars,
+  worth,
+  yearly,
+} from '../lib/money'
+import { closed, drift, latest, measure, mentioned, say, straits } from '../lib/measures'
+
+const views = periods.map((p) => ({
+  p,
+  stocks: [
+    { inside: 'local', s: stocks(p.days), other: stocksInDollars(p.days) },
+    { inside: 'dollars', s: stocksInDollars(p.days), other: stocks(p.days) },
+  ],
+  companies: companies(p.days),
+  money: money(p.days),
+  crypto: crypto(p.days),
+  materials: materials(p.days),
+}))
+const told = new Map<string, Story>(
+  stories.toReversed().flatMap((s) => (s.chart ? [[s.chart, s] as [string, Story]] : [])),
+)
+const brent = measure('brent')
+const oil = brent && closed(brent)
+const hormuz = straits.find((s) => s.id === 'cp:hormuz')
+const passing = measure('cp:hormuz')
+/** A headline about the move itself. A story that only touches on the thing does not explain it. */
+const turns =
+  /\b(jump|ris|rose|fall|fell|drop|surg|soar|gain|los[et]|slump|slid|sank|sink|climb|rall|plung|tumbl|send(s|ing))/i
+/** Today's stories that say why a price moved, each beside what the price has done. */
+const reasons = mentioned(ranked)
+  .filter(
+    ({ s, m }) =>
+      ['price', 'market', 'currency', 'company', 'crypto'].includes(m.kind) && s.lead && turns.test(s.title),
+  )
+  .slice(0, signals.length ? 1 : 2)
+const energy = [oil, passing].flatMap((m) => (m && told.get(m.id) ? [told.get(m.id)!] : []))
+const stolen = measure('rec:crypto-stolen')
+const inflation = new Map(
+  [
+    ['US', measure('us-cpi')],
+    ['EU', measure('ez-cpi')],
+  ].flatMap(([cc, m]) => (m && typeof m === 'object' ? [[cc as string, m] as const] : [])),
+)
+const tall = (v: number) => (v / Math.max(...(stolen?.values ?? [1]))) * 150
+const more = stolen ? num(stolen.values.at(-1)! / stolen.values.at(-2)!, 1) : ''
+const long = (v: number) => (gas ? (v / Math.max(gas.eu, gas.us)) * 100 : 0)
+const top = Math.max(...banks.flatMap((b) => [b.now, b.now - (b.by ?? 0)]))
+const small = (n: number) => num(n, n < 10 ? 1 : 0)
+const way = (n: number, up: string, down: string) => (n < 0 ? down : up)
+type Ranked = ReturnType<typeof stocks>
+const sign = (n: number) => Math.sign(Math.round(n * 10))
+/** The markets that rose in one money and fell in the other. */
+const turned = (a: Ranked, b: Ranked) =>
+  (a?.rows ?? []).flatMap((r) => {
+    const o = b?.rows.find((x) => x.id === r.id)
+    return o && sign(o.by) * sign(r.by) < 0 ? [r.name] : []
+  })
+const points = (n: number) =>
+  Math.abs(n) < 0.005 ? 'no change' : `${n > 0 ? 'up' : 'down'} ${num(Math.abs(n), 2)} points`
+---
+
+<Layout
+  title="Markets"
+  active="markets"
+  description="Stocks, companies, energy, currencies and crypto around the world, and what stood behind them."
+>
+  <form class="markets page">
+    <div class="wrap">
+      <div class="bar">
+        <p>Markets</p>
+        <fieldset>
+          <legend class="sr">Compare price changes over</legend>
+          {periods.map((p) => (
+            <label class="choice">
+              <input type="radio" name="over" value={p.days} checked={p.days === 7} />
+              {p.name}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend class="sr">Count stock prices in</legend>
+          {[
+            ['local', 'Local', 'currency'],
+            ['dollars', 'US dollars'],
+          ].map(([id, name, more], i) => (
+            <label class="choice">
+              <input type="radio" name="in" value={id} checked={!i} />
+              {name}
+              {more && <span class="wide">{more}</span>}
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div class="top">
+        <section>
+          {views.map(({ p, stocks }) =>
+            stocks.map(({ inside, s, other }) => (
+              <div data-over={p.days} data-in={inside}>
+                {s ? (
+                  <>
+                    <h1>
+                      {inside === 'dollars' ? 'In dollars, stocks' : 'Stocks'}{' '}
+                      {way(s.rose - s.fell, 'rose', 'fell')} in {Math.max(s.rose, s.fell)} of {s.rows.length}{' '}
+                      markets
+                    </h1>
+                    <p class="sum">
+                      The typical market {way(s.middle, 'gained', 'lost')} {num(Math.abs(s.middle), 1)}%{' '}
+                      {p.said}. {s.rows[0].name} did best and {s.rows.at(-1)!.name} worst.{' '}
+                      <span>
+                        {s.dates}, in{' '}
+                        {inside === 'dollars' ? 'US dollars at each day’s rate' : 'local currency'}.
+                        {s.of > s.rows.length && ` ${s.rows.length} of ${s.of} have a reading for both days.`}
+                      </span>
+                    </p>
+                    <Swings rows={s.rows} format={percent} noun="markets" told={told} hue />
+                    {turned(s, other).length > 0 && (
+                      <p class="turned">
+                        {list(turned(s, other))}{' '}
+                        {inside === 'dollars' ? 'changed direction once' : 'would change direction if'}{' '}
+                        counted in dollars.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <h1>Too few markets traded to compare</h1>
+                )}
+              </div>
+            )),
+          )}
+          <RegionKey />
+        </section>
+        {signals.length + reasons.length > 0 && (
+          <aside>
+            {signals[0] && <Streak signal={signals[0]} level="h2" />}
+            {reasons.map(({ s, m }) => (
+              <article class="reason">
+                <h3>
+                  <a href={url(s)}>{s.title}</a>
+                </h3>
+                <p>{s.lead}</p>
+                <p class="measured">
+                  <a href={'/data#' + encodeURIComponent(m.id)}>{m.label}</a> {latest(m)}. {drift(m)}.
+                </p>
+              </article>
+            ))}
+          </aside>
+        )}
+      </div>
+    </div>
+
+    <section class="wrap part" id="energy">
+      <h2 class="section-heading">Energy</h2>
+      <div class="three">
+        {oil && (
+          <figure>
+            <h3>Brent oil closed at {say(oil)}</h3>
+            <p>
+              On {oil.periods.at(-1)}. It was {say(oil, oil.values[0])} on {oil.periods[0]}.
+            </p>
+            <Line
+              values={oil.values}
+              labels={oil.periods}
+              title="Brent crude, dollars a barrel"
+              format={(v) => '$' + num(v)}
+              height={150}
+            />
+            <figcaption>{oil.source}</figcaption>
+          </figure>
+        )}
+        {hormuz && passing && (
+          <figure>
+            <h3>{small(hormuz.now)} tracked ships a day pass Hormuz</h3>
+            <p>
+              Mean of the week to {shortDay(hormuz.asOf)}. A fifth of the oil that travels by sea used to come
+              this way.
+            </p>
+            <Line
+              values={passing.values}
+              labels={passing.periods}
+              title="Tracked ships a day through the Strait of Hormuz"
+              format={(v) => num(v, 1)}
+              level={{ value: hormuz.normal, label: 'Dashed: the 90-day average' }}
+              zero
+              height={150}
+            />
+            <figcaption>IMF PortWatch. Ships that switch off their signal are not counted.</figcaption>
+          </figure>
+        )}
+        {gas && (
+          <figure>
+            <h3>Gas cost {small(gas.times)} times as much in Europe as in America</h3>
+            <p>
+              Wholesale benchmarks, mean price in {day(Date.parse(gas.month + ' UTC'), { month: 'long' })},
+              the latest month known for both, in dollars per million BTU.
+            </p>
+            <dl class="bars">
+              {[['Europe', gas.eu, 'europe'] as const, ['United States', gas.us, 'americas'] as const].map(
+                ([name, v, hue]) => (
+                  <div class={hue}>
+                    <dt>{name}</dt>
+                    <dd>
+                      <i style={`width:${long(v)}%`} />
+                      <b>${num(v, 2)}</b>
+                    </dd>
+                  </div>
+                ),
+              )}
+            </dl>
+            <figcaption>
+              Dutch TTF, from the IMF. Henry Hub, the mean of its daily closes in that month.
+            </figcaption>
+          </figure>
+        )}
+      </div>
+      {energy.length > 0 && (
+        <p class="behind">
+          In this edition:{' '}
+          {energy.map((s) => (
+            <a href={url(s)}>{s.title}</a>
+          ))}
+        </p>
+      )}
+    </section>
+
+    <section class="wrap part" id="unusual">
+      <h2 class="section-heading">Unusual days</h2>
+      <Moves most={3} />
+    </section>
+
+    <section class="wrap part two" id="companies">
+      {views.map(({ p, companies: c }) => (
+        <div data-over={p.days}>
+          <h2 class="section-heading">
+            {c
+              ? `${c.rows[0].name} ${way(c.rows[0].by, 'gained', 'lost')} $${num(Math.abs(c.rows[0].by))} billion, ${c.rows.at(-1)!.name} ${way(c.rows.at(-1)!.by, 'gained', 'lost')} $${num(Math.abs(c.rows.at(-1)!.by))} billion`
+              : 'The largest companies'}
+          </h2>
+          {c ? (
+            <>
+              <p class="sum">
+                {c.rows.length === c.of ? 'The' : c.rows.length + ' of the'} {c.of} most valuable companies we
+                follow {way(c.after - c.before, 'gained', 'lost')} {trillions(Math.abs(c.after - c.before))}{' '}
+                between them, to {trillions(c.after)}.{' '}
+                <span>{c.dates}, in dollars, as if each had as many shares then as now.</span>
+              </p>
+              <Swings rows={c.rows} format={worth} noun="companies" told={told} />
+            </>
+          ) : (
+            <p class="sum">Too few readings {p.said} to compare.</p>
+          )}
+        </div>
+      ))}
+      <LabPrices />
+    </section>
+
+    <section class="wrap part two" id="currencies">
+      {views.map(({ p, money: c }) => (
+        <div data-over={p.days}>
+          <h2 class="section-heading">Currencies against the dollar</h2>
+          {c ? (
+            <>
+              <p class="sum">
+                {word(c.rose)} of {c.rows.length} strengthened, {word(c.fell).toLowerCase()} weakened and{' '}
+                {word(c.rows.length - c.rose - c.fell).toLowerCase()} moved less than 0.05%.{' '}
+                <span>{c.dates}. Beneath each name, what one dollar buys.</span>
+              </p>
+              <Swings rows={c.rows} format={percent} noun="currencies" told={told} ends={4} />
+            </>
+          ) : (
+            <p class="sum">Too few readings {p.said} to compare.</p>
+          )}
+        </div>
+      ))}
+      <div>
+        <h2 class="section-heading">Central bank and benchmark rates</h2>
+        <p class="sum">
+          Set by each central bank or published under it. The ring is where it stood a year ago.{' '}
+          <span>{banks[0]?.m.periods.at(-1)}.</span>
+        </p>
+        <ul class="rates">
+          {banks.map((b) => {
+            const cpi = inflation.get(b.cc)
+            return (
+              <li class={b.region}>
+                <a href={`/data#${b.m.id}`}>{b.name}</a>
+                <span class="track" aria-hidden="true">
+                  <i style={`width:${(b.now / top) * 100}%`} />
+                  {b.by !== null && <s style={`left:${((b.now - b.by) / top) * 100}%`} />}
+                </span>
+                <b>{num(b.now, 2)}%</b>
+                <small>
+                  {b.what}
+                  {b.by !== null && `, ${points(b.by)} in a year`}
+                  {cpi && `. Prices rose ${num(cpi.values.at(-1)!, 1)}% in the year to ${cpi.periods.at(-1)}`}
+                </small>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap part two" id="crypto">
+      {views.map(({ p, crypto: c }) => (
+        <div data-over={p.days}>
+          <h2 class="section-heading">Crypto</h2>
+          {c ? (
+            <>
+              <p class="sum">
+                {word(c.rose)} of the {c.rows.length} coins we follow rose.{' '}
+                <span>{c.dates.replace('Session of', 'The day to')}, in dollars, at midnight UTC.</span>
+              </p>
+              <Swings rows={c.rows} format={percent} noun="coins" told={told} />
+            </>
+          ) : (
+            <p class="sum">Too few readings {p.said} to compare.</p>
+          )}
+        </div>
+      ))}
+      {stolen && (
+        <div>
+          <h2 class="section-heading">Stolen from crypto</h2>
+          <p class="sum">
+            Hackers took {say(stolen)} in {stolen.periods.at(-1)}, {more} times the year before.{' '}
+            <span>To {shortDay(stolen.asOf)}, at the prices of the day.</span>
+          </p>
+          <ol class="years">
+            {stolen.values.map((v, i) => (
+              <li>
+                <b>{num(v, 1)}</b>
+                <i style={`height:${tall(v)}px`} />
+                <span>{stolen.periods[i]}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="behind">
+            Billions of dollars, as {stolen.source} counts them. Others count differently
+            {told.has(stolen.id) ? (
+              <>
+                : <a href={url(told.get(stolen.id)!)}>{told.get(stolen.id)!.title}</a>
+              </>
+            ) : (
+              '.'
+            )}
+          </p>
+        </div>
+      )}
+    </section>
+
+    <section class="wrap part two" id="goods">
+      {views.map(({ p, materials: c }) => (
+        <div data-over={p.days}>
+          <h2 class="section-heading">Fuel and metal</h2>
+          {c ? (
+            <>
+              <p class="sum">
+                <span>{c.dates}, from close to close.</span>
+              </p>
+              <Swings rows={c.rows} format={percent} noun="prices" told={told} />
+            </>
+          ) : (
+            <p class="sum">Too few readings {p.said} to compare.</p>
+          )}
+        </div>
+      ))}
+      <div>
+        <h2 class="section-heading">Food, copper and gas in a year</h2>
+        <p class="sum">
+          <span>Monthly prices, {yearly[0]?.month} against the same month a year before.</span>
+        </p>
+        <Swings
+          rows={yearly
+            .map(({ m, by }) => ({ id: m.id, name: m.label, about: '', now: say(m), by }))
+            .sort((a, b) => b.by - a.by)}
+          format={percent}
+          noun="prices"
+          told={told}
+        />
+      </div>
+    </section>
+
+    <p class="wrap further">
+      <a href="/data">All the series behind this page, with their sources</a>
+    </p>
+  </form>
+</Layout>
+<style>
+  /* One choice of period, made with the browser's own controls. The other periods are laid out but not shown. */
+  [data-over] {
+    display: none;
+  }
+  .markets:has([value='1']:checked) [data-over='1'],
+  .markets:has([value='7']:checked) [data-over='7'],
+  .markets:has([value='30']:checked) [data-over='30'] {
+    display: block;
+  }
+  .markets:has([value='local']:checked) [data-in='dollars'],
+  .markets:has([value='dollars']:checked) [data-in='local'] {
+    display: none;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .bar > p {
+    margin-right: auto;
+    font: var(--display-weight) var(--feature-title)/1 var(--display);
+    letter-spacing: var(--display-track);
+  }
+  fieldset {
+    display: flex;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .choice + .choice {
+    margin-left: -1px;
+  }
+  .top,
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 28px clamp(28px, 4vw, 64px);
+  }
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .top aside {
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(20px, 2.4vw, 36px);
+  }
+  .reason {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .reason h3 {
+    font-size: var(--story-title);
+  }
+  .reason p {
+    margin-top: 4px;
+    font-size: var(--ui-size);
+    line-height: 1.45;
+  }
+  .reason .measured,
+  .turned {
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  .turned {
+    margin: 8px 0;
+  }
+  .sum {
+    margin: 10px 0 12px;
+    font-size: var(--story-title);
+    line-height: 1.45;
+    max-width: 66ch;
+  }
+  .sum span,
+  .behind {
+    color: var(--soft);
+  }
+  .part {
+    margin-top: var(--band);
+  }
+  .part .sum {
+    margin-top: 0;
+  }
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px clamp(24px, 3vw, 48px);
+  }
+  figure {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    align-items: start;
+    align-content: start;
+  }
+  figure h3 {
+    font-size: var(--feature-title);
+    line-height: 1.15;
+  }
+  figure p {
+    font-size: var(--ui-size);
+    color: var(--soft);
+    line-height: 1.45;
+  }
+  .bars {
+    align-self: center;
+    display: grid;
+    gap: 18px;
+  }
+  .bars dt {
+    font-size: var(--ui-size);
+  }
+  .bars dd {
+    display: grid;
+    grid-template-columns: 1fr 4rem;
+    align-items: center;
+    gap: 12px;
+  }
+  .bars i {
+    height: 26px;
+    background: var(--hue);
+  }
+  .behind {
+    margin-top: 16px;
+    font-size: var(--label-size);
+  }
+  .behind a + a {
+    margin-left: 14px;
+  }
+  .rates li {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) 4rem;
+    align-items: center;
+    column-gap: 14px;
+    padding: 6px 0;
+    font-size: var(--ui-size);
+    line-height: 1.3;
+  }
+  .rates a {
+    font-weight: 650;
+  }
+  .rates b {
+    text-align: right;
+  }
+  .rates small {
+    grid-column: 2 / -1;
+    font-size: var(--meta-size);
+  }
+  .track {
+    position: relative;
+    height: 12px;
+  }
+  .track i {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    background: var(--hue, var(--ink));
+  }
+  .track s {
+    position: absolute;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    translate: -50% -50%;
+  }
+  .years {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 8px;
+    padding-top: 8px;
+    font-size: var(--label-size);
+    text-align: center;
+  }
+  .years i {
+    display: block;
+    min-height: 2px;
+    margin: 4px 0;
+    background: var(--soft);
+  }
+  .years li:last-child i {
+    background: var(--ink);
+  }
+  .further {
+    margin-top: var(--band);
+    font-weight: 650;
+  }
+  .wide {
+    margin-left: 0.3em;
+  }
+  @media (max-width: 860px) {
+    .top,
+    .two,
+    .three {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .two > :global(* + *) {
+      margin-top: var(--band);
+    }
+    figure + figure {
+      margin-top: var(--gap);
+    }
+    .top aside {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      padding: 16px 0 0;
+    }
+  }
+  @media (max-width: 560px) {
+    h1 {
+      font-size: 2rem;
+    }
+    .bar {
+      gap: 6px;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .bar p {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    .wide {
+      display: none;
+    }
+    .choice {
+      padding: 0 8px;
+      font-size: var(--meta-size);
+    }
+    .sum {
+      font-size: var(--summary-size);
+    }
+  }
+</style>

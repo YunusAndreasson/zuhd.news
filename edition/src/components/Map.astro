@@ -1,0 +1,183 @@
+---
+import type { Event, Story } from '../lib/edition'
+import { conflict } from '../lib/context'
+import { countryView, eventView, frame, storyView } from '../lib/map'
+import { list } from '../lib/format'
+import { country } from '../lib/regions'
+import { cardWidths, mapWidths, MAP } from '../lib/size'
+interface Props {
+  story?: Story
+  /** Or a whole country, by its code. */
+  cc?: string
+  /** Or everywhere an event reaches. */
+  event?: Event
+  /** Smaller maps carry only the names the story needs. */
+  sizes?: string
+  /** On a card there is no room to say when and by whose count, so deaths are left to the story's page. */
+  plain?: boolean
+  eager?: boolean
+}
+const { story, event, sizes, plain, eager } = Astro.props
+const small = !!sizes
+const view = event ? eventView(event)! : story ? storyView(story) : countryView(Astro.props.cc!)!
+const cc = view.cc
+const [W, H] = MAP
+const map = frame(plain ? { ...view, deaths: false } : view, W, H, small)
+const labels = map.labels
+const slug = story?.slug ?? event?.id ?? cc.toLowerCase()
+const base = '/map/' + (small ? 'card' : 'detail') + '/' + slug
+const widths = small ? cardWidths : mapWidths
+const fullSize = event
+  ? '(max-width: 1000px) 100vw, 760px'
+  : !story
+    ? 'min(66vw, 920px)'
+    : plain
+      ? '680px'
+      : '560px'
+const [cx, cy] = map.projection([34.2, 45.3])!
+const crimea = cx > 0 && cx < W && cy > 0 && cy < H
+---
+
+<figure class:list={{ small }}>
+  <div class="map">
+    <img
+      src={base + '-' + W + '.webp'}
+      srcset={widths.map((w) => base + '-' + w + '.webp ' + w + 'w').join(', ')}
+      sizes={sizes ?? '(max-width: 860px) 100vw, ' + fullSize}
+      fetchpriority={eager && !small ? 'high' : undefined}
+      width={W}
+      height={H}
+      alt=""
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'auto' : 'async'}
+    />
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label={
+        map.spots.length
+          ? `Map of ${list(map.spots.map((p) => p.name))} in and around ${country(cc)}`
+          : `Map of ${country(cc)}`
+      }
+    >
+      {map.deaths.map((d) => (
+        <circle class="death" cx={d.x.toFixed(0)} cy={d.y.toFixed(0)} r={d.radius.toFixed(1)} />
+      ))}
+      {!small &&
+        map.towns.map((t) => <circle class="town" cx={t.x.toFixed(0)} cy={t.y.toFixed(0)} r="4.5" />)}
+      {map.spots.map((p, i) => (
+        <circle class="spot" cx={p.at[0].toFixed(0)} cy={p.at[1].toFixed(0)} r={i ? 9 : 14} />
+      ))}
+      {labels.map((l) => (
+        <text class={l.kind} x={l.x} y={l.y} text-anchor={l.anchor} font-size={l.size.toFixed(0)}>
+          {l.name}
+        </text>
+      ))}
+    </svg>
+  </div>
+  {!small && (
+    <figcaption class="credit">
+      {map.deaths.length > 0 &&
+        `Red circles: people killed in recorded fighting, ${conflict.span}. Larger circles mean more deaths. Uppsala Conflict Data Program. `}
+      {crimea && 'Crimea is Ukraine’s in law and has been held by Russia since 2014. '}Terrain: Natural Earth.
+    </figcaption>
+  )}
+</figure>
+<style>
+  .map {
+    position: relative;
+    aspect-ratio: 1400 / 800;
+    overflow: hidden;
+    background: var(--wash);
+    container-type: inline-size;
+  }
+  .small .map {
+    aspect-ratio: 3 / 2;
+  }
+  img,
+  svg {
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  :global([data-theme='dark']) img {
+    filter: invert(1) hue-rotate(180deg) brightness(1.25);
+  }
+  .death {
+    fill: var(--fatalities);
+    fill-opacity: 0.42;
+    stroke: var(--fatalities-edge);
+    stroke-width: 1.5;
+  }
+  .town {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .spot {
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 4;
+  }
+  text {
+    fill: var(--ink);
+    font-weight: 530;
+    paint-order: stroke;
+    stroke: color-mix(in srgb, var(--paper) 76%, transparent);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  .here,
+  .named {
+    font-weight: 740;
+    letter-spacing: -0.02em;
+    stroke-width: 6;
+  }
+  .land {
+    font-weight: 600;
+    letter-spacing: 0.035em;
+    fill: light-dark(#55513f, #e0dccd);
+  }
+  .sea {
+    font-style: italic;
+    fill: light-dark(#3d6580, #a5c8dd);
+    stroke: none;
+  }
+  .small text {
+    stroke-width: 8;
+  }
+  .small .spot {
+    r: 22px;
+    stroke-width: 6;
+  }
+  @container (width >= 530px) {
+    .here {
+      font-size: 40px;
+    }
+    .named {
+      font-size: 34px;
+    }
+    .land {
+      font-size: 30px;
+    }
+  }
+  @container (width < 530px) {
+    .city,
+    .town,
+    .sea {
+      display: none;
+    }
+  }
+  @container (width < 185px) {
+    .small text {
+      display: none;
+    }
+    .small .spot {
+      r: 44px;
+      stroke-width: 14;
+    }
+  }
+</style>

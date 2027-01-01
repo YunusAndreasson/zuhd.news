@@ -1,0 +1,104 @@
+---
+// A run in a market, with the days of the run drawn heavier, and what was reported while it lasted.
+import { url } from '../lib/edition'
+import { country } from '../lib/regions'
+import { num, shortDay, word } from '../lib/format'
+import { signals } from '../lib/money'
+interface Props {
+  signal: (typeof signals)[number]
+  level?: 'h2' | 'h3'
+}
+const { signal: s, level: Head = 'h3' } = Astro.props
+const facts = s.pattern
+const { dates, values } = s.series
+const from = Math.max(0, dates.lastIndexOf(facts.startDate))
+const to = Math.max(from, dates.lastIndexOf(facts.endDate))
+const [lo, hi] = [Math.min(...values), Math.max(...values)]
+const point = (v: number, i: number) =>
+  `${((i / (values.length - 1)) * 100).toFixed(2)} ${(((hi - v) / (hi - lo || 1)) * 90 + 5).toFixed(2)}`
+const path = values.map(point)
+const up = facts.changePct > 0
+/** Whether the account opens on the size of the move. */
+const said = s.commentary.includes(num(Math.abs(facts.changePct), 1) + '%')
+const times = word(facts.sessions).toLowerCase()
+---
+
+<article>
+  <Head class="title">
+    {facts.kind === 'streak'
+      ? `${times[0].toUpperCase() + times.slice(1)} straight ${up ? 'gains' : 'losses'} in ${s.city}`
+      : `${s.city} ${up ? 'jumps' : 'falls'} ${num(Math.abs(facts.changePct), 1)}%`}
+  </Head>
+  <div class="series-plot">
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={`${s.title}, ${shortDay(dates[0])} to ${shortDay(dates.at(-1)!)}, the run drawn heavier`}
+    >
+      <path class="before" d={'M' + path.join('L')} />
+      <path class="main" d={'M' + path.slice(from, to + 1).join('L')} />
+    </svg>
+  </div>
+  <div class="ends">
+    <span>{shortDay(dates[0])}</span>
+    <span>
+      {s.title}, {country(s.country)}
+    </span>
+    <span>{shortDay(dates.at(-1)!)}</span>
+  </div>
+  <p>
+    <b>
+      {said ? '' : `${num(Math.abs(facts.changePct), 1)}% ${up ? 'up' : 'down'}, `}
+      {shortDay(facts.startDate)} to {shortDay(facts.endDate)}.
+    </b>{' '}
+    {s.commentary}
+  </p>
+  <ul>
+    {s.citations.map((c) => (
+      <li>
+        <a class="cite" href={url(c)}>
+          {c.title}
+        </a>
+      </li>
+    ))}
+  </ul>
+</article>
+<style>
+  .title {
+    font: var(--display-weight) var(--feature-title)/1.15 var(--display);
+    letter-spacing: var(--display-track);
+  }
+  .series-plot {
+    height: 84px;
+    margin-top: 12px;
+  }
+  .before {
+    stroke: var(--soft);
+    stroke-width: 1.5;
+  }
+  .series-plot .main {
+    stroke-width: 4;
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 0 10px;
+    font-size: var(--meta-size);
+    color: var(--soft);
+  }
+  .ends span:nth-child(2) {
+    text-align: center;
+  }
+  p {
+    font-size: var(--ui-size);
+    line-height: 1.45;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin-top: 6px;
+  }
+</style>

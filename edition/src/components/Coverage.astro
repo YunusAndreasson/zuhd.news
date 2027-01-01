@@ -1,0 +1,102 @@
+---
+// The edition held to its own measure: where its stories are, and where people are.
+import { missed } from '../lib/context'
+import { fortnight } from '../lib/edition'
+import { list, num, people } from '../lib/format'
+import { country, region, regions, type Region } from '../lib/regions'
+import { countries, peopleIn } from '../lib/world'
+const placed = fortnight.filter((p) => region(p.cc))
+const lives: Partial<Record<Region, number>> = {}
+let everyone = 0
+for (const cc of Object.keys(countries)) {
+  const r = region(cc)
+  if (!r) continue
+  lives[r] = (lives[r] ?? 0) + peopleIn(cc)
+  everyone += peopleIn(cc)
+}
+const rows = (Object.keys(regions) as Region[]).map((r) => ({
+  r,
+  told: (placed.filter((p) => region(p.cc) === r).length / placed.length) * 100,
+  live: ((lives[r] ?? 0) / everyone) * 100,
+}))
+const weight = (r: { told: number; live: number }) => r.told / r.live
+const over = rows.reduce((a, b) => (weight(b) > weight(a) ? b : a))
+const under = rows.reduce((a, b) => (weight(b) < weight(a) ? b : a))
+---
+
+<div class="coverage">
+  <div>
+    <h2>What we have not told you</h2>
+    <p>
+      {regions[under.r]} holds {num(under.live)}% of people and got {num(under.told)}% of our stories in the
+      last two weeks. {regions[over.r]} holds {num(over.live)}% and got {num(over.told)}%.
+    </p>
+    {missed.length > 0 && (
+      <p>
+        {missed.length} countries of more than five million people had no story and no mention we could link.
+        The largest are {list(missed.slice(0, 5).map((c) => `${country(c.cc)} (${people(c.people)})`))}. Quiet
+        is not the same as nothing happening.
+      </p>
+    )}
+  </div>
+  <figure>
+    {rows.map((x) => (
+      <div class:list={['row', x.r]}>
+        <b>{regions[x.r]}</b>
+        <div>
+          <i class="live" style={`width:${x.live}%`} />
+          <span>{num(x.live)}% of people</span>
+        </div>
+        <div>
+          <i style={`width:${x.told}%`} />
+          <span>{num(x.told)}% of stories</span>
+        </div>
+      </div>
+    ))}
+    <figcaption>
+      {num(placed.length)} stories with a dateline on land, by country. Population: World Bank.
+    </figcaption>
+  </figure>
+</div>
+<style>
+  .coverage {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: var(--gap);
+  }
+  p {
+    margin-top: 16px;
+    font-size: 18px;
+    max-width: 48ch;
+  }
+  .row {
+    margin-bottom: 16px;
+  }
+  .row div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  i {
+    height: 16px;
+    background: var(--hue);
+    /* A full bar leaves room for its own label. */
+    scale: 1;
+    flex-shrink: 1;
+  }
+  .live {
+    background: none;
+    border: 2px solid var(--hue);
+    border-left: 0;
+  }
+  span {
+    flex: none;
+  }
+  @media (max-width: 820px) {
+    .coverage {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

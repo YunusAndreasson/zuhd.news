@@ -1,0 +1,418 @@
+---
+import ReportList from '../../components/ReportList.astro'
+import CountryProfile from '../../components/CountryProfile.astro'
+import Icon from '../../components/Icon.astro'
+import Layout from '../../components/Layout.astro'
+import Line from '../../components/Line.astro'
+import Map from '../../components/Map.astro'
+import Strip from '../../components/Strip.astro'
+import type { MetricKey } from '../../../../shared/countries/country-ranking'
+import { conflict, ebola, genocide, hunger } from '../../lib/context'
+import { ahead } from '../../lib/ahead'
+import { fortnight, url } from '../../lib/edition'
+import { countryView } from '../../lib/map'
+import { day, list, num, oneIn, people } from '../../lib/format'
+import { drift, isSet, measures, say } from '../../lib/measures'
+import { metrics, titles } from '../../lib/metrics'
+import { neighbours } from '../../lib/neighbours'
+import { country, facts, inSentence, region, regions } from '../../lib/regions'
+import { countries, first, middle, pages, peopleIn, population, type Key } from '../../lib/world'
+export function getStaticPaths() {
+  return pages.map((cc) => ({ params: { cc }, props: { cc } }))
+}
+const { cc } = Astro.props
+const name = country(cc)
+const f = facts(cc)
+const here = peopleIn(cc)
+const news = fortnight.filter((p) => p.cc === cc).sort((a, b) => b.time - a.time)
+const named = fortnight.filter((p) => p.cc !== cc && p.names.includes(cc)).sort((a, b) => b.time - a.time)
+// As many as stand level with the map beside them.
+const recent = news.slice(0, 10)
+const earlier = news.slice(recent.length)
+const mentions = named.slice(0, 12)
+const hasMore = !!(earlier.length || mentions.length)
+/** With nothing from here, the page still says what happened next door. */
+const near = neighbours(cc)
+const nextDoor = recent.length
+  ? []
+  : fortnight
+      .filter((p) => p.cc && near.list.includes(p.cc))
+      .sort((a, b) => b.time - a.time)
+      .slice(0, 8)
+const hungry = hunger.find((h) => h.cc === cc)
+const war = conflict.countries.find((c) => c.cc === cc)
+const crime = genocide.find((g) => g.iso2 === cc)
+/** What bears on life there comes before what is only quoted there. */
+const order = ['rate', 'economy', 'currency', 'exchange', 'commodity', 'record', 'odds']
+const place = (kind: string) => order.indexOf(kind) + 1 || order.length + 1
+const live = measures
+  .filter((m) => m.cc === cc && m.kind !== 'company' && m.kind !== 'attention')
+  .sort((a, b) => place(a.kind) - place(b.kind))
+  .slice(0, 6)
+
+/** What our reports say is due here, where the calendar names the country. */
+const due = ahead.filter((i) => i.cc.includes(cc.toUpperCase())).slice(0, 6)
+const ill = cc === 'CD' ? ebola : null
+const long: [Key, string, (v: number) => string][] = [
+  ['life', 'Life expectancy', (v) => num(v, 1) + ' years'],
+  ['child', 'Children who die before five, per 1,000', (v) => num(v, v < 10 ? 1 : 0)],
+  ['income', 'Income per person, adjusted for prices', (v) => '$' + num(Math.round(v / 10) * 10)],
+  ['births', 'Births per woman', (v) => num(v, 1)],
+]
+const lines = long
+  .map(([key, title, format]) => {
+    const values = countries[cc][key]
+    const last = values?.findLastIndex((v) => v != null) ?? -1
+    return { title, format, values: values?.slice(0, last + 1) ?? [], world: middle(key).slice(0, last + 1) }
+  })
+  .filter((l) => l.values.filter((v) => v != null).length > 5)
+const groups: [string, MetricKey[]][] = [
+  [
+    'Living',
+    [
+      'gdpPerCapita',
+      'lifeExpectancy',
+      'literacyPct',
+      'internetPct',
+      'youthUnemploymentPct',
+      'giniIndex',
+      'hdi',
+      'urbanPct',
+    ],
+  ],
+  [
+    'Power and freedom',
+    ['democracyIndex', 'pressFreedomScore', 'corruptionCpi', 'militaryPctGdp', 'military'],
+  ],
+  ['Moving', ['refugeesProduced', 'refugeesHosted', 'migrantPct', 'remittancePctGdp']],
+  [
+    'Making',
+    ['gdp', 'rdPctGdp', 'researchersPerMillion', 'scientificArticles', 'highTechExportsPct', 'co2PerCapita'],
+  ],
+]
+const comparisons = groups
+  .map(([title, keys]) => ({ title, keys: keys.filter((k) => metrics.get(k)?.values[cc]) }))
+  .filter((group) => group.keys.length)
+const measured = comparisons.reduce((n, group) => n + group.keys.length, 0)
+const dated = (key: MetricKey) => {
+  const { y } = metrics.get(key)!.values[cc] as { y?: number | null }
+  return titles[key]! + (y ? ', ' + y : ', no year given')
+}
+---
+
+<Layout
+  title={name}
+  description={`${name} in proportion: how its people live, how that has changed, and what has happened there lately.`}
+>
+  <div class:list={['wrap page', region(cc)]}>
+    <div class="place">
+      <a href={`/country#${region(cc)}`}>{regions[region(cc)!]}</a>
+    </div>
+    <h1>{name}</h1>
+    <p class="standfirst">
+      {people(here)} people live here, {oneIn(here / population)} of the world.
+      {f?.capital && ` The capital is ${f.capital.replace(/\.$/, '')}.`}
+    </p>
+
+    <div class="terrain">
+      {countryView(cc) && <Map cc={cc} eager />}
+      <div>
+        <h2>The last two weeks here</h2>
+        {recent.length ? (
+          <ReportList reports={recent} />
+        ) : (
+          <p>
+            We published nothing from {inSentence(cc)}. That is a gap in our coverage, not a sign that nothing
+            happened.
+          </p>
+        )}
+        {nextDoor.length > 0 && (
+          <div class="next">
+            <h2>{near.land ? 'From its neighbours' : 'From the countries nearest'}</h2>
+            <ReportList reports={nextDoor} />
+          </div>
+        )}
+        {hasMore && (
+          <a class="more" href="#reports">
+            {earlier.length
+              ? `${earlier.length} earlier ${earlier.length === 1 ? 'report' : 'reports'}`
+              : 'Named elsewhere'}{' '}
+            <Icon name="arrow" size={16} />
+          </a>
+        )}
+      </div>
+    </div>
+
+    {(crime || hungry || war || ill) && (
+      <div class="now">
+        {crime && (
+          <div>
+            <h3>Genocide</h3>
+            <p>
+              {crime.summary}{' '}
+              <a href={crime.url}>
+                {crime.body}, {day(crime.date, { month: 'long', year: 'numeric' })}
+              </a>
+              .
+            </p>
+          </div>
+        )}
+        {hungry && (
+          <div>
+            <h3>{people(hungry.crisis)} people in a food crisis</h3>
+            <p>
+              That is {oneIn(hungry.crisis / hungry.analysed)} of the {people(hungry.analysed)} assessed.
+              {hungry.famine > 0 && ` ${people(hungry.famine)} of them are at the famine level.`} IPC,{' '}
+              {hungry.vintage}.
+            </p>
+          </div>
+        )}
+        {ill && (
+          <div>
+            <h3>{num(ill.cases)} confirmed cases of Ebola</h3>
+            <p>
+              {num(ill.cases - ill.before)} more than four weeks before. {ill.zones[0].name} has had the most,{' '}
+              {num(ill.zones[0].cases)}. Fastest in {ill.fastest.name}, from {num(ill.fastest.before)} to{' '}
+              {num(ill.fastest.cases)}. Health ministry, by {day(ill.asOf)}.
+            </p>
+          </div>
+        )}
+        {war && (
+          <div>
+            <h3>{num(war.killed)} killed in fighting</h3>
+            <p>
+              In {num(war.events)} recorded events, {conflict.span}. Counts arrive weeks late and miss many.
+              Uppsala Conflict Data Program.
+            </p>
+          </div>
+        )}
+      </div>
+    )}
+
+    <CountryProfile cc={cc} />
+    {comparisons.length > 0 && (
+      <div class="all">
+        <details>
+          <summary class="toggle">
+            All {measured} measures of {inSentence(cc)}, and where it stands
+          </summary>
+          <p class="note">Each dot is a country. The large dot marks {inSentence(cc)}.</p>
+          <div class="grid four">
+            {comparisons.map(({ title, keys }) => (
+              <div>
+                <h3>{title}</h3>
+                {keys.map((k) => (
+                  <Strip metric={metrics.get(k)!} cc={cc} title={dated(k)} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </details>
+      </div>
+    )}
+    {lines.length > 0 && (
+      <section>
+        <h2>The long view</h2>
+        <p class="note">Thick line: {name}. Thin line: the middle country of the world.</p>
+        <div class="grid lines">
+          {lines.map((l) => (
+            <div>
+              <h3>{l.title}</h3>
+              <Line
+                values={l.values}
+                labels={l.values.map((_, i) => String(first + i))}
+                against={{ values: l.world, label: '' }}
+                title={`${l.title}, ${name}, against the middle country`}
+                format={l.format}
+                height={170}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+    {live.length > 0 && (
+      <section>
+        <h2>Moving now</h2>
+        <div class="grid three">
+          {live.map((m) => (
+            <div>
+              <h3>
+                <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+              </h3>
+              <small>{drift(m)}</small>
+              <Line
+                values={m.values}
+                labels={m.periods}
+                title={m.label}
+                format={(v) => say(m, v).replace(' to the dollar', '')}
+                stepped={isSet(m)}
+                height={90}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+    {due.length > 0 && (
+      <section>
+        <h2>Coming up</h2>
+        <ul class="grid three">
+          {due.map((i) => (
+            <li>
+              <h3>{i.text}</h3>
+              <small>
+                {i.precision === 'day' ? day(i.due) : day(i.due, { month: 'long', year: 'numeric' })}.{' '}
+                <a href={url(i.from)}>{i.from.title}</a>
+              </small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {hasMore && (
+      <section class="news" id="reports">
+        {earlier.length > 0 && (
+          <div>
+            <h2>Earlier reports</h2>
+            <ReportList reports={earlier.slice(0, 12)} />
+            {earlier.length > 12 && (
+              <details>
+                <summary class="toggle">
+                  {earlier.length - 12} more {earlier.length === 13 ? 'report' : 'reports'}
+                </summary>
+                <ReportList reports={earlier.slice(12)} />
+              </details>
+            )}
+          </div>
+        )}
+        {mentions.length > 0 && (
+          <div>
+            <h2>Named elsewhere</h2>
+            <ReportList reports={mentions} />
+          </div>
+        )}
+      </section>
+    )}
+    <small class="sources">
+      Long series: World Bank. Rankings: the latest figure available from{' '}
+      {list([...new Set([...metrics.values()].map((m) => m.source.split(' · ')[0].split(' via ')[0]))])}.
+      Years differ between countries.
+    </small>
+  </div>
+</Layout>
+<style>
+  .terrain {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--gap);
+  }
+  .terrain h2 {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: var(--ui-size);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .terrain p {
+    margin-top: 12px;
+    font: var(--summary-size)/1.5 var(--copy);
+    color: var(--soft);
+  }
+  .all,
+  .next {
+    margin-top: var(--gap);
+  }
+  .sources {
+    display: block;
+    border-top: 1px solid var(--rule);
+    margin-top: var(--band);
+    padding-top: 14px;
+  }
+  .place a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  @media (max-width: 860px) {
+    .terrain {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  h1 {
+    margin: 8px 0 10px;
+  }
+  .standfirst {
+    max-width: 56ch;
+  }
+  section {
+    margin-top: var(--band);
+    border-top: 2px solid var(--ink);
+    padding-top: 10px;
+  }
+  .grid,
+  .now {
+    display: grid;
+    gap: var(--gap);
+    margin-top: var(--gap);
+  }
+  .now {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .now p {
+    font-size: 16px;
+    margin-top: 6px;
+  }
+  .lines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 1230px) {
+    .four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    .four,
+    .lines {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .four > div {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .three {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  }
+  .news {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 40px var(--gap);
+  }
+  .news h2 {
+    margin-bottom: 14px;
+  }
+  .note {
+    margin-top: 8px;
+  }
+  .four h3 {
+    font-size: 1.25rem;
+  }
+  .lines h3,
+  .three h3 {
+    margin-bottom: 8px;
+  }
+</style>

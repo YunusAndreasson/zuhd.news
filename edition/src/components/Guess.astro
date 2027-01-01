@@ -1,0 +1,226 @@
+---
+// Ask first, then show. A figure you have guessed at is a figure you remember.
+import type { Trend } from '../lib/world'
+interface Props {
+  trend: Trend
+}
+const { trend: t } = Astro.props
+const [lo, hi] = t.scale
+const [from, to] = [t.start, t.end]
+const x = (year: number) => ((year - from[0]) / (to[0] - from[0])) * 100
+const y = (v: number) => ((hi - v) / (hi - lo)) * 100
+const line = t.values
+  .map(([year, v], i) => (i ? 'L' : 'M') + x(year).toFixed(1) + ' ' + y(v).toFixed(1))
+  .join('')
+const steps = 100
+const all = Array.from({ length: steps + 1 }, (_, i) => t.format(lo + ((hi - lo) * i) / steps))
+const outcome =
+  t.improved === null
+    ? ''
+    : (t.improved ? 'That is an improvement' : 'That is a change for the worse') +
+      `: it was ${t.format(from[1])} in ${from[0]}.` +
+      (t.slipped
+        ? ` But it had reached ${t.format(t.slipped[1])} in ${t.slipped[0]}, and has lost ground since.`
+        : '')
+const answer = Math.round(((to[1] - lo) / (hi - lo)) * steps)
+const begin = Math.round(((from[1] - lo) / (hi - lo)) * steps)
+---
+
+<div class="guess" data-guess={JSON.stringify({ all, answer, truth: t.format(to[1]), year: to[0], outcome })}>
+  <div class="ask">
+    <h2>{t.ask}</h2>
+    <p>
+      In {from[0]} it was {t.format(from[1])}. Where do you think it stood in {to[0]}?
+    </p>
+    <label>
+      <span class="sr">Your guess</span>
+      <input type="range" min="0" max={steps} value={begin} aria-valuetext={t.format(from[1])} />
+    </label>
+    <p class="said">
+      Your guess: <output>{t.format(from[1])}</output>
+    </p>
+    <button class="button">Show what happened</button>
+    <p class="verdict" aria-live="polite"></p>
+  </div>
+  <figure>
+    <div class="plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="mine" d={`M0 ${y(from[1])}L100 ${y(from[1])}`} data-from={y(from[1])} />
+        <path class="real" d={line} pathLength="1" />
+      </svg>
+      <i class="dot" style={`left:0;top:${y(from[1])}%`}></i>
+      <b class="was" style={`top:${y(from[1])}%`}>
+        {t.format(from[1])}
+      </b>
+      <i class="handle" style={`top:${100 - begin}%`}></i>
+      <i class="dot truth" style={`left:100%;top:${y(to[1])}%`}></i>
+    </div>
+    <div class="ends">
+      <span>{from[0]}</span>
+      <span>{to[0]}</span>
+    </div>
+    <figcaption>
+      {t.title}, whole world. <a href={`https://data.worldbank.org/indicator/${t.code}`}>World Bank</a>.
+    </figcaption>
+  </figure>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-guess]')) {
+    const { all, answer, truth, year, outcome } = JSON.parse(box.dataset.guess!)
+    const input = box.querySelector('input')!
+    const plot = box.querySelector<HTMLElement>('.plot')!
+    const mine = box.querySelector('.mine') as SVGPathElement
+    const button = box.querySelector('button')!
+    const draw = () => {
+      const v = input.valueAsNumber
+      box.querySelector('output')!.textContent = all[v]
+      input.setAttribute('aria-valuetext', all[v])
+      box.querySelector<HTMLElement>('.handle')!.style.top = 100 - v + '%'
+      mine.setAttribute('d', `M0 ${mine.dataset.from}L100 ${100 - v}`)
+    }
+    input.addEventListener('input', draw)
+    const drag = (e: PointerEvent) => {
+      if (box.classList.contains('told') || !e.buttons) return
+      const { top, height } = plot.getBoundingClientRect()
+      input.valueAsNumber = Math.round(100 - ((e.clientY - top) / height) * 100)
+      draw()
+    }
+    plot.addEventListener('pointerdown', (e) => {
+      plot.setPointerCapture(e.pointerId)
+      drag(e)
+    })
+    plot.addEventListener('pointermove', drag)
+    button.addEventListener('click', () => {
+      box.classList.add('told')
+      input.disabled = true
+      button.hidden = true
+      const off = Math.abs(input.valueAsNumber - answer)
+      box.querySelector('.verdict')!.textContent =
+        `${off <= 3 ? 'Very close.' : off <= 10 ? 'Not far off.' : 'Further than you thought.'} In ${year} it was ${truth}. ${outcome}`
+    })
+  }
+</script>
+<style>
+  .guess {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: var(--gap);
+    align-items: center;
+  }
+  p {
+    margin-top: 14px;
+    max-width: 44ch;
+  }
+  input {
+    width: min(100%, 420px);
+    margin: 20px 0 0;
+    height: 36px;
+  }
+  .said {
+    margin: 6px 0 20px;
+  }
+  output {
+    font-weight: 700;
+    font-size: 24px;
+  }
+  .verdict {
+    font-size: 20px;
+    line-height: 1.4;
+    min-height: 4lh;
+  }
+  .plot {
+    position: relative;
+    height: clamp(260px, 32vw, 420px);
+    margin-right: 16px;
+    border-bottom: 1px solid var(--soft);
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+  .mine {
+    stroke: var(--soft);
+    stroke-width: 2;
+    stroke-dasharray: 2 7;
+  }
+  .real {
+    stroke: var(--ink);
+    stroke-width: 4;
+    visibility: hidden;
+  }
+  .told .real {
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .told .real {
+      animation: reveal 1.6s ease-out;
+    }
+    @keyframes reveal {
+      from {
+        clip-path: inset(-10% 100% -10% 0);
+      }
+      to {
+        clip-path: inset(-10% 0 -10% 0);
+      }
+    }
+  }
+  .dot,
+  .handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .handle {
+    left: 100%;
+    width: 30px;
+    height: 30px;
+    margin: -15px;
+    background: var(--paper);
+    border: 4px solid var(--ink);
+  }
+  .told .handle {
+    width: 16px;
+    height: 16px;
+    margin: -8px;
+    border: 2px solid var(--soft);
+  }
+  .truth {
+    visibility: hidden;
+  }
+  .told .truth {
+    visibility: visible;
+    transition: visibility 0s 1.4s;
+  }
+  .was {
+    position: absolute;
+    left: 0;
+    translate: 0 -34px;
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+  }
+  figcaption a {
+    text-decoration: underline;
+  }
+  @media (max-width: 820px) {
+    .guess {
+      grid-template-columns: 1fr;
+    }
+    .verdict {
+      min-height: 0;
+    }
+  }
+</style>

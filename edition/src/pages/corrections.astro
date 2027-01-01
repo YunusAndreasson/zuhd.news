@@ -1,0 +1,61 @@
+---
+import Plain from '../components/Plain.astro'
+import { corrections } from '../lib/corrections'
+import { url } from '../lib/edition'
+import { longDay } from '../lib/format'
+import { EMAIL } from '../lib/site'
+---
+
+<Plain
+  page="corrections"
+  title="Corrections"
+  description="Corrections to stories published by zuhd.news, and how to report an error."
+>
+  <p class="standfirst">
+    When we publish an error, we correct the story and add a note saying what was wrong. All corrections are
+    listed below.
+  </p>
+  <h2 id="error">Report an error</h2>
+  <p>
+    If you find an error, email <a href={`mailto:${EMAIL}?subject=Correction`}>{EMAIL}</a> with a link to the
+    story.
+  </p>
+  <h2 id="list">Published corrections</h2>
+  {corrections.length > 0 ? (
+    <dl>
+      {corrections.map((c) => (
+        <>
+          <dt>
+            <time datetime={c.date}>{longDay(c.date)}</time>
+          </dt>
+          <dd>
+            {c.note} <a href={url(c)}>{c.title}</a>
+          </dd>
+        </>
+      ))}
+    </dl>
+  ) : (
+    <p>We have not published any corrections yet.</p>
+  )}
+  <h2 id="before">Checks before publication</h2>
+  <p>
+    An additional AI review checks headlines and background information against their sources. If a check
+    cannot be completed, it may be retried after publication. We list up to 120 errors corrected before
+    publication in the past seven days in <a href="/record">The record</a>.
+  </p>
+  <h2 id="updates">Updates</h2>
+  <p>
+    We update a story when new information becomes available, such as a revised death toll. We issue a
+    correction if the original reporting was wrong. The front page features selected updates under “What
+    changed”.
+  </p>
+</Plain>
+<style>
+  dt {
+    font-size: var(--label-size);
+    font-weight: 650;
+  }
+  dd {
+    margin-bottom: 18px;
+  }
+</style>

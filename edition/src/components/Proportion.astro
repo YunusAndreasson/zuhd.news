@@ -1,0 +1,44 @@
+---
+// What a figure in the news is large or small beside. Assembled from data, so
+// it holds for a story nobody has seen yet, and is empty when nothing fits.
+import { background, share } from '../lib/context'
+import type { Story } from '../lib/edition'
+import { titles } from '../lib/metrics'
+import { country } from '../lib/regions'
+import Strip from './Strip.astro'
+interface Props {
+  story: Story
+}
+const { story } = Astro.props
+const places = background(story)
+const here = places.length > 0 && story.cc && share(story.cc)
+---
+
+{places.length > 0 && (
+  <figure class="country context">
+    <h2>
+      <a href={`/country/${story.cc!}`}>{country(story.cc!)}, for scale</a>
+    </h2>
+    {here && <p>{here.text}</p>}
+    {places.map((p) => (
+      <Strip metric={p.metric} cc={story.cc!} title={titles[p.key]!} />
+    ))}
+    <figcaption>
+      Each dot is a country. {[...new Set(places.map((p) => p.metric.source))].join('; ')}.
+    </figcaption>
+  </figure>
+)}
+<style>
+  p {
+    margin: 6px 0 12px;
+    font-size: 16px;
+    color: var(--soft);
+  }
+  .country :global(figure) {
+    margin-bottom: 18px;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: var(--meta-size);
+  }
+</style>

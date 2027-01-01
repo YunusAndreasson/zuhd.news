@@ -1,0 +1,318 @@
+---
+import RegionKey from '../components/RegionKey.astro'
+import Layout from '../components/Layout.astro'
+import { issue, stories } from '../lib/edition'
+import { num, word } from '../lib/format'
+import { moves, UNUSUAL } from '../lib/measures'
+const topics = {
+  lead: 'How we select the lead story',
+  changes: 'What changed',
+  events: 'Coverage of ongoing events',
+  detail: 'Additional reporting and sources',
+  charts: 'Sources for charts',
+  question: 'The question of the day',
+  away: 'Catching up',
+  record: 'The record',
+  checks: 'Fact-checking before publication',
+  background: 'Earlier reports',
+  new: 'What “New” means',
+  markets: 'Unusual market moves',
+  maps: 'Sources for maps',
+  photos: 'Sources for photographs',
+  quiz: 'Quizzes and explanations',
+  models: 'Comparing AI models',
+  countries: 'Country comparisons',
+  colours: 'What the colours mean',
+  limits: 'Limitations of our coverage',
+}
+---
+
+<Layout
+  title="How we use AI"
+  description="How zuhd.news uses AI to produce each edition and the limitations of its editorial checks."
+>
+  <div class="wrap page">
+    <h1>How we use AI</h1>
+    <div class="guide">
+      <nav aria-label="On this page">
+        <b>On this page</b>
+        <button class="toggle browse" type="button" aria-controls="topics" aria-expanded="false">
+          On this page
+        </button>
+        <ul id="topics">
+          {Object.entries(topics).map(([id, title]) => (
+            <li>
+              <a href={'#' + id}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <article>
+        <p class="standfirst">
+          We use AI to review international reporting and produce {word(issue.of).toLowerCase()} editions a
+          day. The selection and placement of stories and charts are automated. This page explains the
+          editorial rules that govern those decisions.
+        </p>
+        <p>
+          Each edition covers international news. Publication times are shown in your device’s time zone where
+          available. Dates for scheduled events are those given by the sources.
+        </p>
+        <h2 id="lead">{topics.lead}</h2>
+        <p>
+          A language model ranks stories for the front page according to the number of people affected, the
+          sums involved and the likely consequences. It also considers how recent the news is and how widely
+          it has been reported. If the model is unavailable, a fixed formula determines the ranking. The
+          ranking is the same for all readers.
+        </p>
+        <p>
+          The model also writes headlines. Automated checks compare names and figures in proposed headlines
+          with the story. For “How it got here”, a model selects relevant reports from our archive and
+          summarises them in chronological order. The sequence of events does not establish a causal link.
+        </p>
+        <h2 id="changes">{topics.changes}</h2>
+        <p>
+          We compare each story in the current edition with related reports we published in the previous five
+          weeks. A language model identifies changes to reported figures, plans, claims or deadlines.
+          Automated checks compare both summaries with their sources. The date links to the earlier report.
+        </p>
+        <h2 id="events">{topics.events}</h2>
+        <p>
+          We publish separate pages for selected major events. Each edition draws on current coverage and up
+          to 24 earlier reports to update these pages. They distinguish established facts from claims by
+          individual parties and identify unresolved questions. Each paragraph cites its sources. We exclude
+          paragraphs that fail automated checks on names and figures.
+        </p>
+        <h2 id="detail">{topics.detail}</h2>
+        <p>
+          A language model reviews the original reports and summarises additional information in our own
+          words. Each additional paragraph links to its source. The model distinguishes established facts from
+          claims based on a single account and identifies what remains unknown. Several outlets quoting the
+          same official count as one source for that claim. We exclude paragraphs that fail checks on names
+          and figures or reproduce wording from the source. These checks can detect invented details, although
+          the model may still misinterpret a report. Readers can consult the linked sources to check the
+          account. Many reports require a subscription, which can limit the detail we publish.
+        </p>
+        <h2 id="charts">{topics.charts}</h2>
+        <p>
+          For each story, a language model considers whether a chart would add information to the text. The
+          model must use figures from the sources. Bar lengths represent reported values, and line charts use
+          data series we maintain. Numbered markers indicate when we published related reports. They do not
+          establish what caused a change in the figures. A second model reviews proposed charts against their
+          sources and rejects misleading comparisons and charts that merely repeat the text.
+        </p>
+        <h2 id="question">{topics.question}</h2>
+        <p>
+          A language model reviews the edition and proposes questions about apparent inconsistencies in the
+          reporting. We investigate up to three using our archive and data. For each part of an answer, the
+          model must supply a quotation that can be matched to the source report. We exclude material that
+          fails this check. We publish the best supported answer alongside evidence that challenges it. The
+          model also draws on general knowledge, for which we provide no source links. If no new answer meets
+          the criteria, we may retain an earlier answer for up to 20 hours. Otherwise, we omit the feature.
+        </p>
+        <h2 id="away">{topics.away}</h2>
+        <p>
+          A language model selects developments from the past two weeks that it considers relevant to current
+          coverage. Each summary is based on one of our reports. Your browser stores the date and time of the
+          last edition you visited. This information stays on your device.
+        </p>
+        <p>
+          Your browser also stores a list of up to 300 reports you have opened. The front page can show you
+          subsequent developments or the outcome of a promise covered in one of those reports. The list stays
+          on your device. You can delete it by clearing this site’s data in your browser.
+        </p>
+        <h2 id="record">{topics.record}</h2>
+        <p>
+          Once a day, a language model reviews reports from the previous two months for promises, threats,
+          forecasts and deadlines whose outcomes should now be known. We search our subsequent coverage for
+          evidence of the outcome. Each proposed entry must include quotations from both reports. A second AI
+          review rejects unfair comparisons and cases where the evidence is inconclusive. We publish selected
+          findings and errors identified in our own reporting <a href="/record">on the same page</a>.
+        </p>
+        <h2 id="checks">{topics.checks}</h2>
+        <p>
+          Our rules require names and figures to be supported by the source material. Automated checks compare
+          them with that material. A second language model checks new headlines, statements about the evidence
+          and background information against the available sources. It looks for errors such as describing a
+          planned event as completed, presenting a claim as fact or attributing a cause without evidence. We
+          correct or remove material flagged by these checks before publication. If the model is unavailable,
+          the edition can be published before the check is retried. No person reviews stories before
+          publication, and errors can go undetected.
+        </p>
+        <h2 id="background">{topics.background}</h2>
+        <p>
+          Our archive contains more than 14,000 reports published since March 2026. A language model selects
+          relevant reports and summarises each in one sentence. Automated checks compare names and figures
+          with the source material before publication. Our earlier reporting does not constitute independent
+          corroboration. Each report identifies the news organisations on whose reporting it draws.
+        </p>
+        <h2 id="new">{topics.new}</h2>
+        <p>
+          The “New” label identifies stories added since the previous edition or, for returning readers, since
+          the last edition they viewed on this device. Your browser stores the edition times used for this
+          comparison. The same comparison applies across tabs until a newer edition is available. It covers
+          only stories in the current edition. Your reading history stays on your device.
+        </p>
+        <h2 id="markets">{topics.markets}</h2>
+        <p>
+          We compare the size of the latest daily change with the median size of earlier daily changes in the
+          same series, generally over one to three months. For betting odds, we use the mean if the median is
+          zero, with a minimum comparison value of one percentage point. We classify a change as unusual if it
+          is at least {UNUSUAL} times the typical size. We also indicate when a change of that size last
+          occurred. This edition includes {num(moves.length)} measures in the comparison. We exclude bets due
+          to settle in less than a week because their prices can approach zero or 100 as settlement nears.
+        </p>
+        <p>
+          “In the news” links to recent reporting relevant to the market movement. The reporting does not
+          establish what caused the change.
+        </p>
+        <h2 id="maps">{topics.maps}</h2>
+        <p>
+          Story maps show the locations relevant to each report. Red circles indicate deaths in fighting
+          recorded by the Uppsala Conflict Data Program. Natural Earth supplies the terrain, borders and place
+          names. We show Crimea as part of Ukraine, in accordance with the position of the UN General
+          Assembly.
+        </p>
+        <h2 id="photos">{topics.photos}</h2>
+        <p>
+          We source photographs from Wikipedia and Wikimedia Commons under licences that permit reuse. A
+          language model selects relevant photographs where available, giving preference to recent images.
+          Official photographs, including those released by the White House and military authorities, reflect
+          the issuing organisation’s choice of what to show. We identify file photographs and give the date or
+          year when known. A file photograph may show the subject or location without depicting the event
+          described. We do not publish AI-generated images.
+        </p>
+        <h2 id="quiz">{topics.quiz}</h2>
+        <p>
+          A language model writes quiz questions using only the text of the story. We publish a question only
+          if the supporting quotation appears verbatim in the story. Explanations of terms draw on the model’s
+          general knowledge and may contain errors.
+        </p>
+        <h2 id="models">{topics.models}</h2>
+        <p>
+          Epoch AI combines the results of several tests into a single score. We give each model’s release
+          date. To estimate the US lead over China, we calculate how long ago a US model first matched or
+          exceeded the current score of the best Chinese model. Performance on a test does not guarantee that
+          a model can perform the corresponding task in practice.
+        </p>
+        <h2 id="countries">{topics.countries}</h2>
+        <p>
+          Where relevant data is available, we use the wording of a story to select a figure about the country
+          concerned. The figure provides context. It does not establish whether the events described are
+          typical of that country.
+        </p>
+        <h2 id="colours">{topics.colours}</h2>
+        <p>
+          We use colour to identify regions in location labels, charts and news markers on the map. Selecting
+          a region highlights it on the world chart or map. On the charts page, the same filter shows only
+          stories from that region.
+        </p>
+        <RegionKey />
+        <p>
+          On maps, red circles indicate recorded deaths in fighting and amber circles indicate natural hazard
+          alerts. Plus and minus signs show the direction of a market movement without indicating whether it
+          is favourable.
+        </p>
+        <p>Indigo marks links in the text, selected controls and keyboard focus.</p>
+        <h2 id="limits">{topics.limits}</h2>
+        <p>
+          Figures for deaths in conflict are published several weeks after the events and can substantially
+          understate the death toll. Global averages can obscure differences between countries. Many of the
+          poorest countries lack recent data, limiting the comparisons we can make. Betting odds reflect the
+          opinions of people who bet. The {stories.length} stories in this edition reflect the coverage
+          decisions of other news organisations. The front page periodically identifies gaps in our
+          geographical coverage.
+        </p>
+        <p>
+          If you find an error, <a href="/contact#error">report it to us</a>.
+        </p>
+      </article>
+    </div>
+  </div>
+</Layout>
+<style>
+  .guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: var(--band);
+    margin-top: var(--gap);
+    align-items: start;
+  }
+  article {
+    grid-row: 1;
+  }
+  nav {
+    position: sticky;
+    top: 70px;
+    max-height: calc(100dvh - 90px);
+    overflow: auto;
+    padding-inline: 4px;
+    color: var(--ink);
+  }
+  nav b {
+    display: block;
+    font-size: 1.25rem;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+  }
+  button {
+    display: none;
+    background: none;
+    width: 100%;
+    border-inline: 0;
+    padding-inline: 0;
+  }
+  nav a {
+    display: block;
+    font-size: var(--ui-size);
+    font-weight: 580;
+    line-height: 1.3;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  nav a:focus-visible {
+    outline-offset: -2px;
+  }
+  h2 {
+    margin: var(--band) 0 10px;
+  }
+  h2:target {
+    box-shadow:
+      -8px 0 var(--paper),
+      -12px 0 var(--action);
+  }
+  p {
+    max-width: 65ch;
+    margin-bottom: 14px;
+  }
+  p:not(.standfirst) {
+    font: var(--body-size)/1.6 var(--copy);
+  }
+  @media (max-width: 900px) {
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gap);
+    }
+    article {
+      grid-row: auto;
+    }
+    nav {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+    }
+    nav a {
+      min-height: 44px;
+      padding-block: 12px;
+    }
+  }
+  @media (max-width: 900px) and (scripting: enabled) {
+    nav b,
+    button[aria-expanded='false'] + ul {
+      display: none;
+    }
+    button {
+      display: flex;
+    }
+  }
+</style>

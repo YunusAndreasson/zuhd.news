@@ -1,0 +1,225 @@
+---
+// The week's money on the front page: how broad the move was, one thing from each corner of it, and the run the
+// newsroom looked into. The sums are those of the Markets page.
+import Icon from './Icon.astro'
+import Streak from './Streak.astro'
+import { num, trillions, word } from '../lib/format'
+import { companies, crypto, gas, money, percent, signals, stocks } from '../lib/money'
+import { unusual } from '../lib/measures'
+const s = stocks(7)
+const c = companies(7)
+const m = money(7)
+const k = crypto(7)
+const share = (up: number, of: number) => (up / of) * 100
+const breadth = [
+  s && {
+    id: '',
+    name: 'Stock markets',
+    up: s.rose,
+    of: s.rows.length,
+    best: s.rows[0],
+    worst: s.rows.at(-1)!,
+  },
+  m && {
+    id: '#currencies',
+    name: 'Currencies',
+    up: m.rose,
+    of: m.rows.length,
+    best: m.rows[0],
+    worst: m.rows.at(-1)!,
+  },
+  k && {
+    id: '#crypto',
+    name: 'Crypto',
+    up: k.rose,
+    of: k.rows.length,
+    best: k.rows[0],
+    worst: k.rows.at(-1)!,
+  },
+].filter((b) => !!b)
+const [lost] = c ? c.rows.toSorted((a, b) => Math.abs(b.by) - Math.abs(a.by)) : []
+const odd = unusual.filter((u) => u.kind !== 'odds').slice(0, 3)
+const less = (a: number, b: number, yes: string, no: string) => (a < b ? yes : no)
+---
+
+{s && (
+  <div class="money">
+    <div class="head">
+      <h2 class="section-heading">
+        <a href="/markets">
+          <span>
+            Stocks {s.rose >= s.fell ? 'rose' : 'fell'} in {Math.max(s.rose, s.fell)} of {s.rows.length}{' '}
+            markets
+          </span>
+          <small>
+            Markets <Icon name="arrow" size={16} />
+          </small>
+        </a>
+      </h2>
+    </div>
+    <div class="breadth">
+      <ul>
+        {breadth.map((b) => (
+          <li>
+            <h3>
+              <a href={'/markets' + b.id}>{b.name}</a>
+            </h3>
+            <p class="count">
+              <b class="figure">{b.up}</b> of {b.of} rose
+            </p>
+            <span class="track" aria-hidden="true">
+              <i style={`width:${share(b.up, b.of)}%`} />
+            </span>
+            <p>
+              {b.best.name} <b>{percent(b.best.by)}</b>, {b.worst.name} <b>{percent(b.worst.by)}</b>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <ul class="notes">
+        {c && lost && (
+          <li>
+            <a href="/markets#companies">
+              {c.rows.length === c.of ? `The ${c.of}` : `${c.rows.length} of the ${c.of}`} largest companies{' '}
+              {less(c.after, c.before, 'lost', 'gained')} {trillions(Math.abs(c.after - c.before))}
+            </a>
+            <span>
+              {lost.name} alone {less(lost.by, 0, 'lost', 'gained')} ${num(Math.abs(lost.by))} billion.
+            </span>
+          </li>
+        )}
+        {gas && (
+          <li>
+            <a href="/markets#energy">Gas cost {num(gas.times, 1)} times as much in Europe as in America</a>
+            <span>
+              ${num(gas.eu, 2)} against ${num(gas.us, 2)} per million BTU in {gas.month}.
+            </span>
+          </li>
+        )}
+        {odd.length > 0 && (
+          <li>
+            <a href="/data">{word(odd.length)} unusually big moves in a day</a>
+            <span>{odd.map((u) => `${u.label} ${u.text}`).join('. ')}.</span>
+          </li>
+        )}
+      </ul>
+      <p class="when">
+        Seven days, {s.dates}, up to the last day on which most markets traded. Currencies against the dollar.
+      </p>
+    </div>
+    {signals[0] && <Streak signal={signals[0]} />}
+  </div>
+)}
+<style>
+  .money {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+  .head {
+    grid-column: 1 / -1;
+  }
+  h2 a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h2 a:hover {
+    text-decoration: none;
+  }
+  h2 a:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
+  h2 small {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  h3 {
+    font-size: var(--story-title);
+  }
+  p,
+  .notes {
+    font-size: var(--ui-size);
+    line-height: 1.4;
+  }
+  .count {
+    margin: 6px 0;
+  }
+  .count .figure {
+    font-size: var(--section-title);
+  }
+  .track {
+    display: block;
+    height: 10px;
+    margin-bottom: 8px;
+    background: var(--land);
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+  }
+  .notes {
+    margin-top: 22px;
+  }
+  .notes li {
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+  }
+  .notes a {
+    display: block;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .notes span,
+  .when {
+    color: var(--soft);
+  }
+  .when {
+    margin-top: 18px;
+    font-size: var(--label-size);
+  }
+  @media (max-width: 860px) {
+    .money {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 24px;
+    }
+  }
+  @media (max-width: 560px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .breadth > ul:first-child li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      column-gap: 12px;
+    }
+    .breadth > ul:first-child .count {
+      margin: 0;
+    }
+    .breadth > ul:first-child :is(.track, p:last-child) {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+    }
+    .notes {
+      gap: 12px;
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+// A story as one row of a list: when, what, and its picture if it has one. Without one the words take the room.
+import { url, type Story } from '../lib/edition'
+import Published from './Published.astro'
+import Visual from './Visual.astro'
+interface Props {
+  story: Story
+  /** In a list headed by days the hour is enough. */
+  hour?: boolean
+  picture?: boolean
+  level?: 'h2' | 'h3'
+}
+const { story: s, hour, picture = true, level: Head = 'h2' } = Astro.props
+// A row says one thing more than its headline. The rest is on the story's page.
+const [{ segment }] = new Intl.Segmenter('en', { granularity: 'sentence' }).segment(s.lead)
+const line = segment.trim().length < 40 ? s.lead : segment.trim()
+---
+
+<article data-added={s.addedAt} data-at={s.date}>
+  <div class:list={['place', s.region]}>
+    <Published at={s.date} kind={hour ? 'clock' : 'story'} />
+    <em hidden={!s.fresh}>New</em>
+  </div>
+  <div class="words">
+    <Head class="title">
+      <a href={url(s)}>{s.title}</a>
+    </Head>
+    <p>
+      {s.location && <b>{s.location}</b>} {line}
+    </p>
+  </div>
+  {picture && <Visual story={s} sizes="104px" />}
+</article>
+<style>
+  article {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    align-items: start;
+    break-inside: avoid;
+    padding-block: 13px;
+    border-top: 1px solid var(--rule);
+  }
+  .place {
+    display: block;
+    padding-top: 2px;
+    font-size: var(--meta-size);
+  }
+  .place::before {
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: 2px;
+  }
+  .place em {
+    display: block;
+    margin-left: 12px;
+  }
+  .title {
+    font-family: var(--sans);
+    font-size: var(--story-title);
+    line-height: 1.22;
+    letter-spacing: -0.014em;
+    font-weight: 660;
+    text-wrap: pretty;
+  }
+  .title a:visited {
+    color: var(--soft);
+  }
+  p {
+    margin-top: 3px;
+    font: calc(0.9375rem + var(--reading-step))/1.42 var(--copy);
+    color: var(--soft);
+    overflow-wrap: anywhere;
+  }
+  b {
+    margin-right: 4px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  article > :global(a) {
+    width: 104px;
+    margin: 3px 0 0 16px;
+  }
+  /* On a phone the hour stands over the headline and the summary under both it and the picture. */
+  @media (max-width: 530px) {
+    article {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr auto;
+    }
+    .words {
+      display: contents;
+    }
+    .place {
+      display: flex;
+      padding: 0;
+    }
+    .place::before,
+    .place em {
+      margin: 0;
+    }
+    .title {
+      grid-column: 1;
+      margin-top: 2px;
+    }
+    p {
+      grid-area: 3 / 1 / auto / -1;
+    }
+    article > :global(a) {
+      grid-area: 1 / 2 / 3 / auto;
+      width: 96px;
+      margin: 2px 0 0 12px;
+    }
+  }
+</style>

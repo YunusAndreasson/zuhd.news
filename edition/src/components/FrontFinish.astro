@@ -1,0 +1,130 @@
+---
+// The end of a finite edition: how much of it there was, how much was opened in this browser, and the top
+// stories still unopened. What was opened is the list the site already keeps here. Nothing is sent.
+import Published from './Published.astro'
+import { issue, ranked, url } from '../lib/edition'
+import { num } from '../lib/format'
+const outlets = new Set(ranked.flatMap((s) => s.sources.map((x) => x.name))).size
+const countries = new Set(ranked.flatMap((s) => s.cc ?? [])).size
+const MOST = 3
+---
+
+<section class="wrap finish" aria-labelledby="finish" data-of={ranked.length}>
+  <div class="say">
+    <h2 id="finish">That was the whole edition</h2>
+    <p>
+      {num(ranked.length)} stories from {num(countries)} countries, drawn from {num(outlets)} outlets. The
+      next edition is due after <Published at={issue.next} kind="next" />.
+    </p>
+  </div>
+  <div class="left">
+    <h3>The top stories</h3>
+    <ol>
+      {ranked.slice(0, MOST).map((s) => (
+        <li>
+          <a href={url(s)}>{s.title}</a>
+        </li>
+      ))}
+    </ol>
+  </div>
+  {/* The count says the same in words, so this is only a picture. Nothing opened yet, nothing to show. */}
+  <div class="marks" aria-hidden="true" hidden>
+    {ranked.map((s) => (
+      <i class={s.region} data-href={url(s)} data-title={s.title} />
+    ))}
+  </div>
+</section>
+<script>
+  import { opened } from '../lib/visit'
+  const box = document.querySelector<HTMLElement>('.finish')
+  if (box) {
+    const field = box.querySelector<HTMLElement>('.marks')!
+    const marks = [...field.querySelectorAll<HTMLElement>('i')]
+    const links = [...box.querySelectorAll<HTMLAnchorElement>('li a')]
+    const [title, head] = ['h2', 'h3'].map((s) => box.querySelector<HTMLElement>(s)!)
+    const slug = (path: string) => path.split('/').filter(Boolean).at(-1)!
+    const show = () => {
+      const seen = opened()
+      // A headline already opened steps back, so what is left stands out on the whole page.
+      for (const a of document.querySelectorAll<HTMLAnchorElement>('main a[href^="/a/"]:not(.finish li a)'))
+        a.classList.toggle('opened', seen.has(slug(a.pathname)))
+      for (const mark of marks) mark.classList.toggle('opened', seen.has(slug(mark.dataset.href!)))
+      const left = marks.filter((mark) => !mark.classList.contains('opened'))
+      const done = marks.length - left.length
+      if (!done) return
+      field.hidden = false
+      title.textContent = left.length
+        ? `You opened ${done} of ${marks.length} stories`
+        : `You opened all ${marks.length} stories`
+      head.textContent = 'Top stories you have not opened'
+      box.querySelector<HTMLElement>('.left')!.hidden = !left.length
+      links.forEach((link, i) => {
+        link.parentElement!.hidden = !left[i]
+        if (!left[i]) return
+        link.href = left[i].dataset.href!
+        link.textContent = left[i].dataset.title!
+      })
+    }
+    show()
+    addEventListener('pageshow', (event) => event.persisted && show())
+  }
+</script>
+<style>
+  .finish {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 28px calc(var(--gap) * 1.6);
+    padding-block: var(--band);
+  }
+  h2 {
+    font-size: var(--section-title);
+    line-height: 1.08;
+  }
+  .say p {
+    max-width: 48ch;
+    margin-top: 12px;
+    font: var(--body-size)/1.45 var(--read);
+    color: var(--soft);
+  }
+  h3 {
+    padding-top: 8px;
+    border-top: 2px solid var(--ink);
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 0;
+    font-size: var(--story-title);
+    font-weight: 620;
+    line-height: 1.25;
+  }
+  li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .marks:not([hidden]) {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 2px;
+  }
+  .marks i {
+    flex: 1;
+    height: 10px;
+    background: var(--land);
+  }
+  .marks .opened {
+    background: var(--hue, var(--ink));
+  }
+  /* A headline that was opened turns quiet, all over the page. */
+  :global(main a.opened),
+  :global(main a.opened .title) {
+    color: var(--soft);
+  }
+  @media (max-width: 700px) {
+    .finish {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

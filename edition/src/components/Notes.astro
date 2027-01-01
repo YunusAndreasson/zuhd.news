@@ -1,0 +1,155 @@
+---
+// The notes that can stand on either side of a story. The page puts each where the column is shorter.
+import { divergenceNote } from '../../../shared/source-framing'
+import { depth } from '../lib/depth'
+import { url, type Story } from '../lib/edition'
+import { list, shortDay, word } from '../lib/format'
+import { learn } from '../lib/learn'
+import { country, inSentence, region } from '../lib/regions'
+import Proportion from './Proportion.astro'
+export type Note = 'sources' | 'before' | 'terms' | 'scale'
+interface Props {
+  story: Story
+  parts: Note[]
+}
+const { story: s, parts } = Astro.props
+const from = [...new Set(s.sources.map((x) => x.country).filter((c): c is string => !!c))]
+const names = [...new Set(s.sources.map((x) => x.name))]
+const differ = divergenceNote(s.sentimentDivergence, s.sources.length)
+---
+
+{parts.map((part) =>
+  part === 'sources' ? (
+    <section class="sources context" id="sources">
+      <h2>
+        {names.length > 1 ? `How ${word(names.length).toLowerCase()} outlets reported it` : 'Who reported it'}
+      </h2>
+      <p class="sum">
+        {names.length === 1 ? 'One outlet' : `${word(names.length)} outlets`}
+        {from.length > 0 && `, based in ${list(from.map(inSentence))}`}.{differ && ` ${differ}`}
+      </p>
+      <div class="reports">
+        <ol>
+          {s.sources.map((x) => (
+            <li>
+              <div>
+                <b>{x.url ? <a href={x.url}>{x.name}</a> : x.name}</b>
+                <span class:list={['place', region(x.country)]}>
+                  {x.country ? country(x.country) : 'Country not recorded'}
+                </span>
+              </div>
+              {x.angle && <p>{x.angle[0].toUpperCase() + x.angle.slice(1).replace(/\.$/, '')}.</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="made">
+        An AI model wrote this from the reports above. Names and numbers are checked against them by rule.{' '}
+        <a href="/method">How we use AI</a>. <a href="/contact#error">Report an error</a>.
+      </p>
+    </section>
+  ) : part === 'before' ? (
+    <section class="before context">
+      <h2>How it got here</h2>
+      <ol>
+        {depth(s).before.map((b) => (
+          <li>
+            <time datetime={b.date}>{shortDay(b.date)}</time>
+            <p>
+              {b.text} <a href={url(b)}>{b.title}</a>
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ) : part === 'terms' ? (
+    <section class="terms context">
+      <h2>Worth knowing</h2>
+      <dl>
+        {learn(s).terms.map((t) => (
+          <>
+            <dt>{t.word[0].toUpperCase() + t.word.slice(1).replace(/[’']s$/, '')}</dt>
+            <dd>{t.meaning}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+  ) : (
+    <Proportion story={s} />
+  ),
+)}
+<style>
+  .made {
+    margin-top: 14px;
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  .made a {
+    text-decoration: underline;
+  }
+  .sum {
+    margin: 4px 0 6px;
+    color: var(--soft);
+  }
+  .reports {
+    container-type: inline-size;
+    margin-top: 12px;
+  }
+  .sources li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px 20px;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .sources li a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .sources li .place {
+    display: flex;
+  }
+  .sources li p {
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  /* What each outlet stressed stands in a column of its own, to be compared by looking down it. */
+  @container (min-width: 640px) {
+    .sources li {
+      grid-template-columns: 170px minmax(0, 1fr);
+    }
+  }
+  .before li + li {
+    margin-top: 14px;
+  }
+  .before li {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: 8px;
+  }
+  .before time {
+    font-size: var(--label-size);
+    line-height: 1.75;
+    color: var(--soft);
+  }
+  .before p {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .before a {
+    display: block;
+    margin-top: 3px;
+    font: var(--label-size)/1.45 var(--sans);
+    color: var(--soft);
+    text-decoration: underline;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin-bottom: 10px;
+    font-size: var(--ui-size);
+    color: var(--soft);
+  }
+</style>

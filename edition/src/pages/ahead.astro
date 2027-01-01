@@ -1,0 +1,158 @@
+---
+// What our own reports said was due, in the order it is due. Each date leads to the report that named it.
+import Layout from '../components/Layout.astro'
+import { ahead } from '../lib/ahead'
+import { desks, url, type Desk } from '../lib/edition'
+import { day, num, shortDay } from '../lib/format'
+const months = Object.entries(Object.groupBy(ahead, (i) => i.due.slice(0, 7))).map(([month, items]) => ({
+  month,
+  // What has only a month stands after what has a day.
+  items: items!.toSorted((a, b) => Number(a.precision === 'month') - Number(b.precision === 'month')),
+}))
+const since = day(ahead.map((i) => i.from.date).sort()[0] ?? Date.now(), { month: 'long' })
+const has = (Object.keys(desks) as Desk[]).filter((id) => ahead.some((i) => i.desk === id))
+---
+
+<Layout title="Coming up" active="ahead" description="The dates that our own reports named, from today on.">
+  <form class="wrap page">
+    <div class="intro">
+      <h1>Coming up</h1>
+      <p>
+        {num(ahead.length)} deadlines, votes, launches and trials that our reports have named, joined where
+        several wait for the same thing. Plans slip: each links to the report that gave the date.
+      </p>
+    </div>
+    <fieldset>
+      <legend class="sr">Show</legend>
+      <label class="choice">
+        <input type="radio" name="desk" value="all" checked />
+        All
+      </label>
+      {has.map((id) => (
+        <label class="choice">
+          <input type="radio" name="desk" value={id} />
+          {desks[id]}
+        </label>
+      ))}
+    </fieldset>
+    {months.map(({ month, items }) => (
+      <section data-desks={[...new Set(items.map((i) => i.desk))].join(' ')}>
+        <h2 class="section-heading">{day(month + '-15', { month: 'long', year: 'numeric' })}</h2>
+        <ol>
+          {items.map((i) => (
+            <li data-desk={i.desk}>
+              {i.precision === 'day' ? (
+                <time datetime={i.due}>
+                  <b class="figure">{Number(i.due.slice(8))}</b>
+                  {day(i.due, { weekday: 'short' })}
+                </time>
+              ) : (
+                <time datetime={month}>By the end of {day(month + '-15', { month: 'short' })}</time>
+              )}
+              <div>
+                <h3>{i.text}</h3>
+                <p>
+                  {i.desk && `${desks[i.desk]}. `}
+                  <a href={url(i.from)}>{i.from.title}</a>, {shortDay(i.from.date)}
+                  {i.bet && (
+                    <a class="odds" href={'/data#' + i.odds}>
+                      “{i.bet.label}” {num(i.bet.values.at(-1)!)}%, by the bets on it
+                    </a>
+                  )}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <p class="note">
+      AI selected and summarised these dates from our reports since {since}. Plans can change. What came of
+      earlier ones is on <a href="/record">the record</a>.
+    </p>
+  </form>
+</Layout>
+<style>
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .choice + .choice {
+    margin-left: -1px;
+  }
+  section {
+    margin-top: var(--band);
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+  li {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    column-gap: 14px;
+    border-top: 1px solid var(--rule);
+    padding: 12px 0 14px;
+  }
+  li:first-child,
+  li:nth-child(2) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  time {
+    font-size: var(--label-size);
+    line-height: 1.3;
+    color: var(--soft);
+  }
+  time b {
+    margin-right: 5px;
+    font-size: 1.75rem;
+    color: var(--ink);
+  }
+  h3 {
+    font-size: var(--story-title);
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+  li p {
+    margin-top: 3px;
+    font-size: var(--label-size);
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  .odds {
+    display: block;
+  }
+  .note {
+    margin-top: var(--band);
+    max-width: 66ch;
+  }
+  .intro p {
+    color: var(--soft);
+  }
+  form:has([value='politics']:checked) li:not([data-desk='politics']),
+  form:has([value='economy']:checked) li:not([data-desk='economy']),
+  form:has([value='science']:checked) li:not([data-desk='science']),
+  form:has([value='tech']:checked) li:not([data-desk='tech']),
+  form:has([value='politics']:checked) section:not([data-desks~='politics']),
+  form:has([value='economy']:checked) section:not([data-desks~='economy']),
+  form:has([value='science']:checked) section:not([data-desks~='science']),
+  form:has([value='tech']:checked) section:not([data-desks~='tech']) {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li:nth-child(2) {
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+    }
+  }
+</style>

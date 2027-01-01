@@ -1,0 +1,15 @@
+---
+// A paragraph from the outlets' own reports, with the one it rests on.
+import type { Depth } from '../lib/depth'
+import { whole } from '../lib/edition'
+import { outlet } from '../lib/format'
+type Props = Depth['more'][number]
+const { text, from } = Astro.props
+---
+
+<p>
+  {whole(text)}{' '}
+  <a class="cite" href={from.url}>
+    {outlet(from.title)}
+  </a>
+</p>

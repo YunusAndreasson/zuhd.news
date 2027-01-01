@@ -1,0 +1,44 @@
+---
+// What is borne out and what rests on one party's word. What is not known stands above the account.
+import type { Depth } from '../lib/depth'
+interface Props {
+  standing: Depth['standing']
+}
+const { standing: s } = Astro.props
+const rows = [
+  ['Known', s.known],
+  ['Claimed', s.said],
+].filter((r) => r[1])
+---
+
+{rows.length > 0 && (
+  <dl class="callout">
+    {rows.map(([name, text]) => (
+      <div>
+        <dt>{name}</dt>
+        <dd>{text}</dd>
+      </div>
+    ))}
+  </dl>
+)}
+<style>
+  div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    padding-block: 5px;
+  }
+  dd {
+    font-family: var(--copy);
+    overflow-wrap: anywhere;
+  }
+  dt {
+    font: 700 1rem/1.5 var(--sans);
+  }
+  @media (max-width: 700px) {
+    div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

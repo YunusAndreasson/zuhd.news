@@ -1,0 +1,44 @@
+---
+import RegionKey from '../components/RegionKey.astro'
+// Every chart drawn for this edition's stories.
+import Chart from '../components/Chart.astro'
+import Layout from '../components/Layout.astro'
+import { charts } from '../lib/charts'
+import StoryLink from '../components/StoryLink.astro'
+---
+
+<Layout
+  title="The day in charts"
+  description="Every chart in this edition, each with the story it belongs to."
+  active="charts"
+>
+  <section class="wrap page">
+    <h1>The day in charts</h1>
+    <p class="intro">
+      {charts.length} of today’s stories are easier to see than to read. Every figure is as its source prints
+      it, and the source is named below.
+    </p>
+    <RegionKey target="wall" total={charts.length} />
+    <div class="wall" id="wall">
+      {charts.map(({ s, c }) => (
+        <article data-region={s.region ?? ''}>
+          <Chart chart={c} region={s.region} level="h2" />
+          <StoryLink story={s} />
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>
+<style>
+  .wall {
+    margin-top: var(--gap);
+    columns: 3 330px;
+    column-gap: calc(var(--gap) * 1.6);
+  }
+  article {
+    break-inside: avoid;
+    padding: 14px 0 20px;
+    margin-bottom: 14px;
+    border-top: 2px solid var(--ink);
+  }
+</style>

@@ -1,0 +1,173 @@
+---
+import Icon from './Icon.astro'
+// What came of a story this reader opened. Every candidate is on the page and none is shown until the
+// browser finds that its first report was read here and its follow-up was not. Nothing is sent anywhere.
+import { changes, url, type Report } from '../lib/edition'
+import { longDay, shortDay } from '../lib/format'
+import { record } from '../lib/record'
+interface Turn {
+  from: Report
+  was: string
+  verdict?: string
+  now: string
+  then: Pick<Report, 'slug' | 'title' | 'date'>
+}
+const says = { happened: 'It happened.', partly: 'Partly.', 'did not happen': 'It did not happen.' }
+const turns: Turn[] = [
+  ...record.map((e) => ({ from: e.from, was: e.said, verdict: says[e.verdict], now: e.came, then: e.then })),
+  ...changes.map((c) => ({ from: c.from, was: c.was, now: c.now, then: c.story })),
+]
+  .sort((a, b) => b.then.date.localeCompare(a.then.date))
+  // The latest word on a report only: who dismissed it is not shown an older one next.
+  .filter((t, i, all) => all.findIndex((o) => o.from.slug === t.from.slug) === i)
+---
+
+{turns.length > 0 && (
+  <aside id="followup" class="wrap" aria-label="What came of a story you read" hidden>
+    {turns.map((t) => (
+      <div class="turn cut" data-from={t.from.slug} data-then={t.then.slug} hidden>
+        <div class="read">
+          <b>You read this. What came next:</b>
+          <a href={url(t.from)}>{t.from.title}</a>
+        </div>
+        <p>
+          <time datetime={t.from.date} title={longDay(t.from.date)}>
+            {shortDay(t.from.date)}
+          </time>
+          {t.was}
+        </p>
+        <p class="now">
+          <time datetime={t.then.date} title={longDay(t.then.date)}>
+            {shortDay(t.then.date)}
+          </time>
+          <a href={url(t.then)}>
+            {t.verdict && <b>{t.verdict}</b>} {t.now}
+            <Icon name="arrow" size={16} />
+          </a>
+        </p>
+        <button type="button" aria-label="Dismiss this follow-up">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M5 5l14 14M5 19 19 5" />
+          </svg>
+        </button>
+      </div>
+    ))}
+  </aside>
+)}
+<script>
+  import { opened } from '../lib/visit'
+  const box = document.querySelector<HTMLElement>('#followup')
+  const turns = [...(box?.querySelectorAll<HTMLElement>('.turn') ?? [])]
+  // One at a time, the latest first. Opening or dismissing it settles it.
+  const key = (t: HTMLElement) => `edition-dismissed:${t.dataset.from}:${t.dataset.then}`
+  const dismissed = (t: HTMLElement) => {
+    try {
+      return localStorage.getItem(key(t)) === '1'
+    } catch {
+      return false
+    }
+  }
+  const show = () => {
+    const seen = opened()
+    const next = turns.find((t) => seen.has(t.dataset.from!) && !seen.has(t.dataset.then!) && !dismissed(t))
+    for (const t of turns) t.hidden = t !== next
+    box!.hidden = !next
+  }
+  if (box) {
+    show()
+    addEventListener('pageshow', (event) => event.persisted && show())
+    for (const t of turns)
+      t.querySelector('button')!.addEventListener('click', () => {
+        // Dismissed is not read, so the list of reports read here stays true.
+        try {
+          localStorage.setItem(key(t), '1')
+        } catch {
+          // It goes for now, and returns with the next visit.
+        }
+        box.hidden = true
+      })
+  }
+</script>
+<style>
+  .wrap {
+    margin-top: var(--page-top);
+  }
+  .turn:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.7fr) minmax(0, 1.4fr) minmax(0, 1.6fr) 44px;
+    gap: 6px var(--gap);
+    align-items: start;
+  }
+  .turn::before {
+    grid-column: 1 / -1;
+  }
+  .read b {
+    display: block;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+  }
+  .read a {
+    font-size: var(--label-size);
+    color: var(--soft);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  p {
+    font-size: var(--ui-size);
+    line-height: 1.42;
+    color: var(--soft);
+  }
+  time {
+    display: block;
+    font-size: var(--meta-size);
+    font-weight: 600;
+    color: var(--soft);
+  }
+  .now a :global(svg) {
+    display: inline;
+    margin-left: 4px;
+    vertical-align: -2px;
+    color: var(--action);
+  }
+  .now a {
+    font-weight: 580;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .now a:hover {
+    text-decoration: underline;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: -8px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--soft);
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--ink);
+  }
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  @media (max-width: 900px) {
+    .turn:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr) 44px;
+    }
+    .turn > * {
+      grid-column: 1;
+    }
+    .turn button {
+      grid-area: 1 / 2;
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import Plain from '../components/Plain.astro'
+import { EMAIL, PUBLISHER } from '../lib/site'
+---
+
+<Plain
+  page="about"
+  title="About us"
+  description="zuhd.news is an independent, automated newsroom. Who publishes it, how it is funded and how it uses AI."
+>
+  <p class="standfirst">
+    zuhd.news is an independent online newsroom covering politics, the economy, science and technology around
+    the world. We publish five editions a day.
+  </p>
+  <p>
+    AI writes our stories using published reports from other news organisations and public data. We do not
+    conduct interviews or send reporters to cover events. Each story identifies and links to its sources.
+  </p>
+  <p>
+    The name comes from <i>zuhd</i>, an Arabic word for restraint that refers to giving up what is
+    unnecessary. We limit the number of stories in each edition so readers can finish it.
+  </p>
+  <h2 id="who">Ownership and funding</h2>
+  <p>
+    zuhd.news is owned, published and funded by {PUBLISHER}. We have no investors, carry no advertising or
+    sponsored content, and don’t charge for access.
+  </p>
+  <h2 id="ai">How we use AI</h2>
+  <p>
+    AI models select stories and write the reports. They check the reports against the source material. No
+    person reviews stories before publication. {PUBLISHER} sets our editorial standards and is responsible for
+    what we publish. <a href="/method">Read more about how we use AI</a>.
+  </p>
+  <h2 id="standards">Editorial standards</h2>
+  <p>
+    Our <a href="/standards">editorial standards</a> cover accuracy, sourcing, fairness and independence. When
+    we make an error, we <a href="/corrections">correct it</a>.
+  </p>
+  <h2 id="contact">Contact us</h2>
+  <p>
+    Email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>, or see our <a href="/contact">contact page</a>.
+  </p>
+</Plain>

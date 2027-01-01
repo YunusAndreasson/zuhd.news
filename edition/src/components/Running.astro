@@ -1,0 +1,95 @@
+---
+import Published from './Published.astro'
+// What has been going on for days: what is new in it today, and the steps that led here.
+import { events, running, url } from '../lib/edition'
+import { shortDay } from '../lib/format'
+const { most = 6, steps = 4, news = 3 } = Astro.props
+---
+
+<div class="runs">
+  {running.slice(0, most).map((r) => (
+    <section>
+      <h3>
+        {events.some((e) => e.name === r.name) ? (
+          <a href={`/event/${events.find((e) => e.name === r.name)!.id}/`}>{r.name}, the whole story</a>
+        ) : (
+          r.name
+        )}
+      </h3>
+      <ol>
+        {r.earlier.slice(-steps).map((p) => (
+          <li>
+            <time>{shortDay(p.time)}</time>
+            <a href={url(p)}>{p.title}</a>
+          </li>
+        ))}
+        {r.now.slice(-news).map((s) => (
+          <li class="now">
+            <Published at={s.date} />
+            <a href={url(s)}>{s.title}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</div>
+<style>
+  .runs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 28px var(--gap);
+  }
+  h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    gap: 0 22px;
+    padding: 4px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--soft);
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 65px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--rule);
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    left: 62px;
+    top: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--soft);
+  }
+  @media (max-width: 700px) {
+    section:nth-child(n + 4) {
+      display: none;
+    }
+  }
+  time {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .now {
+    color: var(--ink);
+    font-weight: 650;
+    font-size: 16.5px;
+  }
+  .now::after {
+    left: 60px;
+    width: 12px;
+    height: 12px;
+    background: var(--ink);
+  }
+</style>

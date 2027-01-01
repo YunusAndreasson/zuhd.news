@@ -1,0 +1,208 @@
+---
+import Card from './Card.astro'
+import SectionLink from './SectionLink.astro'
+import { aged, learn } from '../lib/learn'
+import { desks, stories, type Story, type Desk } from '../lib/edition'
+
+interface Props {
+  sections: { id: Desk; wide: number; items: Story[] }[]
+  shown: Set<Story>
+}
+const { sections, shown } = Astro.props
+---
+
+<div class="wrap band desks">
+  {sections.map(
+    ({ id, wide, items }) =>
+      items.length > 0 && (
+        <section>
+          <SectionLink href={'/' + id} count={stories.filter((s) => s.desk === id).length}>
+            {desks[id]}
+          </SectionLink>
+          <div
+            class:list={[
+              'desk',
+              {
+                one: wide === 1,
+                pair: wide === 2 && items.length > 4 && items.length < 7,
+              },
+            ]}
+          >
+            {items.slice(0, wide).map((s, i) => (
+              <Card story={s} chart={!shown.has(s)} first={!i && aged(learn(s).photo)} />
+            ))}
+            {items.length > wide && (
+              <div class="rows">
+                {items.slice(wide, wide + 4).map((s) => (
+                  <Card story={s} size="row" dek={items.length - wide < 4} />
+                ))}
+                {items.length > wide + 4 && (
+                  <>
+                    <button
+                      class="toggle browse"
+                      type="button"
+                      aria-expanded="false"
+                      aria-controls={id + '-more'}
+                    >
+                      More {desks[id].toLowerCase()} headlines
+                    </button>
+                    <div id={id + '-more'} class="extra">
+                      {items.slice(wide + 4).map((s) => (
+                        <Card story={s} size="row" />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      ),
+  )}
+</div>
+<style>
+  .desks {
+    display: grid;
+    gap: var(--band);
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px var(--gap);
+  }
+  /* Each desk opens on one story, in the voice of the day's judgment. */
+  .desk > :global(article:first-child .title.title.title) {
+    font-family: var(--display);
+    font-size: var(--desk-title);
+    font-weight: calc(var(--display-weight) - 40);
+    line-height: 1.08;
+    letter-spacing: var(--display-track);
+  }
+  /* An old picture illustrates the story. It does not lead it. */
+  .desk > :global(.first:first-child img) {
+    aspect-ratio: 5 / 3 !important;
+  }
+  .one > :global(article:not(.first) img) {
+    aspect-ratio: 1.75 / 1 !important;
+  }
+  .rows {
+    grid-column: span 2;
+    columns: 2;
+    column-gap: var(--gap);
+    column-rule: 1px solid var(--rule);
+  }
+  .one {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
+  }
+  @media (min-width: 1101px) {
+    /* Four stories: the first has more of the page, not only a larger word. */
+    .desk:not(:has(.rows)) {
+      grid-template-columns: repeat(auto-fit, minmax(22%, 1fr));
+    }
+    .desk:not(:has(.rows)):has(> :global(:nth-child(4):last-child)) {
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    }
+    .pair {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .pair .rows {
+      grid-column: auto;
+      columns: 1;
+    }
+    .pair .rows > :global(article:last-child) {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+  }
+  .one .rows {
+    grid-column: auto;
+  }
+  .rows {
+    align-self: start;
+  }
+  /* Two desks in a row do not open on the same side. */
+  @media (min-width: 1101px) {
+    section:nth-child(even) > .one {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+    }
+    section:nth-child(even) > .one > :global(article) {
+      order: 1;
+    }
+  }
+  .rows :global(article) {
+    break-inside: avoid;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 701px) and (max-width: 1100px) {
+    .desk {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Three in two columns: the third has the whole width, its words beside its picture. */
+    .desk > :global(article:nth-child(3):last-child) {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      column-gap: var(--gap);
+      align-items: start;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+    .desk > :global(article:nth-child(3):last-child .words:not(:first-child)) {
+      margin-top: 0;
+    }
+    /* Four rows beside the lead, then use both columns for the rest. */
+    .one {
+      row-gap: 0;
+    }
+    .one .rows {
+      display: contents;
+    }
+    .one > :global(article) {
+      grid-row: span 4;
+    }
+    .one .extra {
+      grid-column: 1/-1;
+      columns: 2;
+      column-gap: var(--gap);
+      column-rule: 1px solid var(--rule);
+      margin-top: 12px;
+    }
+  }
+  .browse {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rows {
+      columns: 1;
+      grid-column: auto;
+    }
+    .rows :global(article:last-child) {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+  }
+  @media (max-width: 700px) and (scripting: enabled) {
+    .browse {
+      display: flex;
+      width: 100%;
+      background: none;
+      padding-inline: 0;
+      border-inline: 0;
+      border-top: none;
+      margin-top: -12px;
+    }
+    .browse[aria-expanded='false'] + .extra {
+      display: none;
+    }
+    .extra {
+      padding-top: 12px;
+    }
+  }
+</style>

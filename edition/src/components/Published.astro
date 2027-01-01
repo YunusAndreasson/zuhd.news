@@ -1,0 +1,14 @@
+---
+import { utc } from '../lib/edition'
+import type { Stamp } from '../lib/publication'
+interface Props {
+  at: string
+  kind?: Stamp
+  class?: string
+}
+const { at, kind = 'story' } = Astro.props
+---
+
+<time class={Astro.props.class} datetime={at} data-stamp={kind}>
+  {utc(kind, Date.parse(at))}
+</time>

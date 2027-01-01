@@ -1,0 +1,781 @@
+---
+import '@fontsource-variable/schibsted-grotesk'
+import latin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url'
+import '@fontsource-variable/source-serif-4/wght.css'
+import serif from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url'
+import display from '../fonts/edition-display.woff2?url'
+import '../style.css'
+import { bare, desks, fresh, issue, made, headlines, type Story } from '../lib/edition'
+import Published from './Published.astro'
+import Reading from './Reading.astro'
+import Search from './Search.astro'
+import Icon from './Icon.astro'
+import Mark from './Mark.svg'
+import Ticker from './Ticker.astro'
+import { trust } from '../lib/site'
+import { APP_ANDROID, APP_IOS, ORG_SAME_AS, SOCIAL_INSTAGRAM, SOCIAL_X } from '../../../shared/share'
+const published = made.toISOString()
+interface Props {
+  title?: string
+  description?: string
+  active?: string
+  jumps?: [string, string][]
+  /** The story a page tells, for search engines and shared links. */
+  story?: Story
+}
+const {
+  title: said,
+  description: summary = 'The news, and how big it is. Five finite editions a day.',
+  active,
+  jumps,
+  story,
+} = Astro.props
+const title = said && bare(said)
+const description = bare(summary)
+// Escape the start of any closing tag in the inert JSON blocks.
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
+const full = title ? `${title} | zuhd.news` : 'zuhd.news'
+const address = new URL(
+  Astro.url.pathname.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/',
+  Astro.site,
+)
+/** A story of today or an earlier report: a page for reading from top to bottom. */
+const reading = address.pathname.startsWith('/a/')
+// The newsroom draws a card for every story it publishes.
+const card = story ? `https://zuhd.news/api/og/${story.slug}.png` : 'https://zuhd.news/og-image.png'
+const publisher = {
+  '@type': 'NewsMediaOrganization',
+  name: 'zuhd.news',
+  url: 'https://zuhd.news/',
+  logo: { '@type': 'ImageObject', url: 'https://zuhd.news/apple-touch-icon.png' },
+  sameAs: ORG_SAME_AS,
+  publishingPrinciples: 'https://zuhd.news/standards',
+  correctionsPolicy: 'https://zuhd.news/corrections',
+  ownershipFundingInfo: 'https://zuhd.news/about#who',
+}
+const about = story
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: bare(story.title),
+      description,
+      image: [card],
+      datePublished: story.date,
+      dateModified: story.date,
+      mainEntityOfPage: address.href,
+      articleSection: desks[story.desk],
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      author: publisher,
+      publisher,
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'zuhd.news',
+      url: 'https://zuhd.news/',
+      publisher,
+    }
+/** Search engines are kept out until this is the site itself. */
+const live = process.env.EDITION_LIVE === '1'
+const coverage = { ...desks, ai: 'AI' }
+const explore = { world: 'The world', markets: 'Markets', atlas: 'Map', charts: 'Charts', data: 'Data' }
+const more = {
+  latest: 'Latest news',
+  ahead: 'Coming up',
+  country: 'Countries',
+  record: 'The record',
+  method: trust.method,
+}
+const paths = (list: Record<string, string>) =>
+  Object.fromEntries(Object.entries(list).map(([id, text]) => ['/' + id, text]))
+const directory = {
+  News: { '': 'Front page', latest: more.latest, ...coverage },
+  Explore: { ...explore, country: more.country, ahead: more.ahead, record: more.record, method: more.method },
+}
+/** The foot of the page: everything there is, who stands behind it and where else it can be read. */
+const foot: Record<string, Record<string, string>> = {
+  About: paths(trust),
+  News: { '/latest': more.latest, ...paths(coverage), '/ahead': more.ahead },
+  Explore: { ...paths(explore), '/country': more.country },
+  Follow: {
+    [APP_IOS]: 'iPhone app',
+    [APP_ANDROID]: 'Android app',
+    [SOCIAL_X]: 'X',
+    [SOCIAL_INSTAGRAM]: 'Instagram',
+    'https://zuhd.news/feed.xml': 'RSS',
+    'https://zuhd.news/mcp': 'MCP for AI assistants',
+  },
+}
+const selected = active === 'home' ? '' : (active ?? address.pathname.split('/')[1])
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={latin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" />
+    {!live && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={address} />
+    <link rel="alternate" type="application/atom+xml" title="zuhd.news" href="/feed.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content={story ? 'article' : 'website'} />
+    <meta property="og:site_name" content="zuhd.news" />
+    <meta property="og:title" content={title ?? 'zuhd.news'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={full} />
+    {story && <meta property="article:published_time" content={story.date} />}
+    {story && <meta property="article:section" content={desks[story.desk]} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={json(about)} />
+    <script is:inline src="/theme.js"></script>
+    {/* A headline can only grow into a story whose own headline is there when the page is first drawn. */}
+    {reading && <link rel="expect" href="#main" blocking="render" />}
+    {/* Prepare an article only when the browser detects intent on a local headline. */}
+    <script
+      is:inline
+      type="speculationrules"
+      set:html={json({
+        prerender: [
+          { where: { selector_matches: 'main a[href^="/a/"]:not([aria-hidden])' }, eagerness: 'moderate' },
+        ],
+      })}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to the news
+    </a>
+    <header>
+      <a class="brand" href="/">
+        <Mark aria-hidden="true" />
+        zuhd.news
+      </a>
+      <nav aria-label="Sections">
+        {Object.entries({ ...coverage, ...explore }).map(([id, text]) => (
+          <a href={`/${id}`} aria-current={active === id ? 'page' : undefined}>
+            {text}
+          </a>
+        ))}
+      </nav>
+      <button class="directory" popovertarget="sections" aria-label="All sections">
+        <Icon name="menu" />
+      </button>
+      <div class="tools">
+        <button
+          commandfor="search"
+          command="show-modal"
+          aria-label="Search this edition"
+          aria-keyshortcuts="/ Control+K Meta+K"
+        >
+          <Icon name="search" />
+        </button>
+        <Reading />
+        <button id="theme" aria-label="Switch between light and dark">
+          <Icon name="moon" />
+          <Icon name="sun" />
+        </button>
+      </div>
+    </header>
+    <nav id="sections" popover aria-label="All sections" class="panel">
+      {Object.entries(directory).map(([name, group]) => (
+        <div>
+          <b>{name}</b>
+          {Object.entries(group).map(([id, text]) => (
+            <a href={'/' + id} aria-current={selected === id ? 'page' : undefined}>
+              {text}
+            </a>
+          ))}
+        </div>
+      ))}
+      {jumps && jumps.length > 0 && (
+        <div class="jump-list">
+          <b>In this edition</b>
+          {jumps.map(([id, text]) => (
+            <a href={'#' + id}>{text}</a>
+          ))}
+        </div>
+      )}
+    </nav>
+    <div class="issue wrap">
+      <span class="long">
+        <Published at={published} kind="date" />
+      </span>
+      <span class="hijri">
+        <Published at={published} kind="hijri" />
+      </span>
+      <span class="when">
+        <span>
+          <span class="compact">
+            <Published at={published} kind="day" /> ·{' '}
+          </span>
+          <span class="updated">Updated </span>
+          <Published at={published} kind="clock" /> <span data-zone>UTC</span>
+          <span id="stale" data-made={made.getTime()} hidden></span>
+          <span class="ahead" data-next>
+            {' '}
+            · Next <Published at={issue.next} kind="next" />
+          </span>
+        </span>
+        <a id="since" href="/latest" hidden={!fresh.length}>
+          {fresh.length} new<span class="suffix">{fresh.length === 1 ? ' story' : ' stories'}</span>
+        </a>
+      </span>
+    </div>
+    {/* A story opens on the story. Prices stay on the pages read for them. */}
+    {!reading && <Ticker />}
+    {address.pathname === '/' && (
+      <aside id="visit" class="wrap" aria-label="New since your last visit" hidden>
+        <details>
+          <summary class="toggle">Since your last visit</summary>
+          <ul></ul>
+        </details>
+      </aside>
+    )}
+    <script id="headlines" is:inline type="application/json" set:html={json(headlines)} />
+    <Search />
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="stands">
+          <a class="brand" href="/">
+            <Mark aria-hidden="true" />
+            zuhd.news
+          </a>
+          <p>
+            An independent, automated newsroom. AI writes and checks our stories under our{' '}
+            <a href="/standards">editorial standards</a>. No person reviews them before publication.
+          </p>
+          <p>Free to read, with no advertising or investors.</p>
+          <p id="next">
+            Next edition after <Published at={issue.next} kind="next" /> <span data-zone>UTC</span>
+          </p>
+        </div>
+        {Object.entries(foot).map(([name, links], i) => (
+          <nav aria-labelledby={`foot-${i}`}>
+            <h2 id={`foot-${i}`}>{name}</h2>
+            <ul>
+              {Object.entries(links).map(([href, text]) => (
+                <li>
+                  <a href={href} aria-current={href === address.pathname ? 'page' : undefined}>
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <div class="legal">
+          <p>© {made.getUTCFullYear()} zuhd.news</p>
+          <p>Market data may be delayed. Nothing on this site is investment advice.</p>
+          <a href="/contact#error">Report an error</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import { publication, type Stamp } from '../lib/publication'
+      import { onVisit, remember } from '../lib/visit'
+      import { setupSearch, item } from '../lib/search'
+      for (const button of document.querySelectorAll<HTMLButtonElement>('button.browse[aria-expanded]')) {
+        button.addEventListener('click', () => {
+          button.ariaExpanded = String(button.ariaExpanded !== 'true')
+        })
+      }
+      // Tabbing can otherwise leave a partially visible link under the edge fade.
+      for (const strip of document.querySelectorAll('header nav, .bar > ul')) {
+        strip.addEventListener('focusin', ({ target }) => {
+          if (target instanceof HTMLAnchorElement && target.matches(':focus-visible'))
+            target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+        })
+      }
+      const sections = document.querySelector<HTMLElement>('#sections')!
+      const directory = document.querySelector<HTMLButtonElement>('.directory')!
+      sections.addEventListener('beforetoggle', (event) => {
+        if (event.newState === 'open') {
+          // Sticky offsets differ between the first screen and a long read.
+          sections.style.setProperty(
+            '--top',
+            Math.max(0, directory.getBoundingClientRect().bottom + 4) + 'px',
+          )
+        }
+      })
+      sections.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a')) sections.hidePopover()
+      })
+      const root = document.documentElement
+      document.querySelector('#theme')!.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        localStorage.setItem('edition-theme', root.dataset.theme)
+      })
+      const stale = document.querySelector<HTMLElement>('#stale')!
+      const edition = Number(stale.dataset.made)
+      const headlines: typeof import('../lib/edition').headlines = JSON.parse(
+        document.querySelector('#headlines')!.textContent!,
+      )
+      const next = document.querySelector<HTMLElement>('#next')!
+      const soon = document.querySelector<HTMLElement>('[data-next]')!
+      const scheduled = Date.parse(next.querySelector('time')!.dateTime)
+      const refreshAge = () => {
+        const now = Date.now()
+        for (const el of [next, soon]) el.hidden = scheduled <= now
+        const hours = Math.floor((now - edition) / 3.6e6)
+        // The next one is ready within the hour after its time. Later than that, something has stopped.
+        const late = now > scheduled + 3.6e6
+        const ago = hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d`
+        stale.hidden = hours < 1
+        stale.classList.toggle('late', late)
+        stale.textContent = late ? `${ago} ago. The next edition is late` : `${ago} ago`
+      }
+      refreshAge()
+      addEventListener('pageshow', refreshAge)
+      // A page left open all day learns that its edition has aged.
+      setInterval(refreshAge, 60_000)
+      document.addEventListener('visibilitychange', refreshAge)
+      const local = publication(edition)
+      for (const time of document.querySelectorAll<HTMLTimeElement>('time[data-stamp]')) {
+        time.textContent = local(time.dataset.stamp as Stamp, Date.parse(time.dateTime))
+        time.title = new Date(time.dateTime).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+      }
+      for (const zone of document.querySelectorAll('[data-zone]')) zone.textContent = 'local'
+      for (const story of headlines) story.date = local('day', Date.parse(story.date))
+      setupSearch(headlines, edition)
+      onVisit(edition, (from) => {
+        if (/^\/a\/./.test(location.pathname)) remember(location.pathname.slice(3).replace(/\.html$/, ''))
+        if (!from || from >= edition) return
+        const since = (el: HTMLElement) => Number(el.dataset.added) > from
+        const recent = headlines.filter((s) => s.addedAt > from)
+        const count = recent.length
+        const link = document.querySelector<HTMLElement>('#since')!
+        link.hidden = !count
+        link.textContent = count + ' new'
+        const qualifier = document.createElement('span')
+        qualifier.className = 'qualifier'
+        qualifier.textContent = ' since your last visit'
+        link.append(qualifier)
+        const visit = document.querySelector<HTMLElement>('#visit')
+        if (visit && count) {
+          // One row of four. What the page opens on is left out while there is something else to name.
+          const leads = [...document.querySelectorAll<HTMLAnchorElement>('.front h1 a, .second h2 a')]
+            .slice(0, 2)
+            .map((a) => a.pathname)
+          const below = (path: string) => count < 7 || !leads.includes(path)
+          const news = recent.filter((s) => below(s.href)).slice(0, 4)
+          visit.querySelector('details')!.open = matchMedia('(min-width: 701px)').matches
+          visit.querySelector('ul')!.append(...news.map(item))
+          visit.hidden = false
+        }
+        for (const card of document.querySelectorAll<HTMLElement>('article[data-added]'))
+          card.querySelector<HTMLElement>('.place em')!.hidden = !since(card)
+      })
+    </script>
+  </body>
+</html>
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    padding: 12px max(var(--gutter), (100% - 1400px)/2) 0;
+    background: var(--paper);
+  }
+  /* A single row stays in reach on long reads. No extra bar on short screens. */
+  @media (min-height: 540px) {
+    header {
+      position: sticky;
+      top: -6px;
+      z-index: 5;
+      box-shadow: 0 1px var(--rule);
+    }
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 34px;
+    font-weight: 780;
+    letter-spacing: -0.052em;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand svg {
+    width: 1.24em;
+    height: 1.24em;
+    margin-left: -0.17em;
+  }
+  header nav {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 16px 24px;
+    gap: clamp(16px, 2vw, 30px);
+    margin-inline: clamp(20px, 3vw, 52px) 8px;
+    white-space: nowrap;
+    font-weight: 560;
+    font-size: 16px;
+  }
+  header nav a {
+    flex: none;
+  }
+  header nav a:focus-visible {
+    outline-offset: -2px;
+  }
+  header nav a {
+    padding: 10px 0;
+  }
+  header nav a[href='/world'] {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 30px);
+  }
+  header nav a[href='/world']::before {
+    content: '';
+    background: var(--rule);
+    height: 1.2em;
+    width: 1px;
+  }
+  header [aria-current] {
+    color: var(--action);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 7px;
+  }
+  .tools {
+    margin-left: auto;
+    display: flex;
+    margin-right: -12px;
+  }
+  .tools > :global(button),
+  .directory {
+    background: none;
+    border: 0;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--radius);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .tools > :global(button:hover),
+  .directory:hover,
+  header:has(+ #sections:popover-open) .directory {
+    background: var(--wash);
+    color: var(--action);
+  }
+  #sections {
+    top: var(--top, 62px);
+    max-height: calc(100dvh - var(--top, 62px) - 12px);
+    overscroll-behavior: contain;
+    width: min(440px, 100% - 2 * var(--gutter));
+  }
+  #sections:popover-open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .jump-list {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  .jump-list b {
+    grid-column: 1/-1;
+  }
+  #sections b {
+    display: block;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+    font-size: var(--feature-title);
+    letter-spacing: -0.02em;
+  }
+  #sections a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 6px;
+    font-size: var(--ui-size);
+    font-weight: 580;
+  }
+  #sections [aria-current] {
+    color: var(--action);
+    font-weight: 720;
+  }
+  :global(:root[data-theme='dark']) .tools :global(.moon),
+  :global(:root:not([data-theme='dark'])) .tools :global(.sun) {
+    display: none;
+  }
+  .issue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    padding-block: 9px;
+    font-size: var(--meta-size);
+    line-height: 1.4;
+    color: var(--soft);
+  }
+  .compact {
+    display: none;
+  }
+  .when a {
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--action);
+    text-decoration: underline;
+  }
+  #stale:global(.late) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  #stale {
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+  .when {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-left: auto;
+  }
+  #visit:not([hidden]) {
+    font-size: var(--ui-size);
+    line-height: 1.3;
+  }
+  #visit details[open] {
+    padding-bottom: 12px;
+  }
+  #visit ul:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px var(--gap);
+    margin-top: 12px;
+  }
+  #visit :global(li:not([hidden]) ~ li) {
+    border-left: 1px solid var(--rule);
+    padding-left: var(--gap);
+  }
+  #visit :global(b) {
+    font-weight: 650;
+  }
+  #visit :global(small) {
+    display: block;
+  }
+  @media (max-width: 700px) {
+    #visit ul:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #visit :global(li:not([hidden]) ~ li) {
+      border: 0;
+      padding: 0;
+    }
+  }
+  footer {
+    border-top: 2px solid var(--ink);
+    padding-block: 40px 24px;
+  }
+  footer .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) repeat(4, minmax(0, 1fr));
+    gap: 32px var(--gap);
+  }
+  .stands {
+    max-width: 38ch;
+    padding-right: var(--gap);
+  }
+  .stands p {
+    margin-top: 12px;
+    font-size: var(--ui-size);
+    line-height: 1.45;
+  }
+  .stands a[href='/standards'] {
+    color: inherit;
+  }
+  footer .brand {
+    margin-top: -7px;
+    font-size: 28px;
+  }
+  #next {
+    color: var(--soft);
+  }
+  footer h2 {
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--ink);
+    font: 720 var(--ui-size)/1.3 var(--sans);
+    letter-spacing: -0.01em;
+  }
+  footer ul {
+    margin-top: 6px;
+  }
+  footer li a {
+    display: block;
+    padding-block: 6px;
+    font-size: var(--label-size);
+    line-height: 1.35;
+  }
+  footer [aria-current] {
+    font-weight: 700;
+  }
+  .legal {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--gap);
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    font-size: var(--meta-size);
+    color: var(--soft);
+  }
+  .legal a {
+    margin-left: auto;
+    color: var(--ink);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  @media (max-width: 990px) {
+    footer .wrap {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .stands {
+      grid-column: 1/-1;
+      max-width: 52ch;
+    }
+    footer li a {
+      padding-block: 12px;
+    }
+    .legal {
+      align-items: center;
+    }
+    .legal a {
+      padding-block: 12px;
+    }
+  }
+  @media (max-width: 700px) {
+    footer .wrap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .legal a {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 1190px) {
+    header nav,
+    header nav a[href='/world'] {
+      gap: clamp(12px, 8vw - 69px, 20px);
+    }
+    header nav {
+      margin-left: 20px;
+      margin-right: 2px;
+      font-size: 15px;
+    }
+    .brand {
+      font-size: 25px;
+    }
+  }
+  @media (max-width: 990px) {
+    header {
+      flex-wrap: wrap;
+      padding-top: 6px;
+      top: -50px;
+    }
+    header:has(.brand:focus-visible, .tools :global(button:focus-visible)) {
+      top: 0;
+    }
+
+    header nav {
+      order: 3;
+      width: calc(100% - 44px + var(--gutter));
+      margin: 0 0 0 calc(-1 * var(--gutter));
+      padding-inline: var(--gutter) 32px;
+      gap: clamp(12px, 10vw - 25px, 22px);
+      mask: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 24px), transparent);
+    }
+    header nav:has(:focus-visible) {
+      mask: none;
+    }
+    .directory {
+      order: 4;
+      margin-right: -12px;
+      margin-left: auto;
+    }
+    #sections {
+      --top: 94px;
+    }
+    .long,
+    .hijri {
+      display: none;
+    }
+    .compact {
+      display: inline;
+    }
+    .ahead {
+      display: none;
+    }
+    .when {
+      width: 100%;
+      margin-left: 0;
+      justify-content: space-between;
+    }
+  }
+  @media (max-width: 560px) {
+    .when:has(#stale:not([hidden])) .updated,
+    .when:has(#stale:not([hidden])) :global(.qualifier) {
+      display: none;
+    }
+  }
+  @media (max-width: 440px) {
+    .when :global(.qualifier) {
+      display: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .updated,
+    .when:has(#stale:not([hidden])) .suffix {
+      display: none;
+    }
+    .when {
+      gap: 2px 6px;
+    }
+    .brand {
+      font-size: 22px;
+    }
+    #sections:popover-open {
+      padding: 12px;
+      gap: 12px;
+    }
+    #sections a {
+      font-size: 14px;
+    }
+  }
+  /* A printed page says in full which day it is from. */
+  @media print {
+    .long,
+    .hijri {
+      display: inline;
+    }
+    .compact,
+    .ahead {
+      display: none;
+    }
+    .when {
+      width: auto;
+      margin-left: auto;
+    }
+  }
+</style>

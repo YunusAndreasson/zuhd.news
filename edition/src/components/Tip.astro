@@ -1,0 +1,34 @@
+---
+// One hover label for the page. A mark opts in with data-tip.
+---
+
+<script>
+  const tip = document.createElement('div')
+  tip.className = 'tip'
+  tip.hidden = true
+  document.body.append(tip)
+  document.addEventListener('pointerover', (e) => {
+    const mark = (e.target as Element).closest<HTMLElement>('[data-tip]')
+    tip.hidden = !mark
+    if (!mark) return
+    tip.textContent = mark.dataset.tip!
+    const box = mark.getBoundingClientRect()
+    const { offsetWidth: width, offsetHeight: height } = tip
+    tip.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.x + box.width / 2 - width / 2)) + 'px'
+    tip.style.top = (box.y > height + 12 ? box.y - height - 8 : box.bottom + 8) + 'px'
+  })
+</script>
+<style is:global>
+  .tip {
+    position: fixed;
+    z-index: 9;
+    max-width: 280px;
+    padding: 8px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    line-height: 1.35;
+    pointer-events: none;
+    box-shadow: 0 2px 14px #14141355;
+  }
+</style>

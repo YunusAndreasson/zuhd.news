@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro'
+interface Props {
+  href: string
+  count: number
+  /** Opens on the cut of the mark, where an account passes from one state to another. */
+  cut?: boolean
+}
+const { href, count, cut } = Astro.props
+---
+
+<h2 class:list={[cut ? 'cut' : 'section-heading']}>
+  <a href={href}>
+    <span>
+      <slot />
+    </span>
+    <small>
+      All {count} <Icon name="arrow" size={16} />
+    </small>
+  </a>
+</h2>
+<style>
+  .cut {
+    margin-bottom: 18px;
+  }
+  a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  small {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--label-size);
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+  a:hover {
+    text-decoration: none;
+  }
+  a:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  a:hover small {
+    color: var(--action);
+  }
+</style>

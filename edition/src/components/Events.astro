@@ -1,0 +1,155 @@
+---
+// The few things that dominate, each with where it stands, today's step, what is open and a way in.
+import Icon from './Icon.astro'
+import { events, ranked, story, url } from '../lib/edition'
+const rows = events.map((e) => {
+  const now = e.now.map(story).filter((s) => s !== undefined)
+  const newest = now.sort((a, b) => b.date.localeCompare(a.date))[0]
+  // The first sentence of the summary says what it is. The rest is a click away.
+  return { e, newest, first: e.lede.text.split(/(?<=[a-z\d%)”"]\.) (?=[A-Z])/)[0] }
+})
+const place = (s?: (typeof ranked)[number]) => (s ? ranked.indexOf(s) : 99)
+rows.sort((a, b) => place(a.newest) - place(b.newest))
+---
+
+<ul style={`--n:${rows.length}`}>
+  {rows.map(({ e, newest, first }) => (
+    <li>
+      <h3>
+        <a href={`/event/${e.id}`}>
+          {e.name}
+          <Icon name="arrow" size={16} />
+        </a>
+      </h3>
+      <p>{first}</p>
+      <dl>
+        {newest && (
+          <div>
+            <dt>Latest</dt>
+            <dd>
+              <a href={url(newest)}>{newest.title}</a>
+            </dd>
+          </div>
+        )}
+        {e.unknown[0] && (
+          <div>
+            <dt>Not known</dt>
+            <dd>{e.unknown[0].text}</dd>
+          </div>
+        )}
+      </dl>
+      <a class="more" href={`/event/${e.id}`}>
+        Full story from {e.reports.length} reports
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 20px var(--gap);
+  }
+  li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    row-gap: 10px;
+    align-items: start;
+  }
+  h3 {
+    font-size: 1.25rem;
+    letter-spacing: -0.022em;
+    line-height: 1.16;
+  }
+  h3 :global(svg) {
+    display: inline;
+    vertical-align: -1px;
+    margin-left: 6px;
+  }
+  p,
+  dd,
+  .more {
+    font-size: var(--ui-size);
+    line-height: 1.44;
+  }
+  p {
+    color: var(--soft);
+  }
+  dl {
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+  }
+  dt {
+    font-weight: 650;
+    color: var(--soft);
+    font-size: var(--meta-size);
+    margin-bottom: 3px;
+  }
+  div + div {
+    margin-top: 10px;
+  }
+  dd {
+    font-family: var(--copy);
+  }
+  dd a {
+    font-family: var(--sans);
+    font-weight: 620;
+  }
+  .more {
+    font-size: var(--label-size);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  /* One account leads and the others stand by it. */
+  @media (min-width: 1101px) {
+    ul {
+      grid-template-columns: 1.55fr repeat(calc(var(--n) - 1), minmax(0, 1fr));
+    }
+    li:first-child h3 {
+      font: var(--display-weight) var(--desk-title) / 1.06 var(--display);
+      letter-spacing: var(--display-track);
+    }
+    li:first-child > p {
+      font: calc(1.1875rem + var(--reading-step)) / 1.42 var(--read);
+      color: var(--ink);
+    }
+  }
+  @media (max-width: 1100px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    li {
+      display: block;
+      grid-row: auto;
+    }
+    li + li {
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+    }
+    p,
+    dt,
+    div + div {
+      display: none;
+    }
+    dl {
+      border: 0;
+      padding: 5px 0;
+    }
+    dd a {
+      font-weight: 480;
+    }
+    .more {
+      display: inline-block;
+      color: var(--soft);
+      padding: 3px 0;
+    }
+  }
+</style>

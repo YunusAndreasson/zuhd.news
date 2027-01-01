@@ -1,0 +1,827 @@
+---
+import Published from '../../components/Published.astro'
+import Byline from '../../components/Byline.astro'
+import Card from '../../components/Card.astro'
+import Corrected from '../../components/Corrected.astro'
+import Chart from '../../components/Chart.astro'
+import Known from '../../components/Known.astro'
+import Layout from '../../components/Layout.astro'
+import Line from '../../components/Line.astro'
+import Map from '../../components/Map.astro'
+import Notes, { type Note } from '../../components/Notes.astro'
+import Passage from '../../components/Passage.astro'
+import Photo from '../../components/Photo.astro'
+import Quiz from '../../components/Quiz.astro'
+import Visual from '../../components/Visual.astro'
+import { balance, type Movable } from '../../lib/balance'
+import { background, prose, related } from '../../lib/context'
+import { chartOf } from '../../lib/charts'
+import { depth, figures as figuresOf } from '../../lib/depth'
+import { changes, desks, eventOf, plain, ranked, stories, thread, url } from '../../lib/edition'
+import { learn } from '../../lib/learn'
+import { opening, storyView } from '../../lib/map'
+import { brief, drift, latest, measure, say, stands } from '../../lib/measures'
+import { outlet, shortDay, told } from '../../lib/format'
+import { country, facts } from '../../lib/regions'
+export function getStaticPaths() {
+  return stories.map((s) => ({ params: { slug: s.slug }, props: { s } }))
+}
+const { s } = Astro.props
+const { terms, quiz, photo } = learn(s)
+const wide = !!photo && photo.width > photo.height
+// Where a study was done or a product was made is seldom what the story is about.
+const civic = s.desk === 'politics' || s.desk === 'economy'
+const show = photo && !civic ? 'none' : opening(s)
+// Beneath a photograph a map has to show how places lie to one another, or where a lesser one is.
+const points = show === 'map' ? storyView(s).points.filter((p) => p.name !== country(s.cc!)) : []
+const seat = s.cc ? facts(s.cc)?.capital : undefined
+// Washington is filed as Washington, D.C.
+const mapBelow = !!photo && (points.length > 1 || (points.length === 1 && !seat?.startsWith(points[0].name)))
+const chart = chartOf(s)
+// The same series is not drawn twice.
+const own = measure(s.chart)
+const m = chart?.form === 'line' && measure(chart.series) === own ? undefined : own
+const run = thread(s)
+const more = depth(s)
+// Figures the text has just given are worth repeating only beside others it has not.
+const whole = figuresOf(s)
+const figures = whole.length > 1 && whole.some((f) => !s.text.includes(f.value)) ? whole : []
+/** 'Dec 11' this year is not enough for a report from last spring. */
+const linked = new Set<string>()
+// An opening sentence that only says the headline again is left out.
+const again = s.body.length > 3 && told(s.body[0].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'), s.title) > 0.6
+const [first, ...rest] = s.body.slice(again ? 1 : 0).map((text) => prose(text, s, linked))
+const { near } = related(s)
+// The same running story first, then what shares its subject or place.
+const rank = ranked.indexOf(s)
+const [previous, following] = [ranked[rank - 1], ranked[rank + 1]]
+const read = ((rank + 1) / ranked.length) * 100
+const onward = [...new Set([...(run?.now ?? []), ...near])]
+  .filter((o) => o !== s && o !== following)
+  .slice(0, 4)
+/** The best of the rest, to fill a row of four. */
+const others = (count: number) =>
+  ranked.filter((o) => o !== s && o !== following && !onward.includes(o)).slice(0, count)
+// Only a shared subject, place or running event makes a story related. The rest is today's news.
+const alike = { name: onward.length === 1 ? 'Related story' : 'Related stories', items: onward }
+const best = (count: number) => ({ name: 'More top stories', items: others(count) })
+const list = onward.length > 0 ? alike : best(4)
+// The account is read before it is annotated: a few paragraphs, the chart, the rest, then what is not settled.
+const [opens, closes] = chart ? [more.more.slice(0, 2), more.more.slice(2)] : [more.more, []]
+const event = eventOf(s)
+const change = changes.find((c) => c.story === s)
+const { known, said, unknown } = more.standing
+
+// The two columns end together whatever a story has. What must stay in its column is measured roughly, as it
+// falls on a wide screen, and the notes that read as well on either side go where there is room.
+const rows = (text: string, perLine: number, height: number) => Math.ceil(text.length / perLine) * height
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
+const [intro, ...account] = [...(s.settled ? [s.lead] : []), ...s.body.slice(again ? 1 : 0).map(plain)]
+const left =
+  75 +
+  rows(s.title, 27, 66) +
+  rows(intro, 66, 33) +
+  sum([...account, ...more.more.map((p) => p.text + p.from.title)].map((p) => rows(p, 74, 33) + 20)) +
+  (unknown ? rows(unknown, 80, 24) + 50 : 0) +
+  (change ? 130 + rows(change.was + change.now, 80, 25) : 0) +
+  (more.next?.from ? rows(more.next.text, 80, 25) + 70 : 0)
+const right =
+  (photo ? (wide ? 400 : 490) : show === 'map' ? 350 : 0) +
+  (mapBelow ? 350 : 0) +
+  (known || said
+    ? 55 + sum([known, said].filter((text) => text !== null).map((text) => rows(text, 46, 25)))
+    : 0) +
+  (event ? 80 : 0) +
+  (m ? 292 + (m.open ? 40 : 0) : 0) +
+  (figures.length ? 60 + Math.ceil(figures.length / 3) * 110 : 0)
+const notes: Movable[] = []
+const note = (name: string, home: 'left' | 'right', onLeft: number, onRight: number, loath = 40) =>
+  notes.push({ name, home, left: onLeft, right: onRight, loath })
+if (chart) {
+  const tall =
+    chart.form === 'line'
+      ? 300 + chart.marks.length * 30
+      : chart.rows.length * (chart.form === 'dates' ? 50 : 46)
+  note('chart', 'left', chart.form === 'share' ? 610 : 200 + tall, 230 + tall, 200)
+}
+const reports = (perLine: number, beside = false) =>
+  sum(
+    s.sources.map(({ angle }) => {
+      const told = rows(angle ?? '', perLine, 23)
+      return 21 + (beside ? Math.max(45, told) : 45 + told + (told ? 4 : 0))
+    }),
+  )
+note('sources', 'left', 175 + reports(74, true), 190 + reports(62))
+if (more.before.length > 0 && chart?.form !== 'dates') {
+  const entries = (perLine: number) => sum(more.before.map((b) => 38 + rows(b.text, perLine, 23)))
+  note('before', 'right', 60 + entries(85), 40 + entries(52))
+}
+if (terms.length) {
+  const entries = (perLine: number) => sum(terms.map((x) => 34 + rows(x.meaning, perLine, 23)))
+  note('terms', 'right', 60 + entries(105), 80 + entries(68))
+}
+const scales = background(s).length
+if (scales) note('scale', 'right', 145 + scales * 88, 130 + scales * 88)
+// A list of further stories takes nothing from either column while it stands below both.
+if (list.items.length > 0) note('list', 'left', 0, 80 + list.items.length * 153, 100)
+// On a phone all that is known of the account stands together under the summary, unless that would push its
+// first paragraph past the second screen. Then the picture comes between.
+const late =
+  260 +
+    rows(s.title, 19, 42) +
+    rows(intro, 33, 32) +
+    sum([known, said, unknown].map((text) => (text ? 36 + rows(text, 44, 25) : 0))) +
+    (photo ? 330 : show === 'map' ? 280 : 0) +
+    rows(account[0] ?? '', 35, 32) >
+  1600
+const sides = balance(left, right, notes)
+const inside = (name: string) => sides.right.includes(name)
+// What is left for the foot of the page fills its row.
+const foot = (!inside('list') ? [alike, best(4 - onward.length)] : list === alike ? [best(4)] : []).filter(
+  ({ items }) => items.length > 0,
+)
+const movable = new Set<Note>(['sources', 'before', 'terms', 'scale'])
+const at = (side: 'left' | 'right') => sides[side].filter((name): name is Note => movable.has(name as Note))
+---
+
+<Layout title={s.title} description={s.lead} active={s.desk} story={s}>
+  <article class="wrap page report-layout">
+    <div class="text">
+      <div class:list={['place', s.region]}>
+        <a href={`/${s.desk}`}>{desks[s.desk]}</a>
+        <span>
+          {s.location}
+          {s.cc && country(s.cc) !== s.location && `, ${country(s.cc)}`}
+        </span>
+        <span class="dateline">
+          <Published at={s.date} kind="full" />
+          {s.fresh && <em title="New in this edition">New</em>}
+        </span>
+      </div>
+      <h1 class="story-heading">{s.title}</h1>
+      <Byline sources={s.sources} />
+      <Corrected slug={s.slug} />
+      {s.settled ? <p class="first standfirst">{s.lead}</p> : <p class="first standfirst" set:html={first} />}
+      {unknown && (
+        <section class="open">
+          <h2>Not known</h2>
+          <p>{unknown}</p>
+        </section>
+      )}
+      <div class="report-copy">
+        {s.settled && <p set:html={first} />}
+        {rest.map((html) => (
+          <p set:html={html} />
+        ))}
+        {change && (
+          <section class="callout cut">
+            <h2>What changed</h2>
+            <p>
+              <b>{shortDay(change.from.date)}</b> {change.was}{' '}
+              <a class="cite" href={url(change.from)}>
+                {change.from.title}
+              </a>
+            </p>
+            <p>
+              <b>Now</b> {change.now}
+            </p>
+          </section>
+        )}
+        {opens.map((p) => (
+          <Passage {...p} />
+        ))}
+        {chart && !inside('chart') && (
+          <div class="plate">
+            <Chart chart={chart} region={s.region} wide />
+          </div>
+        )}
+        {closes.map((p) => (
+          <Passage {...p} />
+        ))}
+        {more.next?.from && (
+          <section class="callout cut">
+            <h2>What comes next</h2>
+            <p>
+              {more.next.text}{' '}
+              {'slug' in more.next.from ? (
+                <a class="cite" href={url(more.next.from)}>
+                  Our report, {shortDay(more.next.from.date)}
+                </a>
+              ) : (
+                <a class="cite" href={more.next.from.url}>
+                  {outlet(more.next.from.title)}
+                </a>
+              )}
+            </p>
+          </section>
+        )}
+      </div>
+      <Notes story={s} parts={at('left')} />
+    </div>
+    <aside>
+      {photo && <Photo photo={photo} eager ratio={wide ? '16 / 10' : '5 / 4'} />}
+      {show === 'map' && !photo && <Map story={s} eager />}
+      {(known || said) && (
+        <section class:list={['standing', { late }]}>
+          <Known standing={more.standing} />
+        </section>
+      )}
+      {event && (
+        <a class="whole callout" href={`/event/${event.id}`}>
+          <b>{event.name}, the whole story</b>
+          <span>
+            How it began, what each side says and what is known, from {event.reports.length} reports
+          </span>
+        </a>
+      )}
+      {chart && inside('chart') && (
+        <div class="plate">
+          <Chart chart={chart} region={s.region} />
+        </div>
+      )}
+      {m && (
+        <figure class="chart">
+          <h2>
+            <a href={`/data#${encodeURIComponent(m.id)}`}>{m.label}</a>
+          </h2>
+          <p>
+            {m.kind === 'odds'
+              ? `People betting on this put it at ${say(m)}. On ${m.periods[0]} it was ${say(m, m.values[0])}.`
+              : `${stands(m) || `${m.sum ? '' : 'Now '}${latest(m)}.`} ${drift(m)}.`}
+          </p>
+          <Line
+            values={m.values}
+            labels={m.periods}
+            title={m.label}
+            format={(v) => brief(m, v)}
+            region={m.region}
+            zero={m.kind === 'odds' || (m.kind === 'record' && m.unit !== '°C')}
+            height={130}
+          />
+          <figcaption>
+            {m.source}
+            {m.kind === 'odds' && '. A market price is an opinion with money behind it, not a forecast.'}
+          </figcaption>
+        </figure>
+      )}
+      {figures.length > 0 && (
+        <section class="figures context">
+          <h2>In figures</h2>
+          <ul>
+            {figures.map((f) => (
+              <li>
+                <b class="figure">{f.value[0].toUpperCase() + f.value.slice(1)}</b>
+                <span>{f.label}</span>
+                {f.from && (
+                  <small>
+                    {'slug' in f.from ? (
+                      <a href={url(f.from)}>Our report, {shortDay(f.from.date)}</a>
+                    ) : (
+                      <a href={f.from.url}>{f.from.title}</a>
+                    )}
+                  </small>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {mapBelow && <Map story={s} />}
+      <Notes story={s} parts={at('right')} />
+      {inside('list') && (
+        <section class="context">
+          <h2>{list.name}</h2>
+          <div class="stacked">
+            {list.items.map((o) => (
+              <Card story={o} size="row" dek />
+            ))}
+          </div>
+        </section>
+      )}
+    </aside>
+    {run && more.before.length === 0 && (
+      <section class="run">
+        <h2>{run.name}, day by day</h2>
+        <ol>
+          {run.earlier.map((p) => (
+            <li>
+              <time class="stamp">{shortDay(p.time)}</time>
+              <a href={url(p)}>{p.title}</a>
+            </li>
+          ))}
+          {run.now.map((o) => (
+            <li class:list={['now', { here: o === s }]}>
+              <Published class="stamp" at={o.date} />
+              {o === s ? <span>{o.title}</span> : <a href={url(o)}>{o.title}</a>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </article>
+
+  {/* On a phone this stays under the thumb all the way down, and ends as the head of what comes next. */}
+  <nav class="turn" aria-label="Through the edition" style={`--read:${read}%`}>
+    {previous ? <a href={url(previous)}>Previous</a> : <span />}
+    <span>
+      {rank + 1} of {ranked.length}
+    </span>
+    {following ? <a href={url(following)}>Next</a> : <a href="/">Front page</a>}
+  </nav>
+  <nav class="wrap onward" aria-label="Next story" data-previous={previous && url(previous)}>
+    {following ? (
+      <div>
+        <span>
+          <b>Next</b>
+          <small>
+            {rank + 2} of {ranked.length}
+          </small>
+          <small class="key">or press →</small>
+        </span>
+        <div>
+          <h2>
+            <a rel="next" href={url(following)} aria-keyshortcuts="ArrowRight">
+              {following.title}
+            </a>
+          </h2>
+          <p>{following.lead}</p>
+        </div>
+        <Visual story={following} sizes="104px" />
+      </div>
+    ) : (
+      <div>
+        <span>
+          <b>The end</b>
+        </span>
+        <h2>
+          <a href="/">That was every story. Back to the front page</a>
+        </h2>
+      </div>
+    )}
+  </nav>
+
+  {quiz && (
+    <section class="wrap check">
+      <details>
+        <summary class="toggle">Did it stick? One question</summary>
+        <Quiz story={s} />
+      </details>
+    </section>
+  )}
+
+  {foot.length > 0 && (
+    <div class="wrap next">
+      {foot.map(({ name, items }) => (
+        <section style={`--n:${items.length}`}>
+          <h2 class="section-heading">{name}</h2>
+          <div>
+            {items.map((o) => (
+              <Card story={o} dek={false} chart={false} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )}
+</Layout>
+<script>
+  // The arrow keys turn the page, unless they are wanted where the reader is.
+  const nav = document.querySelector<HTMLElement>('.onward')
+  addEventListener('keydown', (event) => {
+    const { key, target } = event
+    if (!nav || (key !== 'ArrowRight' && key !== 'ArrowLeft')) return
+    if (
+      event.defaultPrevented ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return
+    if (document.querySelector('dialog[open], :popover-open')) return
+    if (
+      target instanceof Element &&
+      target.closest('input, select, textarea, audio, video, fieldset, [contenteditable], [tabindex], .run')
+    )
+      return
+    const href =
+      key === 'ArrowRight' ? nav.querySelector<HTMLAnchorElement>('a[rel=next]')?.href : nav.dataset.previous
+    if (href) location.assign(href)
+  })
+</script>
+<style>
+  .dateline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .text > .place {
+    margin-bottom: 8px;
+  }
+  .place > a {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  h1 {
+    margin-bottom: 0.4em;
+  }
+  .first {
+    max-width: 62ch;
+    margin-bottom: 1em;
+    overflow-wrap: anywhere;
+  }
+  .figures a {
+    font: var(--label-size)/1.45 var(--sans);
+    color: var(--soft);
+    text-decoration: underline;
+  }
+  /* What is open stands between the opening and the account, between two rules. */
+  .open {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    max-width: 65rem;
+    margin-bottom: var(--gap);
+    padding-block: 11px 12px;
+    border-block: 1px solid var(--rule);
+    border-top-color: var(--ink);
+  }
+  .open h2 {
+    font: 700 1rem/1.5 var(--sans);
+    letter-spacing: 0;
+  }
+  .open p {
+    font: 1rem/1.5 var(--copy);
+    overflow-wrap: anywhere;
+  }
+  .callout p {
+    font-family: var(--copy);
+  }
+  .callout h2 {
+    font: 730 1.125rem/1.2 var(--sans);
+    margin-bottom: 6px;
+  }
+  .callout p + p {
+    margin-top: 0.6em;
+  }
+  .plate {
+    padding: 16px 0 14px;
+    border-block: 1px solid var(--rule);
+    border-top: 2px solid var(--ink);
+  }
+  .figures ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+    gap: 18px;
+    overflow-wrap: anywhere;
+  }
+  .figures b {
+    display: block;
+    font-size: 2.125rem;
+    margin-bottom: 5px;
+  }
+  .figures span {
+    display: block;
+    font-size: var(--ui-size);
+    line-height: 1.35;
+    color: var(--soft);
+  }
+  .whole b {
+    display: block;
+    font-size: 18px;
+    text-decoration: underline;
+  }
+  .whole span {
+    font-size: var(--ui-size);
+    color: var(--soft);
+  }
+  aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+    align-content: start;
+  }
+  .chart {
+    padding: 12px 0 0;
+    border-top: 1px solid var(--ink);
+  }
+  .chart h2 {
+    font-size: 18px;
+    line-height: 1.2;
+    margin: 0;
+  }
+  .chart p {
+    font-size: var(--ui-size);
+    margin: 4px 0 10px;
+    color: var(--soft);
+  }
+  .run h2 {
+    margin-bottom: 12px;
+  }
+  .run {
+    grid-column: 1 / -1;
+    border-top: 2px solid var(--ink);
+    padding-top: 10px;
+  }
+  .run ol {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 1fr);
+    overflow-x: auto;
+    padding-top: 6px;
+  }
+  .run li {
+    border-top: 2px solid var(--rule);
+    padding: 14px 16px 6px 0;
+    position: relative;
+    font-size: var(--ui-size);
+    line-height: 1.3;
+    color: var(--soft);
+  }
+
+  .run li::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--soft);
+  }
+  .run .now {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .run .here::before,
+  .run .now::before {
+    background: var(--ink);
+  }
+  .run .here::before {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 5px var(--ink);
+  }
+  .check {
+    margin-bottom: var(--band);
+  }
+  /* A question about grave news waits to be asked for. */
+  .check :global(.quiz) {
+    max-width: 640px;
+    padding-top: 20px;
+  }
+  .check.check :global(legend span) {
+    margin: 0 0 14px;
+    font-size: 1.25rem;
+  }
+  .check.check :global(.options button) {
+    min-height: 48px;
+    border-width: 1px;
+    border-color: var(--control);
+    font-size: 1rem;
+  }
+  .next {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--band) var(--gap);
+    margin-bottom: var(--band);
+  }
+  .next section {
+    grid-column: span var(--n);
+  }
+  .next section > div {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 24px var(--gap);
+  }
+  @media (max-width: 1000px) {
+    .next section {
+      grid-column: 1 / -1;
+    }
+    .next section > div {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* On a phone every card at the foot is a row, so that none outweighs another. */
+  @media (max-width: 530px) {
+    .next section > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .next section :global(article.mid) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(31%, 104px);
+      align-items: start;
+      column-gap: 12px;
+    }
+    .next section :global(article.mid > :first-child:not(.words)) {
+      order: 2;
+      margin-top: 4px;
+    }
+    .next section :global(article.mid > .words) {
+      margin-top: 0;
+    }
+    .next section :global(article.mid .title) {
+      font-size: var(--story-title);
+      line-height: 1.22;
+      font-weight: 660;
+      letter-spacing: -0.014em;
+    }
+  }
+  .text > :global(.context) {
+    margin-top: var(--gap);
+  }
+  .report-copy + :global(.context) {
+    margin-top: var(--band);
+  }
+  .onward {
+    margin-bottom: var(--band);
+  }
+  .onward small {
+    display: block;
+  }
+  .turn {
+    display: none;
+  }
+  @media (max-width: 860px), (hover: none) {
+    .key.key {
+      display: none;
+    }
+  }
+  .onward > div {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding-block: 16px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  .onward b {
+    display: block;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--action);
+  }
+  .onward h2 {
+    font-size: var(--second-title);
+  }
+  .onward p {
+    margin-top: 6px;
+    max-width: 85ch;
+    font: var(--summary-size)/1.48 var(--copy);
+    color: var(--soft);
+  }
+  .onward > div > :global(a) {
+    width: 156px;
+    margin-left: 12px;
+  }
+  .standing {
+    border-block: 1px solid var(--rule);
+    padding-block: 6px;
+  }
+  /* The notes need more of a narrower page, or they run on below the account. */
+  @media (861px <= width < 1100px) {
+    .report-layout {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    /* Only the opening photo or locator interrupts the reading column. */
+    article {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .text,
+    aside {
+      display: contents;
+    }
+    aside > :global(*),
+    .text > :global(.context),
+    .report-copy + :global(.context) {
+      margin-top: var(--gap);
+      order: 2;
+    }
+    .text > :global(.sources),
+    aside > :global(.sources) {
+      order: 3;
+    }
+    .text > :global(:not(.report-copy, .context)) {
+      order: -3;
+    }
+    aside > .standing {
+      order: -2;
+      margin: 0 0 var(--gap);
+    }
+    /* One block with what is not known, which ends on a rule of its own. */
+    .text:has(> .open) + aside > .standing:not(.late) {
+      margin-top: calc(-1 * var(--gap));
+      border-top: 0;
+    }
+    aside > :global(figure:first-child:not(.chart)) {
+      order: -1;
+      margin: 0 0 var(--gap);
+    }
+    aside > .standing.late {
+      order: 0;
+    }
+    .report-copy {
+      order: 1;
+    }
+    .run {
+      margin-top: var(--gap);
+      order: 4;
+    }
+  }
+  @media (max-width: 530px) {
+    .open {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+    .onward > div > :global(a) {
+      width: 104px;
+    }
+    /* The summary runs on beneath the picture, with the whole line to itself. */
+    .onward > div > div {
+      display: contents;
+    }
+    .onward h2 {
+      font-size: var(--feature-title);
+    }
+    .onward p {
+      grid-area: 2 / 1 / auto / -1;
+      margin-top: 0;
+    }
+  }
+  @media screen and (max-width: 860px) {
+    .turn {
+      position: relative;
+      z-index: 2;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 var(--gutter) env(safe-area-inset-bottom);
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
+      font-size: var(--label-size);
+      color: var(--soft);
+    }
+    /* How far into the edition this story is. */
+    .turn::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: 0;
+      width: var(--read);
+      border-top: 3px solid var(--ink);
+    }
+    .turn a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      font-weight: 650;
+      font-size: 1rem;
+      color: var(--action);
+    }
+    .turn a:last-child {
+      justify-content: end;
+    }
+    .turn a::before,
+    .turn a:last-child::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+      rotate: 45deg;
+    }
+    .turn a:last-child::before {
+      content: none;
+    }
+    .turn a:last-child::after {
+      rotate: 225deg;
+    }
+    .onward > div {
+      border-top: 0;
+    }
+    .onward span {
+      display: none;
+    }
+    .onward > div {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  /* As with the header, a short screen has no room for a bar that stays. */
+  @media screen and (max-width: 860px) and (min-height: 540px) {
+    /* What the keyboard reaches is not left behind the bar. */
+    :global(html) {
+      scroll-padding-bottom: 60px;
+    }
+    .turn {
+      position: sticky;
+    }
+  }
+</style>

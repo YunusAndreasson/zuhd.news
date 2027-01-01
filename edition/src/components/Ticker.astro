@@ -1,0 +1,108 @@
+---
+// The numbers a reader looks for first, then whatever has just jumped. One line, on every page.
+import { shortDay } from '../lib/format'
+import { brief, change, measure, measures, unusual, type Measure } from '../lib/measures'
+const anchors = ['brent', 'sp500', 'paxg', 'fx-eur', 'btc', 'stocks:NVDA', 'us-10y', 'cp:hormuz'].map(measure)
+const extra = unusual.filter((m) => m.kind !== 'odds' && !anchors.some((a) => a?.id === m.id)).slice(0, 3)
+const items = [...anchors, ...extra]
+  .filter((m) => m !== undefined)
+  .map((m) => ({ m, last: change(m, -2).text }))
+/** The day most of them were read stands first, and each that was read on another says so: after a holiday no old
+ * price passes for a new one. */
+const dates = items.flatMap(({ m }) => (m.asOf ? [m.asOf.slice(0, 10)] : []))
+const count = (d: string) => dates.filter((o) => o === d).length
+const common = dates.toSorted((a, b) => count(b) - count(a) || b.localeCompare(a))[0]
+const other = (m: Measure) => (m.asOf && m.asOf.slice(0, 10) !== common ? shortDay(m.asOf) : '')
+const name = (m: Measure) => m.label.replace(/^US dollar in /, 'Dollar in ').replace(/, .*| \(.*\)/g, '')
+---
+
+{items.length > 0 && (
+  <div class="bar">
+    <ul class="wrap" aria-label="Markets and measures, latest reading and change on the reading before">
+      {common && (
+        <li class="at">
+          <time datetime={common}>{shortDay(common)}</time>
+        </li>
+      )}
+      {items.map(({ m, last }) => (
+        <li>
+          <a href={`/data#${encodeURIComponent(m.id)}`}>
+            <span>{name(m)}</span> <b>{brief(m).replace(/ (per|to the) .*/, '')}</b>{' '}
+            <i class:list={{ quiet: m.id.startsWith('cp:') || !/^[+−]/.test(last) }}>
+              {m.id.startsWith('cp:') ? 'tracked ships a day' : last}
+            </i>
+            {m.open && m.kind !== 'crypto' && <small>before the close</small>}
+            {other(m) && <time datetime={m.asOf}>{other(m)}</time>}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/data">
+          <b>All {measures.length} series</b>
+        </a>
+      </li>
+    </ul>
+  </div>
+)}
+<style>
+  .bar {
+    border-block: 1px solid var(--rule);
+    font-size: var(--meta-size);
+  }
+  ul {
+    display: flex;
+    gap: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    scroll-padding-inline: 8px 24px;
+    mask: linear-gradient(to left, transparent, #000 72px);
+    padding-right: 72px;
+  }
+  ul:has(:focus-visible) {
+    mask: none;
+  }
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+  li {
+    display: flex;
+    align-items: center;
+  }
+  li + li::before {
+    content: '';
+    margin-right: 16px;
+    width: 1px;
+    height: 14px;
+    background: var(--rule);
+  }
+  a {
+    display: block;
+    padding: 9px 0;
+  }
+  /* The day stays in sight while the prices move. */
+  .at {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-right: 12px;
+    margin-right: -12px;
+    background: var(--paper);
+  }
+  a small {
+    margin-left: 0.3em;
+    font-size: inherit;
+  }
+  i {
+    font-style: normal;
+  }
+  a time {
+    margin-left: 0.3em;
+  }
+  .at,
+  time,
+  span,
+  .quiet {
+    color: var(--soft);
+  }
+</style>

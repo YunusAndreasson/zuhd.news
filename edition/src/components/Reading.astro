@@ -1,0 +1,84 @@
+<button popovertarget="reading" aria-label="Reading settings">
+  Aa
+</button>
+<div class="panel" id="reading" popover role="group" aria-label="Reading settings">
+  <fieldset>
+    <legend>Headline and story size</legend>
+    {['Standard', 'Large', 'Larger'].map((name, i) => (
+      <label class="choice">
+        <input type="radio" name="size" value={String(i)} checked={i === 0} />
+        {name}
+      </label>
+    ))}
+  </fieldset>
+  <fieldset>
+    <legend>Story typeface</legend>
+    <label class="choice serif">
+      <input type="radio" name="face" value="serif" checked />
+      Serif
+    </label>
+    <label class="choice">
+      <input type="radio" name="face" value="sans" />
+      Sans serif
+    </label>
+  </fieldset>
+  <p>Today’s news from around the world.</p>
+  <button popovertarget="reading" popovertargetaction="hide" class="button">
+    Done
+  </button>
+</div>
+<script>
+  const panel = document.querySelector<HTMLElement>('#reading')!
+  const root = document.documentElement
+  // Back/forward cache and prerender can both restore old form values.
+  panel.addEventListener('beforetoggle', () => {
+    for (const input of panel.querySelectorAll('input')) {
+      input.checked = root.dataset[input.name]
+        ? input.value === root.dataset[input.name]
+        : input.defaultChecked
+    }
+  })
+  panel.addEventListener('change', ({ target }) => {
+    if (!(target instanceof HTMLInputElement)) return
+    root.dataset[target.name] = target.value
+    localStorage.setItem('edition-' + target.name, target.value)
+  })
+</script>
+<style>
+  button[aria-label] {
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.05em;
+  }
+  #reading {
+    width: min(340px, 100% - 2 * var(--gutter));
+  }
+  fieldset {
+    display: flex;
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    min-width: 0;
+    gap: 4px;
+  }
+  legend {
+    font-size: var(--label-size);
+    font-weight: 650;
+    padding: 0 0 6px;
+  }
+  label {
+    flex: 1;
+    padding-inline: 2px;
+  }
+  .serif {
+    font-family: var(--serif);
+    font-size: 17px;
+  }
+  p {
+    font: calc(var(--body-size) * var(--read-scale)) / 1.5 var(--read);
+    margin-bottom: 16px;
+  }
+  .button {
+    float: right;
+  }
+</style>

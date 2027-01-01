@@ -1,0 +1,179 @@
+---
+import Icon from './Icon.astro'
+interface Props {
+  label: string
+  browse: string
+}
+const { label, browse } = Astro.props
+---
+
+<div class="finder">
+  <label>
+    <Icon name="search" size={18} />
+    <input id="filter" type="search" placeholder={label} aria-label={label} autocomplete="off" />
+  </label>
+  <button type="button" class="browse toggle" aria-expanded="false" aria-controls="groups">
+    {browse}
+  </button>
+  <nav id="groups" aria-label={browse}>
+    <slot />
+  </nav>
+  <div class="feedback" hidden>
+    <output for="filter"></output>
+    <button type="button">Show all</button>
+  </div>
+</div>
+
+<script>
+  import { fold } from '../lib/search'
+  const filter = document.querySelector<HTMLInputElement>('#filter')!
+  const feedback = document.querySelector<HTMLElement>('.finder .feedback')!
+  const output = feedback.querySelector('output')!
+  const links = document.querySelector<HTMLElement>('.finder nav')!
+  const browse = document.querySelector<HTMLButtonElement>('.finder .browse')!
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')].map((section) => ({
+    section,
+    name: fold(section.querySelector('h2')!.textContent),
+    rows: [...section.querySelectorAll<HTMLElement>('[data-text]')].map((row) => ({
+      row,
+      name: fold(row.dataset.text!),
+    })),
+  }))
+  const update = () => {
+    const q = fold(filter.value)
+    let matches = 0
+    for (const { section, name, rows } of groups) {
+      const groupMatch = name === q || name.startsWith(q + ' ')
+      let count = 0
+      for (const item of rows) {
+        item.row.hidden = !(groupMatch || item.name.includes(q))
+        if (!item.row.hidden) count++
+      }
+      section.hidden = !count
+      matches += count
+    }
+    feedback.hidden = !q
+    browse.hidden = links.hidden = !!q
+    output.value = !q ? '' : matches ? matches + (matches === 1 ? ' result' : ' results') : 'No matches'
+  }
+  filter.addEventListener('input', update)
+  feedback.querySelector('button')!.addEventListener('click', () => {
+    filter.value = ''
+    update()
+    filter.focus()
+  })
+  // Restore grouping after a history navigation restores a search field.
+  addEventListener('pageshow', update)
+</script>
+<style>
+  .finder {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px var(--gap);
+    margin-bottom: var(--gap);
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(100%, 290px);
+  }
+  label :global(svg) {
+    position: absolute;
+    left: 12px;
+    color: var(--soft);
+    pointer-events: none;
+  }
+  input {
+    min-height: 44px;
+    width: 100%;
+    padding: 0 12px 0 38px;
+    border: 1px solid var(--control);
+    background: var(--paper);
+    border-radius: var(--radius);
+  }
+  input::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+  nav,
+  .feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 18px;
+    font: 600 var(--label-size)/1.3 var(--sans);
+  }
+  nav :global(a),
+  .feedback button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    color: var(--ink);
+    text-underline-offset: 0.22em;
+    text-decoration: underline;
+    text-decoration-color: var(--control);
+  }
+  nav :global(a:hover),
+  button:hover {
+    color: var(--action);
+    text-decoration-color: currentColor;
+  }
+  button {
+    background: none;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+  output {
+    color: var(--soft);
+  }
+  .browse {
+    display: none;
+  }
+  @media (max-width: 860px) and (scripting: enabled) {
+    .finder {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 10px;
+    }
+    label {
+      width: 100%;
+    }
+    label:has(~ .feedback:not([hidden])),
+    nav,
+    .feedback {
+      grid-column: 1/-1;
+    }
+    .browse {
+      display: flex;
+      padding-inline: 10px 6px;
+      gap: 6px;
+      border: 1px solid var(--control);
+      border-radius: var(--radius);
+      font-size: var(--label-size);
+    }
+    .browse[aria-expanded='false'] + nav {
+      display: none;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 12px;
+    }
+    nav :global(a) {
+      min-height: 44px;
+      border-bottom: 1px solid var(--rule);
+      text-decoration: none;
+    }
+    nav :global(a:hover) {
+      text-decoration: underline;
+    }
+  }
+  @media (scripting: none) {
+    label {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,625 @@
+---
+import Icon from '../components/Icon.astro'
+import RegionKey from '../components/RegionKey.astro'
+import volcanoData from '../data/edition/volcanoes.json'
+import gdacs from '../data/edition/gdacs.json'
+import Layout from '../components/Layout.astro'
+import Tip from '../components/Tip.astro'
+import { conflict, hunger } from '../lib/context'
+import { fortnight, stories, url } from '../lib/edition'
+import { worldMap } from '../lib/geo'
+import { day, num, oneIn, people } from '../lib/format'
+import { straits } from '../lib/measures'
+import { titles } from '../lib/metrics'
+import { country, region } from '../lib/regions'
+import { WORLD } from '../lib/size'
+import { pages } from '../lib/world'
+const [W, H] = WORLD
+const map = worldMap(W, H)
+const starving = new Map(hunger.map((h) => [h.cc, h]))
+// A single world-scale symbol can cover several nearby datelines. Anchor it to
+// a real report and retain each story's own location in the list it opens.
+const spots: { group: typeof stories; at: ReturnType<typeof map.point> }[] = []
+const distance = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1])
+for (const story of stories) {
+  if (story.lat == null || story.lng == null) continue
+  const at = map.point(story.lng, story.lat)
+  const near = spots.find((s) => s.group[0].region === story.region && distance(s.at, at) < 19)
+  if (near) near.group.push(story)
+  else spots.push({ group: [story], at })
+}
+spots.sort((a, b) => b.group.length - a.group.length)
+const markers = spots.map(({ group, at }, i) => ({
+  group,
+  x: at[0].toFixed(1),
+  y: at[1].toFixed(1),
+  id: group.length > 1 ? 'reports-' + i : undefined,
+  // Enlarge hit areas only into free space.
+  reach: Math.min(20, ...spots.filter((s) => s.at !== at).map((s) => distance(at, s.at) / 2)).toFixed(1),
+  label:
+    group.length > 1
+      ? group.length + ' stories · ' + [...new Set(group.map((s) => s.location).filter(Boolean))].join(', ')
+      : group[0].title,
+}))
+const told = new Map<string, number>()
+for (const p of fortnight) if (p.cc) told.set(p.cc, (told.get(p.cc) ?? 0) + 1)
+const kinds: Record<string, string> = {
+  EQ: 'Earthquake',
+  FL: 'Flood',
+  WF: 'Wildfire',
+  TC: 'Storm',
+  DR: 'Drought',
+  VO: 'Volcano',
+}
+const size = { Green: 4, Orange: 9, Red: 14 }
+// One volcano may stand in both lists. The disaster list says more of it.
+const volcanoes = volcanoData.volcanoes.filter(
+  (v) => !gdacs.alerts.some((a) => a.eventtype === 'VO' && Math.hypot(a.lat - v.lat, a.lng - v.lng) < 0.5),
+)
+const layers = [
+  [
+    'news',
+    'This edition',
+    `${stories.length} stories where they happened. Larger dots group nearby stories. Choose a marker to read.`,
+  ],
+  ['told', 'Two weeks', 'News coverage over two weeks. Darker countries feature in more stories.'],
+  [
+    'hunger',
+    'Hunger',
+    'Darker where more of the people assessed cannot meet their food needs. Countries left pale were not assessed, or are not in crisis.',
+  ],
+  [
+    'war',
+    'Fighting',
+    `Deaths in recorded fighting, ${conflict.span}. Larger red circles represent more people killed. Counts arrive weeks late.`,
+  ],
+  [
+    'nature',
+    'Disasters',
+    `The ${gdacs.alerts.length} latest disaster alerts, including quakes, floods and fires. Larger amber circles indicate greater danger to people. Triangles are the ${volcanoes.length} volcanoes erupting now.`,
+  ],
+  [
+    'ships',
+    'Shipping',
+    'Larger circles mark busier straits. Only ships broadcasting their position are counted.',
+  ],
+  [
+    'compare',
+    'Countries',
+    'The stronger the shade, the higher the figure. Blank with a broken border where there is none. Choose a country to open it.',
+  ],
+] as const
+const most = Math.max(...told.values())
+---
+
+<Layout
+  title="Map"
+  active="atlas"
+  description="Where today’s news happened, and what else is going on there."
+>
+  <div class="wrap page">
+    <div class="heading">
+      <h1>World map</h1>
+      <label class="choice zoom">
+        <input type="checkbox" aria-controls="atlas" />
+        <Icon name="expand" size={16} /> Enlarge map
+      </label>
+    </div>
+    <div class="pick" role="radiogroup" aria-label="What the map shows">
+      {layers.map(([id, name], i) => (
+        <label class="choice">
+          <input type="radio" name="layer" value={id} checked={!i} />
+          {name}
+        </label>
+      ))}
+    </div>
+    {layers.map(([id, , note]) => (
+      <p class={'note for-' + id}>{note}</p>
+    ))}
+    <div class="for-news for-told">
+      <RegionKey target="atlas" />
+    </div>
+    <div class="for-compare measure">
+      <noscript>
+        <p>
+          This layer needs JavaScript. Each <a href="/country">country’s page</a> has the same figures.
+        </p>
+      </noscript>
+      <label>
+        Show
+        <select data-measure>
+          {Object.entries(titles).map(([key, title]) => (
+            <option value={key} selected={key === 'pressFreedomScore'}>
+              {title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p class="scale" aria-hidden="true">
+        <span data-low></span>
+        {[10, 30, 50, 70, 90].map((n) => (
+          <i style={`--m:${n}%`} />
+        ))}
+        <span data-high></span>
+      </p>
+    </div>
+    <div class="scroll">
+      <svg id="atlas" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="World map">
+        <path class="ocean" d={map.ball} />
+        {map.shapes.map((c) => {
+          const h = c.cc ? starving.get(c.cc) : undefined
+          const n = c.cc ? (told.get(c.cc) ?? 0) : 0
+          return (
+            <path
+              d={c.d}
+              data-region={region(c.cc) ?? ''}
+              data-country={c.cc && pages.includes(c.cc) ? c.cc : undefined}
+              style={`--h:${h ? (15 + (h.crisis / h.analysed) * 130).toFixed(0) : 0}%;--t:${n ? (12 + Math.sqrt(n / most) * 88).toFixed(0) : 0}%`}
+              data-tip={`${c.cc ? country(c.cc) : c.name}. ${n} ${n === 1 ? 'story' : 'stories'} in two weeks.${h ? ` ${people(h.crisis)} in a food crisis, ${oneIn(h.crisis / h.analysed)} of those assessed.` : ''}`}
+            />
+          )
+        })}
+        <g class="on-war">
+          {[...conflict.events]
+            .sort((a, b) => b.fatalities - a.fatalities)
+            .map((e) => {
+              const [x, y] = map.point(e.lng, e.lat)
+              return (
+                <circle
+                  cx={x.toFixed(1)}
+                  cy={y.toFixed(1)}
+                  r={(2 + Math.sqrt(e.fatalities) * 2.2).toFixed(1)}
+                  data-tip={`${e.location}, ${e.country}, ${day(e.eventDate)}: ${num(e.fatalities)} killed. ${e.actor1} and ${e.actor2}.`}
+                />
+              )
+            })}
+        </g>
+        <g class="on-nature">
+          {gdacs.alerts.map((a) => {
+            const [x, y] = map.point(a.lng, a.lat)
+            return (
+              <circle
+                cx={x.toFixed(1)}
+                cy={y.toFixed(1)}
+                r={size[a.alertlevel as keyof typeof size] ?? 4}
+                data-tip={`${kinds[a.eventtype] ?? 'Event'}, ${a.country || 'at sea'}, ${day(a.fromDate)}. ${a.severityText}`}
+              />
+            )
+          })}
+        </g>
+        <g class="on-nature">
+          {volcanoes.map((v) => {
+            const [x, y] = map.point(v.lng, v.lat)
+            return (
+              <path
+                class="volcano"
+                d={`M${x.toFixed(1)} ${(y - 8).toFixed(1)}l7.5 13h-15z`}
+                data-tip={`${v.name}, a volcano in ${v.country}, is erupting. Last observed ${day(v.at)}.`}
+              />
+            )
+          })}
+        </g>
+        <g class="on-ships">
+          {straits.map((s) => {
+            const [x, y] = map.point(s.lng, s.lat)
+            return (
+              <a
+                href={`/data#${s.id}`}
+                data-tip={`${s.name}: ${num(s.now, s.now < 10 ? 1 : 0)} tracked ships a day, ${num(s.normal, s.normal < 10 ? 1 : 0)} on average over 90 days.`}
+              >
+                <circle cx={x} cy={y} r={(3 + Math.sqrt(s.now) * 1.5).toFixed(1)} />
+                <text x={x} y={y - 8 - Math.sqrt(s.now) * 1.5}>
+                  {s.name.replace(/ (Strait|Canal)$|^Strait of /g, '')}
+                </text>
+              </a>
+            )
+          })}
+        </g>
+        <g class="on-news">
+          {markers.map(({ group, x, y, id, label, reach }) => (
+            <a
+              href={url(group[0])}
+              data-region={group[0].region ?? ''}
+              data-tip={label}
+              aria-label={label}
+              aria-haspopup={id ? 'dialog' : undefined}
+              aria-controls={id}
+            >
+              <circle class="target" cx={x} cy={y} r={reach} />
+              <circle cx={x} cy={y} r={id ? 11 : 7} />
+              {id && (
+                <text x={x} y={y} dy=".35em">
+                  {group.length}
+                </text>
+              )}
+            </a>
+          ))}
+        </g>
+      </svg>
+    </div>
+    <div class="for-compare">
+      <div class="ends" hidden>
+        <div>
+          <h2>Highest</h2>
+          <ol data-most></ol>
+        </div>
+        <div>
+          <h2>Lowest</h2>
+          <ol data-least></ol>
+        </div>
+      </div>
+      <small data-source role="status"></small>
+    </div>
+    {markers.map(
+      ({ group, id }) =>
+        id && (
+          <dialog id={id} aria-labelledby={id + '-heading'} closedby="any">
+            <form method="dialog">
+              <h2 id={id + '-heading'}>{group.length} stories in this area</h2>
+              <button class="button">Close</button>
+            </form>
+            {group.map((story) => (
+              <a href={url(story)}>
+                <small>{story.location}</small>
+                {story.title}
+              </a>
+            ))}
+          </dialog>
+        ),
+    )}
+    <small>
+      Coastlines and borders: Natural Earth. Fighting: Uppsala Conflict Data Program. Hunger: IPC. Alerts:
+      GDACS. Volcanoes: Smithsonian Institution. Ships: IMF PortWatch.
+    </small>
+  </div>
+  <Tip />
+</Layout>
+<script>
+  import type { Shown } from './map/measures.json'
+  const choice = document.querySelector<HTMLSelectElement>('[data-measure]')!
+  const layer = document.querySelector<HTMLInputElement>('input[value=compare]')!
+  const shapes = [...document.querySelectorAll<SVGPathElement>('#atlas path[data-region]')]
+  const told = shapes.map((s) => s.dataset.tip!)
+  const put = (key: string, text: string) => (document.querySelector(`[data-${key}]`)!.textContent = text)
+  let load: Promise<Record<string, Shown>> | undefined
+  const list = (key: string, rows: Shown['rows']) =>
+    document.querySelector(`[data-${key}]`)!.replaceChildren(
+      ...rows.map(([cc, name, , value, year]) => {
+        const item = document.createElement('li')
+        const link = document.createElement('a')
+        link.href = '/country/' + cc
+        const figure = document.createElement('b')
+        figure.textContent = value
+        const when = document.createElement('small')
+        when.textContent = year ? String(year) : ''
+        link.append(name, when, figure)
+        item.append(link)
+        return item
+      }),
+    )
+  const draw = async () => {
+    if (!layer.checked) {
+      shapes.forEach((s, i) => (s.dataset.tip = told[i]))
+      return
+    }
+    try {
+      load ??= fetch('/map/measures.json').then((r) => r.json())
+      const { rows, low, high, source, total } = (await load)[choice.value]
+      if (!layer.checked) return
+      const by = new Map(rows.map((r) => [r[0], r]))
+      for (const s of shapes) {
+        const r = by.get(s.dataset.country ?? '')
+        s.toggleAttribute('data-none', !r)
+        s.style.setProperty('--m', r ? Math.round(8 + r[2] * 92) + '%' : '0%')
+        s.dataset.tip = r
+          ? `${r[1]}: ${r[3]}${r[4] ? ', ' + r[4] : ''}. ${r[5]} of ${total}, counted from the highest.`
+          : 'No figure for this measure.'
+      }
+      put('low', low)
+      put('high', high)
+      put(
+        'source',
+        `${choice.selectedOptions[0].text}: ${source}. ${total} countries, each with its latest figure.`,
+      )
+      list('most', rows.slice(0, 5))
+      list('least', rows.slice(-5).reverse())
+      document.querySelector<HTMLElement>('.ends')!.hidden = false
+    } catch {
+      load = undefined
+      put('source', 'The figures did not load. Choose a measure to try again.')
+    }
+  }
+  choice.addEventListener('change', draw)
+  for (const input of document.querySelectorAll('input[name=layer]')) input.addEventListener('change', draw)
+  addEventListener('pageshow', draw)
+  for (const s of shapes)
+    s.addEventListener('click', () => {
+      if (layer.checked && s.dataset.country) location.href = '/country/' + s.dataset.country
+    })
+  for (const mark of document.querySelectorAll<SVGAElement>('.on-news a[aria-controls]')) {
+    mark.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const dialog = document.getElementById(mark.getAttribute('aria-controls')!)
+      if (dialog instanceof HTMLDialogElement) {
+        event.preventDefault()
+        dialog.showModal()
+      }
+    })
+  }
+</script>
+<style>
+  dialog {
+    margin: auto;
+    padding: 18px 22px;
+    background: var(--paper);
+    color: var(--ink);
+    width: min(94vw, 480px);
+    border: 1px solid var(--rule);
+  }
+  dialog::backdrop {
+    background: rgb(9 22 40 / 45%);
+  }
+  dialog form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  dialog h2 {
+    font-size: var(--feature-title);
+  }
+  dialog a {
+    display: block;
+    font-size: var(--story-title);
+    line-height: 1.35;
+    font-weight: 650;
+    border-top: 1px solid var(--rule);
+    padding-block: 12px;
+    text-decoration: none;
+  }
+  dialog small {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .on-news text {
+    font-size: 13px;
+    font-weight: 750;
+    stroke: none;
+    fill: var(--paper);
+    pointer-events: none;
+  }
+  .on-news [data-muted]:not(:hover, :focus-visible) text {
+    fill: var(--ink);
+  }
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin: var(--gap) 0 12px;
+    max-width: 1000px;
+  }
+  .note {
+    font-size: 1rem;
+    color: var(--soft);
+    line-height: 1.45;
+  }
+  svg {
+    width: 100%;
+    margin: 16px 0;
+  }
+  @media (max-width: 735px) {
+    .pick {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 12px;
+    }
+    .pick .choice:last-child {
+      grid-column: 1 / -1;
+    }
+    .choice {
+      padding: 2px;
+    }
+    .note {
+      font-size: var(--ui-size);
+    }
+  }
+  @media (max-width: 370px) {
+    .choice,
+    .heading .zoom {
+      font-size: var(--meta-size);
+    }
+  }
+  @media (max-width: 900px) {
+    .zoom {
+      display: inline-flex;
+    }
+    .page:has(.zoom :checked) .scroll svg {
+      min-width: 1000px;
+    }
+    .page:not(:has(.zoom :checked)) .scroll .on-news circle:not(.target) {
+      stroke-width: 1;
+    }
+  }
+  @media (max-width: 700px) {
+    .page:not(:has(.zoom :checked)) .scroll .on-news text {
+      display: none;
+    }
+    .page:not(:has(.zoom :checked)) .scroll .on-news circle:not(.target) {
+      stroke-width: 0.7;
+    }
+  }
+  .ocean {
+    fill: var(--wash);
+  }
+  path[data-region] {
+    fill: var(--land);
+    stroke: var(--ink);
+    stroke-opacity: 0.35;
+    stroke-width: 0.7;
+  }
+  path[data-region]:hover {
+    stroke-opacity: 1;
+    stroke-width: 1.5;
+  }
+  .on-war circle {
+    fill: var(--fatalities);
+    fill-opacity: 0.55;
+    stroke: var(--fatalities-edge);
+    stroke-width: 1;
+  }
+  .on-nature circle {
+    fill: #f7a91b;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+  }
+  .volcano {
+    fill: var(--fatalities);
+    stroke: var(--paper);
+    stroke-width: 1.5;
+  }
+  .on-ships circle {
+    fill-opacity: 0.65;
+    fill: var(--ink);
+    stroke: var(--paper);
+  }
+  .on-news circle {
+    fill: var(--hue, var(--soft));
+    fill-opacity: 1;
+    stroke: var(--paper);
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.5;
+  }
+  a:is(:hover, :focus-visible) circle {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  /* Enlarge the pointer target without changing the size of the data mark. */
+  .on-news .target {
+    opacity: 0;
+    pointer-events: fill;
+  }
+  text {
+    text-anchor: middle;
+    font-size: 14px;
+    font-weight: 600;
+    paint-order: stroke;
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 4;
+  }
+  [class*='on-'],
+  [class*='for-'] {
+    display: none;
+  }
+  .page:has([value='news']:checked) :is(.on-news, .for-news),
+  .page:has([value='war']:checked) :is(.on-war, .for-war),
+  .page:has([value='nature']:checked) :is(.on-nature, .for-nature),
+  .page:has([value='ships']:checked) :is(.on-ships, .for-ships),
+  .page:has([value='hunger']:checked) .for-hunger,
+  .page:has([value='told']:checked) .for-told,
+  .page:has([value='compare']:checked) .for-compare {
+    display: revert;
+  }
+  .on-news [data-muted]:not(:hover, :focus-visible) circle {
+    fill: var(--ink);
+    fill-opacity: 0.24;
+    stroke-width: 1;
+  }
+  .page:has([value='told']:checked) path[data-muted]:not(:hover) {
+    fill: var(--land);
+  }
+  .page:has([value='hunger']:checked) path[data-region] {
+    fill: color-mix(in oklab, light-dark(#824411, #ffbf78) var(--h), var(--land));
+  }
+  .page:has([value='compare']:checked) path[data-region],
+  .scale i {
+    fill: color-mix(in oklab, var(--ink) var(--m, 0%), var(--paper));
+    background: color-mix(in oklab, var(--ink) var(--m, 0%), var(--paper));
+  }
+  .page:has([value='compare']:checked) path[data-country] {
+    cursor: pointer;
+  }
+  .page:has([value='compare']:checked) path[data-none] {
+    fill: var(--paper);
+    stroke-dasharray: 2 2;
+  }
+  .measure label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--ui-size);
+    max-width: 100%;
+  }
+  select {
+    min-height: 44px;
+    min-width: 0;
+    padding: 0 10px;
+    border: 1px solid var(--control);
+    background: var(--paper);
+    color: var(--action);
+    font: 650 var(--ui-size) var(--sans);
+  }
+  .measure {
+    margin-top: 10px;
+  }
+  .scale {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    margin-top: 10px;
+    font-size: var(--meta-size);
+    color: var(--soft);
+  }
+  .scale i {
+    width: 26px;
+    height: 12px;
+  }
+  .scale span:first-child {
+    margin-right: 8px;
+  }
+  .scale span:last-child {
+    margin-left: 8px;
+  }
+  .ends {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-bottom: 14px;
+  }
+  .ends[hidden] {
+    display: none;
+  }
+  .ends h2 {
+    font: 700 1.25rem/1.3 var(--sans);
+    margin-bottom: 8px;
+  }
+  .ends ol :global(a) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 44px;
+    padding-block: 10px;
+    border-top: 1px solid var(--rule);
+    font-weight: 600;
+  }
+  .ends ol :global(b) {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    .ends {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .page:has([value='told']:checked) path[data-region] {
+    fill: color-mix(in oklab, var(--hue, var(--land)) var(--t), var(--land));
+  }
+</style>

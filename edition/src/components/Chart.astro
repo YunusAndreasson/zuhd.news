@@ -1,0 +1,553 @@
+---
+import { linePath } from '../lib/plot'
+// A chart drawn for one story: a line with what happened marked on it, bars, a share of a hundred, or dates to scale.
+import { days, timeAxis, place, usual, type Chart, type From } from '../lib/charts'
+import { url, whole } from '../lib/edition'
+import { day, outlet, shortDay, scaleLabel } from '../lib/format'
+import { isSet, measure, say, stands } from '../lib/measures'
+import type { Region } from '../lib/regions'
+interface Props {
+  chart: Chart
+  region?: Region
+  /** Without its sources and caution, for a card. */
+  small?: boolean
+  /** Where there is room for more. */
+  wide?: boolean
+  level?: 'h2' | 'h3'
+}
+const { chart: c, region, small, wide, level: Head = 'h2' } = Astro.props
+// A line's words are drawn with it, so it is laid out for about the width it gets.
+const W = !wide ? 430 : small ? 560 : 700
+
+// A line.
+const m = c.form === 'line' ? measure(c.series) : undefined
+const H = small ? 190 : wide ? 290 : 250
+const right = 84
+const line = (() => {
+  if (!m || c.form !== 'line') return null
+  const level = usual(m)
+  const stepped = isSet(m)
+  const t = days(m)
+  const marks = (small ? [] : c.marks).map((k, n) => ({ ...k, n: n + 1, i: place(t, k.date) }))
+  const zero = m.kind === 'odds' || !!level
+  const seen = [...m.values, ...(level ? [level.value] : [])]
+  const [min, max] = [zero ? 0 : Math.min(...seen), Math.max(...seen)]
+  const pad = (max - min || 1) * 0.1
+  const [lo, hi] = [zero ? 0 : min - pad, max + pad]
+  const axis = timeAxis(t)
+  const x = (i: number) => ((axis?.[i] ?? (i / (t.length - 1)) * 100) / 100) * (W - right)
+  const y = (v: number) => 26 + ((hi - v) / (hi - lo)) * (H - 56)
+  const brief = (v: number) => scaleLabel(say(m, v))
+  const at = m.values.length - 1
+  // The highest and lowest are named where they are, unless the last value is one of them.
+  const ends = [
+    ...new Set([m.values.indexOf(Math.max(...m.values)), m.values.indexOf(Math.min(...m.values))]),
+  ]
+    .filter((i) => Math.abs(y(m.values[i]) - y(m.values[at])) > 24 || at - i > at * 0.25)
+    .filter((i) => i !== at)
+  return {
+    m,
+    level,
+    marks,
+    x,
+    y,
+    brief,
+    at,
+    ends,
+    d: linePath(m.values, x, y, stepped),
+  }
+})()
+
+// Bars.
+const top = c.form === 'bars' ? Math.max(...c.rows.map((r) => r.value)) : 0
+/** The longest figure keeps its room beside the longest bar, so that no bar is squeezed out of proportion. */
+const room =
+  c.form === 'bars'
+    ? Math.max(
+        ...c.rows.map((r) => r.shown.length * 0.52 + r.shown.replace(/[^\dA-Z$€£]/g, '').length * 0.12),
+      ) + 0.9
+    : 0
+const main = c.form === 'bars' && c.rows.some((r) => r.main)
+
+// A share: a hundred dots, filled in the order of the parts.
+const parts =
+  c.form === 'share'
+    ? c.rows.map((r, i, l) => ({
+        ...r,
+        to: Math.round(l.slice(0, i + 1).reduce((n, o) => n + o.value, 0)),
+      }))
+    : []
+const dot = (i: number) => parts.findIndex((p) => i < p.to)
+
+// Dates, each at its distance from the first.
+const mid = (d: string) => Date.parse(d.length === 4 ? d + '-07-01' : d.length === 7 ? d + '-15' : d)
+const said = (d: string, year: boolean) =>
+  d.length === 4
+    ? d
+    : d.length === 7
+      ? day(d + '-15', { month: 'short', year: 'numeric' })
+      : day(d, { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }) })
+/** How long from one date to the next, in the unit a reader would use. */
+const wait = (a: string, b: string) => {
+  const n = Math.round((mid(b) - mid(a)) / 864e5)
+  const [by, unit] =
+    n >= 700 || Math.min(a.length, b.length) === 4
+      ? [Math.max(1, Math.round(n / 365)), 'year']
+      : n >= 60
+        ? [Math.round(n / 30.4), 'month']
+        : n >= 14
+          ? [Math.round(n / 7), 'week']
+          : [n, 'day']
+  return { n, text: n > 0 ? `${by} ${unit}${by === 1 ? '' : 's'}` : '' }
+}
+const dates = (() => {
+  if (c.form !== 'dates') return []
+  const years = new Set(c.rows.map((r) => r.date.slice(0, 4))).size > 1
+  const waits = c.rows.slice(1).map((r, i) => wait(c.rows[i].date, r.date))
+  const long = Math.max(...waits.map((w) => w.n), 1)
+  // To scale as far as words need room: a wait keeps its share of the longest, but none closes up.
+  return c.rows.map((r, i) => {
+    const scaled = waits[i]
+      ? Math.round(small ? 7 + (waits[i].n / long) * 24 : 10 + (waits[i].n / long) * 30)
+      : 0
+    // A wait that is spelled out has air above and below its words.
+    const named = scaled > (small ? 17 : 24) && !!waits[i].text
+    return {
+      ...r,
+      when: said(r.date, years),
+      wait: named ? waits[i].text : '',
+      gap: named ? Math.max(scaled, small ? 26 : 32) : scaled,
+    }
+  })
+})()
+
+const rows = c.form === 'line' ? [] : c.rows
+const cited = [
+  ...new Map(
+    rows.flatMap((r) => (r.from ? [['slug' in r.from ? r.from.slug : r.from.url, r.from] as const] : [])),
+  ).values(),
+] as NonNullable<From>[]
+const words =
+  c.form === 'line'
+    ? `${line?.m.label}, ${line?.m.periods[0]} to ${line?.m.periods.at(-1)}`
+    : c.form === 'dates'
+      ? dates.map((r) => `${r.when}: ${r.label}`).join('. ')
+      : c.rows.map((r) => `${r.label}: ${r.shown}`).join('. ')
+---
+
+<figure class:list={['drawn', c.form, region, { small, wide: wide && !small }]}>
+  {small ? <b class="head">{whole(c.title)}</b> : <Head>{whole(c.title)}</Head>}
+  {(!small || wide) && <p class="sub">{c.sub}</p>}
+  {line && (
+    <>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={words}>
+        <path class="base" d={`M0 ${H - 29.5}H${W - right}`} />
+        {line.level && <path class="level" d={`M0 ${line.y(line.level.value)}H${W - right}`} />}
+        {line.marks.map((k) => (
+          <path class="drop" d={`M${line.x(k.i)} ${line.y(line.m.values[k.i])}V${H - 30}`} />
+        ))}
+        <path class="main" d={line.d} />
+        {line.ends.map((i) => (
+          <text
+            class="soft"
+            x={Math.min(Math.max(line.x(i), 34), W - right - 34)}
+            y={line.y(line.m.values[i]) + (line.m.values[i] === Math.max(...line.m.values) ? -9 : 17)}
+            text-anchor="middle"
+          >
+            {line.brief(line.m.values[i])}
+          </text>
+        ))}
+        {line.marks.map((k) => (
+          <g transform={`translate(${line.x(k.i)} ${line.y(line.m.values[k.i])})`}>
+            <circle class="pin" r="11" />
+            <text class="n" y="4.5" text-anchor="middle">
+              {k.n}
+            </text>
+          </g>
+        ))}
+        <circle class="end" cx={line.x(line.at)} cy={line.y(line.m.values[line.at])} r="6" />
+        <text class="now" x={W - right + 12} y={line.y(line.m.values[line.at]) + 6}>
+          {line.brief(line.m.values[line.at])}
+        </text>
+        <text class="soft" x="0" y={H - 8}>
+          {line.m.periods[0]}
+        </text>
+        <text class="soft" x={W - right} y={H - 8} text-anchor="end">
+          {line.m.periods.at(-1)}
+        </text>
+      </svg>
+      {(!small || wide) && line.m.open && <p class="stands">{stands(line.m)}</p>}
+      {!small && line.marks.length > 0 && (
+        <ol class="marks">
+          {line.marks.map((k) => (
+            <li>
+              <i>{k.n}</i>
+              <span>
+                <time datetime={k.date}>{shortDay(k.date)}</time> <a href={url(k)}>{k.text}</a>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  )}
+  {c.form === 'bars' && (
+    <ul class="bar" role="img" aria-label={words}>
+      {c.rows.map((r) => (
+        <li class:list={{ quiet: main && !r.main }}>
+          <span>{r.label}</span>
+          <div>
+            <i style={`width:calc((100% - ${room}em) * ${(r.value / top).toFixed(4)})`}></i>
+            <b>{r.shown}</b>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+  {c.form === 'share' && (
+    <div class="hundred" role="img" aria-label={words}>
+      <svg viewBox="0 0 200 100">
+        {Array.from({ length: 100 }, (_, i) => (
+          <circle
+            cx={(i % 20) * 10 + 5}
+            cy={Math.floor(i / 20) * 20 + 10}
+            r="4"
+            class={dot(i) < 0 ? 'rest' : 'p' + dot(i)}
+          />
+        ))}
+      </svg>
+      <ul>
+        {parts.map((p, i) => (
+          <li>
+            <i class={'p' + i} />
+            <b>{p.shown}</b> {p.label}
+          </li>
+        ))}
+      </ul>
+      {!small && <small>Each dot is one in a hundred of {c.whole.replace(/^all (the )?/i, '')}.</small>}
+    </div>
+  )}
+  {c.form === 'dates' && (
+    <ol class="time" style={`--when:${Math.max(6, ...dates.map((r) => r.when.length))}`}>
+      {dates.map((r) => (
+        <li class:list={{ main: r.main }}>
+          <time datetime={r.date}>{r.when}</time>
+          <span>{r.label}</span>
+          {r.gap > 0 && <small style={`height:${r.gap}px`}>{r.wait && `${r.wait} later`}</small>}
+        </li>
+      ))}
+    </ol>
+  )}
+  {!small && (
+    <figcaption>
+      {c.note && <>{c.note} </>}
+      {line ? (
+        <>
+          {line.level && `${line.level.label}. `}
+          {line.m.source}
+          {line.marks.length > 0 &&
+            '. The numbers mark what we reported that day, not what moved the line'}.{' '}
+          <a href={`/data#${encodeURIComponent(line.m.id)}`}>Compare dates</a>
+        </>
+      ) : (
+        cited.length > 0 && (
+          <>
+            {'From '}
+            {cited.map((f, i) => (
+              <>
+                {i > 0 && (i === cited.length - 1 ? ' and ' : ', ')}
+                {'slug' in f ? (
+                  <a href={url(f)}>our report of {shortDay(f.date)}</a>
+                ) : (
+                  <a href={f.url}>{outlet(f.title)}</a>
+                )}
+              </>
+            ))}
+            .
+          </>
+        )
+      )}
+    </figcaption>
+  )}
+</figure>
+<style>
+  .drawn {
+    min-width: 0;
+    container-type: inline-size;
+    --mark: var(--hue, var(--ink));
+  }
+  .drawn > :global(:is(h2, h3)) {
+    font-family: var(--sans);
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    font-size: var(--feature-title);
+    overflow-wrap: anywhere;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 4px 0 14px;
+    font-size: calc(0.9375rem + var(--reading-step));
+    line-height: 1.4;
+    color: var(--soft);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  svg path {
+    fill: none;
+  }
+  .base,
+  .drop {
+    stroke: var(--rule);
+  }
+  .drop,
+  .level {
+    stroke-dasharray: 3 4;
+  }
+  .level {
+    stroke: var(--soft);
+  }
+  .main {
+    stroke: var(--mark);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .end {
+    fill: var(--mark);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  text {
+    fill: var(--ink);
+    font-size: 15px;
+  }
+  .soft {
+    fill: var(--soft);
+  }
+  .now {
+    font-size: 19px;
+    font-weight: 740;
+    letter-spacing: -0.02em;
+  }
+  .pin {
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 2.5;
+  }
+  .n {
+    fill: var(--paper);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .marks {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .marks li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 9px;
+  }
+  .marks i {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 700;
+    font-style: normal;
+  }
+  time {
+    color: var(--soft);
+  }
+  .bar {
+    display: grid;
+    gap: 9px;
+  }
+  .bar li > span {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .bar div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 2px;
+  }
+  .bar i {
+    flex: 0 1 auto;
+    height: 20px;
+    min-width: 3px;
+    background: var(--mark);
+  }
+  .bar .quiet i {
+    background: var(--control);
+  }
+  .bar b {
+    font-size: 16.5px;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .hundred ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+  .hundred li i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .hundred circle {
+    fill: var(--c);
+  }
+  .hundred small {
+    display: block;
+    margin-top: 6px;
+  }
+  .p0 {
+    --c: var(--mark);
+  }
+  .p1 {
+    --c: var(--ink);
+  }
+  .p2 {
+    --c: var(--soft);
+  }
+  .p3 {
+    --c: var(--control);
+  }
+  .rest {
+    --c: var(--rule);
+  }
+  .time li {
+    position: relative;
+    padding-left: 28px;
+    font-size: 15.5px;
+    line-height: 1.3;
+  }
+  .time li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 5px;
+    left: 1px;
+    width: 12px;
+    height: 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .time .main::before {
+    left: -1px;
+    top: 3px;
+    width: 16px;
+    height: 16px;
+    border-color: var(--mark);
+    background: var(--mark);
+  }
+  .time li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: -10px;
+    left: 6px;
+    border-left: 2px solid var(--soft);
+  }
+  .time time {
+    display: block;
+    font-size: 13.5px;
+  }
+  .time span {
+    display: block;
+  }
+  .time .main span {
+    font-weight: 680;
+  }
+  .time small {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-style: italic;
+  }
+  @container (width > 480px) {
+    .wide .time li {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+    .wide .time small {
+      grid-column: 2;
+    }
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  figcaption a {
+    text-decoration: underline;
+  }
+  .head {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    line-height: 1.22;
+    letter-spacing: -0.012em;
+  }
+  .stands {
+    margin-top: 6px;
+    font-size: var(--label-size);
+    line-height: 1.4;
+    color: var(--soft);
+  }
+  .small text {
+    font-size: 17px;
+  }
+  .small .now {
+    font-size: 21px;
+  }
+  .small .n {
+    font-size: 13px;
+  }
+  .small .bar {
+    gap: 7px;
+  }
+  .small .time li {
+    font-size: 14.5px;
+  }
+  .small .time li::before {
+    top: 3px;
+  }
+  .small .time .main::before {
+    top: 1px;
+  }
+  .small .time :is(time, span) {
+    display: inline;
+  }
+  /* As wide as the longest date, so that the words line up and none runs into them. */
+  .small .time li {
+    display: grid;
+    grid-template-columns: calc(var(--when) * 0.56em + 6px) minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .small .time small {
+    grid-column: 2;
+  }
+</style>

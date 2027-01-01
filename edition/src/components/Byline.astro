@@ -1,0 +1,32 @@
+---
+// Who the account rests on and who wrote it, before the first sentence.
+import { list, word } from '../lib/format'
+interface Props {
+  sources: { name: string; country?: string | null }[]
+}
+const { sources } = Astro.props
+const names = [...new Set(sources.map((x) => x.name))]
+const countries = new Set(sources.map((x) => x.country).filter(Boolean)).size
+const by = names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} others` : list(names)
+---
+
+<p>
+  <a href="#sources">
+    From {sources.length === 1 ? 'one report' : `${word(sources.length).toLowerCase()} reports`}
+    {countries > 1 && ` in ${word(countries).toLowerCase()} countries`}
+  </a>
+  , by {by}. <a href="/method">Written by AI</a>
+</p>
+<style>
+  p {
+    margin-bottom: 18px;
+    font-size: var(--label-size);
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    color: inherit;
+  }
+</style>

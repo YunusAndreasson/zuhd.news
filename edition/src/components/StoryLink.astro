@@ -1,0 +1,31 @@
+---
+import { url, type Story } from '../lib/edition'
+import Icon from './Icon.astro'
+interface Props {
+  story: Pick<Story, 'title' | 'slug'>
+}
+const { story } = Astro.props
+---
+
+<a href={url(story)}>
+  <Icon name="arrow" size={16} />
+  <span>{story.title}</span>
+</a>
+<style>
+  a {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--ui-size);
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  a :global(svg) {
+    flex: none;
+    margin-top: 2px;
+  }
+</style>

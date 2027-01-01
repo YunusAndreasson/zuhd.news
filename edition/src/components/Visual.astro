@@ -1,0 +1,138 @@
+---
+// A story's picture at card size: a photograph of the thing itself, or else whatever tells more, its map,
+// its chart, or a photograph of the place.
+import { spark } from '../lib/charts'
+import { url, type Story } from '../lib/edition'
+import { learn, upright } from '../lib/learn'
+import { change, measure, say, straits } from '../lib/measures'
+import { visual } from '../lib/visual'
+import Chart from './Chart.astro'
+import Map from './Map.astro'
+import Photo from './Photo.astro'
+interface Props {
+  story: Story
+  eager?: boolean
+  large?: boolean
+  sizes?: string
+  /** False where the page already shows the story's chart. */
+  chart?: boolean
+}
+const { story, eager, large, sizes, chart = true } = Astro.props
+const thumb = sizes === '104px'
+const shown = visual(story, { large, thumb, chart })
+const photo = shown?.kind === 'photo' && learn(story).photo
+const m = measure(story.chart)
+const strait = m && straits.find((x) => x.id === m.id)
+const by = strait ? Math.round(strait.change * 100) : 0
+const movement = m && !strait ? change(m) : undefined
+const bet = m?.kind === 'odds'
+const big = bet
+  ? say(m)
+  : m?.sum
+    ? m.sum.reading
+    : strait
+      ? `${Math.abs(by)}% ${by < 0 ? 'fewer' : 'more'} tracked ships`
+      : movement && Number.isFinite(movement.by)
+        ? movement.text
+        : ''
+---
+
+{shown?.kind === 'plate' ? (
+  <a class="plate" href={url(story)} tabindex="-1" aria-hidden="true">
+    <Chart chart={shown.plate} region={story.region} small wide={large} />
+  </a>
+) : photo ? (
+  large ? (
+    <Photo
+      photo={photo}
+      href={url(story)}
+      eager={eager}
+      ratio={upright(photo) ? '5 / 4' : '2 / 1'}
+      sizes="(max-width: 700px) 100vw, 680px"
+    />
+  ) : (
+    <a href={url(story)} tabindex="-1" aria-hidden="true">
+      <Photo photo={photo} eager={eager} credit={false} ratio="3 / 2" sizes={sizes} />
+    </a>
+  )
+) : shown?.kind === 'map' ? (
+  <a href={url(story)} tabindex="-1" aria-hidden="true">
+    <Map story={story} sizes={large ? undefined : sizes} plain eager={eager} />
+  </a>
+) : shown && m ? (
+  <a class:list={['tile', m.region]} href={url(story)} tabindex="-1" aria-hidden="true">
+    <span>{thumb && strait ? m.label.replace(/^Strait of /, '') + ' tracked ships' : m.label}</span>
+    <b>{thumb && strait ? (by > 0 ? '+' : by < 0 ? '−' : '') + Math.abs(by) + '%' : big}</b>
+    <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+      <path d={spark(m, [0, 6, 300, 96])} />
+    </svg>
+    <small>
+      {bet
+        ? `Betting odds, ${movement!.text} since ${m.periods[0]}. An opinion with money behind it.`
+        : m.sum
+          ? m.sum.note
+          : strait
+            ? 'than its 90-day average'
+            : `since ${m.periods[0]}`}
+    </small>
+  </a>
+) : null}
+<style>
+  a {
+    display: block;
+  }
+  .plate {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 14px 16px 16px;
+    border-radius: var(--radius);
+    background: var(--wash);
+    text-decoration: none;
+  }
+  .tile {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    aspect-ratio: 3 / 2;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    padding: clamp(7px, 5%, 10px) clamp(9px, 6%, 12px);
+    border-radius: var(--radius);
+    background: var(--wash);
+    text-decoration: none;
+    font-size: var(--meta-size);
+    line-height: 1.2;
+  }
+  .tile b {
+    font-size: 22px;
+    letter-spacing: -0.03em;
+  }
+  .tile svg {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding-block: 8px;
+  }
+  .tile path {
+    fill: none;
+    stroke: var(--hue, var(--ink));
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+  }
+  @container (width < 140px) {
+    .tile b {
+      font-size: 15px;
+    }
+    .tile small {
+      display: none;
+    }
+    .tile svg {
+      padding-block: 4px 1px;
+    }
+    .tile path {
+      stroke-width: 1.75;
+    }
+    .tile span {
+      font-size: 12px;
+    }
+  }
+</style>

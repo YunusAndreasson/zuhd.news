@@ -1,0 +1,59 @@
+{
+  "name": "@zuhd/edition",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --port 4331",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node --test scripts/*.test.mjs && astro check && npm run deadcode",
+    "test": "node scripts/smoke.mjs",
+    "deadcode": "knip --no-config-hints",
+    "deadcode:fix": "npm run deadcode -- --fix --fix-type exports,types,files --allow-remove-files && node scripts/prune.mjs",
+    "preverify": "npm run deadcode:fix",
+    "verify": "npm run check && npm run build && npm test -- --preview",
+    "pull": "node scripts/pull.mjs",
+    "world": "node scripts/world.mjs",
+    "ai": "node scripts/ai.mjs",
+    "edit": "node scripts/edit.mjs",
+    "depth": "node scripts/depth.mjs",
+    "event": "node scripts/event.mjs",
+    "proof": "node scripts/proof.mjs",
+    "chart": "node scripts/chart.mjs",
+    "question": "node scripts/question.mjs",
+    "since": "node scripts/since.mjs",
+    "stock": "node scripts/stock.mjs",
+    "record": "node scripts/record.mjs",
+    "ahead": "node scripts/ahead.mjs",
+    "cited": "node scripts/cited.mjs",
+    "learn": "node scripts/learn.mjs",
+    "edition": "node scripts/publish.mjs",
+    "drill": "node scripts/drill.mjs",
+    "speed": "node scripts/perf.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "@fontsource-variable/source-serif-4": "^6.0.3",
+    "astro": "^7.5.5",
+    "d3-geo": "^3.1.2",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "knip": "^6.58.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "domutils": "4.1.2"
+  }
+}

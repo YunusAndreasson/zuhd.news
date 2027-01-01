@@ -1,0 +1,198 @@
+---
+import Published from './Published.astro'
+// A question today's news raises, answered from our reports and data: the answer first, then what it rests on.
+import { made, url } from '../lib/edition'
+import { shortDay } from '../lib/format'
+import { brief, drift, isSet } from '../lib/measures'
+import { question as q, rests } from '../lib/question'
+import Line from './Line.astro'
+import Chart from './Chart.astro'
+import { chartFor } from '../lib/charts'
+const drawn = q?.steps.some((p) => p.m) ? null : chartFor(q?.steps.map((p) => p.from.slug) ?? [])
+---
+
+{q && (
+  <div class="asked" id="question">
+    <div class="answer">
+      <h2>{q.question}</h2>
+      <p>{q.answer}</p>
+      <p class="sure">
+        <i class={q.sure === 'well supported' ? 'three' : q.sure === 'likely' ? 'two' : 'one'}>
+          <s />
+          <s />
+          <s />
+        </i>
+        {q.sure === 'well supported'
+          ? 'Well supported by the reports and data'
+          : q.sure === 'likely'
+            ? 'Likely, but not settled'
+            : 'An open question'}
+        {rests && `. Rests on ${rests}.`}
+      </p>
+      {q.written && Date.parse(q.written) < made.getTime() && (
+        <p class="less">
+          Written for the edition of <Published at={q.written} kind="full" />.
+        </p>
+      )}
+      {q.against && (
+        <p class="less">
+          <b>What speaks against it</b> {q.against}
+        </p>
+      )}
+      {q.watch && (
+        <p class="less">
+          <b>What to watch</b> {q.watch}
+        </p>
+      )}
+    </div>
+    <div>
+      {drawn && (
+        <div class="plate">
+          <Chart chart={drawn.c} region={drawn.s.region} level="h3" />
+        </div>
+      )}
+      <ol>
+        {q.steps.map(({ head, text, from, kind, whose, m }) => (
+          <li>
+            <h3>{head}</h3>
+            <p>{text}</p>
+            <p class="source">
+              {kind &&
+                {
+                  count: 'Measured. ',
+                  report: 'Reported. ',
+                  view: whose ? `The view of ${whose}. ` : 'An opinion. ',
+                }[kind]}
+              <a href={url(from)}>
+                {from.title}, {shortDay(from.date)}
+              </a>
+            </p>
+            {m && (
+              <div>
+                <small>
+                  <b>{m.label}</b> {m.kind === 'odds' ? 'What betting puts the chance at' : drift(m)}
+                </small>
+                <Line
+                  values={m.values}
+                  labels={m.periods}
+                  title={m.label}
+                  format={(v) => brief(m, v)}
+                  region={m.region}
+                  stepped={isSet(m)}
+                  zero={m.kind === 'odds'}
+                  height={84}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+)}
+<style>
+  .asked {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 28px calc(var(--gap) * 2);
+  }
+  h2 {
+    font-size: var(--lead-title);
+    line-height: 1.02;
+    letter-spacing: var(--display-track);
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+  }
+  .answer > p {
+    margin-top: 14px;
+    font: calc(var(--body-size) * var(--read-scale)) / 1.46 var(--read);
+  }
+  .answer > .less {
+    font: var(--summary-size)/1.48 var(--copy);
+    color: var(--soft);
+  }
+  .answer > .sure {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--summary-size);
+    font-weight: 660;
+    font-family: var(--sans);
+  }
+  .sure i {
+    flex: none;
+    display: flex;
+    gap: 3px;
+  }
+  .sure s {
+    width: 20px;
+    height: 8px;
+    border: 1.5px solid var(--ink);
+  }
+  .one s:first-child,
+  .two s:not(:last-child),
+  .three s {
+    background: var(--ink);
+  }
+  .less b {
+    display: block;
+    color: var(--ink);
+  }
+  .plate {
+    max-width: 560px;
+    margin-bottom: 28px;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px calc(var(--gap) * 1.3);
+    align-content: start;
+  }
+  li {
+    border-top: 1px solid var(--ink);
+    padding-top: 10px;
+  }
+  /* Lines side by side are compared, so they stand on one base. */
+  ol > li {
+    display: flex;
+    flex-direction: column;
+  }
+  ol > li > div:last-child {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  h3 {
+    font-size: calc(1.1875rem + var(--reading-step));
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+  }
+  li p {
+    margin-top: 5px;
+    font: var(--summary-size)/1.48 var(--copy);
+  }
+  li .source {
+    display: block;
+    margin-top: 6px;
+    font: var(--label-size)/1.45 var(--sans);
+    color: var(--soft);
+  }
+  .source a {
+    color: inherit;
+  }
+  li div {
+    margin-top: 12px;
+  }
+  small b {
+    color: var(--ink);
+  }
+  @media (max-width: 1000px) {
+    .asked {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 700px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

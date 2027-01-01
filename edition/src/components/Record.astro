@@ -1,0 +1,122 @@
+---
+// What somebody said would happen beside what did.
+import { url } from '../lib/edition'
+import { shortDay } from '../lib/format'
+import type { Entry } from '../lib/record'
+interface Props {
+  entries: Entry[]
+  level?: 'h2' | 'h3'
+}
+const { entries, level: Head = 'h3' } = Astro.props
+const says = { happened: 'It happened', partly: 'Partly', 'did not happen': 'It did not' }
+---
+
+<ul>
+  {entries.map((e) => (
+    <li>
+      <Head class="who">{e.who}</Head>
+      <a href={url(e.from)}>
+        <time datetime={e.from.date}>{shortDay(e.from.date)}</time>
+        <span class="report">Original report</span>
+        <span class="summary">{e.said}</span>
+      </a>
+      <a href={url(e.then)} class={e.verdict.replaceAll(' ', '-')}>
+        <time datetime={e.then.date}>{shortDay(e.then.date)}</time>
+        <span class="report">Follow-up</span>
+        <span class="summary">
+          <b>{says[e.verdict]}.</b> {e.came}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px var(--gap);
+  }
+  li {
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .who {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: var(--feature-title);
+    letter-spacing: -0.022em;
+
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  a {
+    display: block;
+    position: relative;
+    padding-left: 26px;
+    font-size: var(--meta-size);
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  a:first-of-type {
+    padding-bottom: 12px;
+  }
+  time {
+    color: var(--soft);
+    margin-right: 6px;
+  }
+  .report {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  a:is(:hover, :focus-visible) .report {
+    text-decoration-thickness: 2px;
+  }
+  .summary {
+    display: block;
+    margin-top: 4px;
+    font: var(--summary-size)/1.48 var(--copy);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  /* Said is an open ring. What came of it fills the ring, half of it, or strikes it out. */
+  a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    z-index: 1;
+  }
+  a:first-of-type::after {
+    content: '';
+    position: absolute;
+    left: 7.5px;
+    top: 16px;
+    bottom: -2px;
+    border-left: 2px solid var(--rule);
+  }
+  .happened::before {
+    background: var(--ink);
+  }
+  .partly::before {
+    background: linear-gradient(90deg, var(--ink) 50%, var(--paper) 50%);
+  }
+  .did-not-happen::before {
+    background: linear-gradient(135deg, transparent 43%, var(--ink) 43% 57%, transparent 57%), var(--paper);
+  }
+  @media (max-width: 1000px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

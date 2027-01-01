@@ -1,0 +1,52 @@
+---
+import Plain from '../components/Plain.astro'
+import { EMAIL, PUBLISHER } from '../lib/site'
+// The apps' part is the policy their stores link to. It is kept in one place and printed as it stands.
+import { compiledContent } from '../../../content/privacy.md'
+const policy = await compiledContent()
+const from = policy.search(/<h2[^>]*>Mobile app/)
+const to = policy.search(/<h2[^>]*>Contact/)
+if (from < 0 || to < from) throw Error('content/privacy.md no longer has its part about the apps')
+const apps = policy.slice(from, to)
+---
+
+<Plain
+  page="privacy"
+  title="Privacy policy"
+  description="What personal data zuhd.news and its apps collect, how it is used and your rights."
+>
+  <p class="standfirst">
+    This policy explains what data zuhd.news collects on its website and in its apps, how we use it, and your
+    rights.
+  </p>
+  <h2 id="website">Website</h2>
+  <p>
+    The website has no user accounts and does not use cookies. We don’t show advertising and we don’t sell
+    your data.
+  </p>
+  <h3 id="storage">Data stored on your device</h3>
+  <p>
+    Your browser stores your display settings, the publication time of the last edition you viewed, notices
+    you have dismissed and a list of up to 300 stories you have opened. This information stays on your device
+    and is not sent to us. You can delete it by clearing this site’s data in your browser. Searches also run
+    on your device.
+  </p>
+  <h3 id="hosting">Hosting and analytics</h3>
+  <p>
+    The website is hosted by Cloudflare, which processes your IP address in order to deliver pages to you.
+  </p>
+  <p>
+    Some older pages, including the full-screen map that opens from shared links, use Cloudflare Web Analytics
+    to count page views and measure loading times. It receives the address of the page, the referring site and
+    the loading times. It does not use cookies or identify individual visitors. Other pages use no analytics
+    and load no third-party content.
+  </p>
+  <div set:html={apps} />
+  <h2 id="rights">Your rights</h2>
+  <p>
+    The data controller is {PUBLISHER}. You have the right to request access to your personal data, to have it
+    corrected or deleted, and to object to its use. To make a request, email{' '}
+    <a href={`mailto:${EMAIL}?subject=Privacy`}>{EMAIL}</a>. We use your email address only to reply to you.
+  </p>
+  <p>You also have the right to complain to your local data protection authority.</p>
+</Plain>

@@ -1,0 +1,44 @@
+---
+// The day's briefing, read aloud. Nothing is fetched until it is asked for.
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import briefing from '../data/edition/briefing.json'
+import { made } from '../lib/edition'
+import { day } from '../lib/format'
+const { date, seconds } = briefing as { date?: string; seconds?: number }
+const minutes = Math.round((seconds ?? 0) / 60)
+const there =
+  date &&
+  minutes > 0 &&
+  Date.parse(date) > made.getTime() - 2 * 864e5 &&
+  existsSync(join(process.cwd(), 'public/audio/briefing.mp3'))
+const read = date ? day(date) : ''
+---
+
+{there && (
+  <div class="listen">
+    <h2>Listen to the day in {minutes} minutes</h2>
+    <p>The news of {read}, read by a computer voice.</p>
+    <audio controls preload="none" src="/audio/briefing.mp3" aria-label="The day’s briefing" />
+  </div>
+)}
+<style>
+  .listen {
+    border-top: 2px solid var(--ink);
+    padding-top: 10px;
+  }
+  h2 {
+    font: 720 var(--story-title)/1.25 var(--sans);
+    letter-spacing: -0.015em;
+  }
+  p {
+    margin: 3px 0 8px;
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  audio {
+    display: block;
+    width: 100%;
+    height: 44px;
+  }
+</style>

@@ -1,0 +1,619 @@
+---
+import { spark } from '../lib/charts'
+import Compare from '../components/Compare.astro'
+import LabScores from '../components/LabScores.astro'
+import Filter from '../components/Filter.astro'
+import Layout from '../components/Layout.astro'
+import { made } from '../lib/edition'
+import { shortDay, num } from '../lib/format'
+import { drift, kinds, measures, moves, say, UNUSUAL, type Kind, type Measure } from '../lib/measures'
+const groups = (Object.entries(kinds) as [Kind, string][])
+  .map(([kind, title]) => ({ kind, title, items: measures.filter((m) => m.kind === kind) }))
+  .filter((g) => g.items.length)
+const lately = new Map(moves.map((m) => [m.id, m]))
+// A row that has not been measured for a week says so.
+const old = (m: Measure) => m.asOf && made.getTime() - Date.parse(m.asOf) > 7 * 864e5 && m.daily
+---
+
+<Layout title="Data" active="data" description="Every series the newsroom follows, with its source.">
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Data</h1>
+      <p>
+        {num(measures.length)} series, each with its source. Open a row for the full chart and what the number
+        means.
+      </p>
+    </div>
+    <template id="comparison">
+      <div class="compare">
+        <div class="readings">
+          <label>
+            From<select aria-label="Compare from"></select>
+            <b></b>
+          </label>
+          <label>
+            To<select aria-label="Compare to"></select>
+            <b></b>
+          </label>
+          <div>
+            Change<output></output>
+          </div>
+        </div>
+        <div class="guide">
+          <span>Drag or tap to set the end date</span>
+          <button type="button">Reset</button>
+        </div>
+        <div class="series-plot">
+          <div class="band"></div>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path class="main"></path>
+          </svg>
+          <i class="dot start"></i>
+          <i class="dot finish"></i>
+          <i class="dot probe" hidden></i>
+          <input type="range" min="0" aria-label="Read values and set end date" />
+        </div>
+        <div class="axis">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </template>
+    <Filter label="Find a series" browse="Groups">
+      {groups.map((g) => (
+        <a href={'#' + g.kind}>{g.title}</a>
+      ))}
+      <a href="#ai">AI models</a>
+    </Filter>
+    <Compare />
+    {groups.map((g) => (
+      <section id={g.kind} data-group>
+        <h2 class="section-heading">{g.title}</h2>
+        <div class="columns" aria-hidden="true">
+          <span>Series</span>
+          <span>Trend</span>
+          <span>Latest</span>
+          <span>Change</span>
+        </div>
+        {g.items.map((m) => {
+          const move = lately.get(m.id)
+          const odd = move && Math.abs(move.times) >= UNUSUAL
+          return (
+            <details id={m.id} name="series" class={m.region} data-text={m.label}>
+              <summary class="toggle">
+                <span class="name">{m.label}</span>
+                <svg viewBox="0 0 120 30" aria-hidden="true">
+                  <path d={spark(m, [2, 4, 118, 26], 0)} />
+                </svg>
+                <b>{say(m)}</b>
+                <span class="since">{drift(m)}</span>
+                <small class:list={['day', { odd }]}>
+                  {odd
+                    ? move.record.replace('Its biggest one-day move', 'Biggest day')
+                    : !move && old(m)
+                      ? `Last read ${shortDay(m.asOf)}`
+                      : ''}
+                </small>
+              </summary>
+            </details>
+          )
+        })}
+      </section>
+    ))}
+    <section id="ai" data-group>
+      <h2 class="section-heading">AI models</h2>
+      <p class="note">
+        Each lab’s best model on Epoch AI’s combined score of many tests. The bar is the range the true score
+        probably lies in: where bars overlap, the order is not settled.
+      </p>
+      <LabScores />
+    </section>
+  </div>
+</Layout>
+<script>
+  import { whenVisible } from '../lib/visible'
+  import { difference, scaleLabel } from '../lib/format'
+  import { readPlot, linePath } from '../lib/plot'
+  import type { explorer } from './series/[kind].json'
+  const template = document.querySelector<HTMLTemplateElement>('#comparison')!
+  type Dataset = ReturnType<typeof explorer>
+  const datasets = new Map<Element, Dataset>()
+  const pending = new Map<Element, Promise<Dataset>>()
+  const load = (section: Element) =>
+    pending.getOrInsertComputed(section, async () => {
+      try {
+        const response = await fetch('/series/' + section.id + '.json')
+        if (!response.ok) throw new Error(response.statusText)
+        const dataset: Dataset = await response.json()
+        datasets.set(section, dataset)
+        return dataset
+      } finally {
+        pending.delete(section)
+      }
+    })
+  whenVisible(
+    [...document.querySelectorAll('section:has(details[name])')],
+    async (section) => datasets.get(section) ?? load(section),
+  )
+  const fill = async (row: HTMLDetailsElement) => {
+    if (row.querySelector('.full')) return
+    const box = document.createElement('div')
+    box.className = 'full'
+    row.append(box)
+    const section = row.closest('section')!
+    let m: Dataset[string]
+    try {
+      m = (datasets.get(section) ?? (await load(section)))[row.id]
+      if (!m) {
+        datasets.delete(section)
+        throw new Error(row.id)
+      }
+    } catch {
+      if (!row.open) return box.remove()
+      box.textContent = 'This series could not be loaded. Reopen the row to try again.'
+      box.classList.add('failed')
+      return
+    }
+    const [lo, hi] = [Math.min(...m.values), Math.max(...m.values)]
+    const add = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, to: Element = box) => {
+      const e = document.createElement(tag)
+      e.textContent = text
+      to.append(e)
+      return e
+    }
+    const chart = template.content.cloneNode(true) as DocumentFragment
+    const [from, to] = chart.querySelectorAll('select')
+    const [first, last] = chart.querySelectorAll('b')
+    const change = chart.querySelector('output')!
+    const guide = chart.querySelector('.guide span')!
+    const reset = chart.querySelector('button')!
+    const plot = chart.querySelector<HTMLElement>('.series-plot')!
+    const band = plot.querySelector<HTMLElement>('.band')!
+    const [start, finish, probe] = plot.querySelectorAll('i')
+    const input = plot.querySelector('input')!
+    const end = m.values.length - 1
+    const x = (i: number) => m.axis?.[i] ?? (i / end) * 100
+    const y = (v: number) => (hi === lo ? 50 : 96 - ((v - lo) / (hi - lo)) * 92)
+    plot.querySelector('path')!.setAttribute('d', linePath(m.values, x, y, m.stepped))
+    for (const period of m.periods) {
+      from.add(new Option(period))
+      to.add(new Option(period))
+    }
+    input.max = String(end)
+    const middle = m.values.findIndex((_, i) => x(i) >= 50)
+    chart.querySelectorAll<HTMLSpanElement>('.axis span').forEach((label, i) => {
+      label.textContent = m.periods[[0, middle, end][i]]
+      if (i === 1) {
+        label.style.left = x(middle) + '%'
+        label.hidden = x(middle) > 65 || middle === end
+      }
+    })
+    // Only label observed values, at their actual height.
+    const mid = m.values.reduce((best, v) => (Math.abs(y(v) - 50) < Math.abs(y(best) - 50) ? v : best))
+    const ticks = Math.abs(y(mid) - 50) < 22 && hi !== lo ? [hi, mid, lo] : [...new Set([hi, lo])]
+    for (const v of ticks) {
+      const rule = add('span', scaleLabel(m.shown[m.values.indexOf(v)]), plot)
+      rule.className = 'tick'
+      rule.style.top = y(v) + '%'
+    }
+    const mark = (el: HTMLElement, i: number) => {
+      el.style.left = x(i) + '%'
+      el.style.top = y(m.values[i]) + '%'
+    }
+    const hint = guide.textContent
+    const clear = () => {
+      probe.hidden = true
+      if (guide.textContent !== hint) guide.textContent = hint
+    }
+    const reading = (i: number) => m.periods[i] + ': ' + m.shown[i]
+    let previousFrom = -1
+    let previousTo = -1
+    const update = (a: number, b: number) => {
+      clear()
+      if (previousFrom === a && previousTo === b) return
+      previousFrom = a
+      previousTo = b
+      from.selectedIndex = a
+      to.selectedIndex = b
+      first.textContent = m.shown[a]
+      last.textContent = m.shown[b]
+      const diff = difference(m.values[a], m.values[b], m.points, section.id === 'odds')
+      change.textContent = m.values[a] === 0 && diff.text === 'N/A' ? 'From zero' : diff.text
+      mark(start, a)
+      mark(finish, b)
+      band.style.left = Math.min(x(a), x(b)) + '%'
+      band.style.width = Math.abs(x(a) - x(b)) + '%'
+      input.valueAsNumber = b
+      input.setAttribute('aria-valuetext', reading(b))
+      reset.disabled = a === 0 && b === end
+    }
+    const restore = () => update(0, end)
+    restore()
+    reset.onclick = restore
+    from.onchange = to.onchange = () => update(from.selectedIndex, to.selectedIndex)
+    let active = -1
+    readPlot(
+      input,
+      (i) => update(from.selectedIndex, i),
+      m.axis,
+      (i) => {
+        if (!probe.hidden && i === active) return
+        active = i
+        guide.textContent = reading(i)
+        mark(probe, i)
+        probe.hidden = false
+      },
+    )
+    input.addEventListener('pointerleave', clear)
+    input.addEventListener('blur', clear)
+    box.append(chart)
+    const text = add('div', '')
+    text.className = 'text'
+    if (m.about) add('p', m.about, text)
+    if (m.why) add('p', 'In the news: ' + m.why, text)
+    const source = add(
+      'small',
+      `Source: ${m.source}. Lowest ${m.shown[m.values.indexOf(lo)]}, highest ${m.shown[m.values.indexOf(hi)]}. `,
+      text,
+    )
+    if (m.link) {
+      const a = add('a', 'See the market', source)
+      a.href = m.link
+    }
+    const compare = document.querySelector('#compare')
+    if (compare && ('days' in m || 'side' in m)) {
+      const button = add('button', 'Compare with another series', text)
+      button.type = 'button'
+      button.onclick = () => compare.dispatchEvent(new CustomEvent('compare', { detail: row.id }))
+    }
+    const table = document.createElement('details')
+    add('summary', 'All values as a table', table).className = 'toggle'
+    table.addEventListener(
+      'toggle',
+      () => {
+        const body = add('table', '', table)
+        for (let i = m.values.length - 1; i >= 0; i--) {
+          const tr = add('tr', '', body)
+          add('td', m.periods[i], tr)
+          add('td', m.shown[i], tr)
+        }
+      },
+      { once: true },
+    )
+    text.append(table)
+  }
+  // A market link can point outside the current filter. Reveal the row
+  // before fragment navigation, including a second visit to the same hash.
+  const reveal = (hash: string) => {
+    const row = document.getElementById(decodeURIComponent(hash.slice(1)))
+    if (!(row instanceof HTMLDetailsElement)) return
+    if (row.hidden) {
+      const field = document.querySelector<HTMLInputElement>('#filter')!
+      field.value = ''
+      field.dispatchEvent(new Event('input'))
+    }
+    row.open = true
+    void fill(row)
+  }
+  // The summary click also fires for keyboard activation. With the data ready,
+  // build the plot before the browser opens the row so it only needs one layout.
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return
+    const link = event.target.closest<HTMLAnchorElement>('.bar a')
+    if (
+      link?.hash &&
+      !event.defaultPrevented &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      !event.altKey
+    )
+      reveal(link.hash)
+    const row = event.target.closest('details[name] > summary')?.parentElement
+    if (row instanceof HTMLDetailsElement && !row.open) void fill(row)
+  })
+  // Native opens such as find-in-page also need the chart.
+  document.addEventListener(
+    'toggle',
+    ({ target }) => {
+      if (!(target instanceof HTMLDetailsElement) || !target.name) return
+      if (target.open) void fill(target)
+      else target.querySelector('.failed')?.remove()
+    },
+    true,
+  )
+  addEventListener('hashchange', () => reveal(location.hash))
+  reveal(location.hash)
+</script>
+<style>
+  /* What a reader looks for comes first. */
+  .page:has(:global(#filter:not(:placeholder-shown))) > :global(#compare) {
+    display: none;
+  }
+  .page :global(.text > button) {
+    display: block;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--action);
+    font-weight: 650;
+    font-size: var(--ui-size);
+    cursor: pointer;
+  }
+  .page :global(.text > button:hover) {
+    text-decoration: underline;
+  }
+  section:not([hidden]) ~ section {
+    margin-top: var(--band);
+  }
+  h2.section-heading {
+    margin-bottom: 12px;
+  }
+  .columns,
+  details[name] > summary {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.65fr) minmax(84px, 0.62fr) minmax(0, 1.05fr) minmax(0, 1.3fr) minmax(0, 0.84fr)
+      20px;
+    gap: clamp(12px, 1.6vw, 24px);
+    align-items: center;
+  }
+  .columns {
+    color: var(--soft);
+    font-size: var(--meta-size);
+    font-weight: 600;
+    padding-bottom: 6px;
+  }
+  details[name] > summary {
+    min-height: 50px;
+    padding: 8px 10px;
+    margin-inline: -10px;
+    border: 0;
+    font: 400 1rem/1.35 var(--sans);
+    overflow-wrap: anywhere;
+  }
+  details[name] {
+    border-top: 1px solid var(--rule);
+  }
+  details[name] > summary svg {
+    width: 100%;
+    max-width: 126px;
+  }
+  details[name] > summary b {
+    font-weight: 690;
+  }
+  .since {
+    font-size: var(--ui-size);
+    color: var(--soft);
+  }
+  details[name] > summary::-webkit-details-marker {
+    display: none;
+  }
+  details[name] > summary:hover {
+    background: var(--wash);
+  }
+  details[name][open] > summary {
+    background: var(--selected);
+    box-shadow: inset 3px 0 var(--action);
+  }
+  .name {
+    font-weight: 600;
+  }
+  .day {
+    font-size: var(--meta-size);
+  }
+  .odd {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  summary path {
+    fill: none;
+    stroke: var(--hue, var(--soft));
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .page :global(.full) {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 4px var(--gap);
+    padding: var(--gap) 0;
+  }
+  .compare {
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .readings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.8fr);
+    gap: 10px;
+    color: var(--soft);
+    font-size: 14px;
+  }
+  .readings select,
+  .guide button {
+    background: var(--paper);
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    cursor: pointer;
+    padding: 0 6px;
+    min-height: 40px;
+  }
+  .readings select {
+    display: block;
+    width: 100%;
+    max-width: 160px;
+    margin: 4px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .readings b,
+  .readings output {
+    display: block;
+    color: var(--ink);
+    font-size: clamp(14px, 3cqi, 18px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .readings output {
+    margin-top: 8px;
+    font-size: clamp(17px, 4cqi, 26px);
+    font-weight: 700;
+  }
+  .guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 8px 0;
+    font-size: 14px;
+    color: var(--soft);
+  }
+  .guide button {
+    padding: 0 12px;
+  }
+  .guide button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .series-plot {
+    isolation: isolate;
+    height: clamp(190px, 42cqi, 260px);
+    margin: 0 8px 0 80px;
+    border: 0;
+  }
+  .series-plot svg {
+    position: relative;
+    pointer-events: none;
+  }
+  .band {
+    z-index: -2;
+    position: absolute;
+    inset-block: 0;
+    background: var(--wash);
+    border-inline: 1px dashed var(--soft);
+  }
+  .series-plot :global(.tick) {
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    right: 100%;
+    translate: 0 -50%;
+    padding-right: 10px;
+    font-size: 13px;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+  .series-plot :global(.tick)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: calc(100cqi - 88px);
+    border-top: 1px solid var(--rule);
+  }
+  .guide span {
+    display: flex;
+    align-items: center;
+    min-height: 2lh;
+  }
+  .series-plot .start {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+  .series-plot .probe {
+    background: var(--ink);
+  }
+  .axis {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin: 6px 0 18px 80px;
+    color: var(--soft);
+  }
+  .axis span:nth-child(2) {
+    position: absolute;
+    translate: -50%;
+  }
+  @container (width < 380px) {
+    .axis span:nth-child(2) {
+      display: none;
+    }
+    .readings b {
+      min-height: 2lh;
+    }
+    .readings select {
+      padding: 0;
+      font-size: 13px;
+    }
+  }
+  .page :global(.full p) {
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  .page :global(.full small a) {
+    text-decoration: underline;
+  }
+  .page :global(.full details) {
+    margin-top: 12px;
+    font-size: 15px;
+    max-height: 240px;
+    overflow: auto;
+  }
+  .page :global(.full table) {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .page :global(.full td) {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .page :global(.full td + td) {
+    text-align: right;
+  }
+  .note {
+    max-width: 66ch;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 860px) {
+    .columns {
+      display: none;
+    }
+    details[name] > summary {
+      grid-template-columns: minmax(0, 1fr) clamp(70px, 22vw, 115px) 18px;
+      gap: 3px 10px;
+      padding-block: 12px;
+    }
+    details[name] > summary::after {
+      grid-column: 3;
+      grid-row: 1/3;
+      justify-self: center;
+    }
+    details[name] > summary svg {
+      grid-column: 2;
+      grid-row: 1/3;
+    }
+    .name {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    details[name] > summary b {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .since,
+    .day {
+      grid-column: 1/-1;
+      font-size: var(--label-size);
+    }
+    .day:empty,
+    .since:empty {
+      display: none;
+    }
+    .page :global(.full) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

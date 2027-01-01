@@ -1,0 +1,106 @@
+---
+import { made } from '../lib/edition'
+import { day } from '../lib/format'
+import { photoWidths } from '../lib/size'
+import { upright, type Photo } from '../lib/learn'
+interface Props {
+  photo: Photo
+  eager?: boolean
+  credit?: boolean
+  /** On a front page the caption is the name of who made it. */
+  brief?: boolean
+  sizes?: string
+  ratio?: string
+  /** Where the picture leads. Its credit keeps links of its own. */
+  href?: string
+}
+const {
+  photo: p,
+  eager,
+  credit = true,
+  brief,
+  href,
+  ratio = '16 / 9',
+  sizes = '(max-width: 860px) 100vw, 560px',
+} = Astro.props
+const Frame = href ? 'a' : Fragment
+const stem = p.file.replace(/\.webp$/, '')
+const candidates = [
+  ...[240, 720].filter((w) => w < p.width).map((w) => `/photo/${stem}-${w}.webp ${w}w`),
+  ...photoWidths.filter((w) => w < p.width).map((w) => `/resize/${stem}-${w}.webp ${w}w`),
+  `/photo/${p.file} ${p.width}w`,
+]
+const tall = upright(p)
+/** The day for a picture of the last two months, or else the year. */
+const taken =
+  p.day && made.getTime() - Date.parse(p.day) < 60 * 864e5
+    ? day(p.day)
+    : (p.taken?.match(/\d{4}/)?.[0] ?? p.taken)
+---
+
+<figure>
+  <Frame {...(href ? { href, tabindex: '-1', 'aria-hidden': 'true' } : {})}>
+    <img
+      src={`/photo/${p.file}`}
+      srcset={candidates.join(', ')}
+      sizes={eager ? sizes : 'auto, ' + sizes}
+      alt={p.alt}
+      class:list={{ tall }}
+      width={p.width}
+      height={p.height}
+      fetchpriority={eager && credit ? 'high' : undefined}
+      loading={eager ? 'eager' : 'lazy'}
+      style={`aspect-ratio:${ratio};object-position:50% ${tall ? 18 : 50}%`}
+    />
+  </Frame>
+  {!credit && <span>File{taken && `, ${taken}`}</span>}
+  {credit && (
+    <figcaption class="credit">
+      {!brief && `${p.caption.replace(/\.$/, '')}. `}File picture
+      {taken && (brief || !p.caption.includes(p.taken)) && `, ${taken}`}. <a href={p.page}>{p.author}</a>,{' '}
+      {p.licenseUrl ? <a href={p.licenseUrl}>{p.license}</a> : p.license}
+    </figcaption>
+  )}
+</figure>
+<style>
+  figure {
+    position: relative;
+    container-type: inline-size;
+  }
+  /* Said on the picture itself: it was not taken at the event. */
+  span {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 1px 6px;
+    background: #141413cc;
+    color: #fff;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  @container (width < 150px) {
+    span {
+      display: none;
+    }
+  }
+  figure > a {
+    display: block;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--land);
+    /* A file that fails to arrive keeps its place: its description does not stretch the box. */
+    min-height: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--soft);
+  }
+  figcaption a {
+    text-decoration: underline;
+  }
+</style>

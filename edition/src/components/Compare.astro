@@ -1,0 +1,646 @@
+---
+// Any two series on one chart, with what we published on each day. The pair our own reports name most is drawn
+// when the page is built, so it stands without JavaScript. The rest of the numbers come when a reader asks.
+import { pair, within } from '../lib/compare'
+import { reports, side } from '../lib/compare-data'
+import { kinds, measures } from '../lib/measures'
+import { day } from '../lib/format'
+
+const ready = measures
+  .flatMap((m) => {
+    const s = side(m)
+    return s && !['record', 'attention'].includes(m.kind) ? [{ m, s, n: reports[m.id]?.length ?? 0 }] : []
+  })
+  .sort((a, b) => b.n - a.n)
+const first = ready[0]
+const match = ready.slice(1).find(({ m, s }) => {
+  if (m.kind === first.m.kind) return false
+  const p = pair(first.s, s)
+  return typeof p !== 'string' && p.stops.length > 20
+})
+const drawn = first && match ? pair(first.s, match.s) : null
+const p = drawn && typeof drawn !== 'string' ? drawn : null
+const two = match ? [first, match] : []
+const list = p ? within(p, ...two.map(({ m }) => reports[m.id])) : []
+const at = p ? (list[0]?.[0] ?? p.end) : 0
+const now = p ? p.read(p.end) : []
+const date = (d: number) => day(d * 864e5, { day: 'numeric', month: 'long', year: 'numeric' })
+const marks = p ? [...new Set(list.map(([d]) => d))] : []
+const told = list.slice(0, 6)
+const shortly = (d: number) => day(d * 864e5, { day: 'numeric', month: 'short' })
+// What the script needs to read the pair that is already drawn.
+const start = { sides: Object.fromEntries(two.map(({ m, s }) => [m.id, s])), list }
+---
+
+{p && (
+  <section
+    id="compare"
+    aria-labelledby="compare-title"
+    data-start={JSON.stringify(start)}
+    data-kinds={Object.keys(kinds).join(' ')}
+  >
+    <h2 class="section-heading" id="compare-title">
+      Compare two series
+    </h2>
+    <div class="sides">
+      {two.map(({ m, s }, i) => (
+        <div class:list={['side', i ? 'b' : 'a']}>
+          <svg viewBox="0 0 34 4" aria-hidden="true">
+            <path d="M0 2H34" />
+          </svg>
+          <label>
+            <span class="hide">{i ? 'Second series' : 'First series'}</span>
+            <select data-side={i}>
+              <option value={m.id}>{s.label}</option>
+            </select>
+          </label>
+          <strong class="static">{s.label}</strong>
+          <p>
+            <b>{now[i].shown}</b> <span>{now[i].note}</span>
+          </p>
+        </div>
+      ))}
+    </div>
+    <div class="body">
+      <div>
+        <p class="scale">{p.scale}</p>
+        <div class="series-plot">
+          <div class="ticks">
+            {p.ticks.map((t) => (
+              <span class:list={{ zero: t.zero }} style={{ top: t.y + '%' }}>
+                {t.label}
+              </span>
+            ))}
+          </div>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path class="b" d={p.paths[1]} />
+            <path class="a" d={p.paths[0]} />
+          </svg>
+          <i class="hair" hidden />
+          <i class="dot a" style={{ left: now[0].x + '%', top: now[0].y + '%' }} />
+          <i class="dot b" style={{ left: now[1].x + '%', top: now[1].y + '%' }} />
+          <input
+            type="range"
+            min="0"
+            max={p.stops.length - 1}
+            value={p.stops.length - 1}
+            aria-label="Read both series day by day"
+            aria-valuetext={date(p.end)}
+          />
+        </div>
+        <div class="marks" aria-hidden="true">
+          {marks.map((d) => (
+            <i class:list={{ on: d === at }} style={{ left: p.x(d) + '%' }} />
+          ))}
+        </div>
+        <div class="ends">
+          <span>{date(p.start)}</span>
+          <span>{date(p.end)}</span>
+        </div>
+      </div>
+      <div class="said">
+        <h3>{date(at)}</h3>
+        <p class="more" />
+        <ul>
+          {told.map(([d, title, href]) => (
+            <li>
+              <a href={href}>
+                {title}
+                {d !== at && <small>{shortly(d)}</small>}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="tools">
+          <button type="button" data-step="-1">
+            Earlier report
+          </button>
+          <button type="button" data-step="1">
+            Later report
+          </button>
+          <button type="button" data-copy>
+            Copy link
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      The marks under the chart are days on which we published a report naming either series. Two lines that
+      move together do not show that one moves the other.
+    </p>
+    <p class="note sources">{two.map(({ s }) => `${s.label}: ${s.source}.`).join(' ')}</p>
+    <output class="hide" aria-live="polite" />
+  </section>
+)}
+
+<script>
+  import { pair, within, type Pair, type Report, type Side } from '../lib/compare'
+  import { day } from '../lib/format'
+  import { readPlot } from '../lib/plot'
+  const root = document.querySelector<HTMLElement>('#compare')
+  if (root) {
+    const get = <T extends Element>(q: string) => root.querySelector<T>(q)!
+    const start = JSON.parse(root.dataset.start!) as { sides: Record<string, Side>; list: Report[] }
+    const selects = [...root.querySelectorAll<HTMLSelectElement>('select')]
+    const first = selects.map((s) => s.value)
+    const known = new Map(Object.entries(start.sides))
+    const input = get<HTMLInputElement>('input')
+    const plot = get<HTMLElement>('.series-plot')
+    const hair = get<HTMLElement>('.hair')
+    const dots = [...root.querySelectorAll<HTMLElement>('.dot')]
+    const marks = get<HTMLElement>('.marks')
+    const said = get<HTMLElement>('.said')
+    const status = get<HTMLOutputElement>('output')
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')]
+    const copy = get<HTMLButtonElement>('[data-copy]')
+    const date = (d: number) => day(d * 864e5, { day: 'numeric', month: 'long', year: 'numeric' })
+
+    // The rows of the page are the list: nothing is sent twice.
+    const kindOf = new Map<string, string>()
+    const wanted = new Set(root.dataset.kinds!.split(' '))
+    const groups = [...document.querySelectorAll<HTMLElement>('section[data-group]')].flatMap((section) => {
+      const rows = [...section.querySelectorAll<HTMLElement>('details[name][data-text]')]
+      if (!wanted.has(section.id) || !rows.length) return []
+      for (const row of rows) kindOf.set(row.id, section.id)
+      return [{ name: section.querySelector('h2')!.textContent, rows }]
+    })
+    selects.forEach((select, i) => {
+      select.replaceChildren(
+        ...groups.map(({ name, rows }) => {
+          const group = document.createElement('optgroup')
+          group.label = name
+          group.append(...rows.map((row) => new Option(row.dataset.text, row.id)))
+          return group
+        }),
+      )
+      select.value = first[i]
+    })
+
+    const files = new Map<string, Promise<any>>()
+    const load = (name: string) => {
+      const file = files.getOrInsertComputed(name, async () => {
+        const response = await fetch('/series/' + name + '.json')
+        if (!response.ok) throw new Error(response.statusText)
+        return response.json()
+      })
+      file.catch(() => files.delete(name))
+      return file
+    }
+    const side = async (id: string) => {
+      const entry = known.get(id) ?? (await load(kindOf.get(id)!))[id]
+      const m = entry?.side ?? entry
+      if (m?.days) known.set(id, m)
+      return m?.days ? (m as Side) : null
+    }
+
+    let now = pair(known.get(first[0])!, known.get(first[1])!) as Pair
+    let list = start.list
+    const days = () => [...new Set(list.map(([d]) => d))].sort((a, b) => a - b)
+    const tell = (d: number) => {
+      const then = list.filter(([at]) => at === d)
+      said.querySelector('h3')!.textContent = date(d)
+      // The list is newest first. What the day leaves empty goes to the reports before it, each with its date.
+      const shown = [...then.slice(0, 6), ...list.filter(([at]) => at < d)].slice(0, 6)
+      said.querySelector('ul')!.replaceChildren(
+        ...shown.map(([at, title, href]) => {
+          const li = document.createElement('li')
+          const a = document.createElement('a')
+          a.href = href
+          a.textContent = title
+          if (at !== d) {
+            const small = document.createElement('small')
+            small.textContent = day(at * 864e5, { day: 'numeric', month: 'short' })
+            a.append(small)
+          }
+          li.append(a)
+          return li
+        }),
+      )
+      said.querySelector('.more')!.textContent = !list.length
+        ? 'None of our reports from this time names either series.'
+        : !then.length
+          ? 'We published nothing naming either that day.'
+          : then.length > 6
+            ? `And ${then.length - 6} more that day.`
+            : ''
+      const all = days()
+      steps[0].disabled = !all.some((x) => x < d)
+      steps[1].disabled = !all.some((x) => x > d)
+      const on = now.x(d).toFixed(3)
+      for (const m of marks.children as HTMLCollectionOf<HTMLElement>)
+        m.classList.toggle('on', m.dataset.at === on)
+    }
+    let at = list[0]?.[0] ?? now.end
+    const values = (d: number) => {
+      now.read(d).forEach((r, i) => {
+        const p = root.querySelectorAll('.side p')[i]
+        p.querySelector('b')!.textContent = r.shown
+        p.querySelector('span')!.textContent = r.note
+        dots[i].style.left = r.x + '%'
+        dots[i].style.top = r.y + '%'
+      })
+    }
+    const show = (d: number) => {
+      at = d
+      values(d)
+      hair.hidden = false
+      hair.style.left = now.x(d) + '%'
+      // The nearest stop on or before, so the arrow keys go on from here.
+      input.valueAsNumber = Math.max(
+        0,
+        now.stops.findLastIndex((s) => s <= d),
+      )
+      const [a, b] = now.read(d)
+      input.setAttribute('aria-valuetext', `${date(d)}: ${a.shown} ${a.note}; ${b.shown} ${b.note}`)
+      tell(d)
+    }
+    const draw = () => {
+      get('.series-plot path.a').setAttribute('d', now.paths[0])
+      get('.series-plot path.b').setAttribute('d', now.paths[1])
+      get('.scale').textContent = now.scale
+      get('.ticks').replaceChildren(
+        ...now.ticks.map((t) => {
+          const e = document.createElement('span')
+          e.textContent = t.label
+          e.style.top = t.y + '%'
+          e.classList.toggle('zero', t.zero)
+          return e
+        }),
+      )
+      const ends = root.querySelectorAll('.ends span')
+      ends[0].textContent = date(now.start)
+      ends[1].textContent = date(now.end)
+      input.max = String(now.stops.length - 1)
+      mark()
+      // At rest: the last reading, and the last day we had something to say.
+      hair.hidden = true
+      values(now.end)
+      input.valueAsNumber = now.stops.length - 1
+      input.setAttribute('aria-valuetext', date(now.end))
+      at = list[0]?.[0] ?? now.end
+      tell(at)
+    }
+    const mark = () =>
+      marks.replaceChildren(
+        ...days().map((d) => {
+          const e = document.createElement('i')
+          e.style.left = now.x(d) + '%'
+          e.dataset.at = now.x(d).toFixed(3)
+          return e
+        }),
+      )
+    mark()
+    tell(at)
+
+    let turn = 0
+    const choose = async (ids: string[], write = true) => {
+      const mine = ++turn
+      chosen = ids
+      selects.forEach((s, i) => (s.value = ids[i]))
+      try {
+        const [a, b, said] = await Promise.all([side(ids[0]), side(ids[1]), load('reports')])
+        if (mine !== turn) return
+        const next =
+          a && b
+            ? pair(a, b)
+            : 'The days of one of these series are not known, so it cannot be compared. Choose another.'
+        root.classList.toggle('none', typeof next === 'string')
+        if (typeof next === 'string') {
+          status.value = next
+          get('.scale').textContent = next
+          return
+        }
+        now = next
+        get('.sources').textContent = [a!, b!].map((s) => `${s.label}: ${s.source}.`).join(' ')
+        list = within(next, said[ids[0]], said[ids[1]])
+        draw()
+        status.value = `${a!.label} and ${b!.label}. ${next.scale}`
+        if (write) {
+          const url = new URL(location.href)
+          url.searchParams.set('a', ids[0])
+          url.searchParams.set('b', ids[1])
+          url.hash = 'compare'
+          history.replaceState(history.state, '', url)
+        }
+      } catch {
+        if (mine !== turn) return
+        root.classList.add('none')
+        get('.scale').textContent = 'These series could not be loaded. Choose again to try once more.'
+      }
+    }
+    // A series against itself says nothing, so choosing the other one swaps the two.
+    let chosen = [...first]
+    selects.forEach((select, i) => {
+      select.onchange = () => {
+        const ids = selects.map((s) => s.value)
+        if (ids[0] === ids[1]) ids[1 - i] = chosen[i]
+        void choose(ids)
+      }
+    })
+    readPlot(input, (i) => show(now.stops[i]), undefined)
+    // The days are not evenly spaced, so the pointer is read by date and not by count.
+    const point = (event: PointerEvent) => {
+      const { left, width } = plot.getBoundingClientRect()
+      const d = now.start + ((event.clientX - left) / width) * (now.end - now.start)
+      const near = now.stops.reduce((p, q) => (Math.abs(q - d) < Math.abs(p - d) ? q : p))
+      if (
+        event.type !== 'pointermove' ||
+        event.pointerType === 'mouse' ||
+        input.hasPointerCapture(event.pointerId)
+      )
+        show(near)
+    }
+    input.addEventListener('pointerdown', point)
+    input.addEventListener('pointermove', point)
+    for (const button of steps)
+      button.onclick = () => {
+        const by = Number(button.dataset.step)
+        const next = by < 0 ? days().findLast((d) => d < at) : days().find((d) => d > at)
+        if (next !== undefined) show(next)
+      }
+    copy.onclick = async () => {
+      const url = new URL(location.pathname, location.href)
+      url.searchParams.set('a', selects[0].value)
+      url.searchParams.set('b', selects[1].value)
+      url.hash = 'compare'
+      try {
+        await navigator.clipboard.writeText(url.href)
+        copy.textContent = 'Link copied'
+      } catch {
+        history.replaceState(history.state, '', url)
+        copy.textContent = 'Link is in the address bar'
+      }
+      setTimeout(() => (copy.textContent = 'Copy link'), 2500)
+    }
+    // A row further down can send its own series up here.
+    root.addEventListener('compare', (event) => {
+      const id = (event as CustomEvent<string>).detail
+      const other = selects.map((s) => s.value).find((v) => v !== id)!
+      void choose([id, other])
+      root.scrollIntoView()
+      selects[1].focus({ preventScroll: true })
+    })
+    const asked = new URLSearchParams(location.search)
+    const ids = ['a', 'b'].map((k, i) => {
+      const id = asked.get(k)
+      return id && kindOf.has(id) ? id : first[i]
+    })
+    if (ids.some((id, i) => id !== first[i])) void choose(ids, false)
+  }
+</script>
+<style>
+  #compare {
+    margin-bottom: var(--band);
+  }
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .side > svg {
+    display: block;
+    width: 34px;
+    height: 4px;
+    margin-bottom: 6px;
+  }
+  path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+  .side.b path,
+  path.b {
+    stroke: var(--soft);
+    stroke-dasharray: 5 4;
+    stroke-width: 2;
+  }
+  select {
+    width: 100%;
+    max-width: 420px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: 650 1rem/1.3 var(--sans);
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .static {
+    display: none;
+  }
+  .side p {
+    min-height: 1.5lh;
+    margin-top: 8px;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.3;
+  }
+  .side p span {
+    color: var(--soft);
+    margin-left: 6px;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
+    gap: calc(var(--gap) * 1.5);
+    margin-top: 14px;
+  }
+  .scale {
+    min-height: 1lh;
+    margin-bottom: 14px;
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  .series-plot {
+    height: 330px;
+    margin-left: 54px;
+  }
+  .ticks :global(span) {
+    position: absolute;
+    right: 0;
+    width: calc(100% + 54px);
+    translate: 0 -50%;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+  .ticks :global(span)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: calc(100% - 54px);
+    border-top: 1px solid var(--rule);
+  }
+  .ticks :global(.zero)::after {
+    border-color: var(--control);
+  }
+  .series-plot > svg {
+    position: relative;
+  }
+  .series-plot .dot.b {
+    background: var(--paper);
+    border: 2px solid var(--soft);
+  }
+  .hair {
+    position: absolute;
+    inset-block: 0;
+    border-left: 1px solid var(--ink);
+  }
+  .marks {
+    position: relative;
+    height: 16px;
+    margin: 6px 0 0 54px;
+  }
+  .marks :global(i) {
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 9px;
+    translate: -50%;
+    background: var(--control);
+  }
+  .marks :global(.on) {
+    height: 16px;
+    width: 4px;
+    background: var(--ink);
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 0 0 54px;
+    font-size: 13px;
+    color: var(--soft);
+  }
+  .said {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--rule);
+    padding-left: var(--gap);
+  }
+  .said h3 {
+    font: 700 var(--story-title)/1.3 var(--sans);
+    margin-bottom: 6px;
+  }
+  .said ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    /* The column is as tall as the chart, however many lines the headlines take. */
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .said :global(li) {
+    border-top: 1px solid var(--rule);
+  }
+  .said :global(li a) {
+    display: block;
+    padding: 9px 0;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .said :global(li small) {
+    margin-left: 8px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .said :global(li a:hover) {
+    color: var(--action);
+    text-decoration: underline;
+  }
+  .more:empty {
+    display: none;
+  }
+  .more {
+    margin-bottom: 6px;
+    font-size: var(--label-size);
+    color: var(--soft);
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin-top: auto;
+  }
+  .tools button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--action);
+    font: 650 var(--label-size)/1.3 var(--sans);
+    cursor: pointer;
+  }
+  .tools button:hover {
+    text-decoration: underline;
+  }
+  .tools button:disabled {
+    color: var(--soft);
+    opacity: 0.6;
+    text-decoration: none;
+    cursor: default;
+  }
+  .note {
+    margin: 14px 0 0;
+    max-width: 74ch;
+  }
+  .note.sources {
+    margin-top: 6px;
+  }
+  .hide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .none :is(.series-plot, .marks, .ends, .said, .side p) {
+    visibility: hidden;
+  }
+  @media (max-width: 1040px) {
+    .sides {
+      gap: 12px;
+    }
+    .side p {
+      min-height: 3lh;
+    }
+    .side p span {
+      display: block;
+      margin: 0;
+    }
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .series-plot {
+      height: 250px;
+    }
+    .said {
+      border-left: 0;
+      padding-left: 0;
+      /* Six headlines and the buttons, so the page below keeps its place while a finger reads. */
+      min-height: 400px;
+    }
+    .said ul {
+      flex: none;
+      overflow: visible;
+    }
+    .tools {
+      order: -1;
+      margin: 0 0 8px;
+    }
+  }
+  @media (scripting: none) {
+    label,
+    .tools {
+      display: none;
+    }
+    .static {
+      display: block;
+    }
+  }
+</style>

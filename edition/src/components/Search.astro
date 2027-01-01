@@ -1,0 +1,295 @@
+---
+import { earlier } from '../lib/edition'
+import Icon from './Icon.astro'
+---
+
+<dialog id="search" aria-labelledby="search-title" closedby="any">
+  <form method="dialog">
+    <label id="search-title" for="query">
+      Search
+    </label>
+    <button aria-label="Close search">
+      <Icon name="close" />
+    </button>
+  </form>
+  <div class="field">
+    <Icon name="search" />
+    <input
+      id="query"
+      type="search"
+      placeholder="A person, country, price or topic"
+      autocomplete="off"
+      autofocus
+    />
+  </div>
+  {earlier.length > 0 && (
+    <div class="scope tabs" role="group" aria-label="Search in">
+      <button aria-pressed="true" id="current">
+        This edition
+      </button>
+      <button aria-pressed="false" id="earlier">
+        Earlier reports
+      </button>
+    </div>
+  )}
+  <div class="hits">
+    <div id="places"></div>
+    <p id="matches" role="status" aria-atomic="true"></p>
+    <p id="limited" hidden>
+      Full text unavailable. Searching headlines and places.
+    </p>
+    <ul id="results"></ul>
+    <p id="empty" hidden>
+      Nothing matched. Try fewer words or another place.
+    </p>
+    <button id="more" class="button" hidden>
+      Show more reports
+    </button>
+    <button id="retry" class="button" hidden>
+      Try again
+    </button>
+    {earlier.length > 0 && (
+      <button id="further" hidden>
+        Look in earlier reports
+      </button>
+    )}
+  </div>
+  <p class="keys" aria-hidden="true">
+    <span>
+      <kbd>↑</kbd> <kbd>↓</kbd> to move
+    </span>
+    <span>
+      <kbd>Enter</kbd> to open
+    </span>
+    <span>
+      <kbd>Esc</kbd> to close
+    </span>
+    <span>
+      <kbd>/</kbd> to search from any page
+    </span>
+  </p>
+  <template id="result">
+    <li>
+      <a>
+        <b></b>
+        <small></small>
+      </a>
+    </li>
+  </template>
+  <template id="group">
+    <section>
+      <h3></h3>
+      <ul></ul>
+    </section>
+  </template>
+</dialog>
+<style>
+  dialog {
+    width: min(94vw, 660px);
+    height: min(86dvh, 760px);
+    max-height: 94dvh;
+    border: 0;
+    padding: 8px clamp(16px, 4vw, 26px) 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog::backdrop {
+    background: #14141399;
+  }
+  form,
+  .field {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  form {
+    justify-content: space-between;
+    font-size: 22px;
+    font-weight: 720;
+    letter-spacing: -0.025em;
+    margin-bottom: 6px;
+  }
+  form button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    min-height: 44px;
+    cursor: pointer;
+    width: 44px;
+    margin-right: -12px;
+    display: grid;
+    place-items: center;
+  }
+  .field {
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .field:focus-within {
+    border-color: var(--action);
+    box-shadow: inset 0 0 0 1px var(--action);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+  }
+  .scope {
+    margin-top: 6px;
+    flex: none;
+  }
+  #matches,
+  #limited,
+  #empty {
+    font-size: var(--label-size);
+    color: var(--soft);
+    padding-block: 10px;
+  }
+  .hits {
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 16px;
+  }
+  #results li + li {
+    border-top: 1px solid var(--rule);
+  }
+  #results li a {
+    display: grid;
+    gap: 4px;
+    padding: 13px 8px;
+    text-decoration: none;
+  }
+  #results li:first-child a {
+    padding-top: 9px;
+  }
+  #results li a:hover,
+  #results li a:focus-visible {
+    background: var(--selected);
+  }
+  #results li a:focus-visible {
+    outline-offset: -3px;
+  }
+  #results li b {
+    font-size: var(--story-title);
+    overflow-wrap: anywhere;
+    font-weight: 660;
+    letter-spacing: -0.012em;
+    line-height: 1.28;
+  }
+  #results li small {
+    font-size: var(--meta-size);
+  }
+  #results li :global(mark) {
+    background: var(--match);
+    color: var(--ink);
+  }
+  .hits .button {
+    margin: 12px auto;
+    display: block;
+  }
+  /* What is not a story takes one line: its name, and where it stands. */
+  #places :global(h3) {
+    padding: 12px 0 4px;
+    font-size: var(--label-size);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+  #places :global(li) {
+    border-top: 1px solid var(--rule);
+  }
+  #places :global(a) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+    padding: 6px 8px;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  #places :global(b) {
+    font-weight: 660;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  #places :global(small) {
+    flex: none;
+    text-align: right;
+    white-space: nowrap;
+  }
+  #places :global(a:hover),
+  #places :global(a:focus-visible),
+  .hits :global(a[data-enter]) {
+    background: var(--selected);
+  }
+  #places :global(a:focus-visible) {
+    outline-offset: -3px;
+  }
+  #places :global(mark) {
+    background: var(--match);
+    color: var(--ink);
+  }
+  /* Nothing typed yet: two short lists stand side by side, and level, over the news. */
+  @media (min-width: 701px) {
+    #places:global([data-idle]) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--gap);
+    }
+  }
+  @media (max-width: 700px) {
+    #places:global([data-idle]) {
+      display: none;
+    }
+  }
+  #further {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 8px;
+    border: 0;
+    border-block: 1px solid var(--rule);
+    background: none;
+    font-weight: 650;
+    text-align: left;
+    color: var(--action);
+    cursor: pointer;
+  }
+  #further:hover {
+    background: var(--selected);
+  }
+  #further:focus-visible {
+    outline-offset: -3px;
+  }
+  .keys {
+    display: none;
+    flex: none;
+    gap: 4px 20px;
+    margin-inline: calc(-1 * clamp(16px, 4vw, 26px));
+    padding: 9px clamp(16px, 4vw, 26px);
+    border-top: 1px solid var(--rule);
+    font-size: var(--meta-size);
+    color: var(--soft);
+  }
+  @media (hover: hover) and (min-width: 701px) {
+    .keys {
+      display: flex;
+    }
+  }
+  kbd {
+    font: inherit;
+    font-weight: 700;
+    color: var(--ink);
+  }
+</style>

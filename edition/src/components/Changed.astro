@@ -1,0 +1,54 @@
+---
+// What we last reported beside what is so today, for the stories where the two differ.
+import { changes, url } from '../lib/edition'
+import { shortDay } from '../lib/format'
+interface Props {
+  most: number
+}
+const { most } = Astro.props
+---
+
+<ul>
+  {changes.slice(0, most).map((c) => (
+    <li>
+      <h3>{c.about[0].toUpperCase() + c.about.slice(1)}</h3>
+      <p class="was">
+        <a href={url(c.from)}>{shortDay(c.from.date)}</a> {c.was}
+      </p>
+      <p>
+        <b>Now</b> <a href={url(c.story)}>{c.now}</a>
+      </p>
+    </li>
+  ))}
+</ul>
+<style>
+  li + li {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+  h3 {
+    font-size: var(--ui-size);
+  }
+  p {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    margin-top: 3px;
+    font-size: var(--label-size);
+    line-height: 1.34;
+  }
+  p a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .was {
+    color: var(--soft);
+  }
+  p:not(.was) {
+    font-size: var(--ui-size);
+    font-weight: 600;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+</style>
