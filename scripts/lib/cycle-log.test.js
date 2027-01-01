@@ -6,7 +6,8 @@
 // something a careless pattern would take for a marker.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cycleIdOf, cycleLogName, isoFromDateOutput, parseCycleLog, runRecord, slugOf } from './cycle-log.js'
+import { reportLine } from './cycle-edition.js'
+import { cycleIdOf, cycleLogName, editionOf, isoFromDateOutput, parseCycleLog, runRecord, slugOf } from './cycle-log.js'
 import { DAILY_HOUR, TUNING_HOUR, kindOf } from './cycle-run.js'
 
 const HEAD = [
@@ -256,4 +257,31 @@ test('a cycle is named by its log', () => {
   assert.equal(cycleIdOf('logs/cycle-2026-10-08_1804.log'), '2026-10-08_1804')
   assert.equal(cycleIdOf('cycle-2026-10-08_1804.log.gz'), null)
   assert.equal(cycleIdOf('trends-picks.jsonl'), null)
+})
+
+test('the new edition is in the record of a cycle that made one, and in no other', () => {
+  /** @type {import('./cycle-edition.js').EditionReport} */
+  const report = { state: 'live', outcome: 'kept', why: 'build failed', seconds: 640, calls: { count: 91, in: 1, out: 2, usd: 3 }, missing: ['chart'] }
+  assert.ok(!('edition' in runRecord(parseCycleLog(REGULAR), { id: 'x' })))
+  const made = ['', '--- Stage 7: Edition ---', 'learn  314.6 s  ok: 13 new stories', reportLine(report), 'Edition exit: 0 — 641s', 'Edition deploy exit: 0', REGULAR].join('\n')
+  const record = runRecord(parseCycleLog(made), { id: 'x' })
+  assert.deepEqual(record.edition, report)
+  assert.ok(record.ran.includes('7'))
+  assert.deepEqual(record.stages.find((s) => s.id === 'edition'), { id: 'edition', exit: 0, seconds: 641, retried: false })
+  // Stopped with the cycle, it never said how it ended.
+  assert.equal(editionOf(parseCycleLog('--- Stage 7: Edition ---\npull  0.1 s  ok'))?.outcome, 'failed')
+  // A model that writes the words in the middle of a line has not reported anything.
+  assert.equal(editionOf(parseCycleLog('I saw Edition report: {"outcome":"new"}')), null)
+})
+
+test('a story whose first deploy failed is out when the edition carried it', () => {
+  const log = parseCycleLog([' create mode 100644 content/articles/2026-10-07-a.md', 'Deploy exit: 1', 'Edition deploy exit: 0'].join('\n'))
+  assert.deepEqual(runRecord(log, { id: 'x' }).articles, [{ slug: '2026-10-07-a', outcome: 'published' }])
+})
+
+test('the NewsAPI tokens are the fetch\'s and those of the second looks after it', () => {
+  const looks = ['  second look eng-10901234 tokens=1 "Ceasefire holds tokens=9 days": Dawn, Reuters', '  second look eng-10905678 tokens=1 "Another": error=NewsAPI.ai event/getEvent 503']
+  assert.equal(parseCycleLog([...HEAD, ...looks].join('\n')).newsApiTokens, 20)
+  assert.equal(parseCycleLog(HEAD.join('\n')).newsApiTokens, 18)
+  assert.equal(parseCycleLog('').newsApiTokens, null)
 })

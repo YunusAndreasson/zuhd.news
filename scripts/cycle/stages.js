@@ -14,6 +14,7 @@
 
 import { rmSync } from 'node:fs'
 import { DAILY_HOUR, when } from '../lib/cycle-run.js'
+import { editionSwitch } from '../lib/cycle-edition.js'
 import * as steps from '../lib/cycle-steps.js'
 import { pathOf } from '../lib/datasets.js'
 
@@ -26,6 +27,7 @@ import { pathOf } from '../lib/datasets.js'
  * @property {string} [title] with `number`, the header it opens with: `--- Stage 3.4: Trends fetch ---`
  *
  * @property {'daily' | 'not-daily' | 'tuning' | 'weekly'} [on] the cycles it runs in; every cycle when absent
+ * @property {() => boolean} [when] asked when the cycle comes to it: a stage that says no is passed over in silence
  * @property {(cycle: Cycle) => string} [skipped] what its header says in a cycle it does not run in; no header when absent
  * @property {'articles' | 'built' | 'deployed'} [needs] what the cycle must have by then: new articles from the
  *   writer, a build that succeeded, a deploy that succeeded. A stage whose need is not met is passed over in silence.
@@ -188,4 +190,9 @@ export const STAGES = [
     id: 'tuning', on: 'tuning', number: '6', title: 'Daily tuning', run: steps.tuning,
     skipped: (cycle) => `skipped — ${cycle.startHour}:xx UTC, runs at 22:00 only`,
   },
+
+  // ── Stage 7: the new front page ─────────────────────────────────────
+  // Off unless a file named .cycle-edition says build or live (edition/RUNBOOK.md). Last on purpose: nothing waits for
+  // it, and it takes what time the cycle has left. While it is live, the two deploys above carry the last good edition.
+  { id: 'edition', when: () => editionSwitch() !== 'off', needs: 'built', run: steps.edition },
 ]

@@ -590,6 +590,7 @@ export async function runStage(cycle, stage) {
     if (stage.skipped) cycle.header(`Stage ${stage.number}: ${stage.title} (${stage.skipped(cycle)})`)
     return
   }
+  if (stage.when && !stage.when()) return
   if (!has(cycle, stage.needs)) return
 
   if (stage.title) cycle.header(`Stage ${stage.number}: ${stage.title}`)
@@ -687,6 +688,7 @@ export function plan(stages, hour, weekday) {
   const lines = [`A cycle starting ${hour}:00 UTC on weekday ${weekday}${kind.daily ? ', with the daily jobs' : ''}${kind.tuning ? ', with the tuning' : ''}${kind.weekly ? ' and the weekly scan' : ''}:`]
   for (const s of stages) {
     if (s.on && !kind[s.on]) continue
+    if (s.when && !s.when()) continue
     const what = s.command ? s.command.join(' ') : '(several steps)'
     const limit = s.timeout ? `${s.timeout}s` : ''
     const needs = s.needs ? `if ${s.needs}` : ''

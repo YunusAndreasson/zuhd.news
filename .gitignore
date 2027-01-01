@@ -89,3 +89,5 @@ scripts/tmp-*.sh
 
 # Tells scripts/run-cycle.sh to run the shell script the runner replaced (scripts/run-cycle.legacy.sh).
 .cycle-legacy
+# Turns the new front page on: `build` or `live` (edition/RUNBOOK.md). Off when it is not there.
+.cycle-edition

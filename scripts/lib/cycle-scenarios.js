@@ -49,6 +49,11 @@ const healthy = () => [
   rule('body-lengths', 'node', '^scripts/body-lengths\\.js$', says(`ok 452 chars  4 blocks  ${A}\nOVER 571 chars  5 blocks  ${B}\n`)),
   // The pull, install and push, one call (`lib/git-sync.js`): it reports and never fails.
   rule('sync', 'node', '^scripts/cycle/sync\\.js$'),
+  // The new front page, reached only with its switch on.
+  rule('edition-lay', 'node', '^scripts/cycle/edition\\.js lay$'),
+  rule('edition-make', 'node', '^scripts/cycle/edition\\.js make$', says('Edition report: {"state":"live","outcome":"new","why":null,"seconds":611}\n')),
+  rule('edition-save', 'node', '^scripts/cycle/edition\\.js save$'),
+  rule('edition-stock', 'node', '^scripts/cycle/edition\\.js stock$'),
   rule('breaking-pick', 'node', '^scripts/cycle/breaking-push\\.js pick$', says(`${PUSH}\n`)),
   rule('push-slug', 'node', '^scripts/cycle/push-payload\\.js slug$', says('2026-10-08-fed-raises-rates\n')),
   rule('push-inject', 'node', '^scripts/cycle/push-payload\\.js inject$', says(PUSHED)),
@@ -129,6 +134,9 @@ function cycle(now, { answers = {}, env = { PUSH_SECRET: 'not-a-secret' }, lockH
   return { now, rules, files, env, lockHeld }
 }
 
+/** The new front page's switch, and the folder its state is committed from. @param {string} word */
+const switched = (word) => ({ '.cycle-edition': `${word}\n`, 'content/edition/learn.json': '{}\n' })
+
 /** Every answer of a call the same failure. @param {number} [exit] @returns {Answer[]} */
 const fails = (exit = 1) => [{ exit }]
 
@@ -138,7 +146,7 @@ const DAILY = '2026-10-08T05:01:52Z'
 const TUNING = '2026-10-08T22:03:05Z'
 
 /** The healthy cycles, recorded in full: prompts, log and journal. */
-export const FULL = ['regular', 'daily', 'tuning', 'sunday-tuning', 'off-schedule', 'handed-back-by-flag']
+export const FULL = ['regular', 'daily', 'tuning', 'sunday-tuning', 'off-schedule', 'handed-back-by-flag', 'edition-live-daily']
 
 /** @type {Record<string, Scenario>} */
 export const SCENARIOS = {
@@ -246,4 +254,31 @@ export const SCENARIOS = {
   'stopped-in-a-count': cycle(REGULAR, { answers: { 'node:coverage-map': [says('', { kill: 'SIGTERM', exit: 143 })] } }),
   'stopped-in-the-build': cycle(REGULAR, { answers: { build: [says('Building 400 of 812 pages...\n', { kill: 'SIGTERM', exit: 143 })] } }),
   'stopped-after-publishing': cycle(TUNING, { answers: { tuner: [says('Reading the audit...\n', { kill: 'SIGTERM', exit: 143 })] } }),
+
+  // ── The new front page ───────────────────────────────────────────────
+  // With the switch off there is nothing to record: every scenario above is that.
+  // `build` makes it after everything else and deploys nothing of it.
+  'edition-build': cycle(REGULAR, { files: switched('build') }),
+  // `live` lays the last good edition under the cycle's own deploy, and deploys once more when the new one is made.
+  'edition-live': cycle(REGULAR, { files: switched('live') }),
+  // The briefing's deploy carries the edition too, and the day's state is committed.
+  'edition-live-daily': cycle(DAILY, { files: switched('live') }),
+  'edition-live-tuning': cycle(TUNING, { files: switched('live') }),
+  // What can fail costs the edition and nothing else: the build is deployed as it is.
+  'edition-lay-fails': cycle(DAILY, { files: switched('live'), answers: { 'edition-lay': fails() } }),
+  'edition-make-fails': cycle(REGULAR, { files: switched('live'), answers: { 'edition-make': fails() } }),
+  // A first deploy that failed is made good by the edition's, which carries the whole site.
+  'edition-deploys-what-failed': cycle(REGULAR, { files: switched('live'), answers: { deploy: [says('Received a malformed response from the API\n', { exit: 1 }), says('Deployment complete.\n')] } }),
+  'edition-deploy-fails': cycle(REGULAR, { files: switched('live'), answers: { deploy: [says('Deployment complete.\n'), says('Received a malformed response from the API\n', { exit: 1 })] } }),
+  // No edition over a build that failed, the cycle's or the briefing's, and none for a cycle with nothing new.
+  'edition-build-fails': cycle(REGULAR, { files: switched('live'), answers: { build: [says('YAMLException: bad indentation\n', { exit: 1 })] } }),
+  'edition-audio-rebuild-fails': cycle(DAILY, { files: switched('live'), answers: { build: [says('Built 812 pages.\n'), says('ENOSPC: no space left on device\n', { exit: 1 })] } }),
+  'edition-nothing-new': cycle(REGULAR, { files: switched('live'), answers: { 'new-articles': [says('')] } }),
+  // The unit's hour runs out while it is made: the stories are out and the record says so.
+  'edition-stopped': cycle(REGULAR, { files: switched('live'), answers: { 'edition-make': [says('pull         0.1 s  ok\n', { kill: 'SIGTERM', exit: 143 })] } }),
+  // A word it does not know is off, and the log says so.
+  'edition-switch-unclear': cycle(REGULAR, { files: switched('on') }),
 }
+
+/** The scenarios the shell script is not held to: it never heard of the new front page, and deploys the build as it is. */
+export const RUNNER_ONLY = Object.keys(SCENARIOS).filter((name) => name.startsWith('edition-'))

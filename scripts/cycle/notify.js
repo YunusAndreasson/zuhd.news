@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
+import { editionOf, parseCycleLog } from '../lib/cycle-log.js'
 import { dataAlertsIn, decide, loginWarningIn, tailOf } from '../lib/cycle-notify.js'
 import { pathOf } from '../lib/datasets.js'
 import { readJson, writeJson } from '../lib/json-file.js'
@@ -88,6 +89,7 @@ const { mails, state } = decide({
   result: process.env.SERVICE_RESULT,
   loginWarning: loginWarningIn(logText),
   dataAlerts: dataAlertsIn(logText),
+  edition: editionOf(parseCycleLog(logText)),
   logTail: tailOf(logText),
   log,
   now: Date.now(),

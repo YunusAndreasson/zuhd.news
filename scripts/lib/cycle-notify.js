@@ -13,6 +13,10 @@ export const REMIND_EVERY = 5
 export const DATA_AFTER = 2
 export const DATA_REMIND_EVERY = 15
 
+/** Cycles in a row without a new edition before it is mailed about: one is often a page over its time, and the last
+ *  good edition stands meanwhile. Then about daily, as for a cycle that fails (`REMIND_EVERY`). */
+export const EDITION_AFTER = 2
+
 /** Lines of the cycle's log a mail carries, and the width each is cut to. */
 const TAIL_LINES = 30
 const TAIL_WIDTH = 240
@@ -26,6 +30,7 @@ const TAIL_WIDTH = 240
  * @property {number} [mailedAt] the count the last mail about it was sent at
  * @property {string} [reason] what the last mail said was wrong
  * @property {Record<string, { count: number, mailedAt?: number }>} [data] the data sources that have been failing, each with its cycles so far
+ * @property {{ count: number, mailedAt?: number }} [edition] the cycles in a row that made no new edition
  * @property {string} [loginWarnedOn] the UTC date the login warning was last mailed
  */
 
@@ -40,12 +45,13 @@ const TAIL_WIDTH = 240
  * @param {string | undefined} seen.result systemd's `SERVICE_RESULT`; undefined outside systemd
  * @param {string | undefined} seen.loginWarning the CLI's warning that its login is ending, as the log printed it
  * @param {Record<string, string>} [seen.dataAlerts] what the cycle's log said is wrong with a data source, by source (`dataAlertsIn`)
+ * @param {import('./cycle-edition.js').EditionReport | null} [seen.edition] what became of the new edition; null for a cycle that made none
  * @param {string} seen.logTail the end of the cycle's log
  * @param {string | undefined} seen.log the cycle's log file
  * @param {number} seen.now
  * @returns {{ mails: Mail[], state: MailState }}
  */
-export function decide({ alert, state, result, loginWarning, dataAlerts = {}, logTail, log, now }) {
+export function decide({ alert, state, result, loginWarning, dataAlerts = {}, edition = null, logTail, log, now }) {
   const at = new Date(now).toISOString()
   /** @type {Mail[]} */
   const mails = []
@@ -103,6 +109,15 @@ export function decide({ alert, state, result, loginWarning, dataAlerts = {}, lo
     if (due.length > 0) mails.push(dataMail(due, log))
     delete next.data
     if (Object.keys(data).length > 0) next.data = data
+  }
+  // A cycle that never came to the edition says nothing about it.
+  if (edition?.outcome === 'new') delete next.edition
+  else if (edition) {
+    const was = state.edition
+    const count = (was?.count ?? 0) + 1
+    const mail = count >= (was?.mailedAt === undefined ? EDITION_AFTER : was.mailedAt + REMIND_EVERY)
+    next.edition = { count, ...(mail ? { mailedAt: count } : was?.mailedAt === undefined ? {} : { mailedAt: was.mailedAt }) }
+    if (mail) mails.push(editionMail(edition, count, log))
   }
   return { mails, state: next }
 }
@@ -177,6 +192,29 @@ function dataMail(due, log) {
   return {
     subject: `zuhd.news: data has stopped arriving: ${due.map((d) => d.split(',')[0]).join(', ')}`,
     text: ['Cycles are publishing, and some of the data behind the charts is not arriving.', '', ...due, '', `Log: ${log || 'none'}`].join('\n'),
+  }
+}
+
+/**
+ * @param {import('./cycle-edition.js').EditionReport} edition
+ * @param {number} count
+ * @param {string | undefined} log
+ * @returns {Mail}
+ */
+function editionMail({ state, outcome, why, missing }, count, log) {
+  const stands =
+    state === 'build'
+      ? 'The switch is on build, so readers see nothing of this.'
+      : outcome === 'kept'
+        ? 'Readers see the last good edition. The stories, the apps and the briefing are published as usual.'
+        : 'The stories, the apps and the briefing are published as usual.'
+  return {
+    subject: `zuhd.news: no new front page for ${count} cycles`,
+    text: [
+      `The last ${count} cycles that should have made a new edition did not.`, '', `Why, the last time: ${why ?? 'it did not say'}`, '', stands,
+      ...(missing?.length ? ['', `Missing: ${missing.join('; ')}`] : []),
+      '', `Log: ${log || 'none'}`, 'What each step said: edition/node_modules/.cache/edition-publish.log', 'How to go back to the old front page: edition/RUNBOOK.md',
+    ].join('\n'),
   }
 }
 

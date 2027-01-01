@@ -127,3 +127,26 @@ test('a data source that stops answering is mailed in its second cycle, then eve
   // It answered: the count starts over.
   assert.equal(decide(seen({ state })).state.data, undefined)
 })
+
+test('a cycle without a new edition is not mailed about; two in a row are, and then about daily', () => {
+  /** @type {import('./cycle-edition.js').EditionReport} */
+  const kept = { state: 'live', outcome: 'kept', why: 'the pages are too slow', missing: ['chart'] }
+  const one = decide(seen({ edition: kept }))
+  assert.equal(one.mails.length, 0)
+  const two = decide(seen({ edition: kept, state: one.state }))
+  assert.equal(two.mails.length, 1)
+  assert.equal(two.mails[0].subject, 'zuhd.news: no new front page for 2 cycles')
+  assert.match(two.mails[0].text, /the pages are too slow[\s\S]*Readers see the last good edition[\s\S]*Missing: chart/)
+  let { state } = two
+  const sent = []
+  for (let n = 3; n <= 2 + REMIND_EVERY; n++) {
+    const r = decide(seen({ edition: { ...kept, outcome: 'failed' }, state }))
+    state = r.state
+    if (r.mails.length) sent.push(n)
+  }
+  assert.deepEqual(sent, [2 + REMIND_EVERY])
+  // A cycle with nothing new makes none, and is no answer; a new one starts the count over.
+  assert.deepEqual(decide(seen({ state })).state, state)
+  assert.deepEqual(decide(seen({ edition: { outcome: 'new', why: null }, state })).state, {})
+  assert.match(decide(seen({ edition: { ...kept, state: 'build' }, state: one.state })).mails[0].text, /readers see nothing of this/)
+})

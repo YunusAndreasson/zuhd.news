@@ -9,7 +9,8 @@ import { archiveRedirect, SLUG } from '../../shared/archive-route.js'
 //
 // ── What this returns ──────────────────────────────────────────────────────
 //
-// The homepage's own HTML, unchanged apart from four things:
+// The map page's own HTML (the homepage, or `/globe` while another front page
+// has `/`), unchanged apart from four things:
 //
 //   1. `<title>` and the `og:*` / `twitter:*` block, lifted verbatim from
 //      `/a/{slug}` — so the article page stays the single source of truth for
@@ -72,6 +73,26 @@ const LIFTED = new Set([
   'description',
 ])
 
+// Where the map's page is kept while another front page has `/`. The program
+// that lays one over the site (`edition/scripts/publish.mjs`) moves it here,
+// and refuses a site whose share route does not name this file.
+const MAP_FILE = '/globe.html'
+
+/**
+ * The map's page: where it was moved to, or the homepage. Asked for by the
+ * address Pages serves it at, without `.html`, which would answer with a
+ * redirect. Read, not trusted by its status: a missing file can come back as
+ * a page of another kind.
+ */
+async function mapPage(assets, url) {
+  const [moved, home] = await Promise.all([
+    assets.fetch(new URL(MAP_FILE.replace('.html', ''), url)),
+    assets.fetch(new URL('/', url)),
+  ])
+  const html = moved.ok ? await moved.text() : ''
+  return html.includes('data-island-auto="situation-map"') ? new Response(html) : home
+}
+
 const escapeAttr = (s) =>
   String(s ?? '')
     .replace(/&/g, '&amp;')
@@ -98,20 +119,19 @@ export async function onRequestGet(context) {
   if (!SLUG.test(slug)) return Response.redirect(new URL('/', url).href, 302)
 
   const articleUrl = new URL(`/a/${slug}`, url)
-  const shellUrl = new URL('/', url)
 
   // Read this deployment's assets directly. Avoid sending an expired
   // link through the article function and rewriting an entire day as a story.
   const [articleRes, shellRes] = await Promise.all([
     context.env.ASSETS.fetch(articleUrl),
-    context.env.ASSETS.fetch(shellUrl),
+    mapPage(context.env.ASSETS, url),
   ])
   if (articleRes.status === 404) {
     return (await archiveRedirect(context, slug)) ?? articleRes
   }
   if (!articleRes.ok) return Response.redirect(articleUrl.href, 302)
   if (!shellRes.ok) {
-    // The shell is the homepage. If that is unreachable the map cannot be shown
+    // The shell is the map's page. If that is unreachable the map cannot be shown
     // at all, so fall back to the surface that certainly works.
     return Response.redirect(articleUrl.href, 302)
   }

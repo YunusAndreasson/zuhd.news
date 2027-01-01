@@ -269,6 +269,7 @@ test('a cycle is what its log says, with its two moments as ISO', () => {
     dedupAfter: 10,
     articlesWritten: 10,
     newsApiTokens: 18,
+    edition: null,
     funnel: { feed: '12 multi + 48 niche', selected: 11, deduped: 10, dedupNote: '1 already published', written: 10, validated: 9, validNote: '1 removed', published: 9 },
   })
 })
@@ -582,4 +583,21 @@ test('the tail moves to a newer cycle log, once, and to nothing else', () => {
   assert.equal(nextLog(next, old), null, 'nor is one to an older log')
   assert.equal(nextLog(null, old), old, 'the first log there is')
   for (const name of ['cycles.jsonl', 'runs', `${next}.123.tmp`, null, undefined]) assert.equal(nextLog(old, name), null, String(name))
+})
+
+test('the new front page has a light only once it is made, and its time is not the cycle\'s', () => {
+  /** @param {string} name @param {'new' | 'kept'} outcome */
+  const made = (name, outcome) => {
+    const cycle = sound(name)
+    const edition = { outcome, why: outcome === 'new' ? null : 'build failed', seconds: 1300, calls: { count: 91, in: 1, out: 2, usd: 3 } }
+    return { ...cycle, totalSeconds: 800 + 1300, edition, allStages: [...cycle.allStages, { id: 'edition', exit: 0, seconds: 1300, retried: false }] }
+  }
+  assert.equal(status([sound('cycle-2026-10-09_1402.log')]).status.edition, undefined)
+  const fine = status([made('cycle-2026-10-09_1402.log', 'new')])
+  assert.deepEqual([fine.status.edition, fine.status.cycleTiming], ['green', 'green'])
+  assert.equal(fine.why.edition, 'new: 22 min, 91 model calls')
+  const [a, b] = [made('cycle-2026-10-09_1803.log', 'kept'), made('cycle-2026-10-09_1402.log', 'kept')]
+  assert.equal(status([a, made('cycle-2026-10-09_1402.log', 'new')]).status.edition, 'amber')
+  assert.equal(status([a, b]).status.edition, 'red')
+  assert.equal(status([a, b]).why.edition, 'the last 2 cycles made no new one: build failed')
 })

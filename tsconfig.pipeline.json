@@ -34,6 +34,7 @@
   },
   "include": [
     "scripts/cycle/alert.js",
+    "scripts/cycle/edition.js",
     "scripts/cycle/record.js",
     "scripts/coverage-map.js",
     "scripts/cycle/replay-stage.js",
@@ -48,6 +49,7 @@
     "scripts/lib/concurrency.js",
     "scripts/lib/coverage-map.js",
     "scripts/lib/cycle-alert.js",
+    "scripts/lib/cycle-edition.js",
     "scripts/lib/cycle-harness.js",
     "scripts/lib/cycle-log.js",
     "scripts/lib/cycle-run.js",
@@ -56,6 +58,7 @@
     "scripts/lib/cycle-stub.js",
     "scripts/lib/cycle-tally.js",
     "scripts/lib/datasets.js",
+    "scripts/lib/edition-check.js",
     "scripts/lib/feed-age.js",
     "scripts/lib/frozen-clock.js",
     "scripts/lib/frontmatter.js",

@@ -5,7 +5,7 @@
 // and the server is what wires them to a port.
 
 import { closeSync, openSync, readSync, statSync } from 'node:fs'
-import { cycleIdOf, cycleLogName, isoFromDateOutput } from '../lib/cycle-log.js'
+import { cycleIdOf, cycleLogName, editionOf, isoFromDateOutput } from '../lib/cycle-log.js'
 import { DAILY_HOUR } from '../lib/cycle-run.js'
 
 /** What a route returns when it has written the response itself: a file, an event stream. */
@@ -249,6 +249,8 @@ export function cycleView(log, filename) {
     dedupAfter: log.selection.dedupAfter,
     articlesWritten: log.selection.newArticles,
     newsApiTokens: log.newsApiTokens,
+    // What became of the new front page; null for a cycle that made none.
+    edition: editionOf(log),
     funnel: {
       feed: funnel?.feed ?? null,
       selected: funnel?.selected ?? 0,
@@ -368,7 +370,8 @@ export function cycleStatus({ cycles, metaGenerated, systemd, alert, sources = n
     else set('lastCycle', 'green', 'deployed')
 
     const [slow, tooSlow] = last.daily ? SLOW_SECONDS.daily : SLOW_SECONDS.cycle
-    const t = last.totalSeconds
+    // The new edition is made after everything else and takes what time is left: not part of how long the news took.
+    const t = last.totalSeconds === null ? null : last.totalSeconds - (last.allStages.find((st) => st.id === 'edition')?.seconds ?? 0)
     if (t === null || last.aborted) set('cycleTiming', 'unknown', 'not timed: the cycle ended short')
     else set('cycleTiming', t < slow ? 'green' : t < tooSlow ? 'amber' : 'red', `${Math.round(t / 60)} min, against ${slow / 60} for ${last.daily ? 'the daily cycle' : 'a cycle'}`)
 
@@ -395,6 +398,17 @@ export function cycleStatus({ cycles, metaGenerated, systemd, alert, sources = n
   else if (refused >= 2) set('remote', 'red', `the last ${refused} cycles did not reach GitHub${because}`)
   else if (refused === 1) set('remote', 'amber', `the last cycle did not reach GitHub${because}`)
   else set('remote', 'green', 'the last cycle pushed')
+
+  // The new front page, once its switch is on: one cycle without a new one leaves the last good one standing.
+  const editions = finished.flatMap((c) => c.edition ?? [])
+  if (editions.length) {
+    const firstNew = editions.findIndex((e) => e.outcome === 'new')
+    const without = firstNew === -1 ? editions.length : firstNew
+    const [{ seconds, calls, why: cause, missing }] = editions
+    const facts = [seconds ? `${Math.round(seconds / 60)} min` : '', calls ? `${calls.count} model calls` : '', missing?.length ? `without: ${missing.join('; ')}` : ''].filter(Boolean).join(', ')
+    if (without === 0) set('edition', 'green', `new${facts ? `: ${facts}` : ''}`)
+    else set('edition', without === 1 ? 'amber' : 'red', `${without === 1 ? 'the last cycle' : `the last ${without} cycles`} made no new one${cause ? `: ${cause}` : ''}`)
+  }
 
   if (systemd.timerActive === false) set('timer', 'red', 'the timer is not active: no cycle will start')
   else if (!systemd.nextFire) set('timer', 'unknown', 'systemd did not say when the next cycle fires')

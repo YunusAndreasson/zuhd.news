@@ -46,6 +46,8 @@ const catalog = {
   contextBriefs: { path: 'content/.context-briefs.json', class: 'record' },
   audio: { path: 'content/audio', class: 'record' },
   briefingMeta: { path: 'content/audio/briefing-meta.json', class: 'record' },
+  // What the models wrote for the new front page, once a day: the folder it is made in is not in git (`lib/cycle-edition.js`).
+  editionState: { path: 'content/edition', class: 'record' },
 
   // ── Series ─────────────────────────────────────────────────────────────
   cycleLogs: { path: 'logs', class: 'history' },

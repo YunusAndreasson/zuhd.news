@@ -19,28 +19,29 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { runWithConcurrency } from '../lib/concurrency.js'
 import { RECORDED, canSandbox, renderCycle, runCycle } from '../lib/cycle-harness.js'
-import { FULL, SCENARIOS } from '../lib/cycle-scenarios.js'
+import { FULL, RUNNER_ONLY, SCENARIOS } from '../lib/cycle-scenarios.js'
 import { ROOT } from '../lib/paths.js'
 
 const DIR = join(ROOT, 'scripts', 'lib', 'fixtures', 'cycle')
 const update = process.env.UPDATE_GOLDENS === '1'
 
 /**
- * Every scenario, run on one orchestrator.
+ * Scenarios, each run on one orchestrator.
  *
+ * @param {string[]} names
  * @param {string} [script] the file started as `scripts/run-cycle.sh`; that file itself when absent
  */
-async function everyScenario(script) {
+async function everyScenario(names, script) {
   /** @type {Map<string, string>} */
   const did = new Map()
-  await runWithConcurrency(Object.keys(SCENARIOS), 4, async (name) => {
+  await runWithConcurrency(names, 4, async (name) => {
     did.set(name, renderCycle(await runCycle(SCENARIOS[name], script ? { script } : {}), { full: FULL.includes(name) }))
   })
   return did
 }
 
 test('in every scenario the orchestrator does what it is recorded as doing', { skip: !canSandbox() && 'needs root and unshare' }, async (t) => {
-  const did = await everyScenario()
+  const did = await everyScenario(Object.keys(SCENARIOS))
 
   if (update) {
     mkdirSync(DIR, { recursive: true })
@@ -60,8 +61,9 @@ test('in every scenario the orchestrator does what it is recorded as doing', { s
 // held to the same recordings, and never recorded from.
 const LEGACY = join(ROOT, 'scripts', 'run-cycle.legacy.sh')
 test('and the shell script it replaced still does the same', { skip: (!canSandbox() && 'needs root and unshare') || (!existsSync(LEGACY) && 'the legacy script is gone') }, async (t) => {
-  const did = await everyScenario(LEGACY)
-  for (const name of Object.keys(SCENARIOS)) {
+  const names = Object.keys(SCENARIOS).filter((name) => !RUNNER_ONLY.includes(name))
+  const did = await everyScenario(names, LEGACY)
+  for (const name of names) {
     await t.test(name, () => {
       assert.equal(did.get(name), readFileSync(join(DIR, `${name}.txt`), 'utf-8'))
     })

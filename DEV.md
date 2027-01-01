@@ -49,6 +49,8 @@ What the pipeline reads from its environment. A missing key skips its source wit
 
 `notify.js` runs after every cycle from systemd, not from the cycle: `ExecStopPost=` in `/etc/systemd/system/zuhd-news-cycle.service.d/notify.conf`. It mails when a cycle fails (after two quiet ones in a row), about daily while the failure lasts, when cycles publish again, and once a day while the CLI warns that its login is ending. `--dry-run` prints what it would send; `--test` sends one mail now.
 
+The new front page (`edition/`) is made by the cycle only when a file named `.cycle-edition` in the root says `build` or `live`. How to prepare the server, turn it on and go back: `edition/RUNBOOK.md`.
+
 Knobs for a run by hand. The unit file and `.env` set none of them.
 
 | Variable | Default | Effect |
@@ -63,3 +65,5 @@ Knobs for a run by hand. The unit file and `.env` set none of them.
 | `PM_HAIKU_TIMEOUT_MS` | `100000` | the Polymarket title call's deadline |
 | `SKIP_OG` | off (`1` under `npm run dev`) | build without share cards |
 | `ZUHD_BUILD_VERBOSE` | off; `1` to set | one `Built:` line per article in the build's output |
+| `ZUHD_EDITION_NODE` | the newest Node 26 or later that mise has | the Node the new front page is made with (`lib/cycle-edition.js`) |
+| `ZUHD_UNIT_SECONDS` | `3600` | how long systemd lets a cycle run, by which the new front page is given its time; change it with `TimeoutStartSec` |

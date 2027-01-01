@@ -8,7 +8,8 @@
 
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CycleExit, captured, lineCount, pathspec, when } from './cycle-run.js'
+import { SITE, SWITCH, editionSwitch } from './cycle-edition.js'
+import { CycleExit, captured, kindOf, lineCount, pathspec, when } from './cycle-run.js'
 import { pathOf } from './datasets.js'
 import { modelFor } from './models.js'
 import { ROOT } from './paths.js'
@@ -443,7 +444,19 @@ export async function build(cycle) {
   if (status !== 0) cycle.say('Build failed — skipping deploy')
 }
 
-const DEPLOY = ['npx', 'wrangler', 'pages', 'deploy', 'dist', '--project-name', 'zuhd-news', '--branch', 'master', '--commit-dirty=true']
+const DEPLOY = (/** @type {string} */ folder) => ['npx', 'wrangler', 'pages', 'deploy', folder, '--project-name', 'zuhd-news', '--branch', 'master', '--commit-dirty=true']
+
+/**
+ * The folder to deploy: the build. While the new edition has the front page,
+ * the last good one is laid over the build first, or the old page would come
+ * back until the next edition was made. If that fails, the build as it is.
+ *
+ * @param {Cycle} cycle
+ */
+async function toDeploy(cycle) {
+  if (editionSwitch() !== 'live') return 'dist'
+  return (await cycle.run(['node', 'scripts/cycle/edition.js', 'lay'])) === 0 ? SITE : 'dist'
+}
 
 /** Commit the cycle's articles, reconcile with the remote, and deploy. @param {Cycle} cycle */
 export async function publish(cycle) {
@@ -451,7 +464,7 @@ export async function publish(cycle) {
     'articles', 'lastCycle', 'storyLedger', 'contextBriefs', 'swedish', 'promises',
   ])
   await cycle.sync()
-  const status = await cycle.run(DEPLOY)
+  const status = await cycle.run(DEPLOY(await toDeploy(cycle)))
   cycle.state.deployExit = status
   cycle.say(`Deploy exit: ${status}`)
   if (status === 0) cycle.funnel.published = cycle.funnel.validated
@@ -521,11 +534,13 @@ export async function briefing(cycle) {
   cycle.say('Rebuilding and redeploying with audio...')
   const built = await cycle.build()
   cycle.say(`Audio rebuild exit: ${built}`)
+  // No edition is made over a build that stopped half way.
+  cycle.state.buildExit = built
   await cycle.commitOnly(`Audio briefing ${when.day(cycle.clock())}`, ['audio'])
   await cycle.sync()
   let deployed = 1
   if (built === 0) {
-    deployed = await cycle.run(DEPLOY)
+    deployed = await cycle.run(DEPLOY(await toDeploy(cycle)))
   } else {
     cycle.say("WARNING: audio rebuild failed — not deploying; the next cycle's build ships the briefing")
   }
@@ -593,4 +608,38 @@ export async function tuning(cycle) {
   if (!changed && !fresh) return
   await cycle.commitOnly(`Daily audit ${when.day(cycle.clock())}`, tracked)
   await cycle.sync()
+}
+
+// ── Stage 7: the new edition ─────────────────────────────────────────
+
+/**
+ * Make the new front page from this cycle's build, and deploy it when the
+ * switch says `live`. Last, because nothing may wait for it: by now the
+ * stories, the apps' data, the pushes and the briefing are out, and whatever
+ * happens here they stay out.
+ *
+ * @param {Cycle} cycle
+ */
+export async function edition(cycle) {
+  if (editionSwitch() === 'unclear') {
+    cycle.say(`WARNING: ${SWITCH} says neither build nor live — no edition is made`)
+    return
+  }
+  cycle.header('Stage 7: Edition')
+  const took = cycle.timer()
+  const status = await cycle.run(['node', 'scripts/cycle/edition.js', 'make'])
+  cycle.say(`Edition exit: ${status} — ${took()}s`)
+  // Read again: it may have been turned off while the edition was made.
+  if (status === 0 && editionSwitch() === 'live') {
+    const deployed = await cycle.run(DEPLOY(SITE))
+    cycle.say(`Edition deploy exit: ${deployed}`)
+    // It carries the whole site, so it makes good a first deploy that failed.
+    if (deployed === 0) cycle.funnel.published = cycle.funnel.validated
+  }
+  if (kindOf(cycle.startHour, when.weekday(cycle.clock())).daily) {
+    await cycle.run(['node', 'scripts/cycle/edition.js', 'save'])
+    await cycle.commitOnly(`Edition state ${when.minute(cycle.clock())}`, ['editionState'])
+  }
+  // It goes on by itself after the cycle has ended.
+  await cycle.run(['node', 'scripts/cycle/edition.js', 'stock'])
 }

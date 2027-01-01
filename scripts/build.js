@@ -53,6 +53,7 @@ import { dayWords } from './lib/story-rows.js'
 import { aboutRowHtml, storyThreadHtml, storyThreadJson } from './build/story-thread.js'
 import { buildSubjectPages } from './build/subject-pages.js'
 import { worldSvg } from './build/world-map.js'
+import { editionSwitch } from './lib/cycle-edition.js'
 
 const CONTENT_DIR = join(ROOT, 'content', 'articles')
 const DIST_DIR = join(ROOT, 'dist')
@@ -2762,6 +2763,10 @@ if (archive.stories.length) {
 // sitemap.xml covers homepage, static pages, and all article pages.
 // Cloudflare Pages serves /a/{slug}.html at /a/{slug} (extensionless).
 const staticPages = ['about', 'contact', 'privacy', 'mcp']
+// The pages the new front page brings, while it has the site (edition/RUNBOOK.md). Its stories and countries are below.
+const editionPages = editionSwitch(ROOT) === 'live'
+  ? ['politics', 'economy', 'science', 'tech', 'latest', 'ai', 'world', 'atlas', 'data', 'markets', 'ahead', 'charts', 'country', 'record', 'method', 'standards', 'corrections']
+  : []
 const STATIC_DESCRIPTIONS = {
   about: 'What zuhd.news is, and how an editorial pipeline writes global hard news without the noise.',
   contact: 'How to reach zuhd.news.',
@@ -2776,6 +2781,7 @@ const listChanged = (list) => list.length > 0 ? `<lastmod>${list.map(lastChanged
 const sitemapEntries = [
   `  <url><loc>https://zuhd.news/</loc>${listChanged(sorted)}<changefreq>hourly</changefreq><priority>1.0</priority></url>`,
   ...staticPages.map(p => `  <url><loc>https://zuhd.news/${p}</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`),
+  ...editionPages.map(p => `  <url><loc>https://zuhd.news/${p}</loc><priority>0.6</priority></url>`),
   ...sorted.map(a => `  <url><loc>https://zuhd.news/a/${a.slug}</loc><lastmod>${lastChanged(a)}</lastmod><priority>0.8</priority></url>`),
   ...(countryResult.codes || []).map(cc => `  <url><loc>https://zuhd.news/country/${cc}</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`),
   ...CATEGORY_ORDER.filter(c => (byCategory[c]||[]).length > 0).map(c => `  <url><loc>https://zuhd.news/c/${c}</loc>${listChanged(byCategory[c])}<changefreq>hourly</changefreq><priority>0.7</priority></url>`),

@@ -11,6 +11,7 @@
 // only from its own block. The log also carries four model transcripts, and a
 // model is free to write "Published: 12" in the middle of one.
 
+import { REPORT_LINE } from './cycle-edition.js'
 import { TUNING_HOUR } from './cycle-run.js'
 import { RUN_RECORD_SCHEMA } from './schema.js'
 
@@ -111,6 +112,7 @@ export function parseCycleLog(text) {
     removed: /** @type {number | null} */ (null),
     abort: /** @type {string | null} */ (null),
     alert: /** @type {string | null} */ (null),
+    edition: /** @type {import('./cycle-edition.js').EditionReport | null} */ (null),
   }
 
   /** The stage whose header was printed last. */
@@ -151,7 +153,11 @@ export function parseCycleLog(text) {
       feed.rssStories = int(m[1])
     }],
     [/^NewsAPI tokens this cycle:\s*~?(\d+)/, (m) => {
-      out.newsApiTokens = int(m[1])
+      out.newsApiTokens = (out.newsApiTokens ?? 0) + Number(m[1])
+    }],
+    // The calls `enrich-selection.js` makes after the fetch has said its sum.
+    [/^ {2}second look \S+ tokens=(\d+) /, (m) => {
+      out.newsApiTokens = (out.newsApiTokens ?? 0) + Number(m[1])
     }],
     [/^Selection target: (\d+) stories/, (m) => {
       selection.target = int(m[1])
@@ -185,6 +191,9 @@ export function parseCycleLog(text) {
     }],
     [/^(?:WARNING: |⚠ )/, (m) => {
       warnings.push(String(m.input).slice(0, 240))
+    }],
+    [REPORT_LINE, (m) => {
+      out.edition = jsonOrNull(m[1])
     }],
     [/^ALERT: (.+)$/, (m) => {
       out.alert = m[1]
@@ -261,6 +270,17 @@ function parseFunnel(lines) {
     published: num(/^Published:\s+(\d+)/m),
   }
 }
+
+/**
+ * What became of the new edition in a cycle, or null when the cycle made none
+ * (`lib/cycle-edition.js`). One that began and never said how it ended was
+ * stopped with the cycle.
+ *
+ * @param {ReturnType<typeof parseCycleLog>} log
+ * @returns {import('./cycle-edition.js').EditionReport | null}
+ */
+export const editionOf = (log) =>
+  log.edition ?? (log.headers.some((h) => h.title === 'Edition') ? { outcome: 'failed', why: 'the cycle was stopped before the edition was finished' } : null)
 
 /**
  * `cycle-2026-10-08_1804.log` → `2026-10-08_1804`, or null.
@@ -354,15 +374,16 @@ export function runRecord(log, known) {
   const funnel = log.funnel
   const alreadyPublished = funnel?.dedupNote?.match(/(\d+) already published/)
 
-  // An article is out when a deploy carrying it succeeded: the cycle's own, or
-  // the audio pass's second one on the daily cycle.
-  const deployed = lastExit('deploy') === 0 || lastExit('audio-deploy') === 0
+  // An article is out when a deploy carrying it succeeded: the cycle's own, the
+  // audio pass's second one on the daily cycle, or the new edition's.
+  const deployed = ['deploy', 'audio-deploy', 'edition-deploy'].some((id) => lastExit(id) === 0)
   const quarantined = new Map(log.skips.map((s) => [slugOf(s.file), s.reason]))
   /** @type {import('./schema.js').RunArticle[]} */
   const articles = [...quarantined].map(([slug, reason]) => ({ slug, outcome: 'quarantined', reason }))
   for (const slug of new Set([...log.created, ...(known.written ?? [])])) {
     if (!quarantined.has(slug)) articles.push({ slug, outcome: deployed ? 'published' : 'unpublished' })
   }
+  const edition = editionOf(log)
 
   return {
     schema: RUN_RECORD_SCHEMA,
@@ -410,5 +431,6 @@ export function runRecord(log, known) {
     alert: log.alert,
     warnings: log.warnings,
     articles,
+    ...(edition ? { edition } : {}),
   }
 }

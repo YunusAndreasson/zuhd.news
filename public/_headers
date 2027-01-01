@@ -33,6 +33,15 @@
 /basemap/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The edition's own files (`edition/`), once it has the front page. A script or
+# a style is named by what is in it. A photograph keeps its name for as long as
+# it is printed.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/photo/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
 # Coastlines, borders and place labels. Natural Earth geometry does not change
 # between deploys; only a dependency bump would move it. The coastline is
 # vector tiles: `application/x-protobuf` is on Cloudflare's list of types it
