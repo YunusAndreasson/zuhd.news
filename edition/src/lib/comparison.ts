@@ -17,9 +17,11 @@ export const split = (shown: string) => {
 }
 /** That of the weightiest story the page does not draw already, or none. */
 export const comparison = (drawn: Set<Story>) => {
-  for (const s of ranked) {
+  for (const [at, s] of ranked.entries()) {
     const c = all[s.slug]
     if (drawn.has(s) || c?.form !== 'bars' || c.rows.length !== 2) continue
+    // Two bars that say little more than the words are set large only for one of the day's first stories.
+    if (c.worth < 3 && at >= 18) continue
     const [less, more] = c.rows.map((r) => r.value).sort((a, b) => a - b)
     const words = [c.title, c.sub, c.note, ...c.rows.map((r) => r.label)].join(' ')
     const short = c.rows.every((r) => {
