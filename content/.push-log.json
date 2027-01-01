@@ -1,98 +1,5 @@
 [
   {
-    "timestamp": "2026-12-12T22:14:50.251Z",
-    "candidateCount": 10,
-    "candidates": [
-      {
-        "slug": "2026-12-12-trump-zelensky-moscow-talks-g20-pressure",
-        "title": "Trump Presses Zelensky on Moscow",
-        "category": "politics",
-        "eventCoverage": 1140,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-milwaukee-mosque-shooting-david-alston-targeted-attack",
-        "title": "Mosque Guard Killed Confronting Gunman",
-        "category": "politics",
-        "eventCoverage": 489,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-gaza-baby-delivered-alive-parents-killed-khan-younis",
-        "title": "Newborn Survives Gaza Strike",
-        "category": "politics",
-        "eventCoverage": 196,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-houthis-claim-strikes-jeddah-port-riyadh",
-        "title": "Houthis Claim Jeddah Strikes",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-nigeria-navy-oil-theft-niger-delta-2m-barrels",
-        "title": "Navy Targets Nigeria's Oil Theft",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-strategy-bitcoin-treasury-37-percent-loss",
-        "title": "Strategy Bitcoin Loss Hits 37%",
-        "category": "economy",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-araghchi-africa-tour-libya-niger-sahel",
-        "title": "Araghchi Tours Libya, Niger",
-        "category": "politics",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-ethiopian-manuscript-inks-recreated-analysed",
-        "title": "Ethiopian Manuscript Inks Recreated",
-        "category": "science",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-apple-app-store-trial-subscription-dark-pattern",
-        "title": "Apple Store Trial Sign-Ups",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      },
-      {
-        "slug": "2026-12-12-luming-robotics-funding-data-vs-hardware-china",
-        "title": "Luming Raises Amid Funding Slump",
-        "category": "tech",
-        "eventCoverage": 0,
-        "importance": 6
-      }
-    ],
-    "selected": {
-      "slug": "2026-12-12-trump-zelensky-moscow-talks-g20-pressure",
-      "title": "Trump Presses Zelensky on Moscow",
-      "category": "politics",
-      "body": "Trump reportedly urged Zelensky to take peace talks to",
-      "eventCoverage": 1140,
-      "importance": 6
-    },
-    "skipReason": null,
-    "sent": true,
-    "pushTitle": "Breaking News",
-    "pushBody": "Trump urges Zelensky to take peace talks to Moscow, reports say",
-    "response": {
-      "pushed": 1,
-      "skipped": 0,
-      "tokens": 6
-    }
-  },
-  {
     "timestamp": "2026-12-13T05:15:45.097Z",
     "candidateCount": 11,
     "candidates": [
@@ -11793,6 +11700,115 @@
         "01a2d276-2c7e-77d1-913d-b881dcb5e98a",
         "01a2d276-2c7e-7006-8029-b7add4a387e3",
         "01a2d276-2c7e-78be-943e-f746866ed422"
+      ]
+    },
+    "receiptCheck": {
+      "at": "2027-01-01T22:15:20.701Z",
+      "ok": 7
+    }
+  },
+  {
+    "timestamp": "2027-01-01T22:15:20.832Z",
+    "candidateCount": 10,
+    "candidates": [
+      {
+        "slug": "2027-01-01-gaza-20-killed-deadliest-day-under-eisenkot-100-since-december",
+        "title": "Gaza Suffers Deadliest Day",
+        "category": "politics",
+        "eventCoverage": 310,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-france-storm-eric-400000-homes-power-weather-bomb-brittany",
+        "title": "Weather Bomb Batters France",
+        "category": "politics",
+        "eventCoverage": 260,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-byd-weakest-growth-six-years-china-sales-fall-exports-40-percent",
+        "title": "BYD Growth Hits Six-Year Low",
+        "category": "economy",
+        "eventCoverage": 256,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-cuba-admits-building-drones-bombed-havana-shipyard-10-km-range",
+        "title": "Cuba Admits Building Drones",
+        "category": "politics",
+        "eventCoverage": 94,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-trump-ground-troops-cuba-not-ruled-out-havana-no-negotiations",
+        "title": "Cuba Landing Stays Possible",
+        "category": "politics",
+        "eventCoverage": 83,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-tesla-optimus-gen-3-football-no-remote-control-claim-own-video",
+        "title": "Tesla Robots Play Football",
+        "category": "tech",
+        "eventCoverage": 70,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-iran-central-bank-hemmati-bessent-zimbabwe-money-supply-sterilization",
+        "title": "Iran Banker Answers Bessent",
+        "category": "economy",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-lithuania-e-government-portal-hack-2-9-million-records-half-hour-ai",
+        "title": "Lithuanian Portal Loses Records",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-nsa-women-programmers-queens-of-code-book-eight-secrecy-reviews",
+        "title": "Secret Women Coders Surface",
+        "category": "tech",
+        "eventCoverage": 0,
+        "importance": 6
+      },
+      {
+        "slug": "2027-01-01-tsinghua-soap-film-mimics-quantum-fluid-waves-whirlpools",
+        "title": "Soap Film Mimics Quantum Fluid",
+        "category": "science",
+        "eventCoverage": 0,
+        "importance": 6
+      }
+    ],
+    "selected": {
+      "slug": "2027-01-01-trump-ground-troops-cuba-not-ruled-out-havana-no-negotiations",
+      "title": "Cuba Landing Stays Possible",
+      "category": "politics",
+      "body": "Donald Trump has not ruled out sending [US](country:US) troops into",
+      "eventCoverage": 83,
+      "importance": 6
+    },
+    "skipReason": null,
+    "sent": true,
+    "pushTitle": "Breaking News",
+    "pushBody": "Trump does not rule out sending US troops into Cuba",
+    "response": {
+      "pushed": 1,
+      "skipped": 0,
+      "tokens": 7,
+      "tickets": {
+        "ok": 7
+      },
+      "receipts": [
+        "01a2d352-6bd5-76d3-b543-b408ccd2e86f",
+        "01a2d352-6bd5-7dc3-add0-d9049e9d8aec",
+        "01a2d352-6bd5-75e4-8a7b-3588a45b7880",
+        "01a2d352-6bd6-7373-9989-ab5a4a90d407",
+        "01a2d352-6bd5-7efe-992d-f56271415edb",
+        "01a2d352-6bd5-70bf-bf7d-3af27177865a",
+        "01a2d352-6bd5-71e3-8d7c-b446d87cf659"
       ]
     }
   }
