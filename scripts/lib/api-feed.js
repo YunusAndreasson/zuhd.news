@@ -173,7 +173,7 @@ export function articleSocialScore(a) {
 }
 
 // Sentiment spread: max - min across sources. >0.5 = divergent framing.
-function sentimentSpread(articles) {
+export function sentimentSpread(articles) {
   const sentiments = articles.map(a => a.sentiment).filter(s => s != null)
   if (sentiments.length < 2) return null
   return +(Math.max(...sentiments) - Math.min(...sentiments)).toFixed(2)
@@ -247,6 +247,145 @@ export function storyFrom(primary, panel, extra = {}) {
   const { title: headline, description, link, pubDate, ...rest } = story
   return { title: headline, description, link, pubDate, eventDate, socialScore: story.socialScore, ...rest }
 }
+
+// ── Whose reports stand beside each other ────────────────────────────
+
+const WESTERN = new Set(['US', 'GB', 'CA', 'AU', 'NZ', 'FR', 'DE', 'IT', 'ES', 'NL', 'BE', 'AT', 'CH', 'SE', 'NO', 'DK', 'FI', 'IE', 'PT'])
+const WIRE_NAMES = new Set(['Associated Press', 'Reuters', 'Agence France-Presse', 'AFP'])
+
+const REGIONS = {
+  ME: ['IR', 'IQ', 'SY', 'LB', 'JO', 'IL', 'PS', 'SA', 'AE', 'QA', 'BH', 'KW', 'OM', 'YE', 'EG', 'TR', 'DZ', 'MA', 'TN', 'LY'],
+  SA: ['AF', 'PK', 'BD', 'LK', 'NP', 'IN', 'MV'],
+  EA: ['CN', 'JP', 'KR', 'KP', 'TW', 'MN', 'HK'],
+  SEA: ['VN', 'TH', 'MY', 'ID', 'PH', 'SG', 'MM', 'KH', 'LA', 'BN'],
+  EU: ['GB', 'FR', 'DE', 'IT', 'ES', 'NL', 'BE', 'PL', 'UA', 'RO', 'SE', 'NO', 'FI', 'DK', 'CZ', 'HU', 'GR', 'BG', 'HR', 'RS', 'SK', 'SI', 'LT', 'LV', 'EE', 'IE', 'PT', 'AT', 'CH'],
+  CAsia: ['KZ', 'UZ', 'TM', 'KG', 'TJ', 'GE', 'AM', 'AZ'],
+  AF: ['NG', 'KE', 'ZA', 'ET', 'GH', 'TZ', 'SD', 'SN', 'CI', 'CM', 'UG', 'RW', 'MZ', 'AO', 'CD', 'SS'],
+  AM: ['US', 'CA', 'MX', 'BR', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'CU', 'BO', 'PY', 'UY'],
+  RU: ['RU', 'BY'],
+}
+
+function sameRegion(a, b) {
+  if (!a || !b) return false
+  return Object.values(REGIONS).some(r => r.includes(a) && r.includes(b))
+}
+
+/**
+ * Up to five articles about one event, one an outlet: from the country it
+ * happened in, from its region, from a wire, then from elsewhere.
+ *
+ * @param {any[]} articles each with `_sourceCountry`
+ * @param {any} eventLocation as Event Registry gives one, or null
+ * @returns {any[]}
+ */
+export function assembleSourcePanel(articles, eventLocation) {
+  // Dedupe by source name — no two articles from the same outlet
+  const seenNames = new Set()
+  const unique = []
+  for (const a of articles) {
+    const name = a.source?.title || ''
+    if (!seenNames.has(name)) {
+      seenNames.add(name)
+      unique.push(a)
+    }
+  }
+
+  if (unique.length <= 3) return unique
+
+  const affectedCountry = countryOf(eventLocation)
+
+  const affected = [], regional = [], wire = [], alternative = []
+  for (const a of unique) {
+    const cc = a._sourceCountry
+    const srcName = a.source?.title || ''
+    if (cc && cc === affectedCountry) {
+      affected.push(a)
+    } else if (WIRE_NAMES.has(srcName)) {
+      wire.push(a)
+    } else if (WESTERN.has(cc) && (a.source?.ranking?.importanceRank || 999999) < 3000) {
+      wire.push(a)
+    } else if (affectedCountry && sameRegion(cc, affectedCountry)) {
+      regional.push(a)
+    } else if (!WESTERN.has(cc)) {
+      alternative.push(a)
+    } else {
+      wire.push(a)
+    }
+  }
+
+  const byRank = arr => arr.sort((a, b) => (a.source?.ranking?.importanceRank || 999999) - (b.source?.ranking?.importanceRank || 999999))
+  const panel = []
+  const usedCountries = new Set()
+
+  function pickFrom(arr) {
+    byRank(arr)
+    for (const a of arr) {
+      if (!usedCountries.has(a._sourceCountry) || !a._sourceCountry) {
+        panel.push(a)
+        if (a._sourceCountry) usedCountries.add(a._sourceCountry)
+        return
+      }
+    }
+    if (arr.length > 0 && panel.length < 5) panel.push(arr[0])
+  }
+
+  pickFrom(affected)
+  pickFrom(regional)
+  pickFrom(wire)
+  byRank(alternative)
+  for (const a of alternative) {
+    if (panel.length >= 5) break
+    if (!usedCountries.has(a._sourceCountry) || !a._sourceCountry) {
+      panel.push(a)
+      if (a._sourceCountry) usedCountries.add(a._sourceCountry)
+    }
+  }
+
+  // Fill to 3
+  if (panel.length < 3) {
+    for (const a of unique.filter(a => !panel.includes(a))) {
+      if (panel.length >= 3) break
+      panel.push(a)
+    }
+  }
+
+  // Cap: max 2 Western-bloc sources
+  let westernCount = panel.filter(a => WESTERN.has(a._sourceCountry)).length
+  while (westernCount > 2 && panel.length > 2) {
+    const idx = [...panel].reverse().findIndex(a => WESTERN.has(a._sourceCountry))
+    if (idx === -1) break
+    const realIdx = panel.length - 1 - idx
+    const replacement = unique.find(a => !panel.includes(a) && !WESTERN.has(a._sourceCountry))
+    if (replacement) { panel[realIdx] = replacement; westernCount-- }
+    else break
+  }
+
+  return panel.slice(0, 5)
+}
+
+/**
+ * The question "what has been written about this event?" (1 token): fifteen
+ * articles in English, the strongest outlets first.
+ *
+ * @param {string} eventUri
+ */
+export const eventArticles = (eventUri) => ({
+  eventUri,
+  resultType: 'articles',
+  articlesCount: 15,
+  articlesLang: 'eng',
+  articlesSortBy: 'sourceImportance',
+  articleBodyLen: -1,
+  // Top-half sources only — same bound Q5 uses. Without it the 15-article
+  // budget fills with bottom-tier reprints of the same wire copy.
+  startSourceRankPercentile: 0,
+  endSourceRankPercentile: 50,
+  includeSourceLocation: true,
+  includeSourceRanking: true,
+  includeArticleSentiment: true,
+  includeArticleConcepts: true,
+  includeArticleLocation: true,
+})
 
 // ── What an event's articles make of it ──────────────────────────────
 

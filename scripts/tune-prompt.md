@@ -31,7 +31,7 @@ Parameters in `scripts/fetch-news-api.js`:
 |-----------|----------|---------|-----|-----|---------|
 | eventsCount | Q1 fetchEvents | 50 | 30 | 50 | Number of events discovered |
 | minArticlesInEvent | Q1 fetchEvents | 10 | 5 | 20 | Minimum articles for event to qualify |
-| TOP_EVENTS_TO_FETCH | Per-event fetch | 8 | 3 | 10 | Events enriched with direct article fetch. NOTE: each unit is one NewsAPI token/cycle — raising this raises API spend, which is capped; treat 8 as the ceiling in practice |
+| SECOND_LOOK_CALLS | `scripts/lib/second-look.js` | 2 | 0 | 4 | How many of the cycle's 8 per-event calls wait for the selection and go to picks that rest on one source; the other 6 enrich events before it. NOTE: each call is one NewsAPI token. `PANEL_CALLS` (8) is the ceiling on spend and is not tunable |
 
 Parameters in `scripts/lib/api-feed.js`:
 

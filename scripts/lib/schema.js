@@ -78,6 +78,7 @@ export const CATEGORIES = Object.freeze(['politics', 'economy', 'science', 'tech
  * @property {string | null} alert
  * @property {string[]} warnings
  * @property {RunArticle[]} articles
+ * @property {import('./cycle-edition.js').EditionReport} [edition] what became of the new front page; absent when the cycle made none
  */
 
 /**
@@ -205,7 +206,7 @@ export const CATEGORIES = Object.freeze(['politics', 'economy', 'science', 'tech
  * @property {number | null} [sentiment]
  * @property {number | null} [sentimentDivergence] NewsAPI events with a panel of sources
  * @property {unknown} [location]
- * @property {true} [thin] slim feed only: no source carries enough text (`prefilter-feed.js`)
+ * @property {string} [seenBefore] slim feed only: an article over a day old that reads like it (`prefilter-feed.js`)
  */
 
 /**

@@ -1,7 +1,8 @@
 // What the selector never needs to see: the feed stories that match something
 // already published. This was the body of `scripts/prefilter-feed.js`.
 
-import { isThin, wouldDedup } from './dedup.js'
+import { THIN_BODY, isThin, wouldDedup } from './dedup.js'
+import { fillThinSources } from './enrich.js'
 
 /** @typedef {import('./schema.js').FeedItem} FeedItem */
 /** @typedef {{ multiSourceStories?: FeedItem[], nicheStories?: FeedItem[] } & Record<string, any>} Feed */
@@ -11,12 +12,8 @@ import { isThin, wouldDedup } from './dedup.js'
  * selection, so the selector does not spend a pick on it, and bring the
  * selector's body-less copy into line.
  *
- * A story that survives but has no source carrying real text is marked `thin`
- * on the selector's copy. The selector reads a feed without bodies and could
- * not see this: it picked them, 12 of 60 on 2026-09-25, and the writer then
- * skipped one to four picks a cycle for "no summary provided".
- * `enrich-selection.js` tries one page fetch for a thin pick; the flag lets
- * the selector weigh the risk before spending a slot.
+ * One whose words match an article over a day old stays, and the selector's
+ * copy names that article as `seenBefore` (`SAME_REPORT_MS`, `lib/dedup.js`).
  *
  * Both feeds are changed in place and returned.
  *
@@ -27,18 +24,20 @@ import { isThin, wouldDedup } from './dedup.js'
 export function prefilterFeed(feed, slim, ctx) {
   /** @type {{ slug: string, reason: string, match: string }[]} */
   const removed = []
+  /** @type {Map<string, string>} */
+  const seenBefore = new Map()
   /** @param {FeedItem[]} stories */
   const keep = (stories) =>
     stories.filter((s) => {
       const result = wouldDedup(s, ctx)
-      if (result.deduped) removed.push({ slug: s.suggestedSlug || s.title, reason: result.reason, match: result.match })
+      if (result.deduped) removed.push({ slug: s.suggestedSlug || s.title, reason: result.reason ?? '', match: result.match ?? '' })
+      else if (result.seenBefore) seenBefore.set(s.suggestedSlug, result.seenBefore)
       return !result.deduped
     })
 
   feed.multiSourceStories = keep(feed.multiSourceStories || [])
   feed.nicheStories = keep(feed.nicheStories || [])
 
-  let thin = 0
   if (slim) {
     const survivors = [...feed.multiSourceStories, ...feed.nicheStories]
     // Keep only stories whose suggestedSlug survived the filter
@@ -46,15 +45,42 @@ export function prefilterFeed(feed, slim, ctx) {
     slim.multiSourceStories = (slim.multiSourceStories || []).filter((s) => kept.has(s.suggestedSlug))
     slim.nicheStories = (slim.nicheStories || []).filter((s) => kept.has(s.suggestedSlug))
 
-    const thinSlugs = new Set(survivors.filter(isThin).map((s) => s.suggestedSlug))
     for (const s of [...slim.multiSourceStories, ...slim.nicheStories]) {
-      if (thinSlugs.has(s.suggestedSlug)) {
-        s.thin = true
-        thin++
-      }
+      if (seenBefore.has(s.suggestedSlug)) s.seenBefore = seenBefore.get(s.suggestedSlug)
     }
   }
-  return { feed, slim, removed, thin }
+  return { feed, slim, removed, seenBefore }
+}
+
+/**
+ * Read the page of every thin story (no source with text enough to write
+ * from), and take out of both feeds the ones that still have none.
+ *
+ * The selector reads a feed without bodies and cannot see this. The page was
+ * read only for what it had picked, and 15 picks in the 40 cycles to
+ * 2027-01-01 were lost there, each in the slot of another story; one of them
+ * was picked three cycles running.
+ *
+ * Both feeds are changed in place.
+ *
+ * @param {Feed} feed
+ * @param {Feed | null} slim
+ * @param {(url: string) => Promise<string | null>} fetchText null when the page gave nothing
+ * @returns {Promise<{ thin: number, unread: string[] }>} how many were thin, and the slugs taken out
+ */
+export async function readThin(feed, slim, fetchText) {
+  const thin = [...(feed.multiSourceStories || []), ...(feed.nicheStories || [])].filter(isThin)
+  await fillThinSources(thin.flatMap((s) => (s.sources || []).filter((o) => o?.url)), fetchText)
+  const unread = new Set(thin.filter(isThin).map((s) => s.suggestedSlug))
+  const read = new Map(thin.map((s) => [s.suggestedSlug, s.sources?.find((o) => (o.body || '').length >= THIN_BODY)?.body]))
+  for (const copy of slim ? [feed, slim] : [feed]) {
+    for (const section of /** @type {const} */ (['multiSourceStories', 'nicheStories'])) {
+      copy[section] = (copy[section] || []).filter((s) => !unread.has(s.suggestedSlug))
+      // What the selector goes by was the teaser.
+      for (const s of copy[section]) if (read.get(s.suggestedSlug)) s.description = read.get(s.suggestedSlug)?.slice(0, 300) ?? s.description
+    }
+  }
+  return { thin: thin.length, unread: [...unread] }
 }
 
 /**

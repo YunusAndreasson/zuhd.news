@@ -249,14 +249,16 @@ function arcWords(recentWordSets) {
 
 /**
  * Check if candidateSlug fuzzy-matches any recent slug (≥55% overlap, ≥3 words),
- * counting only words that are not common across the recent slugs.
+ * counting only words that are not common across the recent slugs. `counts`
+ * says which of the recent slugs may match; all of them set the word counts.
  */
-export function fuzzyMatch(candidateSlug, recentWordSets) {
+export function fuzzyMatch(candidateSlug, recentWordSets, counts = (/** @type {string} */ _slug) => true) {
   const df = arcWords(recentWordSets)
   const distinctive = (words) => [...words].filter(w => (df.get(w) || 0) < ARC_WORD_DF)
   const candidateWords = distinctive(slugWords(candidateSlug))
   if (candidateWords.length === 0) return null
   for (const { slug, words } of recentWordSets) {
+    if (!counts(slug)) continue
     const recentWords = new Set(distinctive(words))
     if (recentWords.size === 0) continue
     const overlap = candidateWords.filter(w => recentWords.has(w)).length
@@ -305,14 +307,19 @@ function isNicheOnly(story) {
 }
 
 /**
- * Check whether a story would be removed by deterministic dedup.
- * Returns { deduped: false } or { deduped: true, reason, match }.
- *
- * Reasons: 'exact', 'url', 'eventUri', 'fuzzy', 'recap'.
- * 'recap' fires only for niche-only stories and uses title-word overlap
- * against recent article titles + ledger labels (catches reframed
- * headlines that slug-fuzzy misses).
+ * How much older than a story an article may be and still be matched to it by
+ * words alone. Over the 101 cycles from 2026-12-12 to 2027-01-01 the slug and
+ * title layers hid 146 stories. Of the 105 within a day of the article they
+ * matched, all but a few were that report again. Of the 41 further apart, 29
+ * were another event or what came of the first: the US-India trade deal (the
+ * India-Canada one), eighteen dead in an Indian coal mine (a blast in Serbia),
+ * four tankers on mines (three, six days before), the village in Kashmir under
+ * an avalanche (one that killed three, five days before). Past a day a shared
+ * headline is a question, and the selector can answer it: it is told which
+ * article it is (`seenBefore`).
  */
+export const SAME_REPORT_MS = 24 * 3600 * 1000
+
 /**
  * The slug of a recent article already covering this NewsAPI event, or null.
  *
@@ -337,6 +344,20 @@ export function eventCoveredRecently(eventUri, ctx) {
   return hasRecent ? existing[existing.length - 1] : null
 }
 
+/**
+ * Check whether a story would be removed by deterministic dedup.
+ * Returns { deduped: false } or { deduped: true, reason, match }.
+ *
+ * Reasons: 'exact', 'url', 'eventUri', 'fuzzy', 'recap'.
+ * 'recap' uses title-word overlap against recent article titles, and for a
+ * story from niche outlets alone against ledger labels too (catches reframed
+ * headlines that slug-fuzzy misses).
+ *
+ * A story that only its words tie to an article over a day older is kept, and
+ * `seenBefore` names that article (`SAME_REPORT_MS`).
+ *
+ * @returns {{ deduped: boolean, reason?: string, match?: string, seenBefore?: string }}
+ */
 export function wouldDedup(story, ctx) {
   const { recentWordSets, recentTitleSets, ledgerLabelSets, recentUrls } = ctx
   const slug = story.suggestedSlug
@@ -359,16 +380,32 @@ export function wouldDedup(story, ctx) {
   // Layer 3: eventUri match — same event covered by a recent article
   const eventMatch = eventCoveredRecently(story.eventUri, ctx)
   if (eventMatch) return { deduped: true, reason: 'eventUri', match: eventMatch }
+
+  // The layers from here match on words, so an article from before yesterday
+  // is only named. A date that is missing on either side is taken as near.
+  const at = new Date(story.pubDate ?? NaN).getTime()
+  const near = (/** @type {any} */ date) => !(at - new Date(date ?? NaN).getTime() > SAME_REPORT_MS)
+  const dates = new Map((recentTitleSets || []).map(t => [t.slug, t.date]))
+  /** @type {string | undefined} */
+  let seenBefore
+  /** @param {string} title @param {any[]} sets */
+  const recap = (title, sets) => {
+    const match = recapMatch(title, sets.filter(t => near(t.date)))
+    if (!match) seenBefore ??= recapMatch(title, sets) ?? undefined
+    return match
+  }
+
   // Layer 4: fuzzy slug match
-  const slugMatch = fuzzyMatch(slug, recentWordSets)
+  const slugMatch = fuzzyMatch(slug, recentWordSets, s => near(dates.get(s)))
   if (slugMatch) return { deduped: true, reason: 'fuzzy', match: slugMatch }
+  seenBefore = fuzzyMatch(slug, recentWordSets) ?? undefined
 
   // Layer 5: recap (niche-only stories only) — title-word overlap against
   // article titles and ledger labels in the lookback window.
   if (isNicheOnly(story) && story.title) {
-    const titleMatch = recapMatch(story.title, recentTitleSets || [])
+    const titleMatch = recap(story.title, recentTitleSets || [])
     if (titleMatch) return { deduped: true, reason: 'recap', match: titleMatch }
-    const labelMatch = recapMatch(story.title, ledgerLabelSets || [])
+    const labelMatch = recap(story.title, ledgerLabelSets || [])
     if (labelMatch) return { deduped: true, reason: 'recap', match: labelMatch }
   } else if (story.title) {
     // Every other story gets the title check too, over a shorter window. It
@@ -378,7 +415,7 @@ export function wouldDedup(story, ctx) {
     // Measured on three 09-24/25 feeds: 8-10 hits each, every one an event
     // already published. 72h rather than the context's 7d, because a running
     // story's genuine next development does share the words.
-    const titleMatch = recapMatch(story.title, titlesWithin(recentTitleSets, RECAP_ALL_WINDOW_MS))
+    const titleMatch = recap(story.title, titlesWithin(recentTitleSets, RECAP_ALL_WINDOW_MS))
     if (titleMatch) return { deduped: true, reason: 'recap', match: titleMatch }
   }
   // Layer 5b: a title that gives `titleWords` fewer than three words, which is
@@ -390,11 +427,12 @@ export function wouldDedup(story, ctx) {
   // shares a running story's words: across all 427 picks from 09-30 to 11-20 it
   // matched 19 genuine follow-ups two to fourteen days on. Across the 27 picks
   // whose titles gave too few words, it matched that one duplicate and nothing else.
+  // No day's limit here: the selector cannot be told, as the slug is its own.
   if (slug && titleWords(story.title).size < 3) {
     const slugMatch = recapMatch(slug.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/-/g, ' '), titlesWithin(recentTitleSets, RECAP_ALL_WINDOW_MS))
     if (slugMatch) return { deduped: true, reason: 'recap', match: slugMatch }
   }
-  return { deduped: false }
+  return { deduped: false, ...(seenBefore ? { seenBefore } : {}) }
 }
 
 // The window the prefilter loads its context with, and the per-event purchase
@@ -421,7 +459,7 @@ export function loadDedupContext(cutoffMs = 48 * 3600 * 1000) {
   const recentWordSets = buildWordSets(recentSlugs)
   const recentTitleSets = buildTitleSets(recapArticles)
   const published = new Set(recapArticles.map(a => a.slug))
-  const ledgerLabelSets = buildTitleSets(loadLedgerLabels(Math.max(cutoffMs, RECAP_LOOKBACK_MS), published))
+  const ledgerLabelSets = buildTitleSets(loadLedgerLabels(Math.max(cutoffMs, RECAP_LOOKBACK_MS), published).map(l => ({ ...l, date: l.firstSeen })))
   // URL → slug over the recap window, not the 48h one. A same-URL republish is
   // the same failure a recap is, so it gets the same lookback; the tighter
   // window is only right for slug-fuzzy, where a rewrite happens within a cycle.

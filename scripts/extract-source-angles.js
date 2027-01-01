@@ -25,6 +25,7 @@ import { reviewInput, reviewPrompt, stampReview } from './lib/starter-topics.js'
 import { parseFrontmatter, replaceFrontmatterKey, setStarterField, withdrawStarter, yamlString } from './lib/frontmatter.js'
 import { fetchSourceText } from './lib/fetch-source-text.js'
 import { modelFor } from './lib/models.js'
+import { keepPages } from './lib/source-pages.js'
 
 const FETCH_CONCURRENCY = 5
 const SOURCE_TEXT_FOR_HAIKU = 1400 // chars per source passed to Haiku
@@ -221,6 +222,7 @@ const fetchedByTask = new Map()
 await runWithConcurrency(toFetch, FETCH_CONCURRENCY, async (t) => {
   fetchedByTask.set(t, await fetchSourceText(t.url).catch(() => undefined))
 })
+keepPages([...fetchedByTask].map(([t, text]) => ({ url: t.url, body: text })))
 const texts = tasks.map((t) => heldBodies.get(t.url) ?? fetchedByTask.get(t) ?? null)
 
 // Pass 2: build Haiku batch from successful fetches only.

@@ -437,3 +437,29 @@ test('every category the result leaves short is named, and whether that is allow
     { category: 'tech', count: 0, min: 3, allowed: false },
   ])
 })
+
+// --- past a day, words alone only name the article ---
+// 2026-12-12 to 2027-01-01: 29 of the 41 stories hidden this way were other events.
+test('a headline like one from before yesterday is kept, and names it', () => {
+  const day = (/** @type {string} */ d) => Date.parse(`${d}T12:00:00Z`)
+  const published = [
+    { slug: '2026-12-24-irgc-three-tankers-hit-mines-strait-of-hormuz-thursday', title: 'Mines Hit Three Hormuz Tankers', date: day('2026-12-24') },
+    { slug: '2026-12-13-india-canada-cepa-trade-deal-reset', title: 'India, Canada Announce Trade Deal', date: day('2026-12-13') },
+  ]
+  const ctx = {
+    recentSlugs: published.map((p) => p.slug),
+    ledgerEventUris: new Map(),
+    recentWordSets: buildWordSets(published.map((p) => p.slug)),
+    recentTitleSets: buildTitleSets(published),
+    ledgerLabelSets: [],
+    recentUrls: new Map([['dawn.example/tankers', published[0].slug]]),
+  }
+  const story = (/** @type {string} */ title, /** @type {string} */ slug, /** @type {string} */ pubDate, url = 'https://x.example/1') => ({ title, suggestedSlug: slug, pubDate, link: url, sources: [{ name: 'Reuters', url }] })
+  const tankers = (/** @type {string} */ at, url = 'https://x.example/1') => story('Four tankers hit mines in Strait of Hormuz overnight', '2026-12-30-four-tankers-hit-mines-in-strait-of-hormuz-overnight-iranian', at, url)
+
+  assert.deepEqual(wouldDedup(tankers('2026-12-30T08:00:00Z'), ctx), { deduped: false, seenBefore: published[0].slug }, 'six days on it is another four')
+  assert.deepEqual(wouldDedup(tankers('2026-12-25T08:00:00Z'), ctx), { deduped: true, reason: 'fuzzy', match: published[0].slug }, 'the next morning it is the same report')
+  assert.deepEqual(wouldDedup(tankers('2026-12-30T08:00:00Z', 'https://dawn.example/tankers'), ctx), { deduped: true, reason: 'url', match: published[0].slug }, 'an address is not a likeness')
+  const deal = story('US and India announce trade deal at G20 summit', '2026-12-15-us-and-india-announce-trade-deal-at-g20-summit', '2026-12-15T03:00:00Z')
+  assert.equal(wouldDedup(deal, ctx).deduped, false)
+})

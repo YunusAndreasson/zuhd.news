@@ -3,12 +3,13 @@
 // Strategy: events endpoint for story discovery + article queries for source diversity.
 // Output: /tmp/zuhd-feed-api.json
 import { mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
-import { countryOf, eventsToBuy, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
+import { assembleSourcePanel, countryOf, eventArticles, eventsToBuy, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
 import { PREFILTER_WINDOW_MS, eventCoveredRecently, loadDedupContext, wouldDedup } from './lib/dedup.js'
 import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './lib/feed-age.js'
 import { fetchSourcePage } from './lib/fetch-source-text.js'
 import { readUnexplainedMovers } from './lib/company-gaps.js'
 import { readDataGaps } from './lib/data-gaps.js'
+import { PANEL_CALLS, SECOND_LOOK_CALLS } from './lib/second-look.js'
 import { namedSeries, namedStorms, pickTracked, TRACKED_KEYWORDS } from './lib/tracked-stories.js'
 import { fingerprint, slugify } from './lib/utils.js'
 import { writeJson } from './lib/json-file.js'
@@ -29,115 +30,6 @@ const API_BASE = 'https://eventregistry.org/api/v1'
 
 const INCLUDE_CATEGORIES = ['news/Politics', 'news/Business', 'news/Science', 'news/Technology', 'news/Environment', 'news/Health']
 const EXCLUDE_CATEGORIES = ['news/Sports', 'news/Arts_and_Entertainment']
-
-// ── Region / Bloc Classification ────────────────────────────────────
-
-const WESTERN = new Set(['US', 'GB', 'CA', 'AU', 'NZ', 'FR', 'DE', 'IT', 'ES', 'NL', 'BE', 'AT', 'CH', 'SE', 'NO', 'DK', 'FI', 'IE', 'PT'])
-const WIRE_NAMES = new Set(['Associated Press', 'Reuters', 'Agence France-Presse', 'AFP'])
-
-const REGIONS = {
-  ME: ['IR', 'IQ', 'SY', 'LB', 'JO', 'IL', 'PS', 'SA', 'AE', 'QA', 'BH', 'KW', 'OM', 'YE', 'EG', 'TR', 'DZ', 'MA', 'TN', 'LY'],
-  SA: ['AF', 'PK', 'BD', 'LK', 'NP', 'IN', 'MV'],
-  EA: ['CN', 'JP', 'KR', 'KP', 'TW', 'MN', 'HK'],
-  SEA: ['VN', 'TH', 'MY', 'ID', 'PH', 'SG', 'MM', 'KH', 'LA', 'BN'],
-  EU: ['GB', 'FR', 'DE', 'IT', 'ES', 'NL', 'BE', 'PL', 'UA', 'RO', 'SE', 'NO', 'FI', 'DK', 'CZ', 'HU', 'GR', 'BG', 'HR', 'RS', 'SK', 'SI', 'LT', 'LV', 'EE', 'IE', 'PT', 'AT', 'CH'],
-  CAsia: ['KZ', 'UZ', 'TM', 'KG', 'TJ', 'GE', 'AM', 'AZ'],
-  AF: ['NG', 'KE', 'ZA', 'ET', 'GH', 'TZ', 'SD', 'SN', 'CI', 'CM', 'UG', 'RW', 'MZ', 'AO', 'CD', 'SS'],
-  AM: ['US', 'CA', 'MX', 'BR', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'CU', 'BO', 'PY', 'UY'],
-  RU: ['RU', 'BY'],
-}
-
-function sameRegion(a, b) {
-  if (!a || !b) return false
-  return Object.values(REGIONS).some(r => r.includes(a) && r.includes(b))
-}
-
-// ── Source Diversity Algorithm ───────────────────────────────────────
-
-function assembleSourcePanel(articles, eventLocation) {
-  // Dedupe by source name — no two articles from the same outlet
-  const seenNames = new Set()
-  const unique = []
-  for (const a of articles) {
-    const name = a.source?.title || ''
-    if (!seenNames.has(name)) {
-      seenNames.add(name)
-      unique.push(a)
-    }
-  }
-
-  if (unique.length <= 3) return unique
-
-  const affectedCountry = countryOf(eventLocation)
-
-  const affected = [], regional = [], wire = [], alternative = []
-  for (const a of unique) {
-    const cc = a._sourceCountry
-    const srcName = a.source?.title || ''
-    if (cc && cc === affectedCountry) {
-      affected.push(a)
-    } else if (WIRE_NAMES.has(srcName)) {
-      wire.push(a)
-    } else if (WESTERN.has(cc) && (a.source?.ranking?.importanceRank || 999999) < 3000) {
-      wire.push(a)
-    } else if (affectedCountry && sameRegion(cc, affectedCountry)) {
-      regional.push(a)
-    } else if (!WESTERN.has(cc)) {
-      alternative.push(a)
-    } else {
-      wire.push(a)
-    }
-  }
-
-  const byRank = arr => arr.sort((a, b) => (a.source?.ranking?.importanceRank || 999999) - (b.source?.ranking?.importanceRank || 999999))
-  const panel = []
-  const usedCountries = new Set()
-
-  function pickFrom(arr) {
-    byRank(arr)
-    for (const a of arr) {
-      if (!usedCountries.has(a._sourceCountry) || !a._sourceCountry) {
-        panel.push(a)
-        if (a._sourceCountry) usedCountries.add(a._sourceCountry)
-        return
-      }
-    }
-    if (arr.length > 0 && panel.length < 5) panel.push(arr[0])
-  }
-
-  pickFrom(affected)
-  pickFrom(regional)
-  pickFrom(wire)
-  byRank(alternative)
-  for (const a of alternative) {
-    if (panel.length >= 5) break
-    if (!usedCountries.has(a._sourceCountry) || !a._sourceCountry) {
-      panel.push(a)
-      if (a._sourceCountry) usedCountries.add(a._sourceCountry)
-    }
-  }
-
-  // Fill to 3
-  if (panel.length < 3) {
-    for (const a of unique.filter(a => !panel.includes(a))) {
-      if (panel.length >= 3) break
-      panel.push(a)
-    }
-  }
-
-  // Cap: max 2 Western-bloc sources
-  let westernCount = panel.filter(a => WESTERN.has(a._sourceCountry)).length
-  while (westernCount > 2 && panel.length > 2) {
-    const idx = [...panel].reverse().findIndex(a => WESTERN.has(a._sourceCountry))
-    if (idx === -1) break
-    const realIdx = panel.length - 1 - idx
-    const replacement = unique.find(a => !panel.includes(a) && !WESTERN.has(a._sourceCountry))
-    if (replacement) { panel[realIdx] = replacement; westernCount-- }
-    else break
-  }
-
-  return panel.slice(0, 5)
-}
 
 // ── API Calls ───────────────────────────────────────────────────────
 
@@ -504,9 +396,9 @@ async function main() {
     }
   }
 
-  // Per-event fetch: directly fetch 15 diverse articles for up to 8 events.
+  // Per-event fetch: directly fetch 15 diverse articles for up to 6 events.
   // This guarantees multi-source panels — the Q2-Q5 matching often misses.
-  // Cost: ≤1 token per event, ≤8 tokens/cycle — the same ceiling as before.
+  // Cost: 1 token per event; with the second look, ≤8 tokens/cycle as before.
   //
   // **Only events we have not already covered.** This took the top 8 by
   // coverage, which are mostly running stories already in the ledger; the
@@ -522,7 +414,10 @@ async function main() {
   // published on 2026-10-06 at 10:01 was skipped here for six cycles and
   // bought again at 18:04 and 22:04 the next day. 327 purchases for 169
   // events over the 41 cycles from 09-30 to 10-09.
-  const TOP_EVENTS_TO_FETCH = 8
+  //
+  // Part of the cycle's calls is kept for after the selection, where each one
+  // goes to a story that will be written (`lib/second-look.js`).
+  const TOP_EVENTS_TO_FETCH = PANEL_CALLS - SECOND_LOOK_CALLS
   const PER_EVENT_CONCURRENCY = 4
   // What is already covered decides which panels are worth a token, and only
   // that. If it cannot be read (`loadRecentArticles` now throws where it gave
@@ -559,6 +454,7 @@ async function main() {
         title,
         suggestedSlug: slugify(title, event.eventDate || TODAY),
         link: infoArticleOf(event)?.url,
+        pubDate: [...articles, infoArticleOf(event)].map(a => a?.dateTimePub || a?.dateTime).filter(Boolean).sort().at(-1),
         sources: articles.map(a => ({ name: sourceName(a), url: a.url })),
         eventUri: event.uri,
       }, fullCtx)
@@ -579,23 +475,7 @@ async function main() {
     // Fail-soft: a panel is an enrichment, and one failed call used to throw
     // out of main() and cost the cycle every API story.
     try {
-      t.data = await apiPost('event/getEvent', {
-        eventUri: t.uri,
-        resultType: 'articles',
-        articlesCount: 15,
-        articlesLang: 'eng',
-        articlesSortBy: 'sourceImportance',
-        articleBodyLen: -1,
-        // Top-half sources only — same bound Q5 uses. Without it the 15-article
-        // budget fills with bottom-tier reprints of the same wire copy.
-        startSourceRankPercentile: 0,
-        endSourceRankPercentile: 50,
-        includeSourceLocation: true,
-        includeSourceRanking: true,
-        includeArticleSentiment: true,
-        includeArticleConcepts: true,
-        includeArticleLocation: true,
-      }, 'perEvent')
+      t.data = await apiPost('event/getEvent', eventArticles(t.uri), 'perEvent')
     } catch (e) {
       t.log.error = e.message
     }
