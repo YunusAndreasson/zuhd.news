@@ -1,73 +1,6 @@
 {
-  "generated": "2026-12-31T22:14:23.104Z",
+  "generated": "2027-01-01T05:15:31.780Z",
   "promises": [
-    {
-      "id": "2026-10-25-centcom-hormuz-escort-1-5-billion-barrels-mines#1",
-      "slug": "2026-10-25-centcom-hormuz-escort-1-5-billion-barrels-mines",
-      "title": "CENTCOM Claims Hormuz Cleared",
-      "day": "2026-10-25",
-      "due": "2026-11-02",
-      "precision": "day",
-      "event": "Deadline for US-Iran Hormuz agreement",
-      "question": "Did the US and Iran reach a Hormuz agreement by 2 November?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-25-iran-araghchi-hormuz-post-war-management#1",
-      "slug": "2026-10-25-iran-araghchi-hormuz-post-war-management",
-      "title": "Iran Rewrites Hormuz Rules",
-      "day": "2026-10-25",
-      "due": "2026-11-02",
-      "precision": "day",
-      "event": "Deadline for US-Iran Hormuz agreement",
-      "question": "Did the US and Iran reach a Hormuz agreement by 2 November?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-26-saudi-crude-storage-singapore-jurong-hormuz#1",
-      "slug": "2026-10-26-saudi-crude-storage-singapore-jurong-hormuz",
-      "title": "Saudi Arabia Stores Crude Singapore",
-      "day": "2026-10-26",
-      "due": "2026-11-02",
-      "precision": "day",
-      "event": "Saudi Aramco signs Singapore crude storage memorandum",
-      "question": "Did Saudi Aramco sign the memorandum on crude storage in Singapore's Jurong caverns on 2 November 2026?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-29-walmart-eli-lilly-opt-out-okx-ice-tokenized-stocks#1",
-      "slug": "2026-10-29-walmart-eli-lilly-opt-out-okx-ice-tokenized-stocks",
-      "title": "Issuers Reject Tokenized Stocks",
-      "day": "2026-10-29",
-      "due": "2026-11-02",
-      "precision": "day",
-      "event": "Canton tokenized shares may start trading",
-      "question": "Did Canton's issuer-sponsored tokenized shares begin trading?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-30-opay-nyse-ipo-304-million-nigeria-fintech-naira#1",
-      "slug": "2026-10-30-opay-nyse-ipo-304-million-nigeria-fintech-naira",
-      "title": "OPay Lists in New York",
-      "day": "2026-10-30",
-      "due": "2026-11-02",
-      "precision": "day",
-      "event": "OPay share offering closes",
-      "question": "Did OPay's New York share offering close on 2 November as planned?",
-      "weight": 2
-    },
-    {
-      "id": "2026-11-01-bulgaria-iotova-runoff-exit-polls-black-sea-russia#1",
-      "slug": "2026-11-01-bulgaria-iotova-runoff-exit-polls-black-sea-russia",
-      "title": "Iotova Leads Bulgaria Run-Off",
-      "day": "2026-11-01",
-      "due": "2026-11-02",
-      "precision": "day",
-      "event": "Bulgaria presidential run-off official results",
-      "question": "Did Iotova win Bulgaria's presidential run-off in the official results?",
-      "weight": 3,
-      "unsure": true
-    },
     {
       "id": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act#1",
       "slug": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act",
@@ -7280,6 +7213,17 @@
       "weight": 2
     },
     {
+      "id": "2027-01-01-california-supreme-court-death-row-newsom-commutation-one-vote#1",
+      "slug": "2027-01-01-california-supreme-court-death-row-newsom-commutation-one-vote",
+      "title": "Court Blocks Newsom's Commutations",
+      "day": "2027-01-01",
+      "due": "2027-01-04",
+      "precision": "day",
+      "event": "Newsom leaves office as California governor",
+      "question": "Will Newsom commute more than 160 more death sentences before he leaves office?",
+      "weight": 3
+    },
+    {
       "id": "2026-10-26-flavio-bolsonaro-contests-lula-win-us-argentina-silent#1",
       "slug": "2026-10-26-flavio-bolsonaro-contests-lula-win-us-argentina-silent",
       "title": "Bolsonaro Rejects Lula Win",
@@ -7864,6 +7808,17 @@
       "precision": "day",
       "event": "Nigeria votes for president",
       "question": "Who wins Nigeria's presidential election on 16 January?",
+      "weight": 3
+    },
+    {
+      "id": "2027-01-01-nigeria-recalls-un-ambassador-jimoh-ibrahim-cuba-strike-remarks#1",
+      "slug": "2027-01-01-nigeria-recalls-un-ambassador-jimoh-ibrahim-cuba-strike-remarks",
+      "title": "Nigeria Recalls UN Envoy",
+      "day": "2027-01-01",
+      "due": "2027-01-16",
+      "precision": "day",
+      "event": "Nigeria votes in presidential election",
+      "question": "Who wins Nigeria's 16 January presidential election?",
       "weight": 3
     },
     {
@@ -10529,6 +10484,17 @@
       "weight": 2
     },
     {
+      "id": "2027-01-01-eu-ban-russian-lng-long-term-contracts-takes-effect#1",
+      "slug": "2027-01-01-eu-ban-russian-lng-long-term-contracts-takes-effect",
+      "title": "EU Bans Russian Liquefied Gas",
+      "day": "2027-01-01",
+      "due": "2027-07-25",
+      "precision": "day",
+      "event": "Deadline for Yamal LNG shipments to non-EU buyers",
+      "question": "Will Yamal LNG cargoes to non-EU buyers stop after the 25 July deadline?",
+      "weight": 2
+    },
+    {
       "id": "2026-10-23-venezuela-first-national-protest-elections-after-maduro#1",
       "slug": "2026-10-23-venezuela-first-national-protest-elections-after-maduro",
       "title": "Venezuelans Demand Post-Maduro Vote",
@@ -10727,6 +10693,18 @@
       "event": "EU plans to halt pipeline gas",
       "question": "Did the EU halt Russian pipeline gas imports in September 2027?",
       "weight": 2
+    },
+    {
+      "id": "2027-01-01-eu-ban-russian-lng-long-term-contracts-takes-effect#2",
+      "slug": "2027-01-01-eu-ban-russian-lng-long-term-contracts-takes-effect",
+      "title": "EU Bans Russian Liquefied Gas",
+      "day": "2027-01-01",
+      "due": "2027-09-30",
+      "precision": "day",
+      "event": "EU ban on Russian pipeline gas takes effect",
+      "question": "Will the EU's ban on Russian pipeline gas take effect on schedule?",
+      "weight": 2,
+      "unsure": true
     },
     {
       "id": "2026-10-14-egypt-prison-protests-criminal-procedure-code-delay#1",
