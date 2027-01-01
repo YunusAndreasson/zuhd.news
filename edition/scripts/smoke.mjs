@@ -161,8 +161,8 @@ const front = async () => {
     return [...columns.values()]
   })
   if (Math.max(...ends) - Math.min(...ends) > 200) faults.push(`the front columns end at ${ends.join(', ')}`)
-  // Twelve on most days. Where the first rows run to three lines, the last of them falls just below.
-  if (seen < Math.min(11, stories.length)) faults.push(`only ${seen} stories on the first screen`)
+  // Ten to twelve, by how long the day's first headlines are. Fewer means that the layout has grown.
+  if (seen < Math.min(9, stories.length)) faults.push(`only ${seen} stories on the first screen`)
   await checkHeadlines(page)
   await page.keyboard.press('End')
   await page.waitForFunction(() => document.querySelector('footer').getBoundingClientRect().top < innerHeight)

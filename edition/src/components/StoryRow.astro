@@ -42,7 +42,9 @@ const line = segment.trim().length < 40 ? s.lead : segment.trim()
   }
   .place {
     display: block;
-    padding-top: 2px;
+    /* A day and an hour take two lines. Both stand clear of the dot. */
+    padding: 2px 0 0 12px;
+    text-indent: -12px;
     font-size: var(--meta-size);
   }
   .place::before {
@@ -52,7 +54,7 @@ const line = segment.trim().length < 40 ? s.lead : segment.trim()
   }
   .place em {
     display: block;
-    margin-left: 12px;
+    text-indent: 0;
   }
   .title {
     font-family: var(--sans);
@@ -92,9 +94,9 @@ const line = segment.trim().length < 40 ? s.lead : segment.trim()
     .place {
       display: flex;
       padding: 0;
+      text-indent: 0;
     }
-    .place::before,
-    .place em {
+    .place::before {
       margin: 0;
     }
     .title {
