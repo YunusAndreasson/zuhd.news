@@ -62,6 +62,8 @@ const today = (feed.generated ?? '').slice(0, 10)
 const kept = json(OUT, {})
 const live = new Set(stories.map((s) => s.slug))
 const learn = Object.fromEntries(Object.entries(kept).filter(([slug]) => live.has(slug)))
+/** What the last edition printed. The build that draws the maps ahead reads these while this step runs. */
+const printedLast = Object.values(kept).map((l) => l.photo?.file)
 for (const l of Object.values(learn)) {
   // A picture whose file was lost is looked for again.
   if (l.photo && !existsSync(join(PHOTOS, l.photo.file))) delete l.photo
@@ -561,8 +563,8 @@ for (const l of Object.values(learn)) if (l.photo) keep(l.photo, PHOTOS, today)
 const shelved = store()
 const { mb } = trim()
 for (const l of Object.values(learn)) if (l.photo && Date.now() < LAST - 3000) await copies(l.photo.file)
-// Pictures no story in this edition uses any more.
-const used = new Set(Object.values(learn).map((l) => l.photo?.file))
+// Pictures neither this edition nor the last one uses.
+const used = new Set([...printedLast, ...Object.values(learn).map((l) => l.photo?.file)])
 for (const file of readdirSync(PHOTOS))
   if (/^[0-9a-f]{12}(-\d+)?\.webp$/.test(file) && !used.has(file.replace(/-\d+/, '')))
     rmSync(join(PHOTOS, file))
