@@ -2,13 +2,163 @@
   "version": 1,
   "stories": [
     {
+      "id": "gaza-20-killed-deadliest-day-under-eisenkot-100-since-december",
+      "label": "Under Eisenkot: 20 killed in Gaza's deadliest day",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-gaza-20-killed-deadliest-day-under-eisenkot-100-since-december"
+      ],
+      "eventUri": "spa-4481081",
+      "summary": "New since our morning report on the al-Khalili family (seven killed): the day's toll across Gaza rose to 18-20, the highest since Gadi Eisenkot replaced Netanyahu on 10 December, and AP counts at least 100 Palestinians killed under the new government. Lead with that total: a change of prime minister has not changed the strikes. Israel says it killed more than five militants and is examining reports of harm to civilians; 18 is the hospital and media-office count, 20 the civil defence count. The strikes were on Friday 1 January (SBS's 'Saturday' is an error)."
+    },
+    {
+      "id": "cuba-admits-building-drones-bombed-havana-shipyard-10-km-range",
+      "label": "Cuba Gives Tour of Complex Hit by US",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-cuba-admits-building-drones-bombed-havana-shipyard-10-km-range"
+      ],
+      "eventUri": "spa-4481382",
+      "summary": "New development: Cuba admitted for the first time that it was building drones at the Havana shipyard the US bombed on Monday, after state media had described it only as a maker of household goods. Its director says they fly no more than 10 km and cannot be offensive; Washington calls them a threat and says it dropped 32 bombs, while he counts 16. Both governments' accounts have shifted or lack proof. Keep the human cost: 200-220 workers idled, 4,100 residents nearby, three-quarters of them older adults. Dateline Havana."
+    },
+    {
+      "id": "trump-ground-troops-cuba-not-ruled-out-havana-no-negotiations",
+      "label": "Trump is keeping \"all options open\" regarding Cuba",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-trump-ground-troops-cuba-not-ruled-out-havana-no-negotiations"
+      ],
+      "eventUri": "eng-12332016",
+      "summary": "New since our report that Trump expects the Castros to leave: asked by CNN whether he could 'free' Cuba without ground troops, he said all options are open, so a US landing is not ruled out. He has given no timetable or plan. Cuba's deputy foreign minister says the two sides are not negotiating, while Trump says Rubio is having very good talks; Cuban diplomats say leaders who are killed will be replaced, citing Iran. Lead with the ground-troops answer, not the drones (a separate entry), and do not repeat the Castro remark as news."
+    },
+    {
+      "id": "france-storm-eric-400000-homes-power-weather-bomb-brittany",
+      "label": "Weather bomb hits France, leaves thousands without power",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "politics",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-france-storm-eric-400000-homes-power-weather-bomb-brittany"
+      ],
+      "eventUri": "fra-1380288",
+      "summary": "Homes without power in France jumped from 52,000 to about 400,000 by Friday afternoon as Storm Eric crossed the north, with Brittany worst hit at 90,000. The mechanism to explain: 'explosive cyclogenesis', a very fast fall in pressure that forecasters call a weather bomb. Regional trains stopped entirely in Normandy, Brittany and Pays de la Loire, and the top flood alert covers Gironde and Landes. None of the reports gives a death toll; do not imply one."
+    },
+    {
+      "id": "byd-weakest-growth-six-years-china-sales-fall-exports-40-percent",
+      "label": "BYD releases sales growth update: Report",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-byd-weakest-growth-six-years-china-sales-fall-exports-40-percent"
+      ],
+      "eventUri": "spa-4480092",
+      "summary": "BYD, the world's largest electric-car maker, sold 4.6 million vehicles in 2026, almost the same as a year earlier and its weakest growth in six years. The surprise is underneath: BYD-brand retail sales in China fell 37.6% in the first 11 months, while sales abroad rose 76.5% to about 1.85 million, 40% of the total, helped by petrol prices pushed up by the Iran war. So it now depends on foreign buyers just as barriers rise, including the new US ban on Chinese cars until at least 2042 (already reported; context only). Passenger cars alone fell 0.3%, so keep the two counts apart."
+    },
+    {
+      "id": "iran-central-bank-hemmati-bessent-zimbabwe-money-supply-sterilization",
+      "label": "Hemmati rejects Bessent's claim on Iran's financial situation",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "economy",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-iran-central-bank-hemmati-bessent-zimbabwe-money-supply-sterilization"
+      ],
+      "eventUri": null,
+      "summary": "Iran's central bank governor Hemmati answered US Treasury Secretary Bessent, who had likened Iran's economy to Mugabe's Zimbabwe, by pointing to 'foreign sterilization': a central bank offsetting the new money its currency operations create so that it does not feed inflation. Explain that mechanism plainly. The only source is Iranian semi-official agency Mehr, so attribute the claims to it, and say that the report gives no money-supply figure to back his denial."
+    },
+    {
+      "id": "lithuania-e-government-portal-hack-2-9-million-records-half-hour-ai",
+      "label": "Hackers used AI to gain access to Lithuania's e-government services, banks",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-lithuania-e-government-portal-hack-2-9-million-records-half-hour-ai"
+      ],
+      "eventUri": null,
+      "summary": "Attackers took 2.9 million records in about half an hour from the Lithuanian portal people use to reach government services and bank websites, including personal identification numbers, phone numbers and email addresses. Lead with the speed: one shared login gateway became a single point of failure. The State Digital Solutions Agency says AI tools were used. The only source is Russian state news agency TASS, quoting that agency, so attribute it that way; the report names no culprit."
+    },
+    {
+      "id": "tesla-optimus-gen-3-football-no-remote-control-claim-own-video",
+      "label": "Elon Musk's Tesla showcases humanoid robots playing football without human intervention",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-tesla-optimus-gen-3-football-no-remote-control-claim-own-video"
+      ],
+      "eventUri": "eng-12330857",
+      "summary": "Tesla released video of two Optimus Gen 3 robots playing a three-minute football match and says no human was steering them: they ran on their own cameras and onboard computing. That is the claim that matters, and the evidence is Tesla's own footage; the report cites no independent test. Lead with the no-remote-control claim and its source, and treat Musk's forecast of elite-level play within about a year as a promise, not a result."
+    },
+    {
+      "id": "nsa-women-programmers-queens-of-code-book-eight-secrecy-reviews",
+      "label": "Meet the NSA's top secret hidden figures: the Queens of Code",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "tech",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-nsa-women-programmers-queens-of-code-book-eight-secrecy-reviews"
+      ],
+      "eventUri": null,
+      "summary": "Twenty-five women who programmed computers for the US National Security Agency from the 1960s to the 1980s have told their stories in a book that had to pass eight NSA reviews, usually with redactions. The mechanism is the point: secrecy kept them off resumes and out of conferences, so computing history left them out. Use one concrete case, such as Dottie Toplitzky Blum, the only woman in a group of 40 top scientists, who used FORTRAN before its 1957 public release."
+    },
+    {
+      "id": "tsinghua-soap-film-mimics-quantum-fluid-waves-whirlpools",
+      "label": "Exotic quantum vortexes can be modeled with soap bubbles",
+      "firstSeen": "2027-01-01T22:07:23.392Z",
+      "lastCovered": "2027-01-01T22:07:23.392Z",
+      "coverageCount": 1,
+      "category": "science",
+      "importance": 6,
+      "arc": "breaking",
+      "articles": [
+        "2027-01-01-tsinghua-soap-film-mimics-quantum-fluid-waves-whirlpools"
+      ],
+      "eventUri": null,
+      "summary": "Two Tsinghua University researchers in Beijing used water, a little dish soap and a laser to reproduce a wave pattern known from quantum fluids, most of which exist only near absolute zero. It works because small ripples in the soap film obey almost the same equation. The payoff: the film can be watched for a full second, several lifetimes of the real thing once scaled, and it showed whirlpools forming in a way not yet reported in quantum fluids. That last part is a prediction still to be tested. Published in Science Advances; dateline Beijing."
+    },
+    {
       "id": "cuba-drones-us-intelligence-letter-no-imminent-threat",
       "label": "US intelligence letter stops short of calling Cuba's drone program a direct threat to the homeland",
       "firstSeen": "2027-01-01T18:06:08.977Z",
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-cuba-drones-us-intelligence-letter-no-imminent-threat"
@@ -23,7 +173,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-bangladesh-rahman-india-reset-hasina-pakistan-accusation"
@@ -38,7 +188,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-lithuania-eu-presidency-stalled-seven-year-budget-ukraine"
@@ -53,7 +203,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-nigeria-jigawa-500-quranic-teachers-hired-almajiri-reform"
@@ -68,7 +218,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-pakistan-inflation-10-percent-wheat-flour-rural-households"
@@ -83,7 +233,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-hormuz-iran-army-chief-warns-ships-unapproved-routes"
@@ -98,7 +248,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-pakistan-cricket-league-outbids-india-marsh-player-bans"
@@ -113,7 +263,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-us-senate-banking-warren-chair-crypto-clarity-act"
@@ -128,7 +278,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-greece-under-15-social-media-ban-in-force-meta-tiktok"
@@ -143,7 +293,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-china-quantum-computing-funding-eightfold-refrigerator-embargo"
@@ -158,7 +308,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-public-domain-day-brecht-walser-nolde-copyright-europe"
@@ -173,7 +323,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-dead-bacteria-reset-cell-body-clock-12-hours-edinburgh"
@@ -188,7 +338,7 @@
       "lastCovered": "2027-01-01T18:06:08.977Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 6,
+      "importance": 5,
       "arc": "breaking",
       "articles": [
         "2027-01-01-emperor-penguin-bone-antwerp-dock-belgian-antarctic-expedition"
@@ -203,7 +353,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-ukraine-new-year-ceasefire-six-killed-no-long-range-strikes"
@@ -218,7 +368,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-taiwan-lai-rejects-trump-part-of-china-remark-arms-package"
@@ -233,7 +383,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-cuba-raul-castro-first-statement-trump-expects-family-to-leave"
@@ -248,7 +398,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-istanbul-galata-bridge-gaza-rally-dawn-prayer-crowd-count"
@@ -263,7 +413,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-north-macedonia-femicides-house-arrest-bodily-injury-charges"
@@ -278,7 +428,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-hormuz-al-faya-tanker-three-sailors-missing-27-seafarers-killed"
@@ -293,7 +443,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-pakistan-refineries-absorb-petrol-levy-40-billion-rupees-losses"
@@ -308,7 +458,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-hong-kong-yuan-overtakes-dollar-listed-bonds-payments-share"
@@ -323,7 +473,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-kazakhstan-sauran-largest-solar-battery-plant-china-energy-investor"
@@ -338,7 +488,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-china-draft-ai-law-human-control-shutdown-powers-foreign-firms"
@@ -353,7 +503,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-anthropic-claude-chat-titles-sent-to-sift-device-tracking-apology"
@@ -368,7 +518,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-italy-avio-rocket-maker-iceye-takeover-review-leonardo-stake"
@@ -383,7 +533,7 @@
       "lastCovered": "2027-01-01T14:04:01.741Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 5,
+      "importance": 4,
       "arc": "breaking",
       "articles": [
         "2027-01-01-wyoteuthis-jurassic-squid-relative-wyoming-thickest-skeleton"
@@ -398,7 +548,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-gaza-city-tuffah-al-khalili-family-seven-killed-new-year"
@@ -413,7 +563,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-iran-hosts-saudi-turkey-egypt-pakistan-qatar-foreign-ministers"
@@ -428,7 +578,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-kashmir-gurez-avalanche-41-dead-government-unaware-for-days"
@@ -443,7 +593,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-india-pakistan-281-prisoners-fishermen-held-after-sentences"
@@ -458,7 +608,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-uk-lifelong-cigarette-sales-ban-born-after-2008-maldives"
@@ -473,7 +623,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-iran-crude-export-revenue-zero-mid-january-us-blockade-kpler"
@@ -488,7 +638,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-nigeria-2027-budget-revenue-shortfall-debt-payments-naira"
@@ -503,7 +653,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-britain-wind-overtakes-gas-electricity-demand-evs-data-centres"
@@ -518,7 +668,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-china-state-money-tech-investment-land-sales-fall"
@@ -533,7 +683,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 4,
+      "importance": 3,
       "arc": "breaking",
       "articles": [
         "2027-01-01-pakistan-cyber-task-force-critical-systems-list-bank-outages"
@@ -548,7 +698,7 @@
       "lastCovered": "2027-01-01T10:04:16.873Z",
       "coverageCount": 2,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "developing",
       "articles": [
         "2026-12-31-canada-35-percent-car-tariff-windsor-parts-makers-layoffs",
@@ -564,7 +714,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-pakistan-noshki-army-post-18-soldiers-killed-armed-drones"
@@ -579,7 +729,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-nigeria-recalls-un-ambassador-jimoh-ibrahim-cuba-strike-remarks"
@@ -594,7 +744,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-trump-communist-control-act-1954-cuba-ties-investigations"
@@ -609,7 +759,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-california-supreme-court-death-row-newsom-commutation-one-vote"
@@ -624,7 +774,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-india-maharashtra-drought-relief-quarter-of-request-farmers"
@@ -639,7 +789,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-pakistan-peshawar-flour-4200-rupees-punjab-wheat-curbs-ramadan"
@@ -654,7 +804,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-eu-ban-russian-lng-long-term-contracts-takes-effect"
@@ -669,7 +819,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-kering-gucci-157000-unsold-products-recycled-eu-disclosure"
@@ -684,7 +834,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-us-seizes-475-million-iran-central-bank-crypto-paid-veterans"
@@ -699,7 +849,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-australia-chemist-warehouse-website-offline-smiggle-customer-data-hack"
@@ -714,7 +864,7 @@
       "lastCovered": "2027-01-01T05:08:25.689Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 3,
+      "importance": 2,
       "arc": "breaking",
       "articles": [
         "2027-01-01-spacex-grok-5-beta-rocket-engineering-own-benchmarks"
@@ -729,7 +879,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-south-africa-rwanda-removed-agoa-january-1-concessions-rejected"
@@ -744,7 +894,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-hormuz-ship-traffic-81-percent-below-pre-war-ten-months"
@@ -759,7 +909,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "economy",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-pakistan-petrol-308-rupees-daily-prices-markets-close-9pm"
@@ -774,7 +924,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-us-extends-ukrainians-protected-status-ends-sudanese-lebanese"
@@ -789,7 +939,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-strasbourg-cathedral-panic-no-weapon-no-terror-case"
@@ -804,7 +954,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-nigeria-nyako-29-billion-naira-case-ends-5-million-fine"
@@ -819,7 +969,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-haiti-5700-killed-salvadoran-troops-bukele-outside-un-force"
@@ -834,7 +984,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-cuba-diaz-canel-offers-dialogue-1400-defence-councils-active"
@@ -849,7 +999,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-china-nuclear-warhead-production-slows-pentagon-unsure-why"
@@ -864,7 +1014,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "politics",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-los-angeles-burned-hillsides-evacuated-highest-flood-risk"
@@ -879,7 +1029,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-crypto-hackers-record-10-billion-2026-exchanges-chainalysis"
@@ -894,7 +1044,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-ai-employers-survey-59-percent-restructure-jobs-young-workers"
@@ -909,7 +1059,7 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "tech",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-darpa-asteroid-rocket-fuel-space-depots-10000-dollars-kilogram"
@@ -924,238 +1074,13 @@
       "lastCovered": "2026-12-31T22:06:22.957Z",
       "coverageCount": 1,
       "category": "science",
-      "importance": 2,
+      "importance": 1,
       "arc": "breaking",
       "articles": [
         "2026-12-31-chloroplast-gene-engineering-plants-make-medicines-materials"
       ],
       "eventUri": null,
       "summary": "Researchers are working on plants that make medicines and materials, by adding genes to the chloroplast, the part of the cell that captures sunlight. Lead with what the team achieved and by how much, as the fetched page gives it. The mechanism: several new genes can be put into the chloroplast at once on a single piece of DNA, so a plant could be given a whole production line in one step. The stake is that proteins and drugs might be grown in a field or greenhouse, if the article supports that. Name the team, the journal and the plant used; the picture suggests tobacco, so confirm it in the text. State how far this is from use. The feed carried only a teaser, so write from the fetched page and add nothing it does not say."
-    },
-    {
-      "id": "us-intelligence-no-cuba-missile-programme-trump-strike-claim",
-      "label": "Trump's case for bombing Cuba rocked by three insiders",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-us-intelligence-no-cuba-missile-programme-trump-strike-claim"
-      ],
-      "eventUri": "eng-12328674",
-      "summary": "New development: three people familiar with the findings told Reuters that US intelligence agencies have not determined that Cuba has a missile programme, the threat Trump cited for bombing Havana on Monday. Earlier coverage dealt with the drones; this is about the missiles. Lead with the gap between the claim and the agencies' findings, then the evidence: no missiles in the released photographs, and an expert found no casting pits or other missile production sites in satellite images. Note the caveat that classified evidence could exist, and that Democrats, who take control of Congress in January, promise to examine the reasons for the attack."
-    },
-    {
-      "id": "red-sea-26-drifting-naval-mines-saudi-coalition-houthis",
-      "label": "Saudi-led coalition accuses Houthis of deploying mines in Red Sea",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-red-sea-26-drifting-naval-mines-saudi-coalition-houthis"
-      ],
-      "eventUri": "eng-12329648",
-      "summary": "The Saudi-led coalition says it removed 26 drifting naval mines the Houthis laid along shipping routes in the southern Red Sea; attribute this, since it is one belligerent's claim. Yemen's government forces separately report four mines washed ashore on an island off Midi. What is new is the weapon: a drifting mine cannot tell a Saudi tanker from any other ship. Context: the Houthis declared a naval blockade on Saudi Arabia in July. The chokepoint at stake is ship traffic through Bab el-Mandeb."
-    },
-    {
-      "id": "guterres-leaves-un-pollard-caretaker-until-february-28",
-      "label": "Antonio Guterres bids farewell to UN after 10-yr tenure",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-guterres-leaves-un-pollard-caretaker-until-february-28"
-      ],
-      "eventUri": "por-1391978",
-      "summary": "The outcome readers were told to expect: Guterres has left office and Guyana's Catherine Pollard takes over on 1 January as caretaker, the first woman to lead the UN. Lead with the handover, then the mechanism: 11 rounds of informal Security Council voting produced no candidate acceptable to the five veto powers, so she holds the post only until 28 February and is barred by Resolution 2846 from the permanent job. The UN last needed an interim leader in 1961."
-    },
-    {
-      "id": "russia-ukraine-swap-completed-500-more-each-january-7",
-      "label": "Russia, Ukraine complete another 'large-scale' prisoner swap",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-russia-ukraine-swap-completed-500-more-each-january-7"
-      ],
-      "eventUri": "rus-2193396",
-      "summary": "Follow-up to Wednesday's first phase: Russia and Ukraine each freed another 350 prisoners on Thursday, completing a two-day exchange of 1,400 people that Zelenskyy has also confirmed. The new fact is what comes next: a senior Ukrainian lawmaker says a further 500 from each side is tentatively set for 7 January, taking the Abu Dhabi agreement to 2,200 each. Lead with those freed and the next date. Ukraine says 11,698 people, 915 of them civilians, have come home since February 2022. The UAE and US mediated."
-    },
-    {
-      "id": "north-korea-kim-missile-units-alert-january-cuba-lesson",
-      "label": "Kim Jong Un puts nuclear units on alert after Trump's 'barbaric' US strikes on Cuba",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-north-korea-kim-missile-units-alert-january-cuba-lesson"
-      ],
-      "eventUri": "rus-2193658",
-      "summary": "Kim Jong Un told parliament that two new strategic missile units go on combat alert in January, and said mobile and underground ICBM systems were deployed at three sites this year, which one South Korean scholar calls the first public disclosure. The lesson he draws from Havana is the story: a country without the power to resist loses its sovereignty. He still left the door open to Trump if Washington accepts North Korea's nuclear status. The speech was reported by state agency KCNA, so attribute it, and do not say the units were formed because of the Cuba strikes."
-    },
-    {
-      "id": "lebanon-hezbollah-supporters-block-central-bank-hamra-beirut",
-      "label": "Hezbollah protesters block roads near Lebanon's central bank",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-lebanon-hezbollah-supporters-block-central-bank-hamra-beirut"
-      ],
-      "eventUri": "eng-12327083",
-      "summary": "Hezbollah supporters blocked roads to Lebanon's central bank in Beirut, a day after burning tyres on two bridges. Explain why a bank is the target: the state is tightening restrictions on dealings with financial institutions tied to the party, alongside its attempt to disarm it and the referral of the Dahr al-Baidar explosives truck case to the Judicial Council. Hezbollah says the truck was its own and meant for use against the Israeli army still occupying parts of the south."
-    },
-    {
-      "id": "china-tsinghua-survey-support-for-opening-falls-us-ties",
-      "label": "How Chinese citizens see the world in 2026",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-china-tsinghua-survey-support-for-opening-falls-us-ties"
-      ],
-      "eventUri": null,
-      "summary": "A rare mainland survey, by Tsinghua University's security centre, shows Chinese support for further opening to trade and investment falling from 75.9% to 47.3% in a year. Lead with that drop. Set it against the surprise that 51.4% say US ties improved, up from 28.4%, while support for more foreign aid rose from 34.5% to 53%. Also telling: 42.6% use AI tools at least weekly to follow international news. State the limit: a quota-based online poll of 2,000 people, not a probability sample."
-    },
-    {
-      "id": "germany-pupils-school-strikes-conscription-bundestag-summer",
-      "label": "Schulstreiks: Schüler*innen gegen Wehrpflicht",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "politics",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-germany-pupils-school-strikes-conscription-bundestag-summer"
-      ],
-      "eventUri": null,
-      "summary": "German pupils who would be the ones called up are organising against conscription: five strike days, over 100 cities and more than 50,000 participants, as an 18-year-old organiser told the Chaos Communication Congress in Hamburg. The timing matters: service is still voluntary, but the head of the Bundestag's defence committee says parliament must take up conscription by summer because recruitment is poor. Include the repression pupils describe, using only what the source reports."
-    },
-    {
-      "id": "brent-crude-6-percent-iran-strike-fears-biggest-year-since-2021",
-      "label": "Oil prices rise 6% on Iran strike fears",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-brent-crude-6-percent-iran-strike-fears-biggest-year-since-2021"
-      ],
-      "eventUri": "eng-12325170",
-      "summary": "Brent crude rose 6% to $89.46 a barrel after the report, already covered here, that Trump is weighing new strikes on Iran, and as the Houthis hit Saudi Arabia. The new story is the price and the year: Brent is up about 47% in 2026, its biggest annual gain since 2021, while WTI crude rose less. Explain the gap: Brent prices oil that has to cross contested water, WTI leans on US stocks, which grew by 5 million barrels last week. Note thin holiday trading and an expected supply surplus in 2027."
-    },
-    {
-      "id": "india-nifty-sensex-final-day-first-annual-loss-11-years-oil",
-      "label": "Indian markets flat on final trading day of 2026, set for first annual loss in 11 years",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-india-nifty-sensex-final-day-first-annual-loss-11-years-oil"
-      ],
-      "eventUri": "eng-12327153",
-      "summary": "The outcome readers were told was due: on the year's last trading day the Nifty 50 and Sensex were flat and on course to end 2026 down about 4%, their first annual loss in 11 years. The figures are from mid-morning, so write 'set for', not a final close. Tie the loss to its cause: Brent crude rebounded to $87.50 after Houthi strikes on Riyadh, and dearer oil raises India's inflation risk, on top of US rate rises. Copper producers were the exception, gaining up to 10% after Trump's copper tariff."
-    },
-    {
-      "id": "pakistan-bans-109-conventional-syringes-hiv-reuse",
-      "label": "Drap cancels registrations of all 109 conventional disposable syringes to prevent reuse",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "economy",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-pakistan-bans-109-conventional-syringes-hiv-reuse"
-      ],
-      "eventUri": "eng-12329134",
-      "summary": "Pakistan's drug regulator has cancelled the registrations of all 109 conventional disposable syringes up to 10cc, insulin syringes excepted, to stop the reuse that spreads HIV. From 1 January only syringes built to prevent reuse may be made, imported, sold or used. Patients are those protected; manufacturers and importers must halt production, declare stock and withdraw it, with no extension. The open question is supply: the regulator has told makers of the safer type to raise output to keep the country covered."
-    },
-    {
-      "id": "florida-dengue-761-local-cases-outnumber-travel-endemic",
-      "label": "Florida's record-setting dengue outbreak is slowing. Some say it's not over yet",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "science",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-florida-dengue-761-local-cases-outnumber-travel-endemic"
-      ],
-      "eventUri": "eng-12328028",
-      "summary": "Florida has confirmed at least 761 locally acquired dengue cases this year, four times its second-largest outbreak in 2023, and for the first time local infections outnumber those brought in by travellers. That reversal is the finding to lead with: the virus is circulating in the state's own mosquitoes. Cooler weather has slowed it, but record rain and flooding could lengthen the mosquito season, and one researcher says the conditions exist for dengue to become endemic. Hillsborough County, with 525 cases, extended its emergency to 6 January."
-    },
-    {
-      "id": "ukraine-starshield-russian-jamming-spacex-speed-cap-oneweb",
-      "label": "Slowed by SpaceX, jammed by Russia: Ukraine and allies need a Starlink satellite substitute fast",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-ukraine-starshield-russian-jamming-spacex-speed-cap-oneweb"
-      ],
-      "eventUri": null,
-      "summary": "Ukrainian forces say new Russian electronic warfare systems are cutting the Starshield links their drones fly on, one of them small enough for a soldier to carry. The squeeze comes from both sides: SpaceX confirmed it caps connections in Ukraine at 80 mph, and Ukraine's commander says some targets now need two or three times as many drones. Lead with the lost links, then the dependency on one company. Europe's main alternative, OneWeb, has 650 satellites against more than 11,000 and is already sold out to Ukraine."
-    },
-    {
-      "id": "terafab-texas-satellite-images-851-acres-euv-delay",
-      "label": "Elon Musk's latest factory seen from space in new satellite images",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-terafab-texas-satellite-images-851-acres-euv-delay"
-      ],
-      "eventUri": "eng-12326864",
-      "summary": "Satellite images show the site of Terafab, the chip plant Tesla and SpaceX are building in Grimes County, Texas, growing from 26 acres in July to 851 by 16 December. The contrast is the story: the shell is racing ahead while the Austin research fab meant to come first has more than doubled in cost, to over £6 billion, and its first EUV lithography machine is delayed because the building is not ready. Musk says existing chipmakers cannot meet his companies' needs. The source garbles the new EUV date, so do not give one."
-    },
-    {
-      "id": "italy-brunello-cucinelli-data-theft-ransom-luxury-brands",
-      "label": "Italian luxury brand Brunello Cucinelli confirms data theft, ransom demand",
-      "firstSeen": "2026-12-31T18:03:58.956Z",
-      "lastCovered": "2026-12-31T18:03:58.956Z",
-      "coverageCount": 1,
-      "category": "tech",
-      "importance": 1,
-      "arc": "breaking",
-      "articles": [
-        "2026-12-31-italy-brunello-cucinelli-data-theft-ransom-luxury-brands"
-      ],
-      "eventUri": null,
-      "summary": "Brunello Cucinelli confirms data was stolen and that it received a ransom demand on 30 December. The wider pattern is the reason to run it: the company is checking for a link to a breach disclosed earlier this month, when a ransomware group claimed data from four major Italian luxury brands. Say whose data was taken only if the full page gives it, and keep the link between the two attacks as something under investigation."
     }
   ]
 }

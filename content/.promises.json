@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T18:12:17.377Z",
+  "generated": "2027-01-01T22:12:57.316Z",
   "promises": [
     {
       "id": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act#1",
@@ -6330,7 +6330,8 @@
       "precision": "month",
       "event": "Israel's Eisenkot mandate to form government expires",
       "question": "Did Eisenkot form a government before his mandate expired, or was it extended?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2027-01-01-gaza-20-killed-deadliest-day-under-eisenkot-100-since-december"
     },
     {
       "id": "2026-11-30-amazon-aws-quick-docs-sheets-slides-microsoft-google#1",
@@ -7405,7 +7406,8 @@
       "precision": "month",
       "event": "Intelligence chiefs testify on Cuba",
       "question": "What will the national intelligence and CIA directors tell Congress about Cuba?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2027-01-01-cuba-admits-building-drones-bombed-havana-shipyard-10-km-range"
     },
     {
       "id": "2026-12-31-russia-ukraine-swap-completed-500-more-each-january-7#1",
@@ -9851,6 +9853,17 @@
       "unsure": true
     },
     {
+      "id": "2027-01-01-gaza-20-killed-deadliest-day-under-eisenkot-100-since-december#1",
+      "slug": "2027-01-01-gaza-20-killed-deadliest-day-under-eisenkot-100-since-december",
+      "title": "Gaza Suffers Deadliest Day",
+      "day": "2027-01-01",
+      "due": "2027-04-01",
+      "precision": "day",
+      "event": "Israel's 90-day deadline for Hamas to disarm",
+      "question": "Did Hamas disarm by April 1, and did Israel then use force in Gaza?",
+      "weight": 3
+    },
+    {
       "id": "2026-12-04-meta-dsa-reporting-mechanisms-account-bans#1",
       "slug": "2026-12-04-meta-dsa-reporting-mechanisms-account-bans",
       "title": "Meta Eases Content Reporting",
@@ -11170,6 +11183,17 @@
       "precision": "month",
       "event": "Three pig-kidney transplant trials start or expand",
       "question": "Did three pig-kidney transplant trials begin or expand in 2027?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-01-byd-weakest-growth-six-years-china-sales-fall-exports-40-percent#1",
+      "slug": "2027-01-01-byd-weakest-growth-six-years-china-sales-fall-exports-40-percent",
+      "title": "BYD Growth Hits Six-Year Low",
+      "day": "2027-01-01",
+      "due": "2027-12-31",
+      "precision": "month",
+      "event": "BYD expects mass production in Hungary",
+      "question": "Did BYD start mass production at its Hungarian plant in 2027?",
       "weight": 2
     },
     {
