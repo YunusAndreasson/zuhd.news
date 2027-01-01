@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T05:15:31.780Z",
+  "generated": "2027-01-01T10:10:53.523Z",
   "promises": [
     {
       "id": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act#1",
@@ -6863,7 +6863,8 @@
       "precision": "day",
       "event": "Trump's threatened 50% Canada vehicle tariffs may start",
       "question": "Will the US actually impose 50% tariffs on Canadian vehicles from 1 January 2027?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2027-01-01-canada-car-tariff-35-percent-next-week-us-content-carney"
     },
     {
       "id": "2026-12-18-flock-delete-police-search-audit-records#1",
@@ -7064,6 +7065,17 @@
       "precision": "day",
       "event": "Germany launches d-you digital ID wallet nationwide",
       "question": "Will Germany launch the d-you ID wallet nationwide on 2 January, and will the flaw be fixed?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-01-iran-hosts-saudi-turkey-egypt-pakistan-qatar-foreign-ministers#1",
+      "slug": "2027-01-01-iran-hosts-saudi-turkey-egypt-pakistan-qatar-foreign-ministers",
+      "title": "Iran Hosts Five Foreign Ministers",
+      "day": "2027-01-01",
+      "due": "2027-01-02",
+      "precision": "day",
+      "event": "Egypt's foreign minister visits Tehran",
+      "question": "Did Egypt's foreign minister visit Tehran on 2 January 2027, and what came of it?",
       "weight": 2
     },
     {
@@ -9731,6 +9743,17 @@
       "weight": 3
     },
     {
+      "id": "2027-01-01-nigeria-2027-budget-revenue-shortfall-debt-payments-naira#1",
+      "slug": "2027-01-01-nigeria-2027-budget-revenue-shortfall-debt-payments-naira",
+      "title": "Nigeria Budgets Past Its Income",
+      "day": "2027-01-01",
+      "due": "2027-03-31",
+      "precision": "month",
+      "event": "Nigeria's 2026 budget period ends",
+      "question": "Will Nigeria's 2026 budget overlap with the 2027 budget until March 2027 end?",
+      "weight": 2
+    },
+    {
       "id": "2026-10-08-gst-council-proposes-5-tax-option-for-passenger-transport-ve#1",
       "slug": "2026-10-08-gst-council-proposes-5-tax-option-for-passenger-transport-ve",
       "title": "India Scraps Tax Arrest Power",
@@ -9784,6 +9807,17 @@
       "precision": "day",
       "event": "Israel's deadline for Hamas to disarm",
       "question": "Will Hamas disarm by Israel's 15 April deadline?",
+      "weight": 3
+    },
+    {
+      "id": "2027-01-01-gaza-city-tuffah-al-khalili-family-seven-killed-new-year#1",
+      "slug": "2027-01-01-gaza-city-tuffah-al-khalili-family-seven-killed-new-year",
+      "title": "Israeli Shelling Kills Seven Relatives",
+      "day": "2027-01-01",
+      "due": "2027-04-15",
+      "precision": "day",
+      "event": "Israel gets free hand against Hamas",
+      "question": "Will Israel launch renewed operations against Hamas after 15 April 2027?",
       "weight": 3
     },
     {
@@ -10458,6 +10492,18 @@
       "precision": "day",
       "event": "Denmark restricts under-15 social media accounts",
       "question": "Did Denmark's under-15 social media restriction take effect on 1 July 2027?",
+      "weight": 2,
+      "unsure": true
+    },
+    {
+      "id": "2027-01-01-india-pakistan-281-prisoners-fishermen-held-after-sentences#1",
+      "slug": "2027-01-01-india-pakistan-281-prisoners-fishermen-held-after-sentences",
+      "title": "Fishermen Wait Beyond Sentences",
+      "day": "2027-01-01",
+      "due": "2027-07-01",
+      "precision": "day",
+      "event": "India and Pakistan exchange prisoner lists",
+      "question": "Will India and Pakistan exchange prisoner lists on 1 July 2027?",
       "weight": 2,
       "unsure": true
     },
