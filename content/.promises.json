@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T14:10:36.235Z",
+  "generated": "2027-01-01T18:12:17.377Z",
   "promises": [
     {
       "id": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act#1",
@@ -6901,7 +6901,8 @@
       "event": "Greece restricts under-15 social media accounts",
       "question": "Did Greece's under-15 social media restriction take effect on 1 January 2027?",
       "weight": 2,
-      "unsure": true
+      "unsure": true,
+      "answered": "2027-01-01-greece-under-15-social-media-ban-in-force-meta-tiktok"
     },
     {
       "id": "2026-12-23-ukraine-russia-christmas-truce-begins-after-deadly-strikes#1",
@@ -7182,6 +7183,17 @@
       "precision": "day",
       "event": "US Congress reconvenes under Democratic control",
       "question": "Will Congress lift US sanctions on Turkey over the removed S-400s?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-01-us-senate-banking-warren-chair-crypto-clarity-act#1",
+      "slug": "2027-01-01-us-senate-banking-warren-chair-crypto-clarity-act",
+      "title": "Crypto Faces Warren's Gavel",
+      "day": "2027-01-01",
+      "due": "2027-01-03",
+      "precision": "day",
+      "event": "Warren takes Senate Banking Committee gavel",
+      "question": "Does Elizabeth Warren's Senate banking chairmanship change US crypto legislation?",
       "weight": 2
     },
     {
@@ -7660,6 +7672,17 @@
       "precision": "day",
       "event": "Deadline for Tata trusts' board overhaul and settlement",
       "question": "Will the Sir Ratan Tata Trust's board overhaul and its settlement with the other Tata trust be completed by 15 January?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-01-greece-under-15-social-media-ban-in-force-meta-tiktok#2",
+      "slug": "2027-01-01-greece-under-15-social-media-ban-in-force-meta-tiktok",
+      "title": "Greek Social Media Ban Begins",
+      "day": "2027-01-01",
+      "due": "2027-01-15",
+      "precision": "day",
+      "event": "First figures on Greek ban enforcement expected",
+      "question": "What do the first published figures show about accounts removed under Greece's social media ban?",
       "weight": 2
     },
     {
@@ -8804,6 +8827,18 @@
       "weight": 2
     },
     {
+      "id": "2027-01-01-lithuania-eu-presidency-stalled-seven-year-budget-ukraine#1",
+      "slug": "2027-01-01-lithuania-eu-presidency-stalled-seven-year-budget-ukraine",
+      "title": "Lithuania Inherits EU Budget Deadlock",
+      "day": "2027-01-01",
+      "due": "2027-01-31",
+      "precision": "month",
+      "event": "EU budget talks resume for 2028-2034 framework",
+      "question": "Do EU budget talks resume in January 2027, and does Spain agree to commit?",
+      "weight": 2,
+      "unsure": true
+    },
+    {
       "id": "2026-12-30-snap-500-million-settlement-states-teen-design-limits#2",
       "slug": "2026-12-30-snap-500-million-settlement-states-teen-design-limits",
       "title": "Snap Settles Teen Addiction Claims",
@@ -9259,6 +9294,18 @@
       "event": "Pollard's caretaker UN term ends",
       "question": "Who becomes UN Secretary-General after Pollard's caretaker term ends 28 February?",
       "weight": 3
+    },
+    {
+      "id": "2027-01-01-greece-under-15-social-media-ban-in-force-meta-tiktok#1",
+      "slug": "2027-01-01-greece-under-15-social-media-ban-in-force-meta-tiktok",
+      "title": "Greek Social Media Ban Begins",
+      "day": "2027-01-01",
+      "due": "2027-02-28",
+      "precision": "month",
+      "event": "Meta, TikTok target finishing Greek child account deactivations",
+      "question": "Will Meta and TikTok finish deactivating under-age accounts in Greece by late February?",
+      "weight": 2,
+      "unsure": true
     },
     {
       "id": "2026-11-19-google-android-developer-verification-global-2027#2",
@@ -11123,6 +11170,28 @@
       "precision": "month",
       "event": "Three pig-kidney transplant trials start or expand",
       "question": "Did three pig-kidney transplant trials begin or expand in 2027?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-01-china-quantum-computing-funding-eightfold-refrigerator-embargo#1",
+      "slug": "2027-01-01-china-quantum-computing-funding-eightfold-refrigerator-embargo",
+      "title": "China Quantum Funding Surges",
+      "day": "2027-01-01",
+      "due": "2027-12-31",
+      "precision": "month",
+      "event": "Deadline for China's central bank quantum-safe encryption migration",
+      "question": "Will China's central bank finish its quantum-resistant encryption migration by end-2027?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-01-lithuania-eu-presidency-stalled-seven-year-budget-ukraine#2",
+      "slug": "2027-01-01-lithuania-eu-presidency-stalled-seven-year-budget-ukraine",
+      "title": "Lithuania Inherits EU Budget Deadlock",
+      "day": "2027-01-01",
+      "due": "2027-12-31",
+      "precision": "month",
+      "event": "Seven EU states hold elections, including France",
+      "question": "Do the 2027 elections in France, Italy and Poland change the EU budget talks?",
       "weight": 2
     },
     {
