@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T10:10:53.523Z",
+  "generated": "2027-01-01T14:10:36.235Z",
   "promises": [
     {
       "id": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act#1",
@@ -5156,7 +5156,8 @@
       "precision": "day",
       "event": "France's enhanced security measures continue",
       "question": "Will France's enhanced security measures in Paris and other cities end after Sunday?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2027-01-01-ukraine-new-year-ceasefire-six-killed-no-long-range-strikes"
     },
     {
       "id": "2026-12-14-white-house-lisa-cook-fed-removal-hearing#1",
@@ -6545,7 +6546,8 @@
       "precision": "day",
       "event": "US-mediated Russia–Ukraine ceasefire starts",
       "question": "Will the 48-hour Russia–Ukraine ceasefire starting 31 December hold?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2027-01-01-ukraine-new-year-ceasefire-six-killed-no-long-range-strikes"
     },
     {
       "id": "2026-12-17-un-secretary-general-11th-straw-poll-deadlock-caretaker#1",
@@ -6910,7 +6912,8 @@
       "precision": "month",
       "event": "Further Ukraine truce due at New Year",
       "question": "Did Russia and Ukraine observe a New Year truce, and did strikes resume?",
-      "weight": 3
+      "weight": 3,
+      "answered": "2027-01-01-ukraine-new-year-ceasefire-six-killed-no-long-range-strikes"
     },
     {
       "id": "2026-12-25-putin-decree-286000-conscripts-2027-year-round-draft#1",
@@ -6932,7 +6935,8 @@
       "precision": "month",
       "event": "New Year truce begins in Ukraine war",
       "question": "Does the New Year truce in Ukraine hold, and is Russia's strike before it followed by others?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2027-01-01-ukraine-new-year-ceasefire-six-killed-no-long-range-strikes"
     },
     {
       "id": "2026-12-27-ukraine-four-killed-kremenchuk-apartments-red-cross-warehouse-energy#1",
@@ -6943,7 +6947,8 @@
       "precision": "month",
       "event": "Second Russia–Ukraine truce is due",
       "question": "Will the second Russia–Ukraine truce begin at New Year as due?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2027-01-01-ukraine-new-year-ceasefire-six-killed-no-long-range-strikes"
     },
     {
       "id": "2026-12-27-us-chip-export-controls-law-january-1-trump-unsigned-blackwell-china#1",
@@ -7401,6 +7406,28 @@
       "question": "Did Russia and Ukraine complete the 500-each prisoner swap on 7 January?",
       "weight": 3,
       "unsure": true
+    },
+    {
+      "id": "2027-01-01-italy-avio-rocket-maker-iceye-takeover-review-leonardo-stake#1",
+      "slug": "2027-01-01-italy-avio-rocket-maker-iceye-takeover-review-leonardo-stake",
+      "title": "Finnish Bid Targets Vega Maker",
+      "day": "2027-01-01",
+      "due": "2027-01-07",
+      "precision": "day",
+      "event": "Italian market regulator's review of ICEYE bid ends",
+      "question": "Will Italy's market regulator clear ICEYE's €2.05 billion bid for Avio?",
+      "weight": 3
+    },
+    {
+      "id": "2027-01-01-pakistan-refineries-absorb-petrol-levy-40-billion-rupees-losses#1",
+      "slug": "2027-01-01-pakistan-refineries-absorb-petrol-levy-40-billion-rupees-losses",
+      "title": "Pakistan Bills Refiners for Petrol",
+      "day": "2027-01-01",
+      "due": "2027-01-07",
+      "precision": "day",
+      "event": "Deadline for Pakistan refiners' petrol price absorption",
+      "question": "Will Pakistan extend refiners' share of petrol costs beyond 7 January?",
+      "weight": 2
     },
     {
       "id": "2026-12-09-paraguay-storm-asuncion-11-dead-water-cut#1",
