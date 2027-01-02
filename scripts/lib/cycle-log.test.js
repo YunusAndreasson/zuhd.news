@@ -26,6 +26,30 @@ const HEAD = [
   'Selection target: 15 stories (22:00 UTC)',
 ]
 
+test('what the model calls used is read from the stages\' own lines, and the month from the provider\'s', () => {
+  const log = parseCycleLog([
+    'NewsAPI this month: 222 of 5000 tokens used',
+    '  · selector: 14 turns in 155s, $1.2346, 310.0k in, 12.1k out',
+    'The selector wrote: a chip costs $0.50, 3.0k in, 1.0k out',
+    '  · chart-desk: 12 read, 21 series and 32 contracts on offer, answered in 15.3s, $0.1071, 23.4k in, 2.1k out',
+    '  Dispatch: 4 new, 0 cached, 0 recent-dropped, 0 failed; $0.568 in 7.0s',
+    '  Dispatch: 0 new, 0 cached, 0 recent-dropped, 0 failed; $0.000 in 0.7s',
+    'Commitments: 3 noted in 12 stories (0 not kept), 0 answered of 24 asked, 981 held, $0.0101',
+    'Swedish desk: 12 translated, 0 dropped, 0 not returned, 0 register-warned, 469 in payload, $0.33, 56.3s',
+  ].join('\n'))
+  assert.deepEqual(log.models, [
+    { name: 'selector', usd: 1.2346, in: 310_000, out: 12_100 },
+    { name: 'chart-desk', usd: 0.1071, in: 23_400, out: 2_100 },
+    { name: 'dispatch', usd: 0.568 },
+    { name: 'commitments', usd: 0.0101 },
+    { name: 'swedish-desk', usd: 0.33 },
+  ])
+  const record = runRecord(log, { id: '2027-01-02_1402', reach: { app: 700 }, diskFreeMb: 3500 })
+  assert.deepEqual(record.newsApiMonth, { used: 222, of: 5000 })
+  assert.deepEqual([record.reach, record.diskFreeMb, record.models?.length], [{ app: 700 }, 3500, 5])
+  assert.ok(!('supply' in record), 'nothing is said of what was not seen')
+})
+
 const FUNNEL = (rows) => ['', '=== Funnel ===', ...rows, '', 'Finished: Wed Oct  7 10:25:22 PM UTC 2026 — total 1261s']
 
 const REGULAR = [

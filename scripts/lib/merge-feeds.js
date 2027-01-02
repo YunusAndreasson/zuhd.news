@@ -68,14 +68,15 @@ export function mergeFeeds(api, rss, now) {
 }
 
 /**
- * The same stories without their source text. The selector decides on title,
+ * The same stories without their source text, and without the name of the query
+ * that found each, which is for the record (`lib/supply.js`). The selector decides on title,
  * description and metadata, and the bodies are three quarters of the tokens
  * (about 75k against 18k); the writer gets them back from the full feed.
  *
  * @param {FeedItem[]} stories
  */
 export function stripBodies(stories) {
-  return stories.map((s) => ({
+  return stories.map(({ via, ...s }) => ({
     ...s,
     sources: (s.sources || []).map(({ body, ...rest }) => rest),
   }))

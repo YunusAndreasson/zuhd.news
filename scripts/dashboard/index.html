@@ -269,6 +269,11 @@
     <div class="log-stages" id="log-stages"></div>
   </section>
 
+  <section id="log-report" hidden>
+    <h3>report</h3>
+    <pre class="log-pre"></pre>
+  </section>
+
   <section>
     <h3>raw log tail <span class="live-badge" id="live-badge" hidden>live</span></h3>
     <pre class="log-pre" id="log-pre"></pre>
@@ -1329,7 +1334,10 @@ async function loadCycleDetail(filename) {
   const stagesEl = document.getElementById('log-stages')
   stagesEl.innerHTML = (detail.aborted ? `<div class="stage-fail">${esc(detail.cause || detail.aborted)}</div>` : '') + stageList(detail.allStages)
 
-  // Raw tail
+  // The cycle read out, and the raw tail
+  const report = document.getElementById('log-report')
+  report.querySelector('pre').textContent = detail.report || ''
+  report.hidden = !detail.report
   document.getElementById('log-pre').textContent = detail.tail || '(empty)'
 }
 

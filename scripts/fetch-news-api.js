@@ -371,6 +371,25 @@ function bestTitle(articles, fallback) {
   return scored[0].title || fallback
 }
 
+/**
+ * What the account has used of the month's tokens, by the provider's own
+ * count; the sum above is this script's. The question is free.
+ */
+async function sayMonth() {
+  try {
+    const res = await fetch(`${API_BASE}/usage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: API_KEY }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    const { usedTokens, availableTokens } = /** @type {any} */ (await res.json())
+    if (Number.isFinite(usedTokens)) console.error(`NewsAPI this month: ${usedTokens} of ${availableTokens} tokens used`)
+  } catch (e) {
+    console.error(`NewsAPI this month: not said (${redact(e.message, API_KEY)})`)
+  }
+}
+
 // ── Main ────────────────────────────────────────────────────────────
 
 async function main() {
@@ -396,7 +415,14 @@ async function main() {
   // Annotate all articles with country codes. Tracked articles join the pool,
   // so one about an event already in Q1 lands in that event's panel.
   const trackedUris = new Set(trackedArticles.map(a => a.uri))
-  const allArticles = [...readerArticles, ...curatedArticles, ...gapArticles, ...broadArticles, ...trackedArticles, ...desks.tech, ...desks.economy, ...desks.wide]
+  const answers = { reader: readerArticles, curated: curatedArticles, gap: gapArticles, broad: broadArticles, tracked: trackedArticles, ...desks }
+  const allArticles = Object.values(answers).flat()
+  // What each query gave, and which one had an article first: what its tokens
+  // bought that the queries before it had not (`lib/supply.js`).
+  /** @type {Record<string, { tokens: number, got: number }>} */
+  const asked = { events: { tokens: 5, got: events.length } }
+  for (const [name, articles] of Object.entries(answers)) asked[name] = { tokens: 1, got: articles.length }
+  const firstHadBy = new Map(Object.entries(answers).reverse().flatMap(([name, articles]) => articles.map(a => /** @type {const} */ ([a.url, name]))))
   const seen = new Set()
   const dedupedArticles = []
   for (const a of allArticles) {
@@ -505,6 +531,7 @@ async function main() {
     }
   })
   perEventCalls = targets.length
+  asked.panel = { tokens: perEventCalls, got: 0 }
 
   for (const { uri, log, data } of targets) {
     // A call that failed has its error on the line already. One that answered
@@ -513,11 +540,13 @@ async function main() {
     const { results: fetchedArts, saw } = data ? resultsAt(data, [uri, 'articles', 'results']) : { results: [], saw: undefined }
     if (saw) log.saw = redact(saw, API_KEY)
     log.returned = fetchedArts.length
+    asked.panel.got += fetchedArts.length
     if (fetchedArts.length > 0) {
       // Annotate and add to the event's article pool
       for (const a of fetchedArts) {
         if (seen.has(a.uri)) continue
         seen.add(a.uri)
+        if (!firstHadBy.has(a.url)) firstHadBy.set(a.url, 'panel')
         a._sourceCountry = countryOf(a.source?.location)
         if (!articlesByEvent.has(uri)) articlesByEvent.set(uri, [])
         articlesByEvent.get(uri).push(a)
@@ -608,6 +637,8 @@ async function main() {
       location,
     }))
   }
+
+  const ofEvents = new Set(stories)
 
   // Sort: events with matched articles first (by coverage), then headline-only events
   stories.sort((a, b) => {
@@ -720,18 +751,24 @@ async function main() {
   console.error(`Event panels led by an article under ${MAX_FEED_AGE_MS / 3_600_000} h: ${livePanels}; standalone stories: ${groups.length} (${groups.filter(g => g.length > 1).length} with sibling articles), ${ownGroups.length} more from the economy and technology desks (${ownGroups.filter(g => g.length > 1).length})`)
   if (untitled > 0) console.error(`Standalone: ${untitled} article(s) with no title left out`)
 
+  // Which queries a story came from: first the one that made it a story, then
+  // those its sources came with.
+  for (const s of stories) s.via = [...new Set([...(ofEvents.has(s) ? ['events'] : []), ...s.sources.map(src => firstHadBy.get(src.url)).filter(Boolean)])]
+
   const withSources = stories.filter(s => s.sources.length > 0).length
   const multiSource = stories.filter(s => s.sources.length > 1).length
   const output = {
     fetchedAt: new Date().toISOString(),
     events: events.length,
     tokens: tokenStats,
+    asked,
     stories,
   }
 
   writeJson(OUTPUT, output)
   console.error(`Wrote ${stories.length} stories: ${withSources} with articles (${multiSource} multi-source), ${stories.length - withSources} headline-only`)
   console.error(`NewsAPI tokens this cycle: ~${tokenStats.estTokens} (events=${tokenStats.eventCalls}×5 articles=${tokenStats.articleCalls}×1 perEvent=${tokenStats.perEventCalls}×1 other=${tokenStats.otherCalls})`)
+  await sayMonth()
   console.log(`${stories.length} stories from ${events.length} events`)
 
   // Archive slim snapshot for backtest/replay (keeps 30 days).
@@ -743,6 +780,7 @@ async function main() {
       fetchedAt: output.fetchedAt,
       events: output.events,
       tokens: output.tokens,
+      asked,
       stories: stories.map(s => ({
         title: s.title,
         pubDate: s.pubDate,
@@ -757,6 +795,7 @@ async function main() {
         location: s.location,
         sentiment: s.sentiment,
         origin: s.origin,
+        via: s.via,
       })),
     }
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16)

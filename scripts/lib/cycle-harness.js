@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto'
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SESSION_OUTPUT } from './cycle-run.js'
 import { ROOT } from './paths.js'
 
 const STUB = fileURLToPath(new URL('./cycle-stub.js', import.meta.url))
@@ -163,7 +164,7 @@ export async function runCycle(scenario, { script = join(ROOT, 'scripts', 'run-c
     const plain = (text) => text.replaceAll(repo, '<repo>').replaceAll(sbx, '<sbx>')
     const logs = readdirSync(join(repo, 'logs')).filter((f) => f.endsWith('.log'))
     const runs = join(repo, 'logs', 'runs')
-    const kept = existsSync(runs) ? readdirSync(runs, { recursive: true, encoding: 'utf-8' }).filter((f) => f.includes('.')).sort() : []
+    const kept = existsSync(runs) ? readdirSync(runs, { recursive: true, encoding: 'utf-8' }).filter((f) => f.includes('.') && !unrecorded.file(f)).sort() : []
     const tracePath = join(sbx, 'trace.jsonl')
     return {
       status: res.status,
@@ -211,6 +212,17 @@ function run(command, args, { env }) {
   })
 }
 
+/**
+ * What the runner does for the sake of its record and the shell script it is
+ * held to never did: it keeps a timeline beside the record, and asks a session
+ * for its answer as JSON. Neither changes what a cycle does, and both would
+ * tell the two apart in every recording. `cycle-run.test.js` has them.
+ */
+const unrecorded = {
+  file: (/** @type {string} */ path) => path.endsWith('timeline.json'),
+  args: (/** @type {string[]} */ argv) => argv.filter((a, i) => !(a === SESSION_OUTPUT[0] || (a === SESSION_OUTPUT[1] && argv[i - 1] === SESSION_OUTPUT[0]))),
+}
+
 /** @param {string} text */
 const sha = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8)
 
@@ -255,7 +267,7 @@ export function renderCycle(run, { full = true } = {}) {
   /** @type {Record<string, string>} */
   let before = {}
   for (const call of run.trace) {
-    const args = call.argv.map((a, i) => {
+    const args = unrecorded.args(call.argv).map((a, i) => {
       if (call.cmd === 'node' && call.argv[i - 1] === '-e') return `«${call.id}» sha1:${sha(a)}`
       return a === '' ? "''" : shown(a)
     })

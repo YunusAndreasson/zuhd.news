@@ -133,8 +133,8 @@ log
   | Injecting data-gaps signal (1 lines) into selector prompt
   | Injecting now-due signal (1 lines) into selector prompt
   | Selection target: 15 stories (22:00 UTC)
-  | Selected 2 stories.
   | «selector»
+  | Selected 2 stories.
   | Selector exit: 0 — Ns
   | Selection contains 2 stories
   | enrich: stdout
@@ -151,8 +151,8 @@ log
   | Indicators exit: 0
   |
   | --- Stage 2: Writer ---
-  | Wrote 2 articles.
   | «writer»
+  | Wrote 2 articles.
   | Writer exit: 0 — Ns
   | Found 2 new/modified articles
   | node:scaffold-articles: stdout
@@ -160,8 +160,8 @@ log
   | Scaffold exit: 0
   |
   | --- Stage 3: Editor ---
-  | Trimmed one, left one.
   | «editor»
+  | Trimmed one, left one.
   | Editor exit: 0 — Ns
   |
   | --- Stage 3.4: Trends fetch ---
@@ -339,8 +339,8 @@ log
   |
   | --- Stage 6: Daily tuning ---
   | «metrics»
-  | Reading the audit...
   | «tuner»
+  | Reading the audit...
   |
   | === Funnel ===
   | Feed:      13 multi + 47 niche

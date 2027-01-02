@@ -7,20 +7,26 @@
 // and how each exited, the funnel, the commits, the articles and what became
 // of each — and the series is never rotated. It is read back out of the log
 // for now (`lib/cycle-log.js`), plus the few things only the exit trap knows,
-// which arrive in the environment.
+// which arrive in the environment, and what the cycle's files say of the news
+// it had to choose from (`lib/supply.js`). `scripts/cycle/report.js` reads it
+// out.
 //
 //   node scripts/cycle/record.js <cycle log>   the last thing a cycle does on its way out
 //   node scripts/cycle/record.js --backfill    a record for each log on disk that has none
 //   node scripts/cycle/record.js --backfill --force   …rebuilding the ones that do
 
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, statfsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { hasFlag } from '../lib/argv.js'
+import { tryReadArticle, visibleText } from '../lib/article.js'
 import { cycleIdOf, parseCycleLog, runRecord, slugOf } from '../lib/cycle-log.js'
 import { pathOf } from '../lib/datasets.js'
-import { writeJson } from '../lib/json-file.js'
+import { readJson, writeJson, writeText } from '../lib/json-file.js'
 import { ROOT } from '../lib/paths.js'
+import { readRun } from '../lib/run-files.js'
+import { runReport } from '../lib/run-report.js'
+import { supplyOf } from '../lib/supply.js'
 
 const LOGS_DIR = pathOf('cycleLogs')
 const RUNS_DIR = pathOf('cycleRuns')
@@ -58,6 +64,48 @@ function writtenSince(startedAt) {
     return readFileSync(NEW_ARTICLES, 'utf-8').split('\n').filter(Boolean).map(slugOf)
   } catch {
     return []
+  }
+}
+
+/**
+ * One of the cycle's own files under /tmp, or null when the one on disk is an
+ * earlier cycle's.
+ *
+ * @param {'feedApi' | 'feedRss' | 'feed' | 'selection'} name
+ * @param {string | undefined} startedAt
+ */
+function ownFile(name, startedAt) {
+  const path = pathOf(name)
+  const at = statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0
+  return startedAt && at >= Date.parse(startedAt) ? { at, data: readJson(path, null) } : null
+}
+
+/** What there was to choose from and what was chosen, or null when that cannot be said. @param {string | undefined} startedAt */
+function supply(startedAt) {
+  try {
+    const [api, rss, feed, selection] = /** @type {const} */ (['feedApi', 'feedRss', 'feed', 'selection']).map((name) => ownFile(name, startedAt))
+    return supplyOf({ api: api?.data, rss: rss?.data, feed: feed?.data, selection: selection?.data }, selection?.at ?? feed?.at ?? Date.now())
+  } catch (err) {
+    console.error(`record: the supply could not be read (${/** @type {Error} */ (err).message})`)
+    return null
+  }
+}
+
+/** What the record keeps of an article as it was published. @param {string} slug */
+function facts(slug) {
+  const { article } = tryReadArticle(join(pathOf('articles'), `${slug}.md`))
+  if (!article) return {}
+  const { category, sources } = /** @type {any} */ (article.meta)
+  return { category, sources: Array.isArray(sources) ? sources.length : 0, characters: visibleText(article.body).trim().length }
+}
+
+/** Megabytes free where the cycle works. */
+function diskFreeMb() {
+  try {
+    const { bavail, bsize } = statfsSync(ROOT)
+    return Math.round((bavail * bsize) / 1e6)
+  } catch {
+    return undefined
   }
 }
 
@@ -112,6 +160,7 @@ if (hasFlag('backfill')) {
   }
   const log = parseCycleLog(readFileSync(logPath, 'utf-8'))
   const exit = Number.parseInt(process.env.ZUHD_EXIT_STATUS ?? '', 10)
+  const kept = readRun(join(RUNS_DIR, id))
   const record = runRecord(log, {
     id,
     exit: Number.isNaN(exit) ? null : exit,
@@ -121,8 +170,21 @@ if (hasFlag('backfill')) {
     startHour: process.env.ZUHD_START_HOUR || null,
     dailyHour: process.env.ZUHD_DAILY_HOUR || null,
     written: writtenSince(process.env.ZUHD_RUN_STARTED),
+    supply: supply(process.env.ZUHD_RUN_STARTED),
+    reach: kept.timeline?.reach,
+    diskFreeMb: diskFreeMb(),
+    facts,
   })
   writeJson(runPath(id), record)
   upsertSeries([record])
   console.log(`Run record: logs/runs/${id}/run.json`)
+  // Read out at once, for the journal and beside the record. The record stands whatever comes of this.
+  try {
+    const earlier = readFileSync(SERIES, 'utf-8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    const report = runReport({ record, earlier, ...kept })
+    writeText(join(RUNS_DIR, id, 'report.txt'), report)
+    console.log(report)
+  } catch (err) {
+    console.error(`record: no report (${/** @type {Error} */ (err).message})`)
+  }
 }

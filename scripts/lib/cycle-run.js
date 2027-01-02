@@ -26,12 +26,13 @@
 //   status (124) is what the retry rules and the log's readers know.
 
 import { spawn, spawnSync } from 'node:child_process'
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeSync } from 'node:fs'
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs'
 import { constants } from 'node:os'
 import { join } from 'node:path'
 import { DATASETS, pathOf } from './datasets.js'
 import { modelFor } from './models.js'
 import { ROOT } from './paths.js'
+import { sessionAnswer } from './session-answer.js'
 
 /** `CLAUDE_MODEL` as the script set it: `ZUHD_MODEL` when given, or the pin. */
 const SESSION_MODEL = modelFor('session', {})
@@ -115,6 +116,9 @@ export function pathspec(name) {
   return /\.[a-z]+$/.test(path) ? path : `${path}/`
 }
 
+/** What a session is asked for beyond its own arguments (`Cycle.session`). */
+export const SESSION_OUTPUT = ['--output-format', 'json']
+
 /** What `$(…)` leaves of a command's output: everything but the newlines at its end. @param {string} text */
 export const captured = (text) => text.replace(/\n+$/, '')
 
@@ -191,6 +195,36 @@ async function printed(child, input) {
   return { status, out: captured(raw), raw }
 }
 
+/**
+ * A command as the timeline names it: the program and what it was to do.
+ * Never a whole command line, where a prompt is an argument and the push's
+ * `curl` carries a secret.
+ *
+ * @param {string[]} argv
+ */
+export function commandName(argv) {
+  let args = argv
+  if (args[0] === 'timeout') {
+    args = args.slice(args[1] === '-k' ? 4 : 2)
+  }
+  const [program, ...rest] = args
+  if (program === 'node') return ['node', ...rest.slice(0, 3)].map((a) => a.replace(`${ROOT}/`, '').slice(0, 60)).join(' ')
+  if (program === 'claude') return `claude ${rest[rest.indexOf('--model') + 1] ?? ''}`.trim()
+  if (program === 'git') return `git ${rest[0] === '-C' ? rest[2] : rest[0]}`
+  if (program === 'npx' || program === 'npm') return [program, ...rest.slice(0, 4).filter((a) => !a.startsWith('-'))].join(' ')
+  return program
+}
+
+/**
+ * One command in a cycle's timeline.
+ *
+ * @typedef {object} TimedCommand
+ * @property {string} what `commandName`
+ * @property {number} at seconds into the cycle when it was started
+ * @property {number | null} seconds how long it took; null for one that was still at work when the cycle ended
+ * @property {number | null} exit
+ */
+
 /** Thrown to end the cycle from inside a stage: the script's `exit N`. */
 export class CycleExit extends Error {
   /** @param {number} status */
@@ -223,6 +257,38 @@ export class Cycle {
     this.id = ''
     this.startHour = ''
     this.finished = false
+    /** Everything the cycle started, in order, for `timeline.json`. @type {TimedCommand[]} */
+    this.commands = []
+    /** Seconds into the cycle when its stories were out: in the apps, and on the new front page. @type {{ app?: number, site?: number }} */
+    this.reach = {}
+    /** What the session at work has printed, which the log is given if the cycle is stopped before it is done. @type {Buffer[]} */
+    this.heard = []
+  }
+
+  /** The folder of this cycle's record, and of what is kept beside it. */
+  runDir() {
+    return join(pathOf('cycleRuns'), this.id)
+  }
+
+  /**
+   * Note in the timeline when a command was started, how long it took and how
+   * it ended. Until 2027-01-02 a third of the stages left no time anywhere, so
+   * where a slow cycle had spent its minutes could not be looked up.
+   *
+   * @template {number | { status: number }} T
+   * @param {string[]} argv
+   * @param {() => Promise<T>} work
+   * @returns {Promise<T>}
+   */
+  async timed(argv, work) {
+    const since = () => Math.round((performance.now() - this.began) / 100) / 10
+    /** @type {TimedCommand} */
+    const command = { what: commandName(argv), at: since(), seconds: null, exit: null }
+    this.commands.push(command)
+    const ended = await work()
+    command.seconds = Math.round((since() - command.at) * 10) / 10
+    command.exit = typeof ended === 'number' ? ended : ended.status
+    return ended
   }
 
   /** Whole seconds since the cycle began, as bash's `SECONDS` counted them. */
@@ -328,7 +394,12 @@ export class Cycle {
    *   `into` sends stdout to a file instead, emptied first: the shell's `> file`
    * @returns {Promise<number>} its exit status; 127 when it could not be started
    */
-  async run(argv, { route = 'tee', env, into } = {}) {
+  run(argv, opts) {
+    return this.timed(argv, () => this.#run(argv, opts))
+  }
+
+  /** @type {Cycle['run']} */
+  async #run(argv, { route = 'tee', env, into } = {}) {
     if (route !== 'tee') {
       const file = into === undefined ? -1 : openSync(into, 'w')
       const out = file !== -1 ? file : route === 'log' ? this.log() : 'inherit'
@@ -349,6 +420,37 @@ export class Cycle {
   }
 
   /**
+   * Start a working session of the model, and print a line with what it used
+   * and then its answer. Asked for as JSON, which is where the CLI says that: the
+   * selector, the writer and the editor are the largest calls of a cycle, and
+   * were the only ones whose tokens nobody could look up. An answer that is not
+   * JSON is printed as it came.
+   *
+   * @param {string} name `selector`, as the log's line names it
+   * @param {string[]} argv
+   * @returns {Promise<number>} its exit status
+   */
+  session(name, argv) {
+    return this.timed(argv, async () => {
+      const at = argv.indexOf('claude') + 1
+      const child = spawn(argv[0], [...argv.slice(1, at), ...SESSION_OUTPUT, ...argv.slice(at)], { stdio: ['inherit', 'pipe', 'pipe'], env: this.childEnv() })
+      child.stderr?.on('data', (chunk) => {
+        put(this.log(), chunk)
+        put(1, chunk)
+      })
+      child.stdout?.on('data', (chunk) => this.heard.push(chunk))
+      const { status, raw } = await printed(child)
+      this.heard = []
+      const { text, used } = sessionAnswer(raw)
+      // Before the answer: when a session fails, the last thing said is the reason (`abortCause`, scripts/dashboard/data.js).
+      if (used) this.say(`  · ${name}: ${used}`)
+      put(this.log(), text)
+      put(1, text)
+      return status
+    })
+  }
+
+  /**
    * Start a command and read what it prints: `X=$(cmd)`. The newlines at the
    * end of its output are dropped, as the shell dropped them.
    *
@@ -356,10 +458,12 @@ export class Cycle {
    * @param {{ err?: ErrRoute, env?: Record<string, string>, input?: string }} [opts]
    * @returns {Promise<{ status: number, out: string, raw: string }>} `raw` is the output as printed
    */
-  async read(argv, { err = 'quiet', env, input } = {}) {
-    const stderr = err === 'quiet' ? 'ignore' : err === 'journal' ? 'inherit' : this.log()
-    const child = spawn(argv[0], argv.slice(1), { stdio: [input === undefined ? 'inherit' : 'pipe', 'pipe', stderr], env: this.childEnv(env) })
-    return printed(child, input)
+  read(argv, { err = 'quiet', env, input } = {}) {
+    return this.timed(argv, () => {
+      const stderr = err === 'quiet' ? 'ignore' : err === 'journal' ? 'inherit' : this.log()
+      const child = spawn(argv[0], argv.slice(1), { stdio: [input === undefined ? 'inherit' : 'pipe', 'pipe', stderr], env: this.childEnv(env) })
+      return printed(child, input)
+    })
   }
 
   /**
@@ -369,8 +473,8 @@ export class Cycle {
    * @param {string[]} argv
    * @returns {Promise<{ status: number, out: string, raw: string }>}
    */
-  async readBoth(argv) {
-    return printed(spawn('/bin/sh', ['-c', 'exec "$@" 2>&1', 'sh', ...argv], { stdio: ['inherit', 'pipe', 'inherit'], env: this.childEnv() }))
+  readBoth(argv) {
+    return this.timed(argv, () => printed(spawn('/bin/sh', ['-c', 'exec "$@" 2>&1', 'sh', ...argv], { stdio: ['inherit', 'pipe', 'inherit'], env: this.childEnv() })))
   }
 
   // ── What the script's functions did ────────────────────────────────
@@ -386,7 +490,7 @@ export class Cycle {
    */
   keepSelection(step) {
     try {
-      const dir = join(pathOf('cycleRuns'), this.id)
+      const dir = this.runDir()
       mkdirSync(dir, { recursive: true })
       copyFileSync(pathOf('selection'), join(dir, `selection.${step}.json`))
     } catch {
@@ -472,6 +576,9 @@ export class Cycle {
     if (this.finished) return
     this.finished = true
     const f = this.funnel
+    const heard = Buffer.concat(this.heard)
+    put(this.log(), heard)
+    put(1, heard)
     this.say()
     // Funnel summary — one glance to see where stories were gained or lost
     this.say('=== Funnel ===')
@@ -485,6 +592,12 @@ export class Cycle {
     this.say(`Finished: ${when.bare(this.clock())} — total ${this.seconds()}s`)
 
     this.alert(status)
+    try {
+      mkdirSync(this.runDir(), { recursive: true })
+      writeFileSync(join(this.runDir(), 'timeline.json'), `${JSON.stringify({ reach: this.reach, commands: this.commands })}\n`)
+    } catch {
+      /* for whoever evaluates the cycle, and never its own business */
+    }
     const logs = pathOf('cycleLogs')
     spawnSync('find', [logs, '-name', 'cycle-*.log', '-mtime', '+7', '-delete'], { stdio: 'ignore' })
     spawnSync('find', [pathOf('cycleRuns'), '-name', 'selection.*.json', '-mtime', '+7', '-delete'], { stdio: 'ignore' })
@@ -628,6 +741,14 @@ export async function runCycle(stages, opts) {
   const started = when.iso(cycle.clock())
   const head = (await cycle.read(['git', '-C', ROOT.replace(/\/$/, ''), 'rev-parse', 'HEAD'])).out
   Object.assign(cycle.env, { ZUHD_RUN_ID: cycle.id, ZUHD_RUN_STARTED: started, ZUHD_GIT_HEAD: head })
+  // Where each stage leaves its own account of how it went: what it counted,
+  // and every story it dropped with the reason (`lib/stage.js`).
+  try {
+    mkdirSync(cycle.runDir(), { recursive: true })
+    cycle.env.ZUHD_STAGE_RESULT = join(cycle.runDir(), 'stages.jsonl')
+  } catch {
+    /* without the folder there are no accounts, and the cycle is the same */
+  }
 
   /** @param {number} status */
   const end = (status) => {

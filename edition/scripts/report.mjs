@@ -86,6 +86,20 @@ export function contents(root, old = new Set()) {
       charts: stories.filter((s) => charts[s.slug]?.form).length,
       events: events.length,
     },
+    front: {
+      lead: ranked[0] ?? null,
+      // The stories on the front page by desk, and behind it all there were to choose from.
+      desks: Object.fromEntries(
+        ['politics', 'economy', 'tech', 'science'].map((desk) => {
+          const slugs = Object.entries(feed.categories ?? {}).flatMap(([id, list]) =>
+            list
+              .filter((s) => stories.includes(s) && (edit.moved?.[s.slug] ?? id) === desk)
+              .map((s) => s.slug),
+          )
+          return [desk, { front: ranked.filter((slug) => slugs.includes(slug)).length, of: slugs.length }]
+        }),
+      ),
+    },
     missing,
   }
 }
@@ -110,6 +124,12 @@ export function callsOf(path, since) {
     in: sum('in'),
     out: sum('out'),
     usd: Math.round(sum('usd') * 100) / 100,
+    // Dollars by step, the dearest first.
+    steps: Object.fromEntries(
+      [...Map.groupBy(lines, (c) => c.step)]
+        .map(([step, list]) => [step, Math.round(list.reduce((n, c) => n + (c.usd || 0), 0) * 100) / 100])
+        .toSorted((a, b) => b[1] - a[1]),
+    ),
   }
   const lost = Map.groupBy(
     lines.filter((c) => c.error),

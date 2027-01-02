@@ -38,6 +38,10 @@ const PUSH_RESPONSE = /^\{"pushed":\d+.*\}$/
 // A stage's own complaint: `  ✗ Bellingcat: HTTP 503`.
 const MARK = /✗ (.+?): (.+)/
 const FUNNEL = '=== Funnel ==='
+// `  · chart-desk: 12 read, …, answered in 15.3s, $0.1071, 23.4k in, 2.1k out`,
+// `  Dispatch: 4 new, …; $0.568 in 7.0s`, `Commitments: 3 noted …, $0.0101`,
+// `Swedish desk: 12 translated, …, $0.33, 56.3s`.
+const MODEL_COST = /^(?: {2}· ([a-zA-Z][\w -]{1,40})| {2}(Dispatch)|(Commitments|Swedish desk)): .*\$(\d+\.\d+)(?:, ([\d.]+)k in, ([\d.]+)k out)?(?: in [\d.]+s|, [\d.]+s)?$/
 
 /** The lines that end the editorial path early, in the order a cycle can print them. */
 const ABORTS = [
@@ -90,6 +94,8 @@ export function parseCycleLog(text) {
   const warnings = []
   /** @type {import('./live-check.js').Look[]} */
   const looks = []
+  /** @type {{ name: string, usd: number, in?: number, out?: number }[]} */
+  const models = []
 
   const feed = {
     apiStories: /** @type {number | null} */ (null),
@@ -111,6 +117,7 @@ export function parseCycleLog(text) {
     finishedText: /** @type {string | null} */ (null),
     totalSeconds: /** @type {number | null} */ (null),
     newsApiTokens: /** @type {number | null} */ (null),
+    newsApiMonth: /** @type {{ used: number, of: number } | null} */ (null),
     validated: /** @type {number | null} */ (null),
     removed: /** @type {number | null} */ (null),
     abort: /** @type {string | null} */ (null),
@@ -157,6 +164,14 @@ export function parseCycleLog(text) {
     }],
     [/^NewsAPI tokens this cycle:\s*~?(\d+)/, (m) => {
       out.newsApiTokens = (out.newsApiTokens ?? 0) + Number(m[1])
+    }],
+    [/^NewsAPI this month: (\d+) of (\d+) tokens used$/, (m) => {
+      out.newsApiMonth = { used: Number(m[1]), of: Number(m[2]) }
+    }],
+    // What a stage says its model call used, each in the words it has always had.
+    [MODEL_COST, (m) => {
+      const tokens = m[5] ? { in: Math.round(Number(m[5]) * 1000), out: Math.round(Number(m[6]) * 1000) } : {}
+      if (Number(m[4]) > 0) models.push({ name: stageId(m[1] ?? m[2] ?? m[3]), usd: Number(m[4]), ...tokens })
     }],
     // The calls `enrich-selection.js` makes after the fetch has said its sum.
     [/^ {2}second look \S+ tokens=(\d+) /, (m) => {
@@ -249,6 +264,7 @@ export function parseCycleLog(text) {
     marks,
     warnings,
     live: liveReport(looks),
+    models,
     funnel: parseFunnel(lines),
   }
 }
@@ -371,7 +387,9 @@ function jobsOf(headers, known, startedAt) {
  * @param {ReturnType<typeof parseCycleLog>} log
  * @param {{ id: string, exit?: number | null, startedAt?: string | null, gitHead?: string | null,
  *   scriptsDirty?: boolean | null, startHour?: string | null, dailyHour?: string | null,
- *   written?: string[] }} known `written` is the slugs the writer left this cycle
+ *   written?: string[], supply?: import('./supply.js').Supply | null, reach?: { app?: number, site?: number } | null,
+ *   diskFreeMb?: number, facts?: (slug: string) => Partial<import('./schema.js').RunArticle> }} known
+ *   `written` is the slugs the writer left this cycle; `facts` reads what a record keeps of an article
  * @returns {import('./schema.js').RunRecord}
  */
 export function runRecord(log, known) {
@@ -390,7 +408,7 @@ export function runRecord(log, known) {
   /** @type {import('./schema.js').RunArticle[]} */
   const articles = [...quarantined].map(([slug, reason]) => ({ slug, outcome: 'quarantined', reason }))
   for (const slug of new Set([...log.created, ...(known.written ?? [])])) {
-    if (!quarantined.has(slug)) articles.push({ slug, outcome: deployed ? 'published' : 'unpublished' })
+    if (!quarantined.has(slug)) articles.push({ slug, outcome: deployed ? 'published' : 'unpublished', ...known.facts?.(slug) })
   }
   const edition = editionOf(log)
 
@@ -442,5 +460,10 @@ export function runRecord(log, known) {
     articles,
     ...(edition ? { edition } : {}),
     ...(log.live ? { live: log.live } : {}),
+    ...(known.supply ? { supply: known.supply } : {}),
+    ...(known.reach && Object.keys(known.reach).length ? { reach: known.reach } : {}),
+    ...(log.models.length ? { models: log.models } : {}),
+    ...(log.newsApiMonth ? { newsApiMonth: log.newsApiMonth } : {}),
+    ...(known.diskFreeMb ? { diskFreeMb: known.diskFreeMb } : {}),
   }
 }

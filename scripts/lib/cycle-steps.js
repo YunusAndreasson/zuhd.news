@@ -223,7 +223,7 @@ Select ${target} stories this cycle (${cycle.startHour}:00 UTC).
   // `[ -s file ]`: there, and not empty.
   const wrote = () => existsSync(selection) && statSync(selection).size > 0
 
-  let status = await cycle.run(argv)
+  let status = await cycle.session('selector', argv)
   cycle.say(`Selector exit: ${status} — ${took()}s`)
 
   // Retry once if the selector exited cleanly but wrote no selection file —
@@ -234,7 +234,7 @@ Select ${target} stories this cycle (${cycle.startHour}:00 UTC).
   if (status === 0 && !wrote()) {
     cycle.say('Selector returned 0 but produced no selection file — retrying once')
     const again = cycle.timer()
-    status = await cycle.run(argv)
+    status = await cycle.session('selector', argv)
     cycle.say(`Selector retry exit: ${status} — ${again()}s`)
   }
 
@@ -314,7 +314,7 @@ export async function writer(cycle) {
   // actual fix rather than the safety net.
   const argv = sessionArgv({ timeout: 1800, effort: 'medium', model: modelFor('session', cycle.env), tools: TOOLS.writer, tmp: true, turns: 60, prompt: prompt('write-prompt.md') })
 
-  let status = await cycle.run(argv)
+  let status = await cycle.session('writer', argv)
   cycle.say(`Writer exit: ${status} — ${took()}s`)
 
   // Retry once if the writer produced nothing, whatever its exit code.
@@ -337,7 +337,7 @@ export async function writer(cycle) {
   if (!(await changedArticles(cycle))) {
     cycle.say(`Writer wrote no articles (exit ${status}) — retrying once`)
     const again = cycle.timer()
-    status = await cycle.run(argv)
+    status = await cycle.session('writer', argv)
     cycle.say(`Writer retry exit: ${status} — ${again()}s`)
   }
   if (status !== 0) cycle.say(`Writer failed (exit ${status}) — continuing with any partial output`)
@@ -399,14 +399,14 @@ ${acronyms}
   // the fabricated-quote check was an honour system.
   const argv = sessionArgv({ timeout: 1800, effort: cycle.env.ZUHD_EDITOR_EFFORT || 'low', model: modelFor('session', cycle.env), tools: TOOLS.editor, tmp: true, turns: 50, prompt: `${check}${addendum}` })
 
-  let status = await cycle.run(argv)
+  let status = await cycle.session('editor', argv)
   cycle.say(`Editor exit: ${status} — ${took()}s`)
   // Retry once on timeout — parity with selector/writer. Editing is idempotent
   // (rule-checks against files on disk), so a partial first pass is safe to redo.
   if (status === 124) {
     cycle.say('Editor timed out — retrying once')
     const again = cycle.timer()
-    status = await cycle.run(argv)
+    status = await cycle.session('editor', argv)
     cycle.say(`Editor retry exit: ${status} — ${again()}s`)
   }
 }
@@ -469,7 +469,10 @@ export async function publish(cycle) {
   const status = await cycle.run(DEPLOY(cycle.state.site))
   cycle.state.deployExit = status
   cycle.say(`Deploy exit: ${status}`)
-  if (status === 0) cycle.funnel.published = cycle.funnel.validated
+  if (status === 0) {
+    cycle.funnel.published = cycle.funnel.validated
+    cycle.reach.app = cycle.seconds()
+  }
 }
 
 const PUSH = (/** @type {string} */ secret, /** @type {string} */ body) => [
@@ -599,7 +602,7 @@ export async function tuning(cycle) {
   // next day's 5 cycles. Daily cadence makes Opus affordable; medium effort is
   // enough since the metric inputs are deterministic. 600 s: Opus medium runs
   // slower per turn than Sonnet medium, and this keeps 15 turns in scope.
-  const status = await cycle.run(sessionArgv({ timeout: 600, effort: 'medium', model: modelFor('tuner', cycle.env), tools: TOOLS.tuner, turns: 15, prompt: prompt('tune-prompt.md') }))
+  const status = await cycle.session('tuner', sessionArgv({ timeout: 600, effort: 'medium', model: modelFor('tuner', cycle.env), tools: TOOLS.tuner, turns: 15, prompt: prompt('tune-prompt.md') }))
   cycle.say(status === 124 ? `Tuning exit: 124 (TIMEOUT — exceeded 600s budget; bump if recurring) — ${took()}s` : `Tuning exit: ${status} — ${took()}s`)
 
   // The tuning session handles its own git workflow (experiment branches and
@@ -638,7 +641,10 @@ export async function edition(cycle) {
     const deployed = await cycle.run(DEPLOY(SITE))
     cycle.say(`Edition deploy exit: ${deployed}`)
     // It carries the whole site, so it makes good a first deploy that failed.
-    if (deployed === 0) cycle.funnel.published = cycle.funnel.validated
+    if (deployed === 0) {
+      cycle.funnel.published = cycle.funnel.validated
+      cycle.reach.site = cycle.seconds()
+    }
   }
   if (kindOf(cycle.startHour, when.weekday(cycle.clock())).daily) {
     await cycle.run(['node', 'scripts/cycle/edition.js', 'save'])

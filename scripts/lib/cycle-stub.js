@@ -15,7 +15,8 @@ const scenario = JSON.parse(readFileSync(/** @type {string} */ (process.env.ZUHD
 const tracePath = /** @type {string} */ (process.env.ZUHD_HARNESS_TRACE)
 
 // Not the orchestrator's doing: what the sandbox itself put in the environment.
-const OWN_ENV = /^(PATH|HOME|PWD|OLDPWD|SHLVL|_|MISE_BIN|ZUHD_HARNESS_.*|ZUHD_FROZEN_NOW)$/
+// And `ZUHD_STAGE_RESULT`, which the script never set (`unrecorded`, `cycle-harness.js`).
+const OWN_ENV = /^(PATH|HOME|PWD|OLDPWD|SHLVL|_|MISE_BIN|ZUHD_STAGE_RESULT|ZUHD_HARNESS_.*|ZUHD_FROZEN_NOW)$/
 const SILENT = cmd === 'date' || cmd === 'sleep'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -111,11 +112,14 @@ for (const [path, content] of Object.entries(answer.writes ?? {})) {
   writeFileSync(path, content)
 }
 
-if (cmd === 'date') process.stdout.write(`${date(argv)}\n`)
-else process.stdout.write(out)
 // Always on stderr, which the script never parses: where this lands (the log,
 // the journal, both or neither) is how that call's output is routed.
-if (!SILENT) process.stderr.write(`«${id}»\n`)
+const mark = () => process.stderr.write(`«${id}»\n`)
+// A session of the model answers when it is done, after all else it has to say.
+if (cmd === 'claude') mark()
+if (cmd === 'date') process.stdout.write(`${date(argv)}\n`)
+else process.stdout.write(out)
+if (!SILENT && cmd !== 'claude') mark()
 
 // A call can be the moment the cycle is stopped: it signals the orchestrator
 // while it is itself still running, which is how systemd finds a stage when

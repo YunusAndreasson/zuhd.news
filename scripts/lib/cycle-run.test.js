@@ -5,11 +5,12 @@
 // both against the same recordings.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { STAGES } from '../cycle/stages.js'
-import { captured, kindOf, lineCount, pathspec, plan, runStage, when } from './cycle-run.js'
+import { Cycle, captured, commandName, kindOf, lineCount, pathspec, plan, runStage, when } from './cycle-run.js'
 import { ISOLATION_FLAGS, claudeArgs } from './claude-envelope.js'
 import { lineArgv, sessionArgv } from './cycle-steps.js'
 import { DATASETS } from './datasets.js'
@@ -186,6 +187,38 @@ test('a session is started with the flags the script gave it, in its order', () 
     '--effort', 'low', '--model', 'sonnet', '--allowedTools', 'Read,Edit,Glob,Grep', '--add-dir', '/tmp', '--max-turns', '50', '--exclude-dynamic-system-prompt-sections', '-p', 'P',
   ])
   assert.deepEqual(lineArgv('sonnet', 'P').slice(8), ['--model', 'sonnet', '--effort', 'medium', '--tools', '', '-p', 'P'])
+})
+
+// The recordings leave both of these out (`unrecorded`, lib/cycle-harness.js).
+test('a session is asked for JSON, and the log gets its answer as plain text with what it used', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'zuhd-session-'))
+  const cycle = new Cycle({ env: { PATH: `${dir}:${process.env.PATH}` } })
+  cycle.logPath = join(dir, 'cycle.log')
+  /** @param {string} script */
+  const answers = (script) => {
+    writeFileSync(join(dir, 'claude'), `#!/bin/sh\n${script}\n`)
+    chmodSync(join(dir, 'claude'), 0o755)
+  }
+  const said = JSON.stringify({ type: 'result', subtype: 'success', result: 'Selected 12.\nDone', num_turns: 14, duration_ms: 155_400, total_cost_usd: 1.23456, usage: { input_tokens: 1000, cache_read_input_tokens: 309_000, output_tokens: 12_100 } })
+  answers(`echo "$@" > '${dir}/args'; echo careful >&2; cat <<'END'\n${said}\nEND`)
+  const argv = sessionArgv({ timeout: 20, effort: 'low', model: 'sonnet', tools: 'Read', turns: 5, prompt: 'P' })
+  assert.equal(await cycle.session('selector', argv), 0)
+  assert.match(readFileSync(join(dir, 'args'), 'utf8'), /^--output-format json --no-session-persistence .* -p P\n$/)
+  assert.equal(readFileSync(cycle.logPath, 'utf8'), 'careful\n  · selector: 14 turns in 155s, $1.2346, 310.0k in, 12.1k out\nSelected 12.\nDone\n')
+
+  answers('echo "Failed to authenticate"; exit 1')
+  assert.equal(await cycle.session('writer', argv), 1, 'a session that fails says so as it always did')
+  assert.match(readFileSync(cycle.logPath, 'utf8'), /Done\nFailed to authenticate\n$/)
+  assert.deepEqual(cycle.commands.map((c) => [c.what, c.exit]), [['claude sonnet', 0], ['claude sonnet', 1]])
+  assert.ok(cycle.commands.every((c) => Number(c.seconds) >= 0 && c.at >= 0))
+})
+
+test('the timeline names a command without what it carries', () => {
+  assert.equal(commandName(['timeout', '-k', '5', '150', 'node', 'scripts/cycle/live-check.js', '.cache/site', '--after', 'deploy']), 'node scripts/cycle/live-check.js .cache/site --after')
+  assert.equal(commandName(['timeout', '1200', 'claude', '--model', 'opus', '-p', 'a long prompt']), 'claude opus')
+  assert.equal(commandName(['curl', '-s', '-H', 'Authorization: Bearer secret']), 'curl')
+  assert.equal(commandName(['git', '-C', '/root/x', 'rev-parse', 'HEAD']), 'git rev-parse')
+  assert.equal(commandName(['npx', 'wrangler', 'pages', 'deploy', 'dist', '--project-name', 'zuhd-news']), 'npx wrangler pages deploy dist')
 })
 
 // ── The entry script ─────────────────────────────────────────────────

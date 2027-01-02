@@ -157,8 +157,9 @@ export function minutesLeft(state, env, now) {
  * @property {string | null} [edition] ISO, the feed it was made from
  * @property {number} [seconds]
  * @property {{ name: string, seconds: number, ok: boolean }[]} [steps]
- * @property {{ count: number, in: number, out: number, usd: number }} [calls] what it asked of the models
+ * @property {{ count: number, in: number, out: number, usd: number, steps?: Record<string, number> }} [calls] what it asked of the models, and the dollars by step
  * @property {Record<string, number>} [made]
+ * @property {{ lead: string | null, desks: Record<string, { front: number, of: number }> }} [front] the story that leads, and how many of each desk's stories are on the front page
  * @property {string[]} [missing] what it was published without
  */
 
@@ -190,9 +191,28 @@ export function readReport(path, since) {
     steps: (r.steps ?? []).map((/** @type {any} */ s) => ({ name: String(s.name), seconds: Math.round(Number(s.seconds) || 0), ok: Boolean(s.ok) })),
     calls: r.calls,
     made: r.made,
+    ...(r.front ? { front: r.front } : {}),
     missing: (r.missing ?? []).slice(0, 20).map((/** @type {unknown} */ m) => String(m).slice(0, 160)),
   }
 }
+
+/** The steps whose output is a list of the files they built. */
+const LISTS = new Set(['maps', 'build', 'replaced'])
+
+/**
+ * What each step of an edition said for itself: which pictures were refused
+ * and why, how many statements were not kept, what could not be read. The file
+ * it comes from starts over with every edition, so this is kept beside the
+ * cycle's record.
+ *
+ * @param {string} text `edition-publish.log`
+ */
+export const stepNotes = (text) =>
+  text
+    .split(/^(?=== )/m)
+    .filter((part) => part.startsWith('== ') && !LISTS.has(part.slice(3).split('\n')[0].trim()))
+    .map((part) => (part.length > 6000 ? `${part.slice(0, 6000)}\n…\n` : part))
+    .join('')
 
 // ── Running it ───────────────────────────────────────────────────────
 
@@ -382,6 +402,13 @@ export async function make({ root = ROOT, env = process.env, say = console.log, 
     seconds: Math.round((now() - began) / 1000),
   }
   say(reportLine({ state, ...report }))
+  if (env.ZUHD_RUN_ID) {
+    try {
+      writeText(join(root, 'logs/runs', env.ZUHD_RUN_ID, 'edition.txt'), stepNotes(readFileSync(join(root, 'edition/node_modules/.cache/edition-publish.log'), 'utf8')))
+    } catch {
+      // For whoever evaluates the edition, and nothing waits for it.
+    }
+  }
   return status === 0
 }
 

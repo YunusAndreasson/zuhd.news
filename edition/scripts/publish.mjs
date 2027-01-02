@@ -569,6 +569,7 @@ export async function publish(options) {
       const {
         edition = feed.generated ?? null,
         made: has = {},
+        front,
         missing = ['a look at what it has'],
       } = quietly(() => contents(root, old)) ?? {}
       const asked = callsOf(calls, began)
@@ -580,6 +581,7 @@ export async function publish(options) {
       tell({
         edition,
         made: has,
+        front,
         missing: [...missing, ...broken, ...(stale ? [`new data for ${stale[1]}`] : []), ...asked.missing],
         calls: asked.calls,
       })

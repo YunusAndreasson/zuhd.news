@@ -247,7 +247,16 @@ function handleCycleDetail(filename) {
   // Only a cycle log's own name reaches the disk.
   if (!isCycleLog(filename)) return null
   const log = logAt(filename)
-  return log ? { ...cycleView(log, filename), tail: getLogTail(filename, 50) } : null
+  return log ? { ...cycleView(log, filename), report: reportOf(filename), tail: getLogTail(filename, 50) } : null
+}
+
+/** The cycle read out (`lib/run-report.js`), or null for one that left no report. */
+function reportOf(filename) {
+  try {
+    return readFileSync(join(pathOf('cycleRuns'), cycleIdOf(filename) ?? '', 'report.txt'), 'utf-8')
+  } catch {
+    return null
+  }
 }
 
 function handleQuality() {

@@ -56,12 +56,12 @@ log
   | Injecting data-gaps signal (1 lines) into selector prompt
   | Injecting now-due signal (1 lines) into selector prompt
   | Selection target: 15 stories (18:00 UTC)
-  | What would you like me to do?
   | «selector»
+  | What would you like me to do?
   | Selector exit: 0 — Ns
   | Selector returned 0 but produced no selection file — retrying once
-  | API Error: 529 overloaded
   | «selector»
+  | API Error: 529 overloaded
   | Selector retry exit: 1 — Ns
   | Selector failed (exit 1) — aborting cycle
   |

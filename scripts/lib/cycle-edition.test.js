@@ -8,7 +8,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { COPIES, LEAST_MINUTES, editionSwitch, findNode, lay, lockDrift, make, minutesLeft, readReport, restore, save, stock, switchOf } from './cycle-edition.js'
+import { COPIES, LEAST_MINUTES, editionSwitch, findNode, lay, lockDrift, make, minutesLeft, readReport, restore, save, stepNotes, stock, switchOf } from './cycle-edition.js'
 import { checkMachine, diskNeeded, slowest, spanSeconds } from './edition-check.js'
 import { ROOT } from './paths.js'
 
@@ -250,4 +250,11 @@ test('disk, spans and the time the last cycles took', () => {
   const line = (/** @type {object} */ r) => JSON.stringify({ funnel: { published: 9 }, ...r })
   const series = [line({ totalSeconds: 2000, edition: { seconds: 1200 }, jobs: { daily: false } }), line({ totalSeconds: 1225, jobs: { daily: true } }), line({ totalSeconds: 3600, funnel: { published: 0 } }), '{"cut'].join('\n')
   assert.deepEqual(slowest(series), { daily: 1225, other: 800 })
+})
+
+test('what each step said is kept, without the lists of the files it built', () => {
+  const log = '== learn\n  not printed: A photo: a woman without hijab\nLearning: 12 new stories.\n\n== maps\n10:16:57   /a/x.html\n\n== speed\nOK\n\n== replaced\nindex.html\n'
+  assert.equal(stepNotes(log), '== learn\n  not printed: A photo: a woman without hijab\nLearning: 12 new stories.\n\n== speed\nOK\n\n')
+  assert.ok(stepNotes(`== learn\n${'x'.repeat(9000)}`).length < 6100)
+  assert.equal(stepNotes(''), '')
 })

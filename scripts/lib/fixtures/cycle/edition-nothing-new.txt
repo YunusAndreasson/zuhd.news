@@ -77,8 +77,8 @@ log
   | Injecting data-gaps signal (1 lines) into selector prompt
   | Injecting now-due signal (1 lines) into selector prompt
   | Selection target: 15 stories (18:00 UTC)
-  | Selected 2 stories.
   | «selector»
+  | Selected 2 stories.
   | Selector exit: 0 — Ns
   | Selection contains 2 stories
   | enrich: stdout
@@ -95,12 +95,12 @@ log
   | Indicators exit: 0
   |
   | --- Stage 2: Writer ---
-  | Wrote 2 articles.
   | «writer»
+  | Wrote 2 articles.
   | Writer exit: 0 — Ns
   | Writer wrote no articles (exit 0) — retrying once
-  | Wrote 2 articles.
   | «writer»
+  | Wrote 2 articles.
   | Writer retry exit: 0 — Ns
   | No new articles — skipping editor and deploy
   |

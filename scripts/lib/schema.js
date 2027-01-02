@@ -48,6 +48,9 @@ export const CATEGORIES = Object.freeze(['politics', 'economy', 'science', 'tech
  * @property {string} slug
  * @property {'published' | 'quarantined' | 'unpublished'} outcome
  * @property {string} [reason] the validator's, for a quarantined article
+ * @property {string} [category] as published
+ * @property {number} [sources] how many it names
+ * @property {number} [characters] of its body, as a reader sees it
  */
 
 /**
@@ -80,6 +83,11 @@ export const CATEGORIES = Object.freeze(['politics', 'economy', 'science', 'tech
  * @property {RunArticle[]} articles
  * @property {import('./cycle-edition.js').EditionReport} [edition] what became of the new front page; absent when the cycle made none
  * @property {import('./live-check.js').LiveReport} [live] what the cycle found when it opened the live site; absent when it did not
+ * @property {import('./supply.js').Supply} [supply] what there was to choose from, what each query gave, and what was chosen; absent from a record rebuilt from a log
+ * @property {{ app?: number, site?: number }} [reach] seconds into the cycle when its stories were in the apps, and on the new front page
+ * @property {{ name: string, usd: number, in?: number, out?: number }[]} [models] the model calls that said what they used: dollars at list price, and tokens
+ * @property {{ used: number, of: number }} [newsApiMonth] the month's tokens by the provider's count, when the news was fetched
+ * @property {number} [diskFreeMb] when the cycle ended
  */
 
 /**
@@ -207,6 +215,7 @@ export const CATEGORIES = Object.freeze(['politics', 'economy', 'science', 'tech
  * @property {number | null} [sentiment]
  * @property {number | null} [sentimentDivergence] NewsAPI events with a panel of sources
  * @property {unknown} [location]
+ * @property {string[]} [via] the queries it came from, the one that made it a story first; not in the slim feed (`lib/supply.js`)
  * @property {string} [seenBefore] slim feed only: an article over a day old that reads like it (`prefilter-feed.js`)
  */
 

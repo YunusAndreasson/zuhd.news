@@ -359,7 +359,7 @@ test('the report says what an edition has, what it lacks and what it cost', asyn
     ['depth', true],
     ['pull', true],
   ])
-  assert.deepEqual(report.calls, { count: 2, in: 2000, out: 200, usd: 0.5 })
+  assert.deepEqual(report.calls, { count: 2, in: 2000, out: 200, usd: 0.5, steps: { depth: 0.5 } })
   const missing = report.missing.join('\n')
   for (const what of [
     /2 of 2 stories have no headline/,
@@ -381,7 +381,12 @@ test('what an edition has is counted as it is printed', (t) => {
   const generated = '2027-01-02T05:00:00Z'
   const list = ['one', 'two', 'three'].map(story)
   data('feed', { generated, categories: { tech: list, sport: [story('four')], science: [{ slug: 'five' }] } })
-  data('edit', { edition: generated, rank: ['two', 'one'], headlines: { one: 'A', two: 'B', three: 'C' } })
+  data('edit', {
+    edition: generated,
+    rank: ['two', 'one'],
+    headlines: { one: 'A', two: 'B', three: 'C' },
+    moved: { one: 'economy' },
+  })
   data('depth', { one: { more: [{}] }, two: { more: [], before: [{}] } })
   data('learn', {
     one: { photo: { file: 'a.webp', fit: 'subject' } },
@@ -392,7 +397,16 @@ test('what an edition has is counted as it is printed', (t) => {
   data('charts', { one: { form: 'bars' }, two: { form: null }, front: [], lead: null })
   data('events', { events: [{ name: 'War' }] })
   data('question', { question: 'Why?', edition: generated, written: '2027-01-01T18:00:00Z' })
-  const { made, missing } = contents(root, new Set(['one']))
+  const { made, missing, front } = contents(root, new Set(['one']))
+  assert.deepEqual(front, {
+    lead: 'two',
+    desks: {
+      politics: { front: 0, of: 0 },
+      economy: { front: 1, of: 1 },
+      tech: { front: 1, of: 2 },
+      science: { front: 0, of: 0 },
+    },
+  })
   assert.deepEqual(made, {
     stories: 3,
     new: 2,

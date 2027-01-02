@@ -49,7 +49,7 @@ Leave it for a whole day, so that the 05:00 cycle (the longest) and the 22:00 cy
 grep -A40 "Stage 7: Edition" "$(ls logs/cycle-*.log | tail -1)"
 ```
 
-The line that starts with `Edition report:` has the outcome (`new`, `kept` or `failed`), the reason, the seconds, the model calls and what is missing. The same is in `logs/cycles.jsonl` and on the dashboard. The finished site is in `.cache/site`.
+The line that starts with `Edition report:` has the outcome (`new`, `kept` or `failed`), the reason, the seconds, the model calls and what is missing. The same is in `logs/cycles.jsonl` and on the dashboard. What each step said, such as which pictures were refused and why, is in `logs/runs/<id>/edition.txt`, and `node scripts/cycle/report.js` reads the whole cycle out. The finished site is in `.cache/site`.
 
 ## Go live
 
