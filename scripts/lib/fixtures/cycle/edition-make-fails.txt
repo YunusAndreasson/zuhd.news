@@ -100,6 +100,7 @@ commands
   git commit --only content/.indicator-dispatch.json -m Indicator dispatch 2026-10-08T18:04
   node scripts/cycle/edition.js make
   node scripts/cycle/edition.js stock
+  node scripts/cycle/live-check.js .cache/site
   node <repo>/scripts/cycle/record.js <repo>/logs/cycle-2026-10-08_1804.log
       + ZUHD_DAILY_HOUR=05
       + ZUHD_EXIT_STATUS=0
@@ -348,6 +349,11 @@ log
   | Edition exit: 1 — Ns
   | edition-stock: stdout
   | «edition-stock»
+  |
+  | --- Stage 8: Live site ---
+  | Live check: {"after":null,"seen":{"front page":1,"pictures":84},"seconds":6.2,"faults":[]}
+  | «live-check»
+  | Live check exit: 0 — Ns
   |
   | === Funnel ===
   | Feed:      13 multi + 47 niche

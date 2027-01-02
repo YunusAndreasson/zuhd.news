@@ -9,7 +9,7 @@
 // the cycle already had.
 
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathOf } from './datasets.js'
 import { readJson, writeText } from './json-file.js'
@@ -250,6 +250,78 @@ export async function lay({ root = ROOT, env = process.env, say = console.log } 
   if (status === 0) return true
   say(`WARNING: the last good edition could not go over the new build (${node ? `exit ${status}` : `no Node ${NODE_MAJOR}`}); the present front page goes out`)
   return false
+}
+
+// ── The last one seen live and sound ─────────────────────────────────
+
+/** An edition by itself, as `publish.mjs` leaves it beside `SITE`, and the one kept for the day it turns out to be at fault. */
+const OWN = `${SITE}.edition`
+const GOOD = `${SITE}.edition.good`
+
+/** Whether two folders hold the same edition: its files are the same files, under second names. @param {string} a @param {string} b */
+function sameEdition(a, b) {
+  const [one, other] = [a, b].map((dir) => statSync(join(dir, 'index.html'), { throwIfNoEntry: false })?.ino)
+  return one !== undefined && one === other
+}
+
+/**
+ * Put a folder in another's place, as second names for the same files: an
+ * edition is never written into, so a copy would cost 110 MB and hold nothing
+ * the links do not.
+ *
+ * @param {string} from
+ * @param {string} to
+ */
+function linkFolder(from, to) {
+  const next = `${to}.next`
+  rmSync(next, { recursive: true, force: true })
+  for (const entry of readdirSync(from, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue
+    const file = join(entry.parentPath, entry.name)
+    const name = join(next, file.slice(from.length))
+    mkdirSync(dirname(name), { recursive: true })
+    try {
+      linkSync(file, name)
+    } catch {
+      cpSync(file, name)
+    }
+  }
+  rmSync(to, { recursive: true, force: true })
+  renameSync(next, to)
+}
+
+/**
+ * Keep the edition that is out as the one to go back to. Called when the site
+ * was opened and its pages were as they should be (`lib/live-check.js`): the
+ * one before it, which `publish.mjs` keeps, was perhaps never seen live.
+ *
+ * @param {string} [root]
+ */
+export function keepGood(root = ROOT) {
+  const [own, good] = [join(root, OWN), join(root, GOOD)]
+  if (existsSync(own) && !sameEdition(own, good)) linkFolder(own, good)
+}
+
+/**
+ * Lay the last edition that was seen live and sound over the build, in place
+ * of the one that is out. It stays there for the next cycle's deploys too,
+ * until a new one is made.
+ *
+ * @param {{ root?: string, env?: Env, say?: (line: string) => void }} [opts]
+ * @returns {Promise<boolean>} whether `SITE` may be deployed
+ */
+export async function back({ root = ROOT, env = process.env, say = console.log } = {}) {
+  const [own, good] = [join(root, OWN), join(root, GOOD)]
+  if (!existsSync(good)) {
+    say('Edition: none has been seen live and sound yet; there is none to go back to')
+    return false
+  }
+  if (sameEdition(own, good)) {
+    say('Edition: the one that is out is itself the last that was sound; there is none to go back to')
+    return false
+  }
+  linkFolder(good, own)
+  return lay({ root, env, say })
 }
 
 /**

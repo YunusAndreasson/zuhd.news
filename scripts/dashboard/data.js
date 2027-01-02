@@ -251,6 +251,8 @@ export function cycleView(log, filename) {
     newsApiTokens: log.newsApiTokens,
     // What became of the new front page; null for a cycle that made none.
     edition: editionOf(log),
+    // What it found when it opened the live site afterwards; null when it did not.
+    live: log.live,
     funnel: {
       feed: funnel?.feed ?? null,
       selected: funnel?.selected ?? 0,
@@ -408,6 +410,15 @@ export function cycleStatus({ cycles, metaGenerated, systemd, alert, sources = n
     const facts = [seconds ? `${Math.round(seconds / 60)} min` : '', calls ? `${calls.count} model calls` : '', missing?.length ? `without: ${missing.join('; ')}` : ''].filter(Boolean).join(', ')
     if (without === 0) set('edition', 'green', `new${facts ? `: ${facts}` : ''}`)
     else set('edition', without === 1 ? 'amber' : 'red', `${without === 1 ? 'the last cycle' : `the last ${without} cycles`} made no new one${cause ? `: ${cause}` : ''}`)
+  }
+
+  // What the last cycle that opened the live site found there (`lib/live-check.js`).
+  const live = finished.find((c) => c.live && c.live.outcome !== 'unmeasured')?.live
+  if (live) {
+    const what = live.faults[0]?.what ?? ''
+    if (live.outcome === 'sound') set('live', 'green', 'pages, pictures and data as deployed')
+    else if (live.outcome === 'faulty') set('live', 'red', what)
+    else set('live', 'amber', `${live.outcome === 'back' ? 'the last good edition was put back' : 'put right by a second deploy'}: ${what}`)
   }
 
   if (systemd.timerActive === false) set('timer', 'red', 'the timer is not active: no cycle will start')

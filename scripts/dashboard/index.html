@@ -760,7 +760,7 @@ function renderOverview(o) {
 function renderHealth(o) {
   const lights = [
     ['lastCycle', 'last cycle'], ['alert', 'alert'], ['siteFreshness', 'site'], ['remote', 'GitHub'], ['sources', 'sources'], ['pubRate', 'published'],
-    ['edition', 'front page'], ['cycleTiming', 'duration'], ['validation', 'validation'], ['timer', 'timer'],
+    ['edition', 'front page'], ['live', 'live site'], ['cycleTiming', 'duration'], ['validation', 'validation'], ['timer', 'timer'],
   ]
   document.getElementById('health-list').innerHTML = lights.filter(([key]) => o.status[key]).map(([key, label]) =>
     `<li>${dotHTML(o.status[key])}<span class="health-label">${label}</span><span class="health-value">${esc(o.why?.[key] || '')}</span></li>`

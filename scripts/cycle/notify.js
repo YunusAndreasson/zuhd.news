@@ -10,7 +10,7 @@
 // What to send is `lib/cycle-notify.js`, how is `lib/mail.js`. It never fails
 // the unit: a mail that cannot go is a line in the journal, and is tried again
 // after the next cycle.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statfsSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { editionOf, parseCycleLog } from '../lib/cycle-log.js'
@@ -83,13 +83,26 @@ try {
   /* no log: the mail says so */
 }
 
+/** Megabytes free on the disk the cycle works on. */
+function freeMb() {
+  try {
+    const { bavail, bsize } = statfsSync(ROOT)
+    return (bavail * bsize) / 1e6
+  } catch {
+    return undefined
+  }
+}
+
+const parsed = parseCycleLog(logText)
 const { mails, state } = decide({
   alert,
   state: readJson(pathOf('alertMail'), {}) ?? {},
   result: process.env.SERVICE_RESULT,
   loginWarning: loginWarningIn(logText),
   dataAlerts: dataAlertsIn(logText),
-  edition: editionOf(parseCycleLog(logText)),
+  edition: editionOf(parsed),
+  live: parsed.live,
+  freeMb: freeMb(),
   logTail: tailOf(logText),
   log,
   now: Date.now(),

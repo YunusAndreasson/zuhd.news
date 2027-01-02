@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DATA_REMIND_EVERY, REMIND_EVERY, dataAlert, dataAlertsIn, decide, loginWarningIn, tailOf } from './cycle-notify.js'
+import { DATA_REMIND_EVERY, DISK_LOW_MB, REMIND_EVERY, dataAlert, dataAlertsIn, decide, loginWarningIn, tailOf } from './cycle-notify.js'
 import { mailConfig } from './mail.js'
 
 const NOW = Date.parse('2026-11-15T18:05:00Z')
@@ -149,4 +149,45 @@ test('a cycle without a new edition is not mailed about; two in a row are, and t
   assert.deepEqual(decide(seen({ state })).state, state)
   assert.deepEqual(decide(seen({ edition: { outcome: 'new', why: null }, state })).state, {})
   assert.match(decide(seen({ edition: { ...kept, state: 'build' }, state: one.state })).mails[0].text, /readers see nothing of this/)
+})
+
+/** @param {import('./live-check.js').LiveReport['outcome']} outcome @param {[import('./live-check.js').Fault['part'], string, string][]} [faults] @param {'deploy' | 'back' | null} [tried] @returns {import('./live-check.js').LiveReport} */
+const opened = (outcome, faults = [], tried = null) => ({ outcome, tried, faults: faults.map(([part, kind, what]) => ({ part, kind, what })), seen: {}, seconds: 6 })
+
+test('a fault on the live site is mailed at once, once for each kind while it lasts', () => {
+  const missing = opened('faulty', [['edition', 'pictures', '/photo/a.webp answers 404'], ['edition', 'pictures', '/photo/b.webp answers 404']], 'back')
+  const first = decide(seen({ live: missing }))
+  assert.equal(first.mails.length, 1)
+  assert.equal(first.mails[0].subject, 'zuhd.news: the live site is at fault: pictures')
+  assert.match(first.mails[0].text, /- \/photo\/a\.webp answers 404\n- \/photo\/b\.webp[\s\S]*nor did the last edition that was sound/)
+  assert.equal(decide(seen({ live: missing, state: first.state })).mails.length, 0)
+  // Another kind beside it is news, and only that is named.
+  const more = decide(seen({ live: opened('faulty', [['edition', 'pictures', 'a'], ['rest', "the apps' data", 'b']], 'deploy'), state: first.state }))
+  assert.equal(more.mails[0].subject, "zuhd.news: the live site is at fault: the apps' data")
+  // A cycle that did not look, or could not tell, changes nothing; a sound site starts over.
+  assert.deepEqual(decide(seen({ state: more.state })).state, more.state)
+  assert.deepEqual(decide(seen({ live: opened('unmeasured'), state: more.state })).state, more.state)
+  assert.deepEqual(decide(seen({ live: opened('sound'), state: more.state })), { mails: [], state: {} })
+  assert.deepEqual(decide(seen({ live: opened('healed', [['edition', 'pictures', 'a']], 'deploy') })), { mails: [], state: {} }, 'what was put right is not mailed')
+})
+
+test('each mail about the live site says what was done about it', () => {
+  const said = (/** @type {import('./live-check.js').LiveReport} */ live) => decide(seen({ live })).mails[0]
+  const back = said(opened('back', [['edition', 'pages', '/tech answers 404']], 'back'))
+  assert.equal(back.subject, 'zuhd.news: the new front page was at fault, and the one before it is back')
+  assert.match(back.text, /\/tech answers 404[\s\S]*the last edition that was sound is out again/)
+  assert.match(said(opened('faulty', [['silent', 'no answer', '/ does not answer']])).text, /No deploy would help/)
+  assert.match(said(opened('faulty', [['script', 'a script', '/: x is not defined']])).text, /Nothing was deployed for it/)
+  assert.match(said(opened('faulty', [['rest', 'briefing', 'a']])).text, /too little of the cycle was left/)
+})
+
+test('a disk running full is mailed once, also after a cycle that failed, until there is room again', () => {
+  const low = decide(seen({ freeMb: DISK_LOW_MB - 1, alert: alertOf(1), result: 'exit-code' }))
+  assert.match(low.mails[1].subject, /the server's disk is nearly full, 1\.5 GB left/)
+  const { state } = low
+  assert.equal(decide(seen({ freeMb: 900, state: { diskLow: true } })).mails.length, 0)
+  assert.equal(decide(seen({ freeMb: DISK_LOW_MB + 50, state: { diskLow: true } })).state.diskLow, true, 'a little room is not room')
+  assert.equal(decide(seen({ freeMb: 2400, state: { diskLow: true } })).state.diskLow, undefined)
+  assert.equal(state.diskLow, true)
+  assert.deepEqual(decide(seen({ freeMb: 3600 })), { mails: [], state: {} })
 })
