@@ -208,6 +208,18 @@ const run = async (name, says) => {
     },
     shelves: {},
   })
+  // Three pictures of the last edition, whose stories are gone. Only one of them may be printed.
+  const before = (n, screen) => {
+    writeFileSync(at('public/photo', n.repeat(12) + '.webp'), 'x')
+    writeFileSync(at('public/photo', n.repeat(12) + '-240.webp'), 'x')
+    return { photo: { file: n.repeat(12) + '.webp', page: 'https://commons.test/' + n, screen } }
+  }
+  mkdirSync(at('public/photo'), { recursive: true })
+  write(at('src/data/edition/learn.json'), {
+    c: before('c', { rule: RULE, ok: true, last: true }),
+    d: before('d', { rule: RULE, ok: false, last: true }),
+    e: before('e'),
+  })
   // The model, as a script that answers each kind of question.
   write(
     at('bin/claude'),
@@ -252,6 +264,7 @@ console.log(JSON.stringify({ type: 'result', result: JSON.stringify(out) }))
     res,
     learn: read('src/data/edition/learn.json'),
     line: read('library/index.json').pictures[page],
+    there: readdirSync(at('public/photo')),
   }
 }
 const clean = [{ n: 1, who: 'nobody', women: [], indecent: '' }]
@@ -279,9 +292,11 @@ test('with Wikimedia down the step ends soon and prints what the library has', a
 
 test('a picture of a woman without hijab is not printed, whoever of the two sees it', async () => {
   const all = await Promise.all([run('small', [bare, clean]), run('large', [clean, bare])])
-  for (const { learn, line } of all) {
+  for (const { learn, line, there } of all) {
     assert.ok(!learn.a.photo)
     assert.equal(line.screen.ok, false)
+    // Nor can it be opened by its address, while what the last edition rightly printed stays for its readers.
+    assert.deepEqual(there.sort(), ['c'.repeat(12) + '-240.webp', 'c'.repeat(12) + '.webp'])
   }
   assert.match(all[1].res.stderr, /not printed: Ship: a woman without hijab: left/)
 })
