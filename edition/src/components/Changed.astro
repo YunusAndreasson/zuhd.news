@@ -32,7 +32,7 @@ const { most } = Astro.props
   }
   p {
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-columns: calc(4 * var(--ui-size)) minmax(0, 1fr);
     margin-top: 3px;
     font-size: var(--label-size);
     line-height: 1.34;
