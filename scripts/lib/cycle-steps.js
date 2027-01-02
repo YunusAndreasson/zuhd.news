@@ -104,7 +104,7 @@ async function selectionCount(cycle) {
 /** @param {Cycle} cycle */
 export async function fetchApi(cycle) {
   cycle.state.stage0 = cycle.timer()
-  // NewsAPI.ai event-grouped fetch (6 queries = 10 tokens, + up to 8 per-event calls)
+  // NewsAPI.ai event-grouped fetch (9 queries = 13 tokens, + up to 5 per-event calls)
   rmSync(pathOf('feedApi'), { force: true })
   const status = await cycle.run(['node', 'scripts/fetch-news-api.js'], { route: 'errlog' })
   cycle.state.apiExit = status
