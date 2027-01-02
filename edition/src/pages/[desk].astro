@@ -9,6 +9,7 @@ import { desks, ranked, stories, url, type Story } from '../lib/edition'
 import { chartOf, fits, leading, type Chart as Drawn } from '../lib/charts'
 import Chart from '../components/Chart.astro'
 import { depth, figures } from '../lib/depth'
+import { scaleLabel } from '../lib/format'
 import { learn } from '../lib/learn'
 import { mapped } from '../lib/map'
 import { drift, measure, say, type Measure } from '../lib/measures'
@@ -171,7 +172,7 @@ const days = [...Map.groupBy(items, (s) => s.date.slice(0, 10)).values()]
                 values={m.values}
                 labels={m.periods}
                 title={m.label}
-                format={(v) => say(m, v).split(' ')[0]}
+                format={(v) => scaleLabel(say(m, v)).split(' ')[0]}
                 region={m.region}
                 height={90}
               />

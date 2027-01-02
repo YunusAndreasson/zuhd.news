@@ -1,5 +1,5 @@
 ---
-import { linePath } from '../lib/plot'
+import { FOOT, figurePlace, linePath } from '../lib/plot'
 // A chart drawn for one story: a line with what happened marked on it, bars, a share of a hundred, or dates to scale.
 import { days, timeAxis, place, usual, type Chart, type From } from '../lib/charts'
 import { url, whole } from '../lib/edition'
@@ -33,7 +33,10 @@ const line = (() => {
   const seen = [...m.values, ...(level ? [level.value] : [])]
   const [min, max] = [zero ? 0 : Math.min(...seen), Math.max(...seen)]
   const pad = (max - min || 1) * 0.1
-  const [lo, hi] = [zero ? 0 : min - pad, max + pad]
+  const hi = max + pad
+  // Under the lowest point there is room for its figure.
+  const foot = FOOT / (H - 56)
+  const lo = zero ? 0 : min - ((hi - min) * foot) / (1 - foot)
   const axis = timeAxis(t)
   const x = (i: number) => ((axis?.[i] ?? (i / (t.length - 1)) * 100) / 100) * (W - right)
   const y = (v: number) => 26 + ((hi - v) / (hi - lo)) * (H - 56)
@@ -45,6 +48,17 @@ const line = (() => {
   ]
     .filter((i) => Math.abs(y(m.values[i]) - y(m.values[at])) > 24 || at - i > at * 0.25)
     .filter((i) => i !== at)
+    .map((i) => {
+      const v = m.values[i]
+      const text = brief(v)
+      const high = v === Math.max(...m.values)
+      const beside = (n: number) => (m.values[n] === undefined ? undefined : y(m.values[n]))
+      const point = { x: x(i), y: y(v), before: beside(i - 1), after: beside(i + 1) }
+      return {
+        text,
+        ...figurePlace(point, text, { high, right: W - right, base: H - 30, size: small ? 17 : 15 }),
+      }
+    })
   return {
     m,
     level,
@@ -147,14 +161,9 @@ const words =
           <path class="drop" d={`M${line.x(k.i)} ${line.y(line.m.values[k.i])}V${H - 30}`} />
         ))}
         <path class="main" d={line.d} />
-        {line.ends.map((i) => (
-          <text
-            class="soft"
-            x={Math.min(Math.max(line.x(i), 34), W - right - 34)}
-            y={line.y(line.m.values[i]) + (line.m.values[i] === Math.max(...line.m.values) ? -9 : 17)}
-            text-anchor="middle"
-          >
-            {line.brief(line.m.values[i])}
+        {line.ends.map((f) => (
+          <text class="soft peak" x={f.x} y={f.y} text-anchor="middle">
+            {f.text}
           </text>
         ))}
         {line.marks.map((k) => (
@@ -326,6 +335,12 @@ const words =
   }
   .soft {
     fill: var(--soft);
+  }
+  .peak {
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4;
+    stroke-linejoin: round;
   }
   .now {
     font-size: 19px;

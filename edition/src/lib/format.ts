@@ -93,7 +93,7 @@ const small = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
 export const word = (n: number) => small[n] ?? num(n)
 
 export const scaleLabel = (label: string) =>
-  label.split(/ an? | per | tracked | views | to the | in 100| [A-Z]{3}$/)[0]
+  label.replace(' in 100', '%').split(/ an? | per | tracked | views | to the | [A-Z]{3}$/)[0]
 
 /** Rates and probabilities move in points. Relative growth needs a positive base. */
 export const delta = (a: number, b: number, points: boolean) => (points ? b - a : (b / a - 1) * 100)

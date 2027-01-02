@@ -50,3 +50,24 @@ export function linePath(
     })
     .join('')
 }
+
+/** What a figure needs between its point and the axis to stand under the one and clear of the other. */
+export const FOOT = 21
+
+/** Where the figure of a line's highest or lowest point stands: over the one and under the other, as near to its
+ * own point as the drawing's edges let it. A low point too close to the axis has it over the line instead, on the
+ * side where the line is flatter. */
+export function figurePlace(
+  point: { x: number; y: number; before?: number; after?: number },
+  text: string,
+  { high, right, base, size }: { high: boolean; right: number; base: number; size: number },
+) {
+  const half = text.length * size * 0.3
+  const over = !high && base - point.y < FOOT - 1
+  const climb = (y?: number) => (y === undefined ? Infinity : Math.abs(point.y - y))
+  const lean = over ? (climb(point.after) <= climb(point.before) ? half : -half) : 0
+  return {
+    x: Math.min(Math.max(point.x + lean, half), right - half),
+    y: point.y + (high || over ? -9 : 17),
+  }
+}
