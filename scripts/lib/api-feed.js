@@ -387,6 +387,32 @@ export const eventArticles = (eventUri) => ({
   includeArticleLocation: true,
 })
 
+/**
+ * The question "who else has this story?" (1 token): the thirty articles of
+ * today and yesterday nearest a title, by its words, from the stronger half of outlets.
+ *
+ * @param {string} title
+ * @param {number} [now]
+ */
+export const titleArticles = (title, now = Date.now()) => ({
+  resultType: 'articles',
+  keyword: title,
+  keywordSearchMode: 'simple',
+  articlesSortBy: 'rel',
+  articlesCount: 30,
+  lang: 'eng',
+  dataType: ['news'],
+  isDuplicateFilter: 'skipDuplicates',
+  dateStart: new Date(now - 86_400_000).toISOString().slice(0, 10),
+  articleBodyLen: -1,
+  startSourceRankPercentile: 0,
+  endSourceRankPercentile: 50,
+  includeSourceLocation: true,
+  includeSourceRanking: true,
+  includeArticleSentiment: true,
+  includeArticleImage: true,
+})
+
 // ── What an event's articles make of it ──────────────────────────────
 
 /** When an article ran, as the feed dates it. */

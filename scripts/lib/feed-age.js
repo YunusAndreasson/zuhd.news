@@ -27,10 +27,11 @@ export const MAX_FEED_AGE_MS = 12 * 60 * 60 * 1000
 export const MIN_POOL_ITEMS = 60
 export const MAX_WIDENED_AGE_MS = 24 * 60 * 60 * 1000
 
-// The same for the two desks that run short by themselves. A pool of sixty is
+// The same for the desks that run short by themselves. A pool of sixty is
 // full of wars and courts on a day when it holds four economy stories, so the
 // widening above never came: from 2026-12-25 to 2027-01-02, 18 of 41 cycles
-// had too few of one or the other to choose from. So each of the two reaches
+// had too few of one or the other to choose from, and science was under its
+// number more often still. So each of the three reaches
 // back on its own, to hold this many or to a day, whichever is first. About a
 // fifth of them are then found to have run already. A
 // tariff or a court ruling on AI is news for longer than an air raid is.

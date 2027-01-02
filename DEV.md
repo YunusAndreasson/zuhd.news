@@ -16,7 +16,7 @@
 Two halves, merged by `merge-feeds.js`:
 
 - **By RSS** (42 outlets and Hacker News, `scripts/lib/rss-sources.js`): 404 Media, Bellingcat, Mada Masr, Salaam Gateway, InSight Crime, Declassified UK, Responsible Statecraft, Drop Site News, SMEX, SciDev.Net, The Record, Phys.org, Quanta Magazine, Carbon Brief, New Lines Magazine, The War Zone, European Spaceflight, Inkstick, Rest of World, The Diplomat, Lowy Interpreter, Dialogue Earth, Global Voices, Payload, C4ISRNET, TechNode, Latin America Reports, Mondoweiss, Pekingnology, Myanmar Now, The Haitian Times, Zitamar News, TechCabal, gCaptain, and eight read in their own language: netzpolitik.org (German), Agência Pública (Portuguese), Contracorriente and Focos (Spanish), Kloop (Russian), Studio Tamani (French), TMTPost and Zhidx (Chinese)
-- **By NewsAPI.ai**: the wires and the large outlets, from `CURATED_SOURCES` and the queries in `scripts/fetch-news-api.js`, with the economy and technology desks asked for by themselves (`scripts/lib/desk-feed.js`). A cycle uses at most 18 tokens, and is not to use more: a new query takes the place of another
+- **By NewsAPI.ai**: the wires and the large outlets, from `CURATED_SOURCES` and the queries in `scripts/fetch-news-api.js`, with the economy and technology desks, science, the trade press, investigations, the Muslim world, and Africa and South-East Asia asked for by themselves (`scripts/lib/desk-feed.js`). A cycle uses at most 30 tokens, and no more than its share of what the month has left (`scripts/lib/token-plan.js`); a new query takes the place of another
 
 ## Hosting & Deploy
 

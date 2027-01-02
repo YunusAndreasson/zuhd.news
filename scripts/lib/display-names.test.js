@@ -38,6 +38,9 @@ test('a share carries its exchange by name, once, and its currency as the feed g
 test('an outlet given as its address is named, and one named so is left', () => {
   assert.equal(outletName('www.Bluewin.ch'), 'Bluewin')
   assert.equal(outletName('TheRegister.com'), 'The Register')
+  assert.equal(outletName('Al Jazeera Online'), 'Al Jazeera')
+  assert.equal(outletName('Anadolu Ajansı'), 'Anadolu Agency')
+  assert.equal(outletName('مدى مصر'), 'Mada Masr')
   for (const own of ['Phys.org', 'Investing.com', 'netzpolitik.org', 'Reuters']) assert.equal(outletName(own), own)
   const kept = { name: 'Reuters', url: 'https://reuters.com' }
   const [a, b] = namedOutlets([kept, { name: 'semafor.com', angle: 'x' }])

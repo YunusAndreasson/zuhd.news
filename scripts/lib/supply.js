@@ -2,9 +2,9 @@
 //
 // The pool was kept as a count (`18 multi + 42 niche`), and why a cycle was
 // short of technology, or what a query's tokens had bought, took an afternoon
-// of scripts to find out (2027-01-02). NewsAPI's tokens may not go up, so a
-// new query has to take the place of the one that gives least, and this is
-// what says which that is.
+// of scripts to find out (2027-01-02). A cycle has thirty of NewsAPI's tokens at
+// most, so a new query takes the place of the one that gives least, and this
+// is what says which that is.
 //
 // Pure. `scripts/cycle/record.js` hands it the cycle's files.
 

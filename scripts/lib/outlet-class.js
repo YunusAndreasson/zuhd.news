@@ -39,6 +39,8 @@ const OUTLETS = {
   'aa.com.tr': { kind: 'state', label: 'Turkish state news agency Anadolu', aliases: ['Anadolu'] },
   'spa.gov.sa': { kind: 'state', label: 'the Saudi Press Agency', aliases: ['Saudi Press Agency', 'SPA'] },
   'wam.ae': { kind: 'state', label: 'UAE state news agency WAM', aliases: ['WAM'] },
+  'wafa.ps': { kind: 'state', label: 'Palestinian state news agency WAFA', aliases: ['WAFA'] },
+  'ahram.org.eg': { kind: 'state', label: 'Egyptian state-run Ahram Online', aliases: ['Ahram'] },
   // Advocacy and opinion-forward outlets (select-prompt.md, "Sourcing discipline").
   'responsiblestatecraft.org': { kind: 'advocacy', label: 'Responsible Statecraft, the Quincy Institute’s magazine', aliases: ['Responsible Statecraft'] },
   'quincyinst.org': { kind: 'advocacy', label: 'the Quincy Institute', aliases: ['Quincy Institute'] },

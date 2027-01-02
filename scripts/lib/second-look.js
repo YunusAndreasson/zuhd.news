@@ -1,43 +1,44 @@
 // More outlets for a picked story that rests on one.
 //
-// In the 40 cycles from 2026-12-24 to 2027-01-01, 288 of 507 picks had one
-// source, and for 94 of them NewsAPI knew the event: Greece's ban on under-15s
-// (73 reports), a tanker lost off Hormuz with three sailors missing, a Russian
-// drone down in Poland (89). The paid per-event calls are made before the
-// selection, for the eight biggest events not yet covered, and the selector
-// took 37% of those. So some of the same calls are kept for after it, when
-// each goes to a story that will be written. 313 of those 320 calls gave the
-// event three articles or more.
+// In the 41 cycles to 2027-01-02, 282 of 514 picks had one source. They are
+// looked for after the selection, when whatever is found goes into a story that
+// will be written, in this order:
 //
-// The ceiling is the cycle's: never more than `PANEL_CALLS`. It was eight until
-// 2027-01-02, when three of them went to ask for economy and technology news
-// (`lib/desk-feed.js`). A cycle costs 18 tokens, as it did, and is not to cost more.
+// 1. Among the articles the cycle has fetched already, for nothing. An
+//    article that belongs to another event, or to none, was never set beside it.
+// 2. By its event, where NewsAPI knows one (87 of the 282): a token each.
+// 3. By its title, a token each, for politics and the economy, and for an event
+//    that gave nothing: the Kashmir avalanche of 2027-01-02 was filed under a
+//    Spanish event with no English report in it, and the search found eleven.
+//
+// Found by title, an article has to be about the same thing in both directions
+// (`sameStory`). A source that is not about the story is worse than none.
+//
+// How many tokens there are is the cycle's plan (`lib/token-plan.js`).
 
 import { assembleSourcePanel, countryOf, hasHeadline, sentimentSpread, toSource } from './api-feed.js'
 import { normalizeUrl } from './dedup.js'
 import { relevance } from './enrich.js'
+import { runWithConcurrency } from './concurrency.js'
 import { MAX_WIDENED_AGE_MS, isFreshFeedItem } from './feed-age.js'
 
-/** The per-event calls of a whole cycle, a token each. */
-export const PANEL_CALLS = 5
-/** How many of them wait for the selection. */
-export const SECOND_LOOK_CALLS = 2
 /** The most outlets a story ends with, the number an event's own panel has. */
 const PANEL = 5
 
+/** @param {any} entry */
+const rests = (entry) => entry.sources?.length === 1
+/** @param {any} entry */
+const hasEvent = (entry) => typeof entry.eventUri === 'string' && entry.eventUri !== ''
+
 /**
- * The picks worth a call: one source, and an event NewsAPI knows. The most
- * widely reported first; where the count is not known, in the selector's order.
+ * The picks with one source whose event NewsAPI knows. The most widely
+ * reported first; where the count is not known, in the selector's order.
  *
  * @param {any[]} selection
- * @param {number} [calls]
  * @returns {any[]}
  */
-export const loneStories = (selection, calls = SECOND_LOOK_CALLS) =>
-  selection
-    .filter((e) => e.sources?.length === 1 && typeof e.eventUri === 'string' && e.eventUri)
-    .sort((a, b) => (b.eventCoverage || 0) - (a.eventCoverage || 0))
-    .slice(0, calls)
+export const loneStories = (selection) =>
+  selection.filter((e) => rests(e) && hasEvent(e)).sort((a, b) => (b.eventCoverage || 0) - (a.eventCoverage || 0))
 
 /** @param {string} text every run of six words in it */
 function runs(text) {
@@ -73,6 +74,30 @@ function aboutIt(title, article) {
   return found !== null && found.hits >= 3 && found.hits / found.of >= 0.5
 }
 
+// A page that gathers the day, and so holds a little of every story.
+const ROUNDUP = /^(latest developments|live\b|evening|morning|podcast|what (we|to) know|who is|upsc|watch|video)|news wrap|: what to know/i
+
+/**
+ * Whether an article found by words alone reports what the pick does: its
+ * headline and its opening are about the pick's title, and its headline is about
+ * the pick's text. Over 57 picks of 2027-01-01 and 02 and 669 articles, this
+ * matched the avalanche, Greece's ban and a paper on bacteria, and nothing else
+ * among the picks with one source. Asked as an event is (`aboutIt`), a story on
+ * Darjeeling tea was given a cricket tour and a television series.
+ *
+ * @param {any} entry
+ * @param {any} article
+ */
+export function sameStory(entry, article) {
+  if (ROUNDUP.test(article.title)) return false
+  const head = relevance(entry.title, article.title)
+  const lead = relevance(entry.title, `${article.title} ${(article.body || '').slice(0, 800)}`)
+  const back = relevance(article.title, `${entry.title} ${entry.sources.map((/** @type {any} */ s) => s.body || '').join(' ')}`)
+  if (!head || !lead || !back || lead.hits < 3 || back.hits / back.of < 0.7) return false
+  const share = lead.hits / lead.of
+  return (head.hits >= 3 && share >= 0.7) || (head.hits >= 2 && share >= 0.8)
+}
+
 /**
  * The sources an event's articles add to a pick: from today, about the same
  * thing, in their own words, one an outlet, chosen as any panel is.
@@ -80,15 +105,16 @@ function aboutIt(title, article) {
  * @param {any} entry a pick with one source
  * @param {any[]} articles
  * @param {number} [now]
+ * @param {(entry: any, article: any) => boolean} [same]
  * @returns {import('./schema.js').FeedSource[]}
  */
-export function alsoReported(entry, articles, now = Date.now()) {
+export function alsoReported(entry, articles, now = Date.now(), same = (pick, article) => aboutIt(pick.title, article)) {
   const [own] = entry.sources
   /** @type {any[]} */
   const good = []
   for (const a of articles) {
     if (!hasHeadline(a) || (a.body || '').length < 500 || !isFreshFeedItem(a.dateTimePub || a.dateTime, now, MAX_WIDENED_AGE_MS)) continue
-    if (normalizeUrl(a.url) === normalizeUrl(own.url) || toSource(a).name === own.name || !aboutIt(entry.title, a)) continue
+    if (normalizeUrl(a.url) === normalizeUrl(own.url) || toSource(a).name === own.name || !same(entry, a)) continue
     if ([own.body || '', ...good.map((g) => g.body)].some((text) => sameCopy(text, a.body))) continue
     good.push({ ...a, _sourceCountry: countryOf(a.source?.location) })
   }
@@ -96,26 +122,61 @@ export function alsoReported(entry, articles, now = Date.now()) {
 }
 
 /**
- * Ask for each lone story's event and add what comes back. A call that fails
- * costs that story its other outlets and nothing else.
+ * @typedef {object} Look
+ * @property {string} title
+ * @property {string} by the event asked for, `search`, or `fetched` for what the cycle had already
+ * @property {number} tokens
+ * @property {string[]} added
+ * @property {string} [error]
+ */
+
+/**
+ * Give each pick that rests on one source the others there are. A call that
+ * fails costs that story its other outlets and nothing else.
  *
  * @param {any[]} selection changed in place
- * @param {(eventUri: string) => Promise<any[]>} ask the event's articles
+ * @param {object} means
+ * @param {any[]} [means.fetched] every article the cycle has
+ * @param {number} means.calls the tokens there are
+ * @param {(eventUri: string) => Promise<any[]>} means.ask an event's articles, a token
+ * @param {(title: string) => Promise<any[]>} means.search the articles nearest a title, a token
  * @param {number} [now]
- * @returns {Promise<{ title: string, event: string, added: string[], error?: string }[]>}
+ * @returns {Promise<Look[]>}
  */
-export function secondLook(selection, ask, now = Date.now()) {
-  return Promise.all(
-    loneStories(selection).map(async (entry) => {
-      const line = { title: entry.title, event: entry.eventUri, added: /** @type {string[]} */ ([]) }
+export async function secondLook(selection, { fetched = [], calls, ask, search }, now = Date.now()) {
+  /** @type {Look[]} */
+  const looks = []
+  const add = (/** @type {any} */ entry, /** @type {import('./schema.js').FeedSource[]} */ sources) => {
+    entry.sources.push(...sources)
+    if (sources.length > 0) entry.sentimentDivergence ??= sentimentSpread(entry.sources)
+    return sources.map((s) => s.name)
+  }
+
+  for (const entry of selection.filter(rests)) {
+    const added = add(entry, alsoReported(entry, fetched, now, sameStory))
+    if (added.length > 0) looks.push({ title: entry.title, by: 'fetched', tokens: 0, added })
+  }
+
+  let left = calls
+  const round = async (/** @type {any[]} */ entries, /** @type {(entry: any) => Promise<import('./schema.js').FeedSource[]>} */ look, /** @type {(entry: any) => string} */ by) => {
+    const asked = entries.slice(0, left)
+    left -= asked.length
+    /** @type {Look[]} */
+    const lines = asked.map((entry) => ({ title: entry.title, by: by(entry), tokens: 1, added: [] }))
+    // Five questions at once is the provider's limit.
+    await runWithConcurrency(asked.map((entry, i) => ({ entry, line: lines[i] })), 3, async ({ entry, line }) => {
       try {
-        const added = alsoReported(entry, await ask(entry.eventUri), now)
-        entry.sources.push(...added)
-        if (added.length > 0) entry.sentimentDivergence ??= sentimentSpread(entry.sources)
-        return { ...line, added: added.map((s) => s.name) }
+        line.added = add(entry, await look(entry))
       } catch (err) {
-        return { ...line, error: /** @type {Error} */ (err).message }
+        line.error = /** @type {Error} */ (err).message
       }
-    }),
-  )
+    })
+    looks.push(...lines)
+  }
+  await round(loneStories(selection), async (e) => alsoReported(e, await ask(e.eventUri), now), (e) => e.eventUri)
+  // A headline in Chinese has no word the search or `sameStory` could use.
+  const still = selection.filter((e) => rests(e) && relevance(e.title, ''))
+  const hard = (/** @type {any} */ e) => e.category === 'politics' || e.category === 'economy'
+  await round([...still.filter(hasEvent), ...still.filter((e) => !hasEvent(e) && hard(e))], async (e) => alsoReported(e, await search(e.title), now, sameStory), () => 'search')
+  return looks
 }

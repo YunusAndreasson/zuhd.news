@@ -1,9 +1,7 @@
 // Run: node --test scripts/lib/desk-feed.test.js
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { deskOf, isDeskReport, isFiller } from './desk-feed.js'
-import { PANEL_CALLS } from './second-look.js'
+import { ECONOMY_OUTLETS, OUTLET_GROUPS, TECH_OUTLETS, deskOf, filedBy, isDeskReport, isFiller } from './desk-feed.js'
 
 // Headlines the two desks' queries gave on 2027-01-02.
 const NEWS = [
@@ -20,6 +18,11 @@ const NEWS = [
   'Watchdog fines bank over loans to farmers',
   'S. Korea blocks Naver\'s $11 bln takeover of top crypto exchange operator',
   'NRG Energy shares rise on 1.2 GW Texas gas plant deal for AI hyperscaler',
+  'Israel Reviews Domestic Gas Needs before Setting Export Policy',
+  'Roblox warns of malicious games that can hack players\' Windows PCs',
+  'Mars Is Not Geologically Dead And Could Contain Habitable Pockets',
+  'DSI launches export system with first 58,000-tonne coal shipment to Bangladesh',
+  'Turned away on New Year\'s Day as SHA contracts lapse',
   'Why Broadcom Bankrolling Oracle\'s Chip Purchases for OpenAI Would Matter',
 ]
 const FILLER = [
@@ -36,6 +39,14 @@ const FILLER = [
   'Why is Reckitt Benckiser stock rallying today?',
   'SmartStop Self Storage REIT announces January 2027 dividend declaration',
   'Numerology Horoscope Today, December 31, 2026',
+  // And what the groups of outlets gave the same day.
+  'HPPWRSAV - HPPWRSAV.EXE - Program Information',
+  'QuickBooks Desktop Pro Plus 2024 is just $299.99 for a year',
+  'Pansophy is a $55.97 AI assistant that keeps chats saved locally',
+  'Science word of the day: Hawking radiation',
+  'Full moons of 2027: When to see 3 lunar eclipses',
+  'Press Release',
+  'Oyedepo releases five 2027 prophecies, predicts \'spiritual revolution\'',
   '',
   undefined,
 ]
@@ -61,12 +72,14 @@ test('an article is filed under the desk whose news it is, whatever category com
   assert.equal(deskOf([{ uri: 'news/Politics' }], 'tech'), null)
 })
 
-// The owner's limit (2027-01-02): what is asked for anew takes the place of something else.
-test('a cycle makes no more paid calls than it did', () => {
-  const script = readFileSync(new URL('../fetch-news-api.js', import.meta.url), 'utf8')
-  const events = script.match(/apiPost\('event\/getEvents'/g)?.length ?? 0
-  const articles = (script.match(/\bqueryArticles\(/g)?.length ?? 0) - 1 // less its definition
-  const soft = (script.match(/\bsoft\('/g)?.length ?? 0) - 1 // one `queryArticles` stands for three
-  assert.deepEqual([events, articles + soft, PANEL_CALLS], [1, 8, 5])
-  assert.equal(events * 5 + articles + soft + PANEL_CALLS, 18)
+test('a group\'s story is filed by the search that is a desk, and by its own subject otherwise', () => {
+  assert.equal(filedBy('science', [{ uri: 'news/Science' }]), 'science')
+  assert.equal(filedBy('trade', [{ uri: 'news/Business' }]), 'economy')
+  assert.equal(filedBy('muslim-world', [{ uri: 'news/Business' }]), null)
+})
+
+test('an outlet has one group, and none that has a desk of its own', () => {
+  const named = Object.values(OUTLET_GROUPS).flatMap((g) => g.sourceUri)
+  assert.equal(new Set(named).size, named.length)
+  assert.deepEqual(named.filter((o) => TECH_OUTLETS.includes(o) || (o !== 'economist.com' && ECONOMY_OUTLETS.includes(o))), [])
 })

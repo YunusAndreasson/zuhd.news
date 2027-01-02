@@ -16,10 +16,16 @@
 //
 // So these two desks are asked for by themselves, in three article queries: the
 // newest of each desk's outlets, and what the leading outlets of the world ran
-// on business and technology that others ran too. They cost three tokens, and
-// the cycle costs what it did: three of the eight calls that fetched more
-// outlets for one large event each are not made (`PANEL_CALLS`,
-// `lib/second-look.js`). The selector took 37% of the stories those bought.
+// on business and technology that others ran too.
+//
+// The same holds for every outlet that prints little and prints it itself, and
+// five more groups are asked for since the owner raised the cycle to 30 tokens:
+// science, the trade press, investigations and analysis, the Muslim world, and
+// Africa and South-East Asia. Each group is made of outlets that together print
+// about a hundred articles between two cycles, which is what one token gives.
+// A second search for events, of business and science alone, was tried the same
+// day for five tokens: of its fifty, most were share tips, offers and New
+// Year's wishes. An outlet `fetch-news.js` reads for nothing is in no group.
 //
 // Pure. The calls are made in `fetch-news-api.js`.
 
@@ -46,7 +52,61 @@ export const ECONOMY_OUTLETS = [
   'thenationalnews.com', 'dailysabah.com', 'intellinews.com', 'business-standard.com', 'oilprice.com',
 ]
 
-/** Stories each of the three queries may add to the pool, beyond those in the events. */
+/** Journals' news pages and science magazines. Nature is in the curated query: here its papers would be half the answer. */
+const SCIENCE_OUTLETS = [
+  'science.org', 'newscientist.com', 'scientificamerican.com', 'sciencenews.org', 'statnews.com', 'knowablemagazine.org',
+  'undark.org', 'spacenews.com', 'space.com', 'livescience.com', 'medicalxpress.com', 'theconversation.com',
+]
+
+/** The press of the trades the general outlets follow late: power, mining, shipping, chips, security, and business in the Gulf. */
+const TRADE_OUTLETS = [
+  'utilitydive.com', 'canarymedia.com', 'heatmap.news', 'climatechangenews.com', 'world-nuclear-news.org', 'pv-magazine.com', 'rigzone.com', 'mining.com', 'splash247.com',
+  'eetimes.com', 'semiengineering.com', 'datacenterdynamics.com', 'bleepingcomputer.com', 'cyberscoop.com', 'krebsonsecurity.com', 'securityweek.com', 'darkreading.com', 'techpolicy.press', 'breakingdefense.com',
+  'agbi.com', 'gulfbusiness.com', 'arabianbusiness.com', 'meed.com', 'wamda.com', 'finextra.com',
+]
+
+/** Investigations, rights groups and analysis. In the queries by outlet these stand behind agencies that print by the minute. The FT is in two of those, and what else it had here on a Saturday was its weekend magazine. */
+const REPORT_OUTLETS = [
+  'economist.com', 'foreignpolicy.com', 'foreignaffairs.com', 'semafor.com', 'asiatimes.com', 'propublica.org', 'icij.org', 'occrp.org', 'theintercept.com',
+  'hrw.org', 'amnesty.org', 'crisisgroup.org', 'thenewhumanitarian.org', 'justsecurity.org', 'lawfaremedia.org', 'warontherocks.com', 'eurasianet.org', 'balkaninsight.com', 'sixthtone.com',
+]
+
+/** The Muslim world, from the inside. */
+const MUSLIM_WORLD_OUTLETS = [
+  'arabnews.com', 'english.ahram.org.eg', 'jordantimes.com', 'today.lorientlejour.com', 'english.wafa.ps', 'libyaherald.com', 'hurriyetdailynews.com', 'iranintl.com', 'khaama.com', 'tolonews.com', 'astanatimes.com',
+]
+
+/** Africa and South-East Asia. The query by country it took the place of gave eight stories a cycle, and none of use. */
+const SOUTH_OUTLETS = [
+  'nation.africa', 'theeastafrican.co.ke', 'theafricareport.com', 'addisstandard.com', 'sudantribune.com', 'businessday.ng', 'mg.co.za', 'thejakartapost.com', 'theedgemalaysia.com', 'batimes.com.ar',
+]
+
+/**
+ * The groups asked for by name, a token each, in the order their stories take slots. Blogs are asked for where the
+ * provider files an outlet as one (Bleeping Computer, ProPublica).
+ *
+ * @type {Record<string, { sourceUri: string[], dataType?: string[] }>}
+ */
+export const OUTLET_GROUPS = {
+  science: { sourceUri: SCIENCE_OUTLETS },
+  trade: { sourceUri: TRADE_OUTLETS, dataType: ['news', 'blog'] },
+  reports: { sourceUri: REPORT_OUTLETS, dataType: ['news', 'blog'] },
+  'muslim-world': { sourceUri: MUSLIM_WORLD_OUTLETS },
+  south: { sourceUri: SOUTH_OUTLETS },
+}
+
+/**
+ * The desk a story from one of the searches is filed under, or null to leave it to the feed's own mapping.
+ *
+ * @param {string} search
+ * @param {{ uri?: string }[]} [categories]
+ */
+export const filedBy = (search, categories) => {
+  if (search === 'tech' || search === 'economy' || search === 'science') return deskOf(categories, search)
+  return search === 'wide' || search === 'trade' ? deskOf(categories) : null
+}
+
+/** Stories each of these queries may add to the pool, beyond those in the events. */
 export const DESK_SLOTS = 10
 
 // What business and technology pages print between the news. The selector would
@@ -61,6 +121,9 @@ const FILLER = [
   /^(the )?(\d+ )?best\b|\bdeals? (of|on|under|alert)\b|\b(for just|save|only) \$\d|\b\d+% off\b|\bworth (buying|considering)\b/i,
   /^(how to|what to (expect|know|watch)|here'?s how|quiz|watch|review)\b|\breview$|\breview:/i,
   /\b(horoscope|numerology|lottery|sweepstakes|gift guide|trailer)\b/i,
+  /\bjust \$\d|\bis an? \$\d|\b(program|programs entry) information\b/i,
+  // What a science page prints every day.
+  /\b(photo|word|quote) of the day\b|^on this day\b|\bon this day in\b|\bwhen to see\b|\bmath puzzle\b|\bmailbag\b|^podcast\b|^press release$|\bprophec(y|ies)\b/i,
 ]
 
 /** @param {unknown} title */
@@ -74,8 +137,8 @@ export const isFiller = (title) => typeof title !== 'string' || !title.trim() ||
  * answer is null, and the feed's own mapping stands.
  *
  * @param {{ uri?: string }[]} [categories]
- * @param {'tech' | 'economy'} [asked] the desk whose outlets it came from
- * @returns {'tech' | 'economy' | null}
+ * @param {'tech' | 'economy' | 'science'} [asked] the desk whose outlets it came from
+ * @returns {'tech' | 'economy' | 'science' | null}
  */
 export const deskOf = (categories, asked) => {
   const has = (/** @type {string} */ uri) => (categories || []).some((c) => c.uri === uri)

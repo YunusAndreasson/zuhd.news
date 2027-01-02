@@ -8,7 +8,7 @@
 // The steps are `lib/enrich.js`; the matching itself is
 // `lib/selection-match.js`.
 import { readFileSync } from 'node:fs'
-import { eventArticles, redact, resultsAt } from './lib/api-feed.js'
+import { eventArticles, redact, resultsAt, titleArticles } from './lib/api-feed.js'
 import { pathOf } from './lib/datasets.js'
 import { attachSources, dropUnwritable, fillThinSources, offTopicPicks, readablePicks, refetchOffTopic, thinSourcesOf } from './lib/enrich.js'
 import { fetchSourceText } from './lib/fetch-source-text.js'
@@ -19,18 +19,29 @@ import { runStage } from './lib/stage.js'
 
 const KEY = process.env.NEWSAPI_KEY
 
-/** What has been written about an event (1 token). @param {string} uri */
-async function askEvent(uri) {
-  const res = await fetch('https://eventregistry.org/api/v1/event/getEvent', {
+/** One question to NewsAPI (1 token), and the list its answer holds at `path`. */
+async function askNews(/** @type {string} */ endpoint, /** @type {object} */ params, /** @type {string[]} */ path) {
+  const res = await fetch(`https://eventregistry.org/api/v1/${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ apiKey: KEY, ...eventArticles(uri) }),
+    body: JSON.stringify({ apiKey: KEY, ...params }),
     signal: AbortSignal.timeout(30_000),
   })
-  if (!res.ok) throw new Error(`NewsAPI.ai event/getEvent ${res.status}`)
-  const { results, saw } = resultsAt(await res.json(), [uri, 'articles', 'results'])
+  if (!res.ok) throw new Error(`NewsAPI.ai ${endpoint} ${res.status}`)
+  const { results, saw } = resultsAt(await res.json(), path)
   if (saw) throw new Error(redact(saw, KEY))
   return results
+}
+
+/** What the cycle fetched and may still spend. Nothing of either when the file is an earlier cycle's. */
+function leftByTheFetch() {
+  const none = { articles: [], looks: 0 }
+  try {
+    const { fetchedAt, articles, looks } = JSON.parse(readFileSync(pathOf('feedArticles'), 'utf-8'))
+    return Date.now() - Date.parse(fetchedAt) < 2 * 3_600_000 ? { articles, looks } : none
+  } catch {
+    return none
+  }
 }
 
 export async function main() {
@@ -63,10 +74,17 @@ export async function main() {
   for (const { entry, why } of dropped) console.log(`Dropped "${entry.title}": ${why}`)
   const lost = selection.length - kept.length
 
-  // A token each, out of the calls the fetcher left for it. Without a key there is no second look.
-  const looks = KEY ? await secondLook(kept, askEvent) : []
+  // First among what was fetched, then a token each, out of those the fetcher left for it. Without a key none are spent.
+  const lone = kept.filter((e) => e.sources.length === 1).length
+  const { articles, looks: calls } = leftByTheFetch()
+  const looks = await secondLook(kept, {
+    fetched: articles,
+    calls: KEY ? calls : 0,
+    ask: (uri) => askNews('event/getEvent', eventArticles(uri), [uri, 'articles', 'results']),
+    search: (title) => askNews('article/getArticles', titleArticles(title), ['articles', 'results']),
+  })
   const outlets = looks.reduce((n, l) => n + l.added.length, 0)
-  for (const { title, event, added, error } of looks) console.log(`  second look ${event} tokens=1 "${title}": ${error ? `error=${redact(error, KEY)}` : added.join(', ') || 'no other outlet'}`)
+  for (const { title, by, tokens, added, error } of looks) console.log(`  second look ${by} tokens=${tokens} "${title}": ${error ? `error=${redact(error, KEY)}` : added.join(', ') || 'no other outlet'}`)
 
   const held = keepPages(kept.flatMap((e) => e.sources))
 
@@ -82,7 +100,7 @@ export async function main() {
   const nameOf = (entry) => entry.suggestedSlug || entry.title
   const unmatched = new Set(missing)
   return {
-    counts: { selected: selection.length + unreadable.length, enriched, kept: kept.length, thinSources: thinSources.length, thinFilled: filled, offTopic: offTopic.length, offTopicRecovered: recovered, secondLooks: looks.length, outletsAdded: outlets, pagesKept: held },
+    counts: { selected: selection.length + unreadable.length, enriched, kept: kept.length, thinSources: thinSources.length, thinFilled: filled, offTopic: offTopic.length, offTopicRecovered: recovered, lone, loneHelped: new Set(looks.filter((l) => l.added.length > 0).map((l) => l.title)).size, lookTokens: looks.reduce((n, l) => n + l.tokens, 0), outletsAdded: outlets, pagesKept: held },
     dropped: [
       ...unreadable,
       ...sourceless.map((entry) => ({ slug: nameOf(entry), reason: unmatched.has(nameOf(entry)) ? 'no story in the feed matched it' : 'the story it matched has no sources' })),

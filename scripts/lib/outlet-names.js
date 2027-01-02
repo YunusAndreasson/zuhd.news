@@ -1,8 +1,8 @@
 // An outlet by its name, where a feed gives its web address.
 //
 // NewsAPI titles a source by whatever the site calls itself, which for some is
-// the domain: `www.Bluewin.ch`, `semafor.com`. Only names that are not the
-// outlet's own are here. Phys.org, Investing.com and netzpolitik.org are.
+// the domain: `www.Bluewin.ch`, `semafor.com`, and for others the company, or
+// the name in its own script. Only names that are not the outlet's own are here. Phys.org, Investing.com and netzpolitik.org are.
 
 const NAMES = new Map(
   Object.entries({
@@ -49,6 +49,22 @@ const NAMES = new Map(
     'vrtnws.be': 'VRT NWS',
     'yle.fi': 'Yle',
     'zawya.com': 'Zawya',
+    'al jazeera online': 'Al Jazeera',
+    'anadolu ajansı': 'Anadolu Agency',
+    'arabianbusiness.com': 'Arabian Business',
+    'asianet news network pvt ltd': 'Asianet News',
+    'financial times news': 'Financial Times',
+    'gulfbusiness.com': 'Gulf Business',
+    'livescience.com': 'Live Science',
+    'pv magazine international': 'pv magazine',
+    'science.org': 'Science',
+    'the africa report.com': 'The Africa Report',
+    'the decoder': 'The Decoder',
+    'the khaama press news agency': 'Khaama Press',
+    'wafa agency': 'WAFA',
+    'українська правда': 'Ukrainska Pravda',
+    'ایران اینترنشنال': 'Iran International',
+    'مدى مصر': 'Mada Masr',
   }),
 )
 

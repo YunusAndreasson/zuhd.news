@@ -4,13 +4,14 @@
 // Output: /tmp/zuhd-feed-api.json
 import { mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
 import { assembleSourcePanel, countryOf, eventArticles, eventsToBuy, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
-import { DESK_SLOTS, ECONOMY_OUTLETS, TECH_OUTLETS, deskOf, isDeskReport } from './lib/desk-feed.js'
+import { DESK_SLOTS, ECONOMY_OUTLETS, OUTLET_GROUPS, TECH_OUTLETS, filedBy, isDeskReport } from './lib/desk-feed.js'
 import { PREFILTER_WINDOW_MS, eventCoveredRecently, loadDedupContext, wouldDedup } from './lib/dedup.js'
 import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './lib/feed-age.js'
 import { fetchSourcePage } from './lib/fetch-source-text.js'
 import { readUnexplainedMovers } from './lib/company-gaps.js'
 import { readDataGaps } from './lib/data-gaps.js'
-import { PANEL_CALLS, SECOND_LOOK_CALLS } from './lib/second-look.js'
+import { pathOf } from './lib/datasets.js'
+import { SEARCHES, allowance, cyclesLeft, leavesGap, planOf } from './lib/token-plan.js'
 import { namedSeries, namedStorms, pickTracked, TRACKED_KEYWORDS } from './lib/tracked-stories.js'
 import { fingerprint, slugify } from './lib/utils.js'
 import { writeJson } from './lib/json-file.js'
@@ -142,33 +143,6 @@ const CURATED_SOURCES = [
   'theregister.com',
 ]
 
-const GAP_COUNTRIES = [
-  'http://en.wikipedia.org/wiki/Iran',
-  'http://en.wikipedia.org/wiki/China',
-  'http://en.wikipedia.org/wiki/Russia',
-  'http://en.wikipedia.org/wiki/Kenya',
-  'http://en.wikipedia.org/wiki/Sudan',
-  'http://en.wikipedia.org/wiki/Brazil',
-  'http://en.wikipedia.org/wiki/Turkey',
-  'http://en.wikipedia.org/wiki/Qatar',
-  'http://en.wikipedia.org/wiki/Pakistan',
-  'http://en.wikipedia.org/wiki/South_Africa',
-  'http://en.wikipedia.org/wiki/Nigeria',
-  'http://en.wikipedia.org/wiki/Colombia',
-  'http://en.wikipedia.org/wiki/Indonesia',
-  'http://en.wikipedia.org/wiki/Malaysia',
-  'http://en.wikipedia.org/wiki/Bangladesh',
-  'http://en.wikipedia.org/wiki/United_Arab_Emirates',
-  // Muslim-majority nations underrepresented in Western wire services
-  'http://en.wikipedia.org/wiki/Egypt',
-  'http://en.wikipedia.org/wiki/Algeria',
-  'http://en.wikipedia.org/wiki/Morocco',
-  'http://en.wikipedia.org/wiki/Iraq',
-  'http://en.wikipedia.org/wiki/Yemen',
-  'http://en.wikipedia.org/wiki/Somalia',
-  'http://en.wikipedia.org/wiki/Afghanistan',
-]
-
 // Q1: Event discovery (5 tokens)
 async function fetchEvents() {
   const data = await apiPost('event/getEvents', {
@@ -219,33 +193,13 @@ async function queryArticles(params) {
   return listOf(data, ['articles', 'results'], 'article/getArticles')
 }
 
-function fetchReaderAlignedArticles() {
-  return queryArticles({
-    articlesSortBy: 'date',
-    sourceUri: READER_ALIGNED,
-  })
-}
+const READER_QUERY = { articlesSortBy: 'date', sourceUri: READER_ALIGNED, ignoreCategoryUri: EXCLUDE_CATEGORIES }
 
 // Q3: Remaining curated sources — wire, regional, science (1 token)
 const CURATED_REMAINING = CURATED_SOURCES.filter(s => !READER_ALIGNED.includes(s))
 
-function fetchCuratedArticles() {
-  return queryArticles({
-    articlesSortBy: 'date',
-    sourceUri: CURATED_REMAINING,
-  })
-}
-
-// Q3: Gap-region sources — different countries, sorted by importance (1 token)
-function fetchGapArticles() {
-  return queryArticles({
-    articlesSortBy: 'sourceImportance',
-    eventFilter: 'skipArticlesWithoutEvent',
-    categoryUri: INCLUDE_CATEGORIES,
-    ignoreCategoryUri: EXCLUDE_CATEGORIES,
-    sourceLocationUri: GAP_COUNTRIES,
-  })
-}
+// Without sport: on Saturday 2027-01-02 it was 20 of the hundred newest.
+const CURATED_QUERY = { articlesSortBy: 'date', sourceUri: CURATED_REMAINING, ignoreCategoryUri: EXCLUDE_CATEGORIES }
 
 // Q4: Broad global news — top-ranked sources, catches events Q2/Q3 missed (1 token)
 function fetchBroadArticles() {
@@ -298,14 +252,16 @@ async function fetchTrackedArticles() {
   }
 }
 
-// Q7: The economy and technology desks by themselves (3 tokens, which three of
-// the per-event calls below were given up for). Why, and which of it gets a
-// slot, is `lib/desk-feed.js`. Fail-soft like Q6, each query on its own.
+/** A query that may fail without costing the cycle the others. */
+const soft = (name, params) => queryArticles(params).catch((e) => {
+  console.error(`⚠ NewsAPI ${name} query failed, continuing without it: ${redact(e.message, API_KEY)}`)
+  return []
+})
+
+// Q7: The economy and technology desks by themselves (3 tokens). Why, and
+// which of it gets a slot, is `lib/desk-feed.js`. Fail-soft like Q6, each
+// query on its own.
 async function fetchDesks() {
-  const soft = (name, params) => queryArticles(params).catch((e) => {
-    console.error(`⚠ Q7 ${name} query failed, continuing without it: ${redact(e.message, API_KEY)}`)
-    return []
-  })
   const [tech, economy, wide] = await Promise.all([
     soft('technology', { articlesSortBy: 'date', sourceUri: TECH_OUTLETS }),
     soft('economy', { articlesSortBy: 'date', sourceUri: ECONOMY_OUTLETS, categoryUri: ['news/Business'] }),
@@ -318,6 +274,43 @@ async function fetchDesks() {
     }),
   ])
   return { tech, economy, wide }
+}
+
+/** Q8: The groups of outlets that print little (`OUTLET_GROUPS`, a token each). */
+const groupQuery = (name) => ({ articlesSortBy: 'date', ignoreCategoryUri: EXCLUDE_CATEGORIES, ...OUTLET_GROUPS[name] })
+async function fetchGroups() {
+  const names = Object.keys(OUTLET_GROUPS)
+  /** @type {Record<string, any[]>} */
+  const got = Object.fromEntries(names.map((name) => [name, []]))
+  await runWithConcurrency(names, 3, async (name) => {
+    got[name] = await soft(name, groupQuery(name))
+  })
+  return got
+}
+
+/**
+ * The next pages of the searches whose newest hundred do not reach back to the
+ * cycle before (`leavesGap`), a token each and at most `pages` of them. Added
+ * to `answers`; returns how many each search was given.
+ *
+ * @param {Record<string, any[]>} answers
+ * @param {number} pages
+ */
+async function readOn(answers, pages) {
+  const queries = { curated: CURATED_QUERY, reader: READER_QUERY, 'muslim-world': groupQuery('muslim-world') }
+  /** @type {Record<string, number>} */
+  const read = {}
+  let left = pages
+  for (let page = 2; left > 0; page++) {
+    const open = Object.keys(queries).filter((name) => leavesGap(answers[name].slice((page - 2) * 100), Date.now())).slice(0, left)
+    if (open.length === 0) break
+    left -= open.length
+    await Promise.all(open.map(async (name) => {
+      read[name] = (read[name] ?? 0) + 1
+      answers[name] = [...answers[name], ...await soft(`${name}, page ${page}`, { ...queries[name], articlesPage: page })]
+    }))
+  }
+  return read
 }
 
 /**
@@ -374,8 +367,10 @@ function bestTitle(articles, fallback) {
 /**
  * What the account has used of the month's tokens, by the provider's own
  * count; the sum above is this script's. The question is free.
+ *
+ * @returns {Promise<{ used: number, of: number } | null>}
  */
-async function sayMonth() {
+async function monthCount() {
   try {
     const res = await fetch(`${API_BASE}/usage`, {
       method: 'POST',
@@ -384,9 +379,10 @@ async function sayMonth() {
       signal: AbortSignal.timeout(10_000),
     })
     const { usedTokens, availableTokens } = /** @type {any} */ (await res.json())
-    if (Number.isFinite(usedTokens)) console.error(`NewsAPI this month: ${usedTokens} of ${availableTokens} tokens used`)
+    return Number.isFinite(usedTokens) ? { used: usedTokens, of: availableTokens } : null
   } catch (e) {
     console.error(`NewsAPI this month: not said (${redact(e.message, API_KEY)})`)
+    return null
   }
 }
 
@@ -395,12 +391,16 @@ async function sayMonth() {
 async function main() {
   console.error('Fetching from NewsAPI.ai...')
 
-  // Run all 5 queries in parallel (5+1+1+1+1 = 9 tokens)
-  const [events, readerArticles, curatedArticles, gapArticles, broadArticles] = await Promise.all([
+  const month = await monthCount()
+  const mayUse = allowance(month, Date.now())
+  const plan = planOf(mayUse)
+  console.error(`Token plan: at most ${mayUse} this cycle, ${cyclesLeft(Date.now())} cycles left in the month. ${SEARCHES} for the searches, ${plan.pages} for further pages, ${plan.panels} for events, ${plan.looks} for after the selection`)
+
+  // The feed itself (5+1+1+1 = 8 tokens), side by side.
+  const [events, reader, curated, broad] = await Promise.all([
     fetchEvents(),
-    fetchReaderAlignedArticles(),
-    fetchCuratedArticles(),
-    fetchGapArticles(),
+    queryArticles(READER_QUERY),
+    queryArticles(CURATED_QUERY),
     fetchBroadArticles(),
   ])
   // Q6 runs after them, never beside them (1 token). Five at once is the
@@ -409,19 +409,23 @@ async function main() {
   // it and the cycle would have gone RSS-only.
   const trackedArticles = await fetchTrackedArticles()
   const desks = await fetchDesks()
+  const outletGroups = await fetchGroups()
 
-  console.error(`Q1: ${events.length} events, Q2: ${readerArticles.length} reader, Q3: ${curatedArticles.length} curated, Q4: ${gapArticles.length} gap, Q5: ${broadArticles.length} broad, Q6: ${trackedArticles.length} tracked, Q7: ${desks.tech.length} technology, ${desks.economy.length} economy, ${desks.wide.length} of either`)
+  /** @type {Record<string, any[]>} */
+  const answers = { reader, curated, broad, tracked: trackedArticles, ...desks, ...outletGroups }
+  const pages = await readOn(answers, plan.pages)
+
+  console.error(`Searches: ${events.length} events, ${Object.entries(answers).map(([name, l]) => `${l.length} ${name}${pages[name] ? ` (${1 + pages[name]} pages)` : ''}`).join(', ')}`)
 
   // Annotate all articles with country codes. Tracked articles join the pool,
   // so one about an event already in Q1 lands in that event's panel.
   const trackedUris = new Set(trackedArticles.map(a => a.uri))
-  const answers = { reader: readerArticles, curated: curatedArticles, gap: gapArticles, broad: broadArticles, tracked: trackedArticles, ...desks }
   const allArticles = Object.values(answers).flat()
   // What each query gave, and which one had an article first: what its tokens
   // bought that the queries before it had not (`lib/supply.js`).
   /** @type {Record<string, { tokens: number, got: number }>} */
   const asked = { events: { tokens: 5, got: events.length } }
-  for (const [name, articles] of Object.entries(answers)) asked[name] = { tokens: 1, got: articles.length }
+  for (const [name, articles] of Object.entries(answers)) asked[name] = { tokens: 1 + (pages[name] ?? 0), got: articles.length }
   const firstHadBy = new Map(Object.entries(answers).reverse().flatMap(([name, articles]) => articles.map(a => /** @type {const} */ ([a.url, name]))))
   const seen = new Set()
   const dedupedArticles = []
@@ -448,7 +452,7 @@ async function main() {
 
   // Per-event fetch: directly fetch 15 diverse articles for up to 3 events.
   // This guarantees multi-source panels — the Q2-Q5 matching often misses.
-  // Cost: 1 token per event; with the second look, `PANEL_CALLS` tokens a cycle.
+  // Cost: 1 token per event, as many as the cycle's plan has (`lib/token-plan.js`).
   //
   // **Only events we have not already covered.** This took the top 8 by
   // coverage, which are mostly running stories already in the ledger; the
@@ -465,9 +469,8 @@ async function main() {
   // bought again at 18:04 and 22:04 the next day. 327 purchases for 169
   // events over the 41 cycles from 09-30 to 10-09.
   //
-  // Part of the cycle's calls is kept for after the selection, where each one
-  // goes to a story that will be written (`lib/second-look.js`).
-  const TOP_EVENTS_TO_FETCH = PANEL_CALLS - SECOND_LOOK_CALLS
+  // More are kept for after the selection, where each one goes to a story that
+  // will be written (`lib/second-look.js`).
   const PER_EVENT_CONCURRENCY = 4
   // What is already covered decides which panels are worth a token, and only
   // that. If it cannot be read (`loadRecentArticles` now throws where it gave
@@ -492,7 +495,7 @@ async function main() {
   // exactly as the serial loop had them. Four at once: five is the API's
   // ceiling (see Q6 above).
   const bought = eventsToBuy(events, {
-    budget: TOP_EVENTS_TO_FETCH,
+    budget: plan.panels,
     articlesOf: uri => articlesByEvent.get(uri) || [],
     // The prefilter's own test, asked before the token and not after it.
     repeats: (event, articles) => {
@@ -701,17 +704,19 @@ async function main() {
   ])
   const picking = { byEvent: articlesByEvent, usedEventUris: sourcedEvents, fingerprints: storyFingerprints, fingerprintOf: sameHeadline }
   const candidates = [...standaloneArticles, ...unmatched]
-  const queryOf = new Map(/** @type {const} */ (['wide', 'economy', 'tech']).flatMap(name => desks[name].map(a => [a.uri, name])))
+  const own = ['tech', 'economy', 'wide', ...Object.keys(OUTLET_GROUPS)]
+  // Of two searches with the same article, the one that takes its slots first has it.
+  const queryOf = new Map(own.toReversed().flatMap(name => answers[name].map(a => [a.uri, name])))
   const { groups, untitled } = pickStandalone(candidates.filter(a => !queryOf.has(a.uri)), {
     ...picking,
     isNiche: a => NICHE_SOURCES.has(a.source?.uri || ''),
   })
-  // The desks' articles have slots of their own. In the ones above they would
+  // The desks' and the groups' articles have slots of their own. In the ones above they would
   // stand behind every outlet with a higher rank.
   const ownGroups = []
-  /** @type {Map<any, 'tech' | 'economy'>} */
+  /** @type {Map<any, 'tech' | 'economy' | 'science'>} */
   const filedAs = new Map()
-  for (const name of /** @type {const} */ (['tech', 'economy', 'wide'])) {
+  for (const name of own) {
     for (const group of [...groups, ...ownGroups]) for (const a of group) if (a.eventUri) sourcedEvents.add(a.eventUri)
     const picked = pickStandalone(candidates.filter(a => queryOf.get(a.uri) === name && isDeskReport(a)), {
       ...picking,
@@ -723,7 +728,7 @@ async function main() {
     for (const g of picked.groups) {
       // Ars Technica and IEEE Spectrum report science too, and are told apart.
       if (name === 'tech' && mapCategory(g[0].categories) === 'science') continue
-      const desk = deskOf(g[0].categories, name === 'wide' ? undefined : name)
+      const desk = filedBy(name, g[0].categories)
       if (desk) filedAs.set(g, desk)
     }
   }
@@ -748,7 +753,7 @@ async function main() {
       sentimentDivergence: undefined,
     }))
   }
-  console.error(`Event panels led by an article under ${MAX_FEED_AGE_MS / 3_600_000} h: ${livePanels}; standalone stories: ${groups.length} (${groups.filter(g => g.length > 1).length} with sibling articles), ${ownGroups.length} more from the economy and technology desks (${ownGroups.filter(g => g.length > 1).length})`)
+  console.error(`Event panels led by an article under ${MAX_FEED_AGE_MS / 3_600_000} h: ${livePanels}; standalone stories: ${groups.length} (${groups.filter(g => g.length > 1).length} with sibling articles), ${ownGroups.length} more from the desks and the groups of outlets (${ownGroups.filter(g => g.length > 1).length})`)
   if (untitled > 0) console.error(`Standalone: ${untitled} article(s) with no title left out`)
 
   // Which queries a story came from: first the one that made it a story, then
@@ -766,9 +771,19 @@ async function main() {
   }
 
   writeJson(OUTPUT, output)
+  // Everything that was fetched, story or not. A pick that rests on one outlet
+  // is looked for here before a token is spent on it (`enrich-selection.js`).
+  writeJson(pathOf('feedArticles'), {
+    fetchedAt: output.fetchedAt,
+    looks: plan.looks,
+    articles: [...new Map([...dedupedArticles, ...[...articlesByEvent.values()].flat()].map(a => [a.uri, a])).values()]
+      .filter(a => (a.body || '').length >= 500 && isFreshFeedItem(a.dateTimePub || a.dateTime, Date.now(), MAX_WIDENED_AGE_MS))
+      .map(({ title, url, body, dateTime, dateTimePub, source, sentiment, image }) => ({ title, url, body, dateTime, dateTimePub, source, sentiment, image })),
+  }, { pretty: false })
   console.error(`Wrote ${stories.length} stories: ${withSources} with articles (${multiSource} multi-source), ${stories.length - withSources} headline-only`)
   console.error(`NewsAPI tokens this cycle: ~${tokenStats.estTokens} (events=${tokenStats.eventCalls}×5 articles=${tokenStats.articleCalls}×1 perEvent=${tokenStats.perEventCalls}×1 other=${tokenStats.otherCalls})`)
-  await sayMonth()
+  const spent = await monthCount()
+  if (spent) console.error(`NewsAPI this month: ${spent.used} of ${spent.of} tokens used`)
   console.log(`${stories.length} stories from ${events.length} events`)
 
   // Archive slim snapshot for backtest/replay (keeps 30 days).

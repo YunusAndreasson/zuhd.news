@@ -31,7 +31,7 @@ Parameters in `scripts/fetch-news-api.js`:
 |-----------|----------|---------|-----|-----|---------|
 | eventsCount | Q1 fetchEvents | 50 | 30 | 50 | Number of events discovered |
 | minArticlesInEvent | Q1 fetchEvents | 10 | 5 | 20 | Minimum articles for event to qualify |
-| SECOND_LOOK_CALLS | `scripts/lib/second-look.js` | 2 | 0 | 4 | How many of the cycle's 5 per-event calls wait for the selection and go to picks that rest on one source; the other 3 enrich events before it. NOTE: each call is one NewsAPI token. `PANEL_CALLS` (5) is the ceiling on spend and is not tunable: a cycle costs 18 tokens and may not cost more (owner, 2027-01-02) |
+| ORDER | `scripts/lib/token-plan.js` | look 6, panel 3, page 4 | — | — | What a cycle's tokens go to beyond its 17 for the searches, in turns: other outlets for a pick that rests on one (`look`), reports on a large event before the selection (`panel`), the next hundred articles of a search that does not reach the cycle before (`page`). NOTE: each is one NewsAPI token. `MOST` (30) is the ceiling on a cycle and is not tunable (owner, 2027-01-02) |
 
 Parameters in `scripts/lib/api-feed.js`:
 

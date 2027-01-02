@@ -100,6 +100,7 @@ const catalog = {
   cycleLock: { path: '/tmp/zuhd-cycle.lock', class: 'scratch' },
   feedApi: { path: '/tmp/zuhd-feed-api.json', class: 'scratch' },
   feedRss: { path: '/tmp/zuhd-feed-rss.json', class: 'scratch' },
+  feedArticles: { path: '/tmp/zuhd-feed-articles.json', class: 'scratch' },
   feed: { path: '/tmp/zuhd-feed.json', class: 'scratch' },
   feedSlim: { path: '/tmp/zuhd-feed-slim.json', class: 'scratch' },
   feedSourceStats: { path: '/tmp/zuhd-feed-source-stats.json', class: 'scratch' },
