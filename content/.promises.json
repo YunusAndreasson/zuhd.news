@@ -1,469 +1,6 @@
 {
-  "generated": "2027-01-01T23:40:00.121Z",
+  "generated": "2027-01-02T05:13:51.103Z",
   "promises": [
-    {
-      "id": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act#1",
-      "slug": "2026-10-03-trump-posts-cotton-phone-number-sunshine-protection-act",
-      "title": "Trump Posts Senator's Number",
-      "day": "2026-10-03",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections",
-      "question": "Who wins control of Congress in the US midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-04-trump-ohio-rally-defends-data-centers-husted-brown-senate#1",
-      "slug": "2026-10-04-trump-ohio-rally-defends-data-centers-husted-brown-senate",
-      "title": "Trump Defends Ohio Data Centers",
-      "day": "2026-10-04",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Ohio Senate race decided at midterms",
-      "question": "Who wins Ohio's Senate race between Jon Husted and Brown?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-08-trump-planning-military-action-against-iran-before-us-midter#1",
-      "slug": "2026-10-08-trump-planning-military-action-against-iran-before-us-midter",
-      "title": "Pentagon Drafts Iran Strike Options",
-      "day": "2026-10-08",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Deadline for Pentagon's Iran strike options",
-      "question": "Did the Pentagon finish drafting Iran strike options before 3 November?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-09-iran-and-oman-agree-on-safe-route-in-hormuz#1",
-      "slug": "2026-10-09-iran-and-oman-agree-on-safe-route-in-hormuz",
-      "title": "Iran Oman Agree Hormuz Routes",
-      "day": "2026-10-09",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US pledges no attack on Iran before 3 November",
-      "question": "Did the US attack Iran before 3 November, as Trump pledged it would not?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-09-russia-ready-to-help-iran-resolve-conflict-with-us-israel-pu#1",
-      "slug": "2026-10-09-russia-ready-to-help-iran-resolve-conflict-with-us-israel-pu",
-      "title": "Iran Stays at Table",
-      "day": "2026-10-09",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US pledges no attack on Iran before midterms",
-      "question": "Did the US attack Iran before the 3 November midterms?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-09-russia-ready-to-supply-300-000-tons-of-diesel-to-world#1",
-      "slug": "2026-10-09-russia-ready-to-supply-300-000-tons-of-diesel-to-world",
-      "title": "US Licenses Russian Diesel",
-      "day": "2026-10-09",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections",
-      "question": "Who wins control of Congress in the US midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-11-us-hits-commercial-tanker-in-gulf-of-oman-as-tensions-flare#1",
-      "slug": "2026-10-11-us-hits-commercial-tanker-in-gulf-of-oman-as-tensions-flare",
-      "title": "US Fires on Blockade Runner",
-      "day": "2026-10-11",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US says no Iran attacks before midterms",
-      "question": "Did the US attack Iran before the midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-12-elon-musk-spends-366-million-on-2026-us-midterm-elections#1",
-      "slug": "2026-10-12-elon-musk-spends-366-million-on-2026-us-midterm-elections",
-      "title": "Musk Funds Republican Midterms",
-      "day": "2026-10-12",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections take place",
-      "question": "Which party won the US House and Senate in the midterms?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-15-iran-hormuz-ship-strikes-emirati-vessels-sink-midterms#1",
-      "slug": "2026-10-15-iran-hormuz-ship-strikes-emirati-vessels-sink-midterms",
-      "title": "Iran Escalates Hormuz Strikes",
-      "day": "2026-10-15",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections",
-      "question": "Did Iran's Hormuz strikes change after the 3 November US midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-16-musk-158-million-paxton-texas-senate-super-pac#1",
-      "slug": "2026-10-16-musk-158-million-paxton-texas-senate-super-pac",
-      "title": "Musk Funds Paxton Senate Bid",
-      "day": "2026-10-16",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Texas votes in Paxton–Talarico Senate race",
-      "question": "Will Ken Paxton or James Talarico win the Texas Senate race?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-17-trump-waives-russia-sanctions-law-executive-order#1",
-      "slug": "2026-10-17-trump-waives-russia-sanctions-law-executive-order",
-      "title": "Trump Waives Russia Sanctions",
-      "day": "2026-10-17",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections",
-      "question": "Who won control of Congress in the US midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-18-trump-energy-prices-pledge-fails-brent-inflation#1",
-      "slug": "2026-10-18-trump-energy-prices-pledge-fails-brent-inflation",
-      "title": "Trump's Cheap-Energy Pledge Fails",
-      "day": "2026-10-18",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections held",
-      "question": "Which party will control the US House and Senate after the 3 November midterms?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-21-iran-enriched-uranium-red-line-munir-mediation#2",
-      "slug": "2026-10-21-iran-enriched-uranium-red-line-munir-mediation",
-      "title": "Munir Carries Proposals to Tehran",
-      "day": "2026-10-21",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US pledges no Iran attack before midterms",
-      "question": "Did the US attack Iran before the 3 November midterms, as the White House pledged?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-22-meta-class-c-nonvoting-shares-zuckerberg-control#2",
-      "slug": "2026-10-22-meta-class-c-nonvoting-shares-zuckerberg-control",
-      "title": "Meta Creates Nonvoting Shares",
-      "day": "2026-10-22",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "California votes on Proposition 40 billionaire tax",
-      "question": "Did California voters approve Proposition 40, the billionaire tax?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-23-doj-sues-block-alaska-senate-certification-if-gop-loses#1",
-      "slug": "2026-10-23-doj-sues-block-alaska-senate-certification-if-gop-loses",
-      "title": "Justice Department Targets Alaska Certification",
-      "day": "2026-10-23",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Alaska votes in US Senate race",
-      "question": "Who wins Alaska's Senate race after the ranked-choice count?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-23-el-sayed-michigan-senate-muslim-brotherhood-attacks-trump#1",
-      "slug": "2026-10-23-el-sayed-michigan-senate-muslim-brotherhood-attacks-trump",
-      "title": "Trump Calls El-Sayed Jihadist",
-      "day": "2026-10-23",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Michigan votes in US Senate race",
-      "question": "Who wins Michigan's Senate race, El-Sayed or Rogers?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-25-audi-georgia-plant-tariffs-volkswagen#1",
-      "slug": "2026-10-25-audi-georgia-plant-tariffs-volkswagen",
-      "title": "Trump Claims Audi Tariff Win",
-      "day": "2026-10-25",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections",
-      "question": "Who wins the US midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-25-centcom-iran-strike-plans-after-midterms#1",
-      "slug": "2026-10-25-centcom-iran-strike-plans-after-midterms",
-      "title": "Pentagon Readies Iran Strikes",
-      "day": "2026-10-25",
-      "due": "2026-11-03",
-      "precision": "month",
-      "event": "US midterm elections",
-      "question": "Who wins the US midterm elections?",
-      "weight": 3,
-      "unsure": true
-    },
-    {
-      "id": "2026-10-25-obama-ohio-midterms-iran-war-costs#1",
-      "slug": "2026-10-25-obama-ohio-midterms-iran-war-costs",
-      "title": "Obama Campaigns Against Iran War",
-      "day": "2026-10-25",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Ohio, Michigan Senate and governor races decided",
-      "question": "Who won the Ohio and Michigan Senate and governor races on 3 November?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-26-el-sayed-trump-anti-muslim-attacks-michigan-senate#1",
-      "slug": "2026-10-26-el-sayed-trump-anti-muslim-attacks-michigan-senate",
-      "title": "Trump Attacks El-Sayed",
-      "day": "2026-10-26",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Michigan voters decide Senate seat",
-      "question": "Who won the Michigan Senate race between El-Sayed and Rogers?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-27-guatemala-foppa-murder-seven-police-no-mastermind#1",
-      "slug": "2026-10-27-guatemala-foppa-murder-seven-police-no-mastermind",
-      "title": "Foppa Case Names No Mastermind",
-      "day": "2026-10-27",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Officers' first hearing in Foppa case",
-      "question": "Will the seven police officers face court over the Foppa case?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-27-indonesia-cuts-gas-exports-singapore-electricity#1",
-      "slug": "2026-10-27-indonesia-cuts-gas-exports-singapore-electricity",
-      "title": "Indonesia Cuts Singapore Gas",
-      "day": "2026-10-27",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Indonesia hosts Singapore's foreign minister Balakrishnan",
-      "question": "What did Indonesia and Singapore agree when Balakrishnan visited Jakarta?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-28-alaska-ballot-stacking-peltola-trump-prosecution#1",
-      "slug": "2026-10-28-alaska-ballot-stacking-peltola-trump-prosecution",
-      "title": "Alaska Ballot Stacking Row",
-      "day": "2026-10-28",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Alaskans vote in ranked-choice election",
-      "question": "Who won the Alaska ranked-choice vote on 3 November, and was the Peltola result certified?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-28-pentagon-iran-war-cost-47-billion#1",
-      "slug": "2026-10-28-pentagon-iran-war-cost-47-billion",
-      "title": "Iran War Cost Rises",
-      "day": "2026-10-28",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections",
-      "question": "What were the results of the US midterm elections held on 3 November?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-29-iran-qatar-seven-day-plan-us-strikes-after-midterms#1",
-      "slug": "2026-10-29-iran-qatar-seven-day-plan-us-strikes-after-midterms",
-      "title": "Iran Weighs Qatar Plan",
-      "day": "2026-10-29",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US strikes on Iran may resume",
-      "question": "Will the US strike Iran after 3 November, as US officials have warned Gulf states?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-29-vance-letter-rezaei-iran-talks-trump-gulf-prepare#1",
-      "slug": "2026-10-29-vance-letter-rezaei-iran-talks-trump-gulf-prepare",
-      "title": "Vance Writes Iran's Rezaei",
-      "day": "2026-10-29",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Possible US strikes on Iran after midterms",
-      "question": "Did the US strike Iran after the midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-30-alaska-doj-surge-injunction-two-dan-sullivans-senate#1",
-      "slug": "2026-10-30-alaska-doj-surge-injunction-two-dan-sullivans-senate",
-      "title": "Justice Department Surges Alaska",
-      "day": "2026-10-30",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Alaska votes, Sullivan namesake on ballot",
-      "question": "Did Republican Dan Sullivan win Alaska's vote despite the namesake candidate?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-30-brent-crude-fourth-monthly-gain-hormuz-us-threat-iran#1",
-      "slug": "2026-10-30-brent-crude-fourth-monthly-gain-hormuz-us-threat-iran",
-      "title": "Brent Gains Fourth Month",
-      "day": "2026-10-30",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Trump's no-strike pledge on Iran ends",
-      "question": "Did the US strike Iran once Trump's pledge after the midterms lapsed?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-30-maine-heating-oil-record-iran-war-senate-collins-jackson#1",
-      "slug": "2026-10-30-maine-heating-oil-record-iran-war-senate-collins-jackson",
-      "title": "Heating Oil Squeezes Maine Voters",
-      "day": "2026-10-30",
-      "due": "2026-11-03",
-      "precision": "month",
-      "event": "Maine votes in US Senate election",
-      "question": "Who wins the Maine US Senate race, Susan Collins or Troy Jackson?",
-      "weight": 3
-    },
-    {
-      "id": "2026-10-31-binance-replaced-90-percent-stolen-crypto-tradertraitor-reserves-proof#1",
-      "slug": "2026-10-31-binance-replaced-90-percent-stolen-crypto-tradertraitor-reserves-proof",
-      "title": "Binance Claims Reserves Restored",
-      "day": "2026-10-31",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Binance cryptographic reserve proof expected",
-      "question": "Did Binance publish cryptographic proof that its reserves are fully backed?",
-      "weight": 2
-    },
-    {
-      "id": "2026-10-31-us-midterms-three-days-polls-early-voting-congress#1",
-      "slug": "2026-10-31-us-midterms-three-days-polls-early-voting-congress",
-      "title": "US Early Voting Surges",
-      "day": "2026-10-31",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections vote",
-      "question": "Did Democrats win the House and Senate in the US midterms?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-01-alaska-judge-dismisses-doj-suit-senate-certification-peltola#1",
-      "slug": "2026-11-01-alaska-judge-dismisses-doj-suit-senate-certification-peltola",
-      "title": "Judge Dismisses Alaska Suit",
-      "day": "2026-11-01",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Alaska holds Senate election vote",
-      "question": "Will Republican Senator Dan Sullivan win Alaska's Senate race?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-01-crypto-pac-spending-sherrod-brown-ohio-senate-regulation#1",
-      "slug": "2026-11-01-crypto-pac-spending-sherrod-brown-ohio-senate-regulation",
-      "title": "Crypto PACs Target Sherrod Brown",
-      "day": "2026-11-01",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Ohio Senate election vote",
-      "question": "Did Sherrod Brown win Ohio's Senate race against Jon Husted?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-01-haley-stevens-endorses-rogers-michigan-senate-el-sayed-rift#1",
-      "slug": "2026-11-01-haley-stevens-endorses-rogers-michigan-senate-el-sayed-rift",
-      "title": "Stevens Endorses Republican Rogers",
-      "day": "2026-11-01",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Michigan Senate election vote",
-      "question": "Who wins Michigan's Senate race, El-Sayed or Rogers?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-01-iran-us-doha-talks-third-day-no-result-araghchi#1",
-      "slug": "2026-11-01-iran-us-doha-talks-third-day-no-result-araghchi",
-      "title": "Doha Talks Produce No Deal",
-      "day": "2026-11-01",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US and Iran may resume fighting",
-      "question": "Will the US and Iran resume fighting after 3 November?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-02-bellingcat-ai-super-pacs-contradictory-campaign-ads-midterms#1",
-      "slug": "2026-11-02-bellingcat-ai-super-pacs-contradictory-campaign-ads-midterms",
-      "title": "AI Money Floods Midterm Ads",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections held",
-      "question": "Who won control of Congress in the US midterm elections?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-02-brazil-pl-rogerio-marinho-senate-president-alcolumbre#1",
-      "slug": "2026-11-02-brazil-pl-rogerio-marinho-senate-president-alcolumbre",
-      "title": "Bolsonaro Party Weighs Marinho Bid",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Liberal Party senators decide on Marinho Senate bid",
-      "question": "Did the Liberal Party field Marinho for Senate president against Alcolumbre?",
-      "weight": 2
-    },
-    {
-      "id": "2026-11-02-de-wever-tenders-resignation-king-philippe-defers-friday#1",
-      "slug": "2026-11-02-de-wever-tenders-resignation-king-philippe-defers-friday",
-      "title": "King Defers Belgian Resignation",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Belgian king consults majority party leaders",
-      "question": "Who did the Belgian king name to lead the next government?",
-      "weight": 2
-    },
-    {
-      "id": "2026-11-02-el-sayed-2-4-million-democrats-rally-guantanamo-attacks#1",
-      "slug": "2026-11-02-el-sayed-2-4-million-democrats-rally-guantanamo-attacks",
-      "title": "Democrats Rally Around El-Sayed",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Michigan votes in midterm Senate race",
-      "question": "Who won Michigan's Senate race between El-Sayed, Stevens and Rogers?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-02-iran-two-day-hormuz-reopening-plan-us-conditions#1",
-      "slug": "2026-11-02-iran-two-day-hormuz-reopening-plan-us-conditions",
-      "title": "Iran Offers Two-Day Hormuz Reopening",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections take place",
-      "question": "Did Republicans or Democrats win control of Congress in the midterms?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-02-mike-rogers-420000-mitre-hegseth-iran-war-planning#1",
-      "slug": "2026-11-02-mike-rogers-420000-mitre-hegseth-iran-war-planning",
-      "title": "Rogers Chaired Pentagon Planner",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "Michigan votes in midterm Senate race",
-      "question": "Who won Michigan's Senate race, Abdul El-Sayed or Mike Rogers?",
-      "weight": 3
-    },
-    {
-      "id": "2026-11-02-zelensky-warns-russia-massive-attack-energy-us-midterms#1",
-      "slug": "2026-11-02-zelensky-warns-russia-massive-attack-energy-us-midterms",
-      "title": "Zelensky Warns of Energy Strike",
-      "day": "2026-11-02",
-      "due": "2026-11-03",
-      "precision": "day",
-      "event": "US midterm elections held",
-      "question": "Who wins control of the US House and Senate in the midterms?",
-      "weight": 3
-    },
     {
       "id": "2026-10-06-new-york-declares-measles-disaster-emergency-rt-world-news#1",
       "slug": "2026-10-06-new-york-declares-measles-disaster-emergency-rt-world-news",
@@ -7210,6 +6747,28 @@
       "weight": 2
     },
     {
+      "id": "2027-01-02-democrats-congress-war-powers-iran-funding-trump-veto#1",
+      "slug": "2027-01-02-democrats-congress-war-powers-iran-funding-trump-veto",
+      "title": "Democrats Target War Funding",
+      "day": "2027-01-02",
+      "due": "2027-01-03",
+      "precision": "day",
+      "event": "Democrats take control of both US chambers",
+      "question": "Did Democrats take both chambers of US Congress on Sunday, 3 January?",
+      "weight": 3
+    },
+    {
+      "id": "2027-01-02-saudi-arabia-intercepts-five-iranian-missiles-gulf-iraq-retaliation#1",
+      "slug": "2027-01-02-saudi-arabia-intercepts-five-iranian-missiles-gulf-iraq-retaliation",
+      "title": "Iran War Reaches Gulf Neighbours",
+      "day": "2027-01-02",
+      "due": "2027-01-03",
+      "precision": "day",
+      "event": "Five foreign ministers due in Tehran",
+      "question": "Did the foreign ministers of Pakistan, Egypt, Saudi Arabia, Qatar and Turkey visit Tehran?",
+      "weight": 2
+    },
+    {
       "id": "2026-12-14-china-ai-coding-tools-consolidate-model-makers#1",
       "slug": "2026-12-14-china-ai-coding-tools-consolidate-model-makers",
       "title": "Anything Shuts, Lovable Doubles",
@@ -7263,6 +6822,17 @@
       "precision": "day",
       "event": "Newsom leaves office as California governor",
       "question": "Will Newsom commute more than 160 more death sentences before he leaves office?",
+      "weight": 3
+    },
+    {
+      "id": "2027-01-02-iran-saeed-jalili-killed-wife-son-khamenei-fate-unknown#1",
+      "slug": "2027-01-02-iran-saeed-jalili-killed-wife-son-khamenei-fate-unknown",
+      "title": "Strikes Kill Khamenei Security Envoy",
+      "day": "2027-01-02",
+      "due": "2027-01-04",
+      "precision": "day",
+      "event": "Trump may learn whether Khamenei survived strikes",
+      "question": "Did Trump learn whether Supreme Leader Mojtaba Khamenei survived the strikes?",
       "weight": 3
     },
     {
@@ -8864,6 +8434,17 @@
       "unsure": true
     },
     {
+      "id": "2027-01-02-honda-alpha-electric-suv-india-only-factory-tariffs#1",
+      "slug": "2027-01-02-honda-alpha-electric-suv-india-only-factory-tariffs",
+      "title": "Honda Picks India for SUV",
+      "day": "2027-01-02",
+      "due": "2027-01-31",
+      "precision": "month",
+      "event": "Honda starts deliveries of Alpha electric SUVs",
+      "question": "Did Honda start delivering its Alpha electric SUVs from India in January?",
+      "weight": 2
+    },
+    {
       "id": "2026-12-30-snap-500-million-settlement-states-teen-design-limits#2",
       "slug": "2026-12-30-snap-500-million-settlement-states-teen-design-limits",
       "title": "Snap Settles Teen Addiction Claims",
@@ -9872,6 +9453,28 @@
       "precision": "month",
       "event": "Sweden's Gripen delivery window to Ukraine opens",
       "question": "Did Sweden begin delivering Gripen jets to Ukraine in early 2027?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-02-honda-alpha-electric-suv-india-only-factory-tariffs#2",
+      "slug": "2027-01-02-honda-alpha-electric-suv-india-only-factory-tariffs",
+      "title": "Honda Picks India for SUV",
+      "day": "2027-01-02",
+      "due": "2027-03-31",
+      "precision": "month",
+      "event": "Honda due to export Alpha SUVs to Japan, Europe",
+      "question": "Did Honda begin exporting India-built Alpha SUVs to Japan and Europe by March?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-02-shanghai-hong-kong-yuan-gold-clearing-sanctions-london#1",
+      "slug": "2027-01-02-shanghai-hong-kong-yuan-gold-clearing-sanctions-london",
+      "title": "Hong Kong Builds Gold Hub",
+      "day": "2027-01-02",
+      "due": "2027-03-31",
+      "precision": "month",
+      "event": "Hong Kong's new gold clearing system due",
+      "question": "Did Hong Kong's new gold clearing system launch by March?",
       "weight": 2
     },
     {
@@ -11261,6 +10864,17 @@
       "precision": "month",
       "event": "Seven EU states hold elections, including France",
       "question": "Do the 2027 elections in France, Italy and Poland change the EU budget talks?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-02-shanghai-hong-kong-yuan-gold-clearing-sanctions-london#2",
+      "slug": "2027-01-02-shanghai-hong-kong-yuan-gold-clearing-sanctions-london",
+      "title": "Hong Kong Builds Gold Hub",
+      "day": "2027-01-02",
+      "due": "2027-12-31",
+      "precision": "month",
+      "event": "Hong Kong yuan gold futures due to start",
+      "question": "Did Hong Kong's yuan gold futures start trading in 2027?",
       "weight": 2
     },
     {
