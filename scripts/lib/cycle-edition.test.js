@@ -8,7 +8,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { COPIES, LEAST_MINUTES, editionSwitch, findNode, lay, lockDrift, make, minutesLeft, readReport, restore, save, stepNotes, stock, switchOf } from './cycle-edition.js'
+import { COPIES, LEAST_MINUTES, editionEnv, editionSwitch, findNode, lay, lockDrift, make, minutesLeft, readReport, restore, save, stepNotes, stock, switchOf } from './cycle-edition.js'
 import { checkMachine, diskNeeded, slowest, spanSeconds } from './edition-check.js'
 import { ROOT } from './paths.js'
 
@@ -79,6 +79,11 @@ test('Node 26 is the one it is told of, or the newest mise has, and never the cy
   for (const v of ['24', '24.24.0', '26.9.1', '26.12.0', 'latest']) put(join(root, '.local/share/mise/installs/node', v, 'bin/node'), '')
   assert.equal(findNode(without), join(root, '.local/share/mise/installs/node/26.12.0/bin/node'))
   assert.equal(findNode({ ...without, ZUHD_EDITION_NODE: '/nowhere/node' }), null, 'a setting that is wrong is said to be, not passed over')
+})
+
+test('a build leaves no compiled code behind in /tmp', () => {
+  const { PATH, NODE_DISABLE_COMPILE_CACHE } = editionEnv({ PATH: '/usr/bin' }, '/opt/node/bin/node')
+  assert.deepEqual([PATH, NODE_DISABLE_COMPILE_CACHE], ['/opt/node/bin:/usr/bin', '1'])
 })
 
 test('packages are compared with the lock file, but for those of other machines', () => {

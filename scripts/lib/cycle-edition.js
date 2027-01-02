@@ -89,7 +89,9 @@ export const findChrome = (env) =>
 
 /**
  * The environment the edition is made in. Its steps start `node` by name, so
- * its Node goes first in their PATH, and only in theirs.
+ * its Node goes first in their PATH, and only in theirs. Astro has Node keep
+ * the code it compiled under /tmp, and each build is new code: 50 MB a cycle
+ * that no later one reads, for no time won.
  *
  * @param {Env} env
  * @param {string} node
@@ -97,7 +99,7 @@ export const findChrome = (env) =>
  */
 export function editionEnv(env, node) {
   const chrome = findChrome(env)
-  return /** @type {NodeJS.ProcessEnv} */ ({ ...env, PATH: `${dirname(node)}:${env.PATH ?? ''}`, ...(chrome ? { CHROMIUM: chrome } : {}) })
+  return /** @type {NodeJS.ProcessEnv} */ ({ ...env, PATH: `${dirname(node)}:${env.PATH ?? ''}`, NODE_DISABLE_COMPILE_CACHE: '1', ...(chrome ? { CHROMIUM: chrome } : {}) })
 }
 
 /**
