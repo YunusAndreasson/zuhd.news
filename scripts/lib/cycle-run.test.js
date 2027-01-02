@@ -90,8 +90,8 @@ test('the list starts every script the shell script started, and no other', { sk
   const inScript = new Set(code.match(/(?<=node (?:"\$SCRIPT_DIR\/|scripts\/))[\w/-]+\.js/g)?.map((n) => `scripts/${n}`))
   const steps = readFileSync(join(ROOT, 'scripts', 'lib', 'cycle-steps.js'), 'utf8').match(/'scripts\/[\w/-]+\.js'/g)?.map((a) => a.slice(1, -1)) ?? []
   const inRunner = new Set([...STAGES.flatMap((s) => s.command ?? []).filter((a) => a.startsWith('scripts/')), ...steps, 'scripts/publish-edition.js', 'scripts/cycle/alert.js', 'scripts/cycle/record.js', 'scripts/cycle/sync.js'])
-  // The new front page came after the shell script, which goes on deploying the build as it is.
-  inRunner.delete('scripts/cycle/edition.js')
+  // The new front page came after the shell script, which goes on deploying the build as it is, and so did the look at the live site.
+  for (const later of ['scripts/cycle/edition.js', 'scripts/cycle/live-check.js']) inRunner.delete(later)
   assert.deepEqual([...inRunner].sort(), [...inScript].sort())
 })
 

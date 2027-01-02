@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { reportLine } from './cycle-edition.js'
+import { lookLine } from './live-check.js'
 import { cycleIdOf, cycleLogName, editionOf, isoFromDateOutput, parseCycleLog, runRecord, slugOf } from './cycle-log.js'
 import { DAILY_HOUR, TUNING_HOUR, kindOf } from './cycle-run.js'
 
@@ -272,6 +273,24 @@ test('the new edition is in the record of a cycle that made one, and in no other
   assert.equal(editionOf(parseCycleLog('--- Stage 7: Edition ---\npull  0.1 s  ok'))?.outcome, 'failed')
   // A model that writes the words in the middle of a line has not reported anything.
   assert.equal(editionOf(parseCycleLog('I saw Edition report: {"outcome":"new"}')), null)
+})
+
+test('what the cycle found on the live site is in its record, with what it did about it', () => {
+  /** @type {import('./live-check.js').Fault[]} */
+  const faults = [{ part: 'edition', kind: 'pictures', what: '/photo/a.webp answers 404' }]
+  /** @param {import('./live-check.js').Look[]} looks */
+  const live = (...looks) => runRecord(parseCycleLog(['--- Stage 8: Live site ---', ...looks.map(lookLine)].join('\n')), { id: 'x' }).live
+  const seen = { pictures: 84 }
+  const one = { after: null, faults, seen, seconds: 6 }
+  const [again, back] = [{ ...one, after: /** @type {const} */ ('deploy') }, { ...one, after: /** @type {const} */ ('back') }]
+  assert.equal(live(), undefined)
+  assert.deepEqual(live({ ...one, faults: [] }), { outcome: 'sound', tried: null, faults: [], seen, seconds: 6 })
+  assert.deepEqual(live(one), { outcome: 'faulty', tried: null, faults, seen, seconds: 6 })
+  assert.deepEqual(live(one, { ...again, faults: [] }), { outcome: 'healed', tried: 'deploy', faults, seen, seconds: 6 })
+  assert.deepEqual(live(one, again, { ...back, faults: [] }), { outcome: 'back', tried: 'back', faults, seen, seconds: 6 })
+  assert.equal(live(one, again, back)?.outcome, 'faulty')
+  // A second look that could not be taken leaves what the first one saw.
+  assert.deepEqual(live(one, { ...again, faults: [], unmeasured: 'x' })?.outcome, 'faulty')
 })
 
 test('a story whose first deploy failed is out when the edition carried it', () => {

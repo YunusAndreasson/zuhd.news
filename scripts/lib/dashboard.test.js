@@ -270,6 +270,7 @@ test('a cycle is what its log says, with its two moments as ISO', () => {
     articlesWritten: 10,
     newsApiTokens: 18,
     edition: null,
+    live: null,
     funnel: { feed: '12 multi + 48 niche', selected: 11, deduped: 10, dedupNote: '1 already published', written: 10, validated: 9, validNote: '1 removed', published: 9 },
   })
 })
@@ -583,6 +584,16 @@ test('the tail moves to a newer cycle log, once, and to nothing else', () => {
   assert.equal(nextLog(next, old), null, 'nor is one to an older log')
   assert.equal(nextLog(null, old), old, 'the first log there is')
   for (const name of ['cycles.jsonl', 'runs', `${next}.123.tmp`, null, undefined]) assert.equal(nextLog(old, name), null, String(name))
+})
+
+test('the live site has a light once a cycle has opened it, and keeps it over one that could not', () => {
+  /** @param {import('./live-check.js').LiveReport['outcome']} outcome */
+  const opened = (outcome) => ({ ...sound('cycle-2026-10-09_1402.log'), live: { outcome, tried: null, faults: outcome === 'sound' ? [] : [{ part: /** @type {const} */ ('edition'), kind: 'pictures', what: '/a.webp answers 404' }], seen: {}, seconds: 6 } })
+  assert.equal(status([sound('cycle-2026-10-09_1402.log')]).status.live, undefined)
+  const found = /** @type {const} */ (['sound', 'healed', 'back', 'faulty']).map((o) => status([opened(o)]).status.live)
+  assert.deepEqual(found, ['green', 'amber', 'amber', 'red'])
+  assert.equal(status([opened('healed')]).why.live, 'put right by a second deploy: /a.webp answers 404')
+  assert.equal(status([opened('unmeasured'), opened('faulty')]).status.live, 'red')
 })
 
 test('the new front page has a light only once it is made, and its time is not the cycle\'s', () => {

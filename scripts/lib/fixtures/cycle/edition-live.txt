@@ -101,6 +101,7 @@ commands
   node scripts/cycle/edition.js make
   npx wrangler pages deploy .cache/site --project-name zuhd-news --branch master --commit-dirty=true
   node scripts/cycle/edition.js stock
+  node scripts/cycle/live-check.js .cache/site
   node <repo>/scripts/cycle/record.js <repo>/logs/cycle-2026-10-08_1804.log
       + ZUHD_DAILY_HOUR=05
       + ZUHD_EXIT_STATUS=0
@@ -352,6 +353,11 @@ log
   | Edition deploy exit: 0
   | edition-stock: stdout
   | «edition-stock»
+  |
+  | --- Stage 8: Live site ---
+  | Live check: {"after":null,"seen":{"front page":1,"pictures":84},"seconds":6.2,"faults":[]}
+  | «live-check»
+  | Live check exit: 0 — Ns
   |
   | === Funnel ===
   | Feed:      13 multi + 47 niche

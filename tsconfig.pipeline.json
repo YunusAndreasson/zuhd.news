@@ -35,6 +35,7 @@
   "include": [
     "scripts/cycle/alert.js",
     "scripts/cycle/edition.js",
+    "scripts/cycle/live-check.js",
     "scripts/cycle/record.js",
     "scripts/coverage-map.js",
     "scripts/cycle/replay-stage.js",
@@ -68,6 +69,7 @@
     "scripts/lib/json-file.js",
     "scripts/lib/last-cycle.js",
     "scripts/lib/ledger.js",
+    "scripts/lib/live-check.js",
     "scripts/lib/merge-feeds.js",
     "scripts/lib/models.js",
     "scripts/lib/paths.js",

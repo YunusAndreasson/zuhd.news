@@ -8,9 +8,10 @@
 
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { SITE, SWITCH, editionSwitch } from './cycle-edition.js'
+import { SITE, SWITCH, editionSwitch, unitSeconds } from './cycle-edition.js'
 import { CycleExit, captured, kindOf, lineCount, pathspec, when } from './cycle-run.js'
 import { pathOf } from './datasets.js'
+import { FOUND } from './live-check.js'
 import { modelFor } from './models.js'
 import { ROOT } from './paths.js'
 
@@ -464,7 +465,8 @@ export async function publish(cycle) {
     'articles', 'lastCycle', 'storyLedger', 'contextBriefs', 'swedish', 'promises',
   ])
   await cycle.sync()
-  const status = await cycle.run(DEPLOY(await toDeploy(cycle)))
+  cycle.state.site = await toDeploy(cycle)
+  const status = await cycle.run(DEPLOY(cycle.state.site))
   cycle.state.deployExit = status
   cycle.say(`Deploy exit: ${status}`)
   if (status === 0) cycle.funnel.published = cycle.funnel.validated
@@ -540,7 +542,8 @@ export async function briefing(cycle) {
   await cycle.sync()
   let deployed = 1
   if (built === 0) {
-    deployed = await cycle.run(DEPLOY(await toDeploy(cycle)))
+    cycle.state.site = await toDeploy(cycle)
+    deployed = await cycle.run(DEPLOY(cycle.state.site))
   } else {
     cycle.say("WARNING: audio rebuild failed — not deploying; the next cycle's build ships the briefing")
   }
@@ -631,6 +634,7 @@ export async function edition(cycle) {
   cycle.say(`Edition exit: ${status} — ${took()}s`)
   // Read again: it may have been turned off while the edition was made.
   if (status === 0 && editionSwitch() === 'live') {
+    cycle.state.site = SITE
     const deployed = await cycle.run(DEPLOY(SITE))
     cycle.say(`Edition deploy exit: ${deployed}`)
     // It carries the whole site, so it makes good a first deploy that failed.
@@ -642,4 +646,59 @@ export async function edition(cycle) {
   }
   // It goes on by itself after the cycle has ended.
   await cycle.run(['node', 'scripts/cycle/edition.js', 'stock'])
+}
+
+// ── Stage 8: the live site ───────────────────────────────────────────
+
+/** Seconds a look at the site may take: two looks and the wait between them (`lib/live-check.js`). */
+const LOOK_SECONDS = 150
+/** Seconds to have left before anything is deployed once more: the deploy, a look at it, and the cycle's record. */
+const REMEDY_SECONDS = 400
+
+/**
+ * Open the site as a reader and as the apps do, and see that it is what was
+ * deployed. What is wrong gets two remedies, one time each: the same folder
+ * once more, and, for a fault in the edition's own pages, the last edition
+ * that was seen to be sound. Nothing here ends the cycle or is tried again;
+ * the owner hears of what is left from `scripts/cycle/notify.js`.
+ *
+ * @param {Cycle} cycle
+ */
+export async function liveCheck(cycle) {
+  cycle.header('Stage 8: Live site')
+  const took = cycle.timer()
+  const left = () => unitSeconds(cycle.env) - cycle.seconds()
+  /** @type {(after?: 'deploy' | 'back') => Promise<number>} */
+  const look = async (after) => {
+    const status = await cycle.run(['timeout', '-k', '5', String(LOOK_SECONDS), 'node', 'scripts/cycle/live-check.js', cycle.state.site, ...(after ? ['--after', after] : [])])
+    cycle.say(`Live check exit: ${status} — ${took()}s`)
+    return status
+  }
+  const deploy = async () => {
+    const status = await cycle.run(DEPLOY(cycle.state.site))
+    cycle.say(`Live site deploy exit: ${status}`)
+    if (status === 0) cycle.funnel.published = cycle.funnel.validated
+  }
+  /** A status it does not know is a check that broke, and says nothing of the site. @param {number} status */
+  const atFault = (status) => status === FOUND.edition || status === FOUND.rest
+  const inTime = () => {
+    if (left() >= REMEDY_SECONDS) return true
+    cycle.say('WARNING: too little of the cycle is left to put the live site right')
+    return false
+  }
+
+  if (left() < LOOK_SECONDS + 30) {
+    cycle.say('Not looked at: too little of the cycle is left')
+    return
+  }
+  let found = await look()
+  if (!atFault(found) || !inTime()) return
+  cycle.say('The live site is not what was deployed; deploying it once more')
+  await deploy()
+  found = await look('deploy')
+  if (found !== FOUND.edition || cycle.state.site !== SITE || !inTime()) return
+  cycle.say('The edition is still at fault; going back to the last that was sound')
+  if ((await cycle.run(['node', 'scripts/cycle/edition.js', 'back'])) !== 0) return
+  await deploy()
+  await look('back')
 }

@@ -17,6 +17,11 @@ export const DATA_REMIND_EVERY = 15
  *  good edition stands meanwhile. Then about daily, as for a cycle that fails (`REMIND_EVERY`). */
 export const EDITION_AFTER = 2
 
+/** Free megabytes on the server under which its owner is told, and above which that is over. An edition being made needs
+ *  some 250 beside the last one, and a full disk stops the news itself. */
+export const DISK_LOW_MB = 1500
+const DISK_FINE_MB = 2000
+
 /** Lines of the cycle's log a mail carries, and the width each is cut to. */
 const TAIL_LINES = 30
 const TAIL_WIDTH = 240
@@ -31,6 +36,8 @@ const TAIL_WIDTH = 240
  * @property {string} [reason] what the last mail said was wrong
  * @property {Record<string, { count: number, mailedAt?: number }>} [data] the data sources that have been failing, each with its cycles so far
  * @property {{ count: number, mailedAt?: number }} [edition] the cycles in a row that made no new edition
+ * @property {string[]} [live] the kinds of fault on the live site that were mailed and are still there
+ * @property {boolean} [diskLow] whether the disk running full was mailed, and it still is
  * @property {string} [loginWarnedOn] the UTC date the login warning was last mailed
  */
 
@@ -46,12 +53,14 @@ const TAIL_WIDTH = 240
  * @param {string | undefined} seen.loginWarning the CLI's warning that its login is ending, as the log printed it
  * @param {Record<string, string>} [seen.dataAlerts] what the cycle's log said is wrong with a data source, by source (`dataAlertsIn`)
  * @param {import('./cycle-edition.js').EditionReport | null} [seen.edition] what became of the new edition; null for a cycle that made none
+ * @param {import('./live-check.js').LiveReport | null} [seen.live] what the cycle found when it opened the live site; null when it did not
+ * @param {number} [seen.freeMb] megabytes free on the server's disk; left out when that could not be read
  * @param {string} seen.logTail the end of the cycle's log
  * @param {string | undefined} seen.log the cycle's log file
  * @param {number} seen.now
  * @returns {{ mails: Mail[], state: MailState }}
  */
-export function decide({ alert, state, result, loginWarning, dataAlerts = {}, edition = null, logTail, log, now }) {
+export function decide({ alert, state, result, loginWarning, dataAlerts = {}, edition = null, live = null, freeMb, logTail, log, now }) {
   const at = new Date(now).toISOString()
   /** @type {Mail[]} */
   const mails = []
@@ -118,6 +127,21 @@ export function decide({ alert, state, result, loginWarning, dataAlerts = {}, ed
     const mail = count >= (was?.mailedAt === undefined ? EDITION_AFTER : was.mailedAt + REMIND_EVERY)
     next.edition = { count, ...(mail ? { mailedAt: count } : was?.mailedAt === undefined ? {} : { mailedAt: was.mailedAt }) }
     if (mail) mails.push(editionMail(edition, count, log))
+  }
+  // Each kind of fault once for as long as it lasts: the next cycle looks again, and what is gone by then may be told
+  // anew. What a second deploy put right is in the record and not worth a mail.
+  if (live && live.outcome !== 'unmeasured') {
+    const kinds = live.outcome === 'faulty' ? [...new Set(live.faults.map((f) => f.kind))] : live.outcome === 'back' ? [WENT_BACK] : []
+    const unheard = kinds.filter((kind) => !state.live?.includes(kind))
+    if (unheard.length > 0) mails.push(liveMail(live, unheard, log))
+    delete next.live
+    if (kinds.length > 0) next.live = kinds
+  }
+  if (freeMb !== undefined) {
+    if (freeMb < DISK_LOW_MB && !state.diskLow) {
+      mails.push(diskMail(freeMb))
+      next.diskLow = true
+    } else if (freeMb > DISK_FINE_MB) delete next.diskLow
   }
   return { mails, state: next }
 }
@@ -214,6 +238,55 @@ function editionMail({ state, outcome, why, missing }, count, log) {
       `The last ${count} cycles that should have made a new edition did not.`, '', `Why, the last time: ${why ?? 'it did not say'}`, '', stands,
       ...(missing?.length ? ['', `Missing: ${missing.join('; ')}`] : []),
       '', `Log: ${log || 'none'}`, 'What each step said: edition/node_modules/.cache/edition-publish.log', 'How to go back to the old front page: edition/RUNBOOK.md',
+    ].join('\n'),
+  }
+}
+
+/** The kind a new edition is mailed under that had to make way for the one before it. */
+const WENT_BACK = 'new front page'
+
+/**
+ * @param {import('./live-check.js').LiveReport} live
+ * @param {string[]} kinds the kinds of fault not mailed before
+ * @param {string | undefined} log
+ * @returns {Mail}
+ */
+function liveMail({ outcome, tried, faults }, kinds, log) {
+  const found = faults.map((f) => `- ${f.what}`)
+  const only = (/** @type {string} */ part) => faults.every((f) => f.part === part)
+  const done =
+    outcome === 'back'
+      ? 'Deploying it once more did not help, so the last edition that was sound is out again, with the newest stories and data under it. The next cycle makes a new one.'
+      : only('silent')
+        ? 'No deploy would help against that. Open the site from another connection, and look at https://www.cloudflarestatus.com.'
+        : only('script')
+          ? 'The pages and their pictures are there, and a script on them fails in a browser. Nothing was deployed for it.'
+          : tried === 'back'
+            ? 'Deploying the site once more did not help, nor did the last edition that was sound.'
+            : tried === 'deploy'
+              ? 'Deploying the site once more did not help.'
+              : 'It was not deployed again, for too little of the cycle was left.'
+  return {
+    subject: outcome === 'back' ? 'zuhd.news: the new front page was at fault, and the one before it is back' : `zuhd.news: the live site is at fault: ${kinds.join(', ')}`,
+    text: [
+      `After the last deploy the cycle opened the live site and found ${outcome === 'back' ? 'the new front page at fault' : 'this'}:`, '', ...found, '', done, '',
+      'Every cycle looks again. This is mailed once for each kind of fault while it lasts.', '',
+      `Log: ${log || 'none'}`, 'To look yourself: node scripts/cycle/live-check.js .cache/site', 'How to go back to the old front page: edition/RUNBOOK.md',
+    ].join('\n'),
+  }
+}
+
+/**
+ * @param {number} freeMb
+ * @returns {Mail}
+ */
+function diskMail(freeMb) {
+  return {
+    subject: `zuhd.news: the server's disk is nearly full, ${(freeMb / 1000).toFixed(1)} GB left`,
+    text: [
+      `${Math.round(freeMb)} MB are free on the server, and under ${DISK_LOW_MB} it is time to make room: with a full disk no cycle can build the site.`, '',
+      'What takes the room: du -xm --max-depth=3 /root /var | sort -n | tail -30', '',
+      `This is mailed once, and again only after there were more than ${DISK_FINE_MB} MB free.`,
     ].join('\n'),
   }
 }

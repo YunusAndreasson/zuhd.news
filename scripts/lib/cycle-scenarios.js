@@ -7,6 +7,8 @@
 // names a call and says how the stub answers it; a rule with several answers
 // gives them in turn, so "fails once, then works" is two answers.
 
+import { lookLine, statusOf } from './live-check.js'
+
 /** @typedef {import('./cycle-harness.js').Scenario} Scenario */
 /** @typedef {Scenario['rules'][number]} Rule */
 /** @typedef {Rule['answers'][number]} Answer */
@@ -33,6 +35,24 @@ const rule = (id, cmd, match, ...answers) => ({ id, cmd, match, answers: answers
 const says = (out, rest = {}) => ({ out, ...rest })
 
 /**
+ * What a look at the live site says and ends with (`lib/live-check.js`).
+ *
+ * @param {import('./live-check.js').Fault[]} [faults]
+ * @param {import('./live-check.js').Look['after']} [after]
+ */
+const looked = (faults = [], after = null) => {
+  const look = { after, faults, seen: { 'front page': 1, pictures: 84 }, seconds: 6.2 }
+  return says(`${lookLine(look)}\n`, { exit: statusOf(look) })
+}
+/** @type {Record<'page' | 'data' | 'host' | 'script', import('./live-check.js').Fault[]>} */
+const WRONG = {
+  page: [{ part: 'edition', kind: 'pictures', what: '/photo/a.webp answers 404' }],
+  data: [{ part: 'rest', kind: "the apps' data", what: '/api/feed.json is not what was deployed' }],
+  host: [{ part: 'silent', kind: 'no answer', what: '/ does not answer: nothing for 15 s' }],
+  script: [{ part: 'script', kind: 'a script', what: '/: x is not defined' }],
+}
+
+/**
  * A cycle in which everything works. Only what the script parses, branches
  * on or commits by has a rule; every other call is named by the stub
  * (`node:merge-feeds`, `git:push`) and succeeds.
@@ -53,6 +73,8 @@ const healthy = () => [
   rule('edition-lay', 'node', '^scripts/cycle/edition\\.js lay$'),
   rule('edition-make', 'node', '^scripts/cycle/edition\\.js make$', says('Edition report: {"state":"live","outcome":"new","why":null,"seconds":611}\n')),
   rule('edition-save', 'node', '^scripts/cycle/edition\\.js save$'),
+  rule('edition-back', 'node', '^scripts/cycle/edition\\.js back$'),
+  rule('live-check', 'node', '^scripts/cycle/live-check\\.js ', looked()),
   rule('edition-stock', 'node', '^scripts/cycle/edition\\.js stock$'),
   rule('breaking-pick', 'node', '^scripts/cycle/breaking-push\\.js pick$', says(`${PUSH}\n`)),
   rule('push-slug', 'node', '^scripts/cycle/push-payload\\.js slug$', says('2026-10-08-fed-raises-rates\n')),
@@ -276,6 +298,20 @@ export const SCENARIOS = {
   'edition-nothing-new': cycle(REGULAR, { files: switched('live'), answers: { 'new-articles': [says('')] } }),
   // The unit's hour runs out while it is made: the stories are out and the record says so.
   'edition-stopped': cycle(REGULAR, { files: switched('live'), answers: { 'edition-make': [says('pull         0.1 s  ok\n', { kill: 'SIGTERM', exit: 143 })] } }),
+  // The live site is opened when everything is out. What is wrong there is deployed once more, and that is mostly enough.
+  'edition-live-site-healed': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.page), looked([], 'deploy')] } }),
+  // A fault in the edition's own pages that stays brings back the last edition that had none,
+  'edition-live-site-back': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.page), looked(WRONG.page, 'deploy'), looked([], 'back')] } }),
+  // and nothing is tried a third time, whatever that came to.
+  'edition-live-site-stays-wrong': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.page), looked(WRONG.page, 'deploy'), looked(WRONG.page, 'back')] } }),
+  'edition-live-site-none-to-go-back-to': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.page), looked(WRONG.page, 'deploy')], 'edition-back': fails() } }),
+  // Another edition would not mend the apps' data, nor any deploy a site that does not answer or a script that fails.
+  'edition-live-site-data': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.data), looked(WRONG.data, 'deploy')] } }),
+  'edition-live-site-silent': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.host)] } }),
+  'edition-live-site-script': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': [looked(WRONG.script)] } }),
+  // A look that broke says nothing of the site. With little of the hour left nothing is begun.
+  'edition-live-site-not-looked-at': cycle(REGULAR, { files: switched('live'), answers: { 'live-check': fails(124) } }),
+  'edition-live-site-no-time': cycle(REGULAR, { files: switched('live'), env: { PUSH_SECRET: 'not-a-secret', ZUHD_UNIT_SECONDS: '300' }, answers: { 'live-check': [looked(WRONG.page)] } }),
   // A word it does not know is off, and the log says so.
   'edition-switch-unclear': cycle(REGULAR, { files: switched('on') }),
 }

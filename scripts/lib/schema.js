@@ -79,6 +79,7 @@ export const CATEGORIES = Object.freeze(['politics', 'economy', 'science', 'tech
  * @property {string[]} warnings
  * @property {RunArticle[]} articles
  * @property {import('./cycle-edition.js').EditionReport} [edition] what became of the new front page; absent when the cycle made none
+ * @property {import('./live-check.js').LiveReport} [live] what the cycle found when it opened the live site; absent when it did not
  */
 
 /**

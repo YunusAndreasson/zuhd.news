@@ -13,6 +13,7 @@
 
 import { REPORT_LINE } from './cycle-edition.js'
 import { TUNING_HOUR } from './cycle-run.js'
+import { LOOK_LINE, liveReport } from './live-check.js'
 import { RUN_RECORD_SCHEMA } from './schema.js'
 
 /**
@@ -87,6 +88,8 @@ export function parseCycleLog(text) {
   const marks = []
   /** @type {string[]} */
   const warnings = []
+  /** @type {import('./live-check.js').Look[]} */
+  const looks = []
 
   const feed = {
     apiStories: /** @type {number | null} */ (null),
@@ -195,6 +198,10 @@ export function parseCycleLog(text) {
     [REPORT_LINE, (m) => {
       out.edition = jsonOrNull(m[1])
     }],
+    [LOOK_LINE, (m) => {
+      const look = jsonOrNull(m[1])
+      if (look) looks.push(look)
+    }],
     [/^ALERT: (.+)$/, (m) => {
       out.alert = m[1]
     }],
@@ -241,6 +248,7 @@ export function parseCycleLog(text) {
     pushes,
     marks,
     warnings,
+    live: liveReport(looks),
     funnel: parseFunnel(lines),
   }
 }
@@ -375,8 +383,9 @@ export function runRecord(log, known) {
   const alreadyPublished = funnel?.dedupNote?.match(/(\d+) already published/)
 
   // An article is out when a deploy carrying it succeeded: the cycle's own, the
-  // audio pass's second one on the daily cycle, or the new edition's.
-  const deployed = ['deploy', 'audio-deploy', 'edition-deploy'].some((id) => lastExit(id) === 0)
+  // audio pass's second one on the daily cycle, the new edition's, or the
+  // one that put the live site right.
+  const deployed = ['deploy', 'audio-deploy', 'edition-deploy', 'live-site-deploy'].some((id) => lastExit(id) === 0)
   const quarantined = new Map(log.skips.map((s) => [slugOf(s.file), s.reason]))
   /** @type {import('./schema.js').RunArticle[]} */
   const articles = [...quarantined].map(([slug, reason]) => ({ slug, outcome: 'quarantined', reason }))
@@ -432,5 +441,6 @@ export function runRecord(log, known) {
     warnings: log.warnings,
     articles,
     ...(edition ? { edition } : {}),
+    ...(log.live ? { live: log.live } : {}),
   }
 }

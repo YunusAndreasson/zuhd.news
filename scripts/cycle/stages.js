@@ -195,4 +195,8 @@ export const STAGES = [
   // Off unless a file named .cycle-edition says build or live (edition/RUNBOOK.md). Last on purpose: nothing waits for
   // it, and it takes what time the cycle has left. While it is live, the two deploys above carry the last good edition.
   { id: 'edition', when: () => editionSwitch() !== 'off', needs: 'built', run: steps.edition },
+
+  // ── Stage 8: the live site, opened ──────────────────────────────────
+  // While the edition is live: is what readers and the apps get what was deployed? It puts right what a deploy can.
+  { id: 'live-check', when: () => editionSwitch() === 'live', needs: 'built', run: steps.liveCheck },
 ]
