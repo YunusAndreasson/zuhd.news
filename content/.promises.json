@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-02T10:12:35.268Z",
+  "generated": "2027-01-02T14:13:43.903Z",
   "promises": [
     {
       "id": "2026-10-06-new-york-declares-measles-disaster-emergency-rt-world-news#1",
@@ -5834,7 +5834,8 @@
       "precision": "month",
       "event": "SpaceX shares transfer to Trump Accounts planned",
       "question": "Did SpaceX transfer Musk's pledged shares to Trump Accounts?",
-      "weight": 2
+      "weight": 2,
+      "answered": "2027-01-02-spacex-shares-reach-9-million-trump-accounts-seven-in-eight-children-miss-out"
     },
     {
       "id": "2026-11-27-gazprom-botas-turkey-gas-contract-extended#1",
@@ -7490,6 +7491,17 @@
       "weight": 3
     },
     {
+      "id": "2027-01-02-nigeria-tax-rules-vat-transport-two-weeks-before-election#1",
+      "slug": "2027-01-02-nigeria-tax-rules-vat-transport-two-weeks-before-election",
+      "title": "Nigeria Widens Transport Tax Relief",
+      "day": "2027-01-02",
+      "due": "2027-01-16",
+      "precision": "day",
+      "event": "Nigeria votes for president",
+      "question": "Who won Nigeria's presidential election, and did Bola Tinubu keep office?",
+      "weight": 3
+    },
+    {
       "id": "2026-11-04-bitcoin-falls-clarity-act-democratic-congress#1",
       "slug": "2026-11-04-bitcoin-falls-clarity-act-democratic-congress",
       "title": "Bitcoin Dips on Democratic Sweep",
@@ -8453,6 +8465,17 @@
       "precision": "month",
       "event": "Honda starts deliveries of Alpha electric SUVs",
       "question": "Did Honda start delivering its Alpha electric SUVs from India in January?",
+      "weight": 2
+    },
+    {
+      "id": "2027-01-02-kenya-bank-capital-deadline-foreign-parents-uba-dubai-islamic-bank#1",
+      "slug": "2027-01-02-kenya-bank-capital-deadline-foreign-parents-uba-dubai-islamic-bank",
+      "title": "Foreign Parents Rescue Kenyan Banks",
+      "day": "2027-01-02",
+      "due": "2027-01-31",
+      "precision": "month",
+      "event": "Kenyan banks file January capital returns to central bank",
+      "question": "Which small Kenyan banks cleared the raised minimum core capital bar in the January returns?",
       "weight": 2
     },
     {
