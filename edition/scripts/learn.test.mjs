@@ -23,6 +23,7 @@ after(() => rmSync(home, { recursive: true, force: true }))
 process.env.EDITION_LIBRARY = join(home, 'library')
 const { asked, down, get, PACE, pictures, stopAt } = await import('./commons.mjs')
 const { close, keep, keepSmall, lookup, opened, store, trim } = await import('./library.mjs')
+const { cleared, fault, printable, RULE } = await import('./screen.mjs')
 for (const host of [
   'en.wikipedia.org',
   'commons.wikimedia.org',
@@ -177,8 +178,9 @@ test('nothing is asked after time is up', async () => {
   stopAt(Infinity)
 })
 
-test('with Wikimedia down the step ends soon and prints what the library has', async () => {
-  const at = (...path) => join(home, 'site', ...path)
+/** Run the step with Wikimedia down and one ship in the library. `says`: what the model that looks at it answers. */
+const run = async (name, says) => {
+  const at = (...path) => join(home, name, ...path)
   const write = (path, data) => writeFileSync(path, typeof data === 'string' ? data : JSON.stringify(data))
   for (const dir of ['src/data/edition', 'bin', 'library/files']) mkdirSync(at(dir), { recursive: true })
   const story = (slug, title) => ({ slug, title, sentences: [`${title} is in the news today.`] })
@@ -220,6 +222,7 @@ if (shown && !ask.includes('image/jpeg')) process.exit(3)
 const out = ask.includes('"terms"')
   ? { stories: [...ask.matchAll(/^Story (\\d+): A (\\w+)/gm)].map(([, n, t]) => ({ n: +n, look: [t[0].toUpperCase() + t.slice(1)] })) }
   : ask.includes('"picks"') ? { picks: [{ n: 1, code: '1A', caption: 'A ship.', alt: 'A ship.' }] }
+  : ask.includes('"photos"') ? { photos: ${JSON.stringify(says)}[process.argv.join(' ').includes('haiku') ? 0 : 1] }
   : ask.includes('"fits"') ? { fits: [{ n: 1, fit: 'subject' }] } : { stories: [] }
 console.log(JSON.stringify({ type: 'result', result: JSON.stringify(out) }))
 `,
@@ -244,7 +247,26 @@ console.log(JSON.stringify({ type: 'result', result: JSON.stringify(out) }))
     },
   )
   assert.equal(res.status, 0, res.stderr)
-  const learn = JSON.parse(readFileSync(at('src/data/edition/learn.json'), 'utf8'))
+  const read = (path) => JSON.parse(readFileSync(at(path), 'utf8'))
+  return {
+    res,
+    learn: read('src/data/edition/learn.json'),
+    line: read('library/index.json').pictures[page],
+  }
+}
+const clean = [{ n: 1, who: 'nobody', women: [], indecent: '' }]
+const bare = [
+  {
+    n: 1,
+    who: 'a woman',
+    women: [{ where: 'left', hair: 'shows', neck: 'covered', body: 'covered' }],
+    indecent: '',
+  },
+]
+
+test('with Wikimedia down the step ends soon and prints what the library has', async () => {
+  const { res, learn, line } = await run('site', [clean, clean])
+  assert.equal(line.screen.last, true)
   assert.equal(learn.a.photo?.fit, 'subject', res.stderr)
   // It had no fair chance, so none is counted against it.
   assert.equal(learn.b.photo, undefined)
@@ -253,4 +275,37 @@ console.log(JSON.stringify({ type: 'result', result: JSON.stringify(out) }))
     res.stdout.trim().split('\n').at(-1),
     /1 of 2 stories have a picture, 1 of the top 2.*Without: b\.$/,
   )
+})
+
+test('a picture of a woman without hijab is not printed, whoever of the two sees it', async () => {
+  const all = await Promise.all([run('small', [bare, clean]), run('large', [clean, bare])])
+  for (const { learn, line } of all) {
+    assert.ok(!learn.a.photo)
+    assert.equal(line.screen.ok, false)
+  }
+  assert.match(all[1].res.stderr, /not printed: Ship: a woman without hijab: left/)
+})
+test('a picture nobody gave an answer about is not printed, and is asked about again', async () => {
+  const all = await Promise.all([run('silent', [[], clean]), run('silent-last', [clean, []])])
+  for (const { learn, line } of all) {
+    assert.ok(!learn.a.photo)
+    assert.notEqual(line.screen?.ok, false)
+  }
+})
+test('only a clear answer clears a picture', () => {
+  const woman = (more) => ({
+    women: [{ where: 'left', hair: 'covered', neck: 'covered', body: 'covered', ...more }],
+    indecent: '',
+  })
+  assert.equal(fault({ women: [], indecent: '' }), '')
+  assert.equal(fault(woman({})), '')
+  for (const part of ['hair', 'neck', 'body'])
+    for (const said of ['shows', 'unsure', undefined])
+      assert.match(fault(woman({ [part]: said })), /without hijab/)
+  assert.equal(fault({ women: [], indecent: 'a corpse' }), 'a corpse')
+  for (const said of [{}, { women: 'none', indecent: '' }, { women: [] }]) assert.ok(fault(said))
+  const old = { screen: { rule: RULE - 1, ok: true, last: true } }
+  assert.equal(cleared(old), null)
+  assert.ok(!printable(old) && !printable({}) && !printable({ screen: { rule: RULE, ok: true } }))
+  assert.ok(printable({ screen: { rule: RULE, ok: true, last: true } }))
 })

@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { cleared } from './screen.mjs'
 
 const ROOT = process.env.EDITION_LIBRARY || fileURLToPath(new URL('../library/', import.meta.url))
 const FILES = join(ROOT, 'files')
@@ -100,6 +101,10 @@ const remember = (list, name) => {
     }
   }
 }
+/** Whether a picture may be printed: true, false, or null if it has not been looked at. See screen.mjs. */
+export const verdict = ({ page }) => cleared(pictures[page])
+/** Keep what was said of a picture, so that it is asked once. */
+export const mark = (photo, screen) => remember([{ ...photo, screen }])
 /** What a shelf held, if it was opened lately enough: this month's fill up daily, the others slowly. */
 export const opened = (name, at = Date.now()) => {
   const s = shelves[name]
@@ -149,7 +154,7 @@ export const lookup = (names, most = 6, day) => {
   const since = day ? new Date(Date.parse(day) - 3 * 864e5).toISOString().slice(0, 10) : '9999'
   const found = []
   for (const p of Object.values(pictures)) {
-    if (!p.file && !p.from) continue
+    if ((!p.file && !p.from) || cleared(p) === false) continue
     const filed = new Set(p.names?.map(bare))
     const title = new Set(words(p.subject))
     const told = own(p)

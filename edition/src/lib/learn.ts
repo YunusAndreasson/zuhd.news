@@ -19,6 +19,8 @@ export interface Photo {
   page: string
   /** Whether it shows what the story is about, only where it is, or something merely near it. */
   fit?: 'subject' | 'place' | 'near' | 'none'
+  /** What was said when it was looked at for women without hijab and for anything indecent. */
+  screen?: { ok: boolean; last?: boolean }
 }
 interface Quiz {
   question: string
@@ -37,10 +39,15 @@ const lessons = new Map<string, Learn>()
 export const learn = (s: Story) =>
   lessons.getOrInsertComputed(s.slug, (slug) => {
     const found = all[slug] ?? { terms: [], quiz: null }
+    const { photo } = found
     // Every picture is marked as a file picture. One with nothing to do with the story is worse than a map or a chart.
-    return found.photo && (found.photo.fit === 'none' || !existsSync(join('public/photo', found.photo.file)))
-      ? { ...found, photo: null }
-      : found
+    // One that has not been looked at by scripts/screen.mjs is never shown.
+    const shown =
+      photo?.screen?.ok &&
+      photo.screen.last &&
+      photo.fit !== 'none' &&
+      existsSync(join('public/photo', photo.file))
+    return photo && !shown ? { ...found, photo: null } : found
   })
 
 /** Higher than wide: in a wide frame it loses its top or its bottom. */

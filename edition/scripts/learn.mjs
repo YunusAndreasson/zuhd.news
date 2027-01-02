@@ -10,6 +10,10 @@
 // answer is checked here before it is kept: a word has to stand in the story, a question's answer has to be
 // quoted from it, and a picture has to be free to use with its maker named.
 //
+// No picture shows a woman without hijab, or anything indecent. What a small model refuses is never offered, and
+// what was picked is looked at once more, larger and by a better one (screen.mjs). A picture without both answers
+// is not printed.
+//
 // Pictures come from the library and from Wikipedia, which answers at once. Commons, which answers ten
 // questions a minute, is asked only for a story that has nothing yet, and for the top stories while the
 // other steps are still at work. The rest is fetched between editions by stock.mjs, and a story already out gets
@@ -25,8 +29,9 @@ import sharp from 'sharp'
 import { SONNET } from '../../scripts/lib/models.js'
 import { ask, until } from './ask.mjs'
 import { asked, down, file, hunt, inside, pictures, stopAt, survey, wanted, YEAR } from './commons.mjs'
-import { bytesOf, fetchKept, keep, keepSmall, lookup, store, trim } from './library.mjs'
+import { bytesOf, fetchKept, keep, keepSmall, lookup, mark, store, trim, verdict } from './library.mjs'
 import { COUNTRIES, ordered } from './order.mjs'
+import { printable, screen } from './screen.mjs'
 import { see } from './see.mjs'
 
 const BEGAN = Date.now()
@@ -86,6 +91,8 @@ const ASK = `You help readers learn from short news stories. They are curious an
 "quiz": one multiple-choice question that the story answers, about the thing most worth remembering: a size, a cause, a surprise. Never trivia such as a name or a date, never a question whose answer is a matter of opinion or a claim one side of a dispute makes. "question" at most 18 words, understandable by someone who has not read the story, naming the place or thing it is about. "options": three short, all plausible, of the same kind and length. "answer": the index of the right one. "evidence": the exact words of the story that settle it, copied character for character. Use null if the story has nothing worth asking.
 
 "look": six to eight exact titles of existing English Wikipedia articles whose photographs could stand beside the story. Every story runs with a picture, so think of what a picture editor would settle for, best first: the exact subject (the named plant, ship, animal, building, company or the person the story is about), then the place where it happens or the institution, then two or three plain things a camera can see that the story is about, such as "Drum kit", "Oil tanker", "Lithium mining", "Server room". Never a concept that cannot be photographed, a war, a flag, a logo or a map.
+
+A photograph of a woman is printed only if she wears hijab. If the story is about a woman who does not, name her office, institution, company or place instead of her, here and under "people".
 
 "people": the one to three persons, by the full names Wikipedia titles their articles with, who act or speak in the story or whose decision it is, the one it is about first. This month's official photographs are filed under them. Leave out victims, suspects and private persons. An empty list is fine.
 
@@ -153,6 +160,36 @@ const timeFor = (most, by = END) => {
   return left < 15_000 ? 0 : Math.min(most, left)
 }
 
+/**
+ * The last look, at the files as they are printed. Returns those that may be; the others keep what was said.
+ * One that got no answer may not be printed now, and is asked about again in the next edition.
+ */
+const passed = async (photos) => {
+  const unseen = photos.filter((p) => !printable(p))
+  const said = await screen(
+    unseen.map((p) => readFileSync(join(PHOTOS, p.file))),
+    { model: SONNET, side: 1200, together: 3, timeFor: () => timeFor(60_000) },
+  )
+  for (const [i, p] of unseen.entries()) {
+    delete p.screen
+    if (!said[i]) continue
+    p.screen = { ...said[i], last: true }
+    mark(p, p.screen)
+    if (!p.screen.ok) console.error(`  not printed: ${p.subject}: ${p.screen.why}`)
+  }
+  return photos.filter(printable)
+}
+// Those already out, if the rule is newer than they are.
+{
+  const out = Object.values(learn).filter((l) => l.photo && !printable(l.photo))
+  const fine = new Set(await passed(out.map((l) => l.photo)))
+  for (const l of out)
+    if (!fine.has(l.photo)) {
+      if (l.photo.screen) l.passed = [...new Set([...(l.passed ?? []), l.photo.page])]
+      delete l.photo
+    }
+}
+
 /** Smaller copies for cards and phones. A page asks for the one that fits, so they are made with the picture. */
 const copies = async (file) => {
   for (const width of [240, 720]) {
@@ -164,7 +201,7 @@ const copies = async (file) => {
 
 const PICK = `You are the picture editor of a serious newspaper. For each news story below you are shown one sheet of candidate photographs, each marked with a code such as 1A, and a note on each. Every story should run with a picture. For each, take the best that is honest and looks good: first the exact subject; failing that, the place or the institution; failing that, a clear example of the kind of thing the story is about, whose caption says so plainly.
 
-Reject outright: the wrong person, or a person the story is not about shown as its subject; the wrong country's building, uniform or vehicle; logos, maps, diagrams, screenshots, documents; blurred, tiny, dull or badly cut pictures; heavy watermarks; anything gory, demeaning or misleading; a picture a reader would take for the event itself, or would wonder about beside this headline; a demonstration, a placard or a slogan, unless the protest is the story; a flag by itself, unless nothing else is honest. Of two honest pictures take the more recent, and one with people doing something over a portrait or a facade. Prefer light, depth, people at work, machines and places over plain facades. It is printed in a wide frame, so take a picture wider than high unless nothing else fits; one marked "upright" loses its top or its bottom. Never use one photograph for two stories, nor two of the same occasion. Leave a story out only when every candidate must be rejected.
+Reject outright: any woman without hijab, also in the background; the wrong person, or a person the story is not about shown as its subject; the wrong country's building, uniform or vehicle; logos, maps, diagrams, screenshots, documents; blurred, tiny, dull or badly cut pictures; heavy watermarks; anything gory, demeaning or misleading; a picture a reader would take for the event itself, or would wonder about beside this headline; a demonstration, a placard or a slogan, unless the protest is the story; a flag by itself, unless nothing else is honest. Of two honest pictures take the more recent, and one with people doing something over a portrait or a facade. Prefer light, depth, people at work, machines and places over plain facades. It is printed in a wide frame, so take a picture wider than high unless nothing else fits; one marked "upright" loses its top or its bottom. Never use one photograph for two stories, nor two of the same occasion. Leave a story out only when every candidate must be rejected.
 
 "caption" says what is in the photograph, from the notes given, in one plain sentence of at most 16 words. It must not suggest the picture is of today's event. "alt" describes what can be seen, at most 20 words.
 
@@ -204,7 +241,13 @@ const gather = async (group, { deep, since }) => {
       const list = []
       const add = (more) => {
         for (const p of more)
-          if (p && !chosen.has(p.page) && !seen.has(p.page) && (!since || p.born > since(s))) {
+          if (
+            p &&
+            verdict(p) !== false &&
+            !chosen.has(p.page) &&
+            !seen.has(p.page) &&
+            (!since || p.born > since(s))
+          ) {
             seen.add(p.page)
             list.push({ ...p })
           }
@@ -268,6 +311,7 @@ const printed = async (p, { caption, alt }) => {
     license,
     licenseUrl,
     page,
+    ...(p.screen?.last && { screen: p.screen }),
   }
 }
 /** One sheet with the pictures a story may choose from, each under its code. */
@@ -309,35 +353,43 @@ const sheet = async (tiles) => {
 const illustrate = async (group, options) => {
   const found = await gather(group, options)
   // Fetched together; the queue in commons.mjs keeps to what the server allows.
-  const tiles = (
-    await Promise.all(
-      found.map((list, i) =>
-        Promise.all(
-          list.map(async (p) => {
-            try {
-              const bytes = await fetched(p)
-              const { autoOrient } = await sharp(bytes).metadata()
-              return { i, p, bytes, tall: upright(autoOrient) }
-            } catch (error) {
-              console.error(`  ${p.subject}: ${error.message}`)
-              return null
-            }
-          }),
-        ),
+  const all = await Promise.all(
+    found.map((list, i) =>
+      Promise.all(
+        list.map(async (p) => {
+          try {
+            const bytes = await fetched(p)
+            const { autoOrient } = await sharp(bytes).metadata()
+            return { i, p, bytes, tall: upright(autoOrient) }
+          } catch (error) {
+            console.error(`  ${p.subject}: ${error.message}`)
+            return null
+          }
+        }),
       ),
-    )
-  ).map((all, i) => {
-    const list = all.filter(Boolean)
+    ),
+  )
+  const got = all.flat().filter(Boolean)
+  if (!got.length) {
+    if (found.some((l) => l.length)) throw Error('none could be fetched')
+    return []
+  }
+  const unseen = got.filter((t) => verdict(t.p) === null)
+  const said = await screen(
+    unseen.map((t) => t.bytes),
+    { timeFor: () => timeFor(40_000) },
+  )
+  for (const [k, t] of unseen.entries()) if (said[k]) mark(t.p, said[k])
+  const tiles = all.map((some, i) => {
+    // One that got no answer is left out this time.
+    const list = some.filter((t) => t && verdict(t.p))
     const wide = list.filter((t) => !t.tall)
     return (wide.length && widest(group[i]) ? wide : list).map((t, k) => ({
       ...t,
       code: `${i + 1}${'ABCDEFGHIJ'[k]}`,
     }))
   })
-  if (!tiles.flat().length) {
-    if (found.some((l) => l.length)) throw Error('none could be fetched')
-    return []
-  }
+  if (!tiles.flat().length) return []
   const parts = [PICK]
   for (const [i, list] of tiles.entries()) {
     if (!list.length) continue
@@ -374,10 +426,12 @@ const illustrate = async (group, options) => {
       console.error(`  ${pick.code} ${t.p.subject}: ${error.message}`)
     }
   }
+  const fine = new Set(await passed(done.map(([, photo]) => photo)))
+  for (const [, photo] of done) if (!fine.has(photo)) chosen.delete(photo.page)
   // What was looked at and not taken is not looked at again.
   for (const [i, list] of tiles.entries()) {
     const l = learn[group[i].slug]
-    const took = done.find(([slug]) => slug === group[i].slug)?.[1].page
+    const took = done.find(([slug, photo]) => slug === group[i].slug && fine.has(photo))?.[1].page
     const wanted = picks.some((p) => p.n === i + 1)
     l.asked = Date.now()
     if (took || !wanted)
@@ -385,7 +439,7 @@ const illustrate = async (group, options) => {
         ...new Set([...(l.passed ?? []), ...list.map((t) => t.p.page).filter((p) => p !== took)]),
       ].slice(-40)
   }
-  return done
+  return done.filter(([, photo]) => fine.has(photo))
 }
 const save = () => {
   writeFileSync(OUT + '.tmp', JSON.stringify(learn))

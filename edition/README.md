@@ -76,6 +76,8 @@ The steps that search the archive read `../content/articles`, or the folder in `
 
 Wikimedia Commons answers about ten questions a minute, and the news returns to the same people and places. So `library/index.json` keeps a line for the pictures offered to the picture editor, with maker and licence, `library/files/` keeps those that were printed, and `library/small/` the copies others were judged by. All are searched before anybody else is asked. The folder is not in git and should outlive a deploy; `EDITION_LIBRARY` puts it elsewhere. It is held to 600 MB (`EDITION_LIBRARY_MB`): what was never printed goes first.
 
+No picture is printed that shows a woman without hijab, or anything indecent (`scripts/screen.mjs`). Haiku looks at every picture before it is offered to the picture editor, and Sonnet at the chosen file as it will be printed. Both answers are kept in the library. Without both the page leaves the picture out, and the story gets another, a map or a chart. After a change to the question, raise `RULE` in that file: everything is looked at again.
+
 `npm run stock` fills it between editions, for twelve minutes unless told otherwise (`-- --minutes 5`), with pictures for the people, places and events the last two weeks return to and for what is due in the next days. It asks no model, and stops when an edition begins. The cycle starts it when an edition is out.
 
 By hand, rarely: `npm run world` refreshes the long World Bank series (`src/data/world.json`); `node scripts/relief.mjs <tif>` rebuilds the terrain (`assets/relief.webp`).
