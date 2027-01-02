@@ -39,7 +39,7 @@ export function merge(at) {
   rmSync(at('feedSlim'), { force: true })
   const api = loadFeed(at('feedApi'))
   const rss = loadFeed(at('feedRss'))
-  const { multiSourceStories, nicheStories, capMs, counts } = mergeFeeds(api, rss, now)
+  const { multiSourceStories, nicheStories, capMs, deskCapsMs, counts } = mergeFeeds(api, rss, now)
 
   const output = {
     fetchedAt: new Date(now).toISOString(),
@@ -83,6 +83,8 @@ export function merge(at) {
   console.log(`${counts.multi} multi + ${counts.niche} niche (${counts.headlineOnly} headline-only, ${counts.stale} stale >${cap}h dropped)`)
   // On stderr, which is what run-cycle.sh keeps in the cycle log.
   console.error(`Pool age cut: ${cap}h (${counts.usable} usable stories)`)
+  const wider = Object.entries(deskCapsMs).filter(([, ms]) => ms > capMs)
+  if (wider.length > 0) console.error(`Reached further back for: ${wider.map(([desk, ms]) => `${desk} ${(ms / 3_600_000).toFixed(1)}h`).join(', ')}`)
   return { counts }
 }
 

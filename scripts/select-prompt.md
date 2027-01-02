@@ -61,8 +61,8 @@ Prioritize stories that reveal, surprise, or teach. Balance across these dimensi
 When you pick such a story, name the series in the `angle` in plain words — "Brent crude", "the yen", "the US 10-year Treasury yield", "ship traffic through the Strait of Hormuz" — because the stage that attaches the figures reads the title and the angle, not the source text.
 
 **Reader-aligned sources.** As a tiebreaker when two candidates are equally strong, prefer:
-- Hacker/AI: The Register, 404 Media, Hacker News, The Decoder, Ars Technica
-- Macro-economics: Bloomberg, Financial Times, The Economist, CoinDesk
+- Hacker/AI: The Register, 404 Media, Hacker News, The Decoder, Ars Technica, TechCabal
+- Macro-economics: Bloomberg, Financial Times, The Economist, bne IntelliNews, gCaptain (shipping), CoinDesk
 - Muslim world: Al Jazeera, Dawn, TRT World, Mada Masr, Wamda, SMEX
 - Accountability: OCCRP, The Intercept, Bellingcat, HRW, Amnesty
 - Global South science: SciDev.Net, Mongabay, Nature
@@ -75,6 +75,8 @@ When you pick such a story, name the series in the `angle` in plain words — "B
 - Prefer the freshest stories. The feed is pre-filtered to <12 hours (reaching back up to 24 on a thin cycle), and the pipeline runs 5×/day — anything from a previous cycle has already had its chance. A story's pubDate is the time readers see on it, so a late pick reads as old news the moment it is published.
 - Skip opinion, features, listicles, liveblog entries.
 - Category floors: politics 3, economy 3, science 2, tech 3.
+- **Economy and tech come before a sixth politics story.** Politics takes at most 5 picks in a cycle of 13 or fewer, and 6 in a larger one, while the feed still holds an economy or tech story that is real news. Aim for 4 economy and 4 tech in a cycle of 13 or more. One politics story more may run on a day when a war starts or spreads; name it in the selection summary. This never lets a weak story in: a price recap, a product note, a share tip or a company's own announcement stays out, and the cycle then fills from politics.
+- **What counts as economy and tech.** Economy is who pays, who earns and who decides: trade and tariffs, prices and wages, central banks and debt, energy, food, shipping, factories, companies whose results or failures reach beyond their shareholders. Tech is AI and the chips and power behind it, security and surveillance, the rules on both, telecoms, robotics, space industry, and the software people depend on. Spread the picks over these. Crypto is one pick a cycle at most.
 - **The science floor may go unmet.** When the feed carries fewer than two real science stories — a finding, a result, a study or reporting on one — pick what there is, even none, and fill the cycle target from the other categories. Before leaving science short, look again at Nature, Quanta, New Scientist, STAT News, SciDev.Net and Carbon Brief. Never file a disaster, accident, flood or weather event as science to reach the number: on 2026-09-26 Bangkok flooding and an Athens gas explosion shipped as science. A disaster that is news belongs in politics. Say in the selection summary that science is under its floor.
 - Multi-source floors, when the feed supplies them: at least 2 multi-source picks in politics and 2 in economy. Go below one only if every multi-source story in that category is genuinely weaker than the best niche alternative, and name the rejected story and the reason in the selection summary. Do not pad with weak multi-source stories to reach the number.
 - One entry per event. No two selections about the same company, institution or event — consolidate them into one entry with the richest angle.

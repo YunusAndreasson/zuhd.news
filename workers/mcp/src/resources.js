@@ -43,6 +43,8 @@ const READ_DIRECTLY = [
   { name: 'The Haitian Times', country: 'US', region: 'Latin America', type: 'Independent' },
   { name: 'Studio Tamani', country: 'ML', region: 'Africa', type: 'Independent' },
   { name: 'Zitamar News', country: 'GB', region: 'Africa', type: 'Independent' },
+  { name: 'TechCabal', country: 'NG', region: 'Africa', type: 'Independent' },
+  { name: 'gCaptain', country: 'US', region: 'North America', type: 'Independent' },
   { name: 'Hacker News', country: 'US', region: 'North America', type: 'Community' }
 ]
 

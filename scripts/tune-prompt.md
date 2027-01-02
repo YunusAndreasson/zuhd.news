@@ -64,7 +64,7 @@ Parameters in `scripts/select-prompt.md`:
 | Politics category floor | Category floors line | 3 | 2 | 4 | Min politics stories per cycle |
 | Economy category floor | Category floors line | 3 | 2 | 4 | Min economy stories per cycle |
 
-A floor change edits two files in the same commit: the "Category floors" line in `scripts/select-prompt.md` and `CATEGORY_FLOORS` in `scripts/lib/dedup.js`, which the dedup warning and the production quality score (`scripts/lib/rvs.js`) read.
+A floor change edits two files in the same commit: the "Category floors" line in `scripts/select-prompt.md` and `CATEGORY_FLOORS` in `scripts/lib/dedup.js`, which the dedup warning and the production quality score (`scripts/lib/rvs.js`) read. The ceiling on politics under that line is the owner's (2027-01-02), and not yours to change.
 
 You may also adjust the source lists in `fetch-news-api.js` (CURATED_SOURCES, READER_ALIGNED, GAP_COUNTRIES) to improve diversity. Do not add or remove RSS sources in `scripts/lib/rss-sources.js`.
 

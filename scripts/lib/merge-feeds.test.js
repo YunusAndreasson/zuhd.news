@@ -57,6 +57,18 @@ test('a thin pool reaches back for more, and never past a day', () => {
   assert.equal(m.counts.stale, 1)
 })
 
+// 2027-01-02 10:00: sixty usable stories, four of them tech and five economy.
+test('a desk that is thin in a full pool reaches back on its own, and the others do not', () => {
+  const desk = (/** @type {'tech' | 'economy' | 'politics'} */ category, n, h) => Array.from({ length: n }, (_, i) => ({ ...story(`${category} ${h}h number ${i} ${'x'.repeat(30)}${i}`, h), category }))
+  const m = mergeFeeds([], [...full, ...desk('tech', 4, 2), ...desk('tech', 6, 20), ...desk('tech', 3, 25), ...desk('economy', 14, 3), ...desk('economy', 2, 13), ...desk('politics', 2, 13)], NOW)
+  const held = (category, h) => m.nicheStories.filter((s) => s.title.startsWith(`${category} ${h}h`)).length
+  assert.equal(m.capMs, 12 * 3_600_000)
+  assert.deepEqual([held('tech', 2), held('tech', 20), held('tech', 25)], [4, 6, 0], 'as far as a day, never past it')
+  assert.deepEqual([held('economy', 3), held('economy', 13)], [14, 0], 'a desk with enough keeps the cut')
+  assert.equal(held('politics', 13), 0)
+  assert.deepEqual(m.deskCapsMs, { economy: 12 * 3_600_000, tech: 24 * 3_600_000 })
+})
+
 test('a headline with no source is counted and left out, and does not size the cut', () => {
   const m = mergeFeeds([story('A Headline And Nothing Else', 1, 0)], full, NOW)
   assert.equal(m.counts.headlineOnly, 1)

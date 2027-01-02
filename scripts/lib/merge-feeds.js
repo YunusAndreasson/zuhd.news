@@ -4,7 +4,7 @@
 // only be tried by running a cycle. As a function of the two feeds and a
 // moment, it can be tested for what it decides.
 
-import { feedItemAgeMs, isFreshFeedItem, poolAgeCapMs } from './feed-age.js'
+import { MIN_DESK_ITEMS, feedItemAgeMs, isFreshFeedItem, poolAgeCapMs } from './feed-age.js'
 import { fingerprint } from './utils.js'
 
 /** @typedef {import('./schema.js').FeedItem} FeedItem */
@@ -19,6 +19,8 @@ import { fingerprint } from './utils.js'
  *   dateline time on every surface: what the selector picked up a day late
  *   went out reading a day old, under `new`. The cap is sized on the stories
  *   the selector can use; headline-only items are dropped regardless.
+ * - Economy and tech each reach back on their own when the cut leaves them
+ *   thin (`MIN_DESK_ITEMS`).
  * - What is left is split in two, never handed over as one list, so the
  *   selector has to use both sections. A story with no source at all is a
  *   headline the writer cannot use, and is counted and left out.
@@ -39,7 +41,11 @@ export function mergeFeeds(api, rss, now) {
   }
 
   const capMs = poolAgeCapMs(stories.filter((s) => (s.sources || []).length > 0).map((s) => feedItemAgeMs(s.pubDate, now)))
-  const fresh = stories.filter((s) => isFreshFeedItem(s.pubDate, now, capMs))
+  const desks = new Map(['economy', 'tech'].map((desk) => {
+    const ages = stories.filter((s) => s.category === desk && (s.sources || []).length > 0).map((s) => feedItemAgeMs(s.pubDate, now))
+    return [desk, Math.max(capMs, poolAgeCapMs(ages, MIN_DESK_ITEMS))]
+  }))
+  const fresh = stories.filter((s) => isFreshFeedItem(s.pubDate, now, desks.get(s.category) ?? capMs))
   const multiSourceStories = fresh.filter((s) => (s.sources || []).length > 1)
   const nicheStories = fresh.filter((s) => (s.sources || []).length === 1)
   const headlineOnly = fresh.length - multiSourceStories.length - nicheStories.length
@@ -48,6 +54,7 @@ export function mergeFeeds(api, rss, now) {
     multiSourceStories,
     nicheStories,
     capMs,
+    deskCapsMs: Object.fromEntries(desks),
     counts: {
       api: api.length,
       rss: rss.length,

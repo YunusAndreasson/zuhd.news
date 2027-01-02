@@ -88,6 +88,11 @@ export const RSS_SOURCES = [
   { name: 'The Haitian Times', url: 'https://haitiantimes.com/feed/',          format: 'rss2', country: 'US', cap: 2 },
   { name: 'Studio Tamani', url: 'https://www.studiotamani.org/feed',           format: 'rss2', country: 'ML', cap: 2 },
   { name: 'Zitamar News', url: 'https://www.zitamar.com/rss/',                 format: 'rss2', country: 'GB', cap: 2 },
+  // Two for the desks that ran short (2027-01-02, `lib/desk-feed.js`), which
+  // the API does not have: African technology and banking, and the ships behind
+  // the straits, the oil and the grain the site charts.
+  { name: 'TechCabal',    url: 'https://techcabal.com/feed/',                  format: 'rss2', country: 'NG', defaultCategory: 'tech', cap: 2 },
+  { name: 'gCaptain',     url: 'https://gcaptain.com/feed/',                   format: 'rss2', country: 'US', defaultCategory: 'economy', cap: 2 },
 ]
 
 /** Hacker News is read through Algolia, not from a feed, and is a source like the rest once it has been. */
