@@ -1,7 +1,9 @@
 // Run: node --test scripts/lib/desk-feed.test.js
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { BASE_TOKENS, DESK_EVENTS, DESK_TOKENS, deskAffordable, deskEvents, deskOfEvent, isDeskReport, isFiller } from './desk-feed.js'
+import { deskOf, isDeskReport, isFiller } from './desk-feed.js'
+import { PANEL_CALLS } from './second-look.js'
 
 // Headlines the two desks' queries gave on 2027-01-02.
 const NEWS = [
@@ -50,29 +52,21 @@ test('a desk offers only what there is text enough to write from', () => {
   assert.equal(isDeskReport(undefined), false)
 })
 
-test('the desks add the events the main query did not have, in the order given', () => {
-  const event = (uri, title) => ({ uri, title: { eng: title } })
-  const found = [event('a', NEWS[0]), event('b', NEWS[1]), event('c', FILLER[0]), event('d', NEWS[2]), { uri: 'e' }]
-  assert.deepEqual(deskEvents(found, [{ uri: 'a' }]).map((e) => e.uri), ['b', 'd'])
-  const many = Array.from({ length: 50 }, (_, i) => event(`n${i}`, NEWS[0]))
-  assert.equal(deskEvents(many, []).length, DESK_EVENTS)
+test('an article is filed under the desk whose news it is, whatever category comes first', () => {
+  assert.equal(deskOf([{ uri: 'dmoz/Society/Issues' }, { uri: 'news/Business' }]), 'economy')
+  assert.equal(deskOf([{ uri: 'news/Business' }, { uri: 'news/Technology' }]), 'tech')
+  assert.equal(deskOf(undefined), 'economy')
+  assert.equal(deskOf([{ uri: 'news/Business' }], 'tech'), 'tech', 'a technology outlet on a company')
+  assert.equal(deskOf([{ uri: 'news/Business' }, { uri: 'iptc/conflict,_war_and_peace' }], 'economy'), null, 'an air raid on an oil site')
+  assert.equal(deskOf([{ uri: 'news/Politics' }], 'tech'), null)
 })
 
-test('an event is filed under the desk whose news it is, whatever category comes first', () => {
-  assert.equal(deskOfEvent([{ uri: 'dmoz/Society/Issues' }, { uri: 'news/Business' }]), 'economy')
-  assert.equal(deskOfEvent([{ uri: 'news/Business' }, { uri: 'news/Technology' }]), 'tech')
-  assert.equal(deskOfEvent(undefined), 'economy')
-})
-
-test('the desks are asked for while the month has tokens for every other cycle', () => {
-  const now = Date.parse('2027-01-02T10:00:00Z')
-  assert.equal(deskAffordable({ availableTokens: 5000, usedTokens: 149 }, now), true)
-  // 29 days and 14 hours hold 148 cycles.
-  const needed = 148 * BASE_TOKENS + DESK_TOKENS
-  assert.equal(deskAffordable({ availableTokens: 5000, usedTokens: 5000 - needed }, now), true)
-  assert.equal(deskAffordable({ availableTokens: 5000, usedTokens: 5001 - needed }, now), false)
-  // A whole month of cycles with the desks stays within the plan.
-  assert.ok(31 * 5 * (BASE_TOKENS + DESK_TOKENS) < 5000)
-  // An account that could not be read does not stop them.
-  for (const usage of [null, {}, { availableTokens: 'many' }]) assert.equal(deskAffordable(usage, now), true)
+// The owner's limit (2027-01-02): what is asked for anew takes the place of something else.
+test('a cycle makes no more paid calls than it did', () => {
+  const script = readFileSync(new URL('../fetch-news-api.js', import.meta.url), 'utf8')
+  const events = script.match(/apiPost\('event\/getEvents'/g)?.length ?? 0
+  const articles = (script.match(/\bqueryArticles\(/g)?.length ?? 0) - 1 // less its definition
+  const soft = (script.match(/\bsoft\('/g)?.length ?? 0) - 1 // one `queryArticles` stands for three
+  assert.deepEqual([events, articles + soft, PANEL_CALLS], [1, 8, 5])
+  assert.equal(events * 5 + articles + soft + PANEL_CALLS, 18)
 })

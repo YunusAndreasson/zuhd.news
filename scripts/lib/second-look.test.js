@@ -19,7 +19,7 @@ const pick = (more = {}) => ({
 })
 
 test('the calls after the selection come out of the cycle\'s own, never on top', () => {
-  assert.equal(PANEL_CALLS, 8)
+  assert.equal(PANEL_CALLS, 5)
   assert.ok(SECOND_LOOK_CALLS > 0 && SECOND_LOOK_CALLS < PANEL_CALLS)
 })
 

@@ -4,7 +4,7 @@
 // Output: /tmp/zuhd-feed-api.json
 import { mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
 import { assembleSourcePanel, countryOf, eventArticles, eventsToBuy, extractConcepts, infoArticleOf, livePanel, mapCategory, pickStandalone, redact, resultsAt, sourceName, storyFrom, toSource } from './lib/api-feed.js'
-import { DESK_PANELS, DESK_SLOTS, ECONOMY_OUTLETS, TECH_OUTLETS, deskAffordable, deskEvents, deskOfEvent, isDeskReport } from './lib/desk-feed.js'
+import { DESK_SLOTS, ECONOMY_OUTLETS, TECH_OUTLETS, deskOf, isDeskReport } from './lib/desk-feed.js'
 import { PREFILTER_WINDOW_MS, eventCoveredRecently, loadDedupContext, wouldDedup } from './lib/dedup.js'
 import { MAX_FEED_AGE_MS, MAX_WIDENED_AGE_MS, isFreshFeedItem } from './lib/feed-age.js'
 import { fetchSourcePage } from './lib/fetch-source-text.js'
@@ -169,8 +169,8 @@ const GAP_COUNTRIES = [
   'http://en.wikipedia.org/wiki/Afghanistan',
 ]
 
-/** One `event/getEvents` query, the largest events first (5 tokens). */
-async function queryEvents(params) {
+// Q1: Event discovery (5 tokens)
+async function fetchEvents() {
   const data = await apiPost('event/getEvents', {
     resultType: 'events',
     eventsCount: 50,
@@ -195,13 +195,9 @@ async function queryEvents(params) {
     // the page behind it gives the text (`readInfoPages`).
     includeEventInfoArticle: true,
     includeEventSocialScore: true,
-    ...params,
   }, 'events')
   return listOf(data, ['events', 'results'], 'event/getEvents')
 }
-
-// Q1: Event discovery
-const fetchEvents = () => queryEvents({})
 
 // Q2: Reader-aligned sources — guaranteed slot for niche sources the reader chose us for (1 token)
 const READER_ALIGNED = [
@@ -302,40 +298,26 @@ async function fetchTrackedArticles() {
   }
 }
 
-// Q7: The economy and technology desks by themselves (7 tokens): their events,
-// and the newest articles of their outlets. Why, and which of it gets a slot,
-// is `lib/desk-feed.js`. Fail-soft like Q6, each query on its own, and left out
-// whole when the month's tokens would not stretch to it. Reading the account
-// costs none.
+// Q7: The economy and technology desks by themselves (3 tokens, which three of
+// the per-event calls below were given up for). Why, and which of it gets a
+// slot, is `lib/desk-feed.js`. Fail-soft like Q6, each query on its own.
 async function fetchDesks() {
-  const none = { asked: false, events: [], tech: [], economy: [] }
-  let usage = null
-  try {
-    const res = await fetch(`${API_BASE}/usage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ apiKey: API_KEY }),
-      signal: AbortSignal.timeout(15_000),
-    })
-    if (res.ok) usage = await res.json()
-  } catch {}
-  if (!deskAffordable(usage, Date.now())) {
-    console.error(`⚠ Q7 desks left out: ${usage.usedTokens} of ${usage.availableTokens} NewsAPI tokens are used, and the rest is kept for the month's other cycles`)
-    return none
-  }
-  const soft = (name, query) => query.catch((e) => {
+  const soft = (name, params) => queryArticles(params).catch((e) => {
     console.error(`⚠ Q7 ${name} query failed, continuing without it: ${redact(e.message, API_KEY)}`)
     return []
   })
-  const [events, tech, economy] = await Promise.all([
-    soft('events', queryEvents({
+  const [tech, economy, wide] = await Promise.all([
+    soft('technology', { articlesSortBy: 'date', sourceUri: TECH_OUTLETS }),
+    soft('economy', { articlesSortBy: 'date', sourceUri: ECONOMY_OUTLETS, categoryUri: ['news/Business'] }),
+    // What the leading outlets ran that belongs to an event, so that others have it too.
+    soft('business and technology', {
+      articlesSortBy: 'sourceImportance',
+      eventFilter: 'skipArticlesWithoutEvent',
       categoryUri: ['news/Business', 'news/Technology'],
       ignoreCategoryUri: [...EXCLUDE_CATEGORIES, 'news/Politics'],
-    })),
-    soft('technology', queryArticles({ articlesSortBy: 'date', sourceUri: TECH_OUTLETS })),
-    soft('economy', queryArticles({ articlesSortBy: 'date', sourceUri: ECONOMY_OUTLETS, categoryUri: ['news/Business'] })),
+    }),
   ])
-  return { asked: true, events, tech, economy }
+  return { tech, economy, wide }
 }
 
 /**
@@ -395,7 +377,7 @@ async function main() {
   console.error('Fetching from NewsAPI.ai...')
 
   // Run all 5 queries in parallel (5+1+1+1+1 = 9 tokens)
-  const [mainEvents, readerArticles, curatedArticles, gapArticles, broadArticles] = await Promise.all([
+  const [events, readerArticles, curatedArticles, gapArticles, broadArticles] = await Promise.all([
     fetchEvents(),
     fetchReaderAlignedArticles(),
     fetchCuratedArticles(),
@@ -408,16 +390,13 @@ async function main() {
   // it and the cycle would have gone RSS-only.
   const trackedArticles = await fetchTrackedArticles()
   const desks = await fetchDesks()
-  const ownEvents = deskEvents(desks.events, mainEvents)
-  const events = [...mainEvents, ...ownEvents]
 
-  console.error(`Q1: ${mainEvents.length} events, Q2: ${readerArticles.length} reader, Q3: ${curatedArticles.length} curated, Q4: ${gapArticles.length} gap, Q5: ${broadArticles.length} broad, Q6: ${trackedArticles.length} tracked`)
-  if (desks.asked) console.error(`Q7: ${desks.events.length} business and technology events (${ownEvents.length} new), ${desks.tech.length} technology, ${desks.economy.length} economy`)
+  console.error(`Q1: ${events.length} events, Q2: ${readerArticles.length} reader, Q3: ${curatedArticles.length} curated, Q4: ${gapArticles.length} gap, Q5: ${broadArticles.length} broad, Q6: ${trackedArticles.length} tracked, Q7: ${desks.tech.length} technology, ${desks.economy.length} economy, ${desks.wide.length} of either`)
 
   // Annotate all articles with country codes. Tracked articles join the pool,
   // so one about an event already in Q1 lands in that event's panel.
   const trackedUris = new Set(trackedArticles.map(a => a.uri))
-  const allArticles = [...readerArticles, ...curatedArticles, ...gapArticles, ...broadArticles, ...trackedArticles, ...desks.tech, ...desks.economy]
+  const allArticles = [...readerArticles, ...curatedArticles, ...gapArticles, ...broadArticles, ...trackedArticles, ...desks.tech, ...desks.economy, ...desks.wide]
   const seen = new Set()
   const dedupedArticles = []
   for (const a of allArticles) {
@@ -441,9 +420,9 @@ async function main() {
     }
   }
 
-  // Per-event fetch: directly fetch 15 diverse articles for up to 6 events.
+  // Per-event fetch: directly fetch 15 diverse articles for up to 3 events.
   // This guarantees multi-source panels — the Q2-Q5 matching often misses.
-  // Cost: 1 token per event; with the second look, ≤8 tokens/cycle as before.
+  // Cost: 1 token per event; with the second look, `PANEL_CALLS` tokens a cycle.
   //
   // **Only events we have not already covered.** This took the top 8 by
   // coverage, which are mostly running stories already in the ledger; the
@@ -486,8 +465,9 @@ async function main() {
   // run together and merge in scan order, which keeps `seen` and the log
   // exactly as the serial loop had them. Four at once: five is the API's
   // ceiling (see Q6 above).
-  const buying = {
-    articlesOf: (/** @type {string} */ uri) => articlesByEvent.get(uri) || [],
+  const bought = eventsToBuy(events, {
+    budget: TOP_EVENTS_TO_FETCH,
+    articlesOf: uri => articlesByEvent.get(uri) || [],
     // The prefilter's own test, asked before the token and not after it.
     repeats: (event, articles) => {
       const covered = eventCoveredRecently(event.uri, dedupCtx)
@@ -504,12 +484,9 @@ async function main() {
       }, fullCtx)
       return hit.deduped ? `covered by ${hit.match} (${hit.reason})` : null
     },
-  }
-  const large = eventsToBuy(mainEvents, { ...buying, budget: TOP_EVENTS_TO_FETCH })
-  // The desks' events are never among the largest, so they have calls of their own.
-  const own = eventsToBuy(ownEvents, { ...buying, budget: DESK_PANELS })
-  perEventLog.push(...[...large.skipped, ...own.skipped].map(e => ({ ...e, tokens: 0 })))
-  const targets = [...large.targets, ...own.targets].map(e => {
+  })
+  perEventLog.push(...bought.skipped.map(e => ({ ...e, tokens: 0 })))
+  const targets = bought.targets.map(e => {
     /** @type {typeof e & { returned: number, tokens: number, error?: string, saw?: string }} */
     const log = { ...e, returned: 0, tokens: 1 }
     perEventLog.push(log)
@@ -562,10 +539,8 @@ async function main() {
   const usedEventUris = new Set()
   let livePanels = 0
 
-  const ownUris = new Set(ownEvents.map(e => e.uri))
   for (const event of events) {
     const uri = event.uri
-    const desk = ownUris.has(uri) ? deskOfEvent(event.categories) : null
     const matchedArticles = articlesByEvent.get(uri) || []
     const title = event.title?.eng || ''
     const totalArticles = event.totalArticleCount || 0
@@ -592,7 +567,7 @@ async function main() {
         description: event.summary?.eng || (page?.text || '').slice(0, 300),
         link: medoid?.url || '',
         pubDate: medoid?.dateTimePub || medoid?.dateTime || `${eventDate}T00:00:00Z`,
-        category: desk ?? mapCategory(eventCategories),
+        category: mapCategory(eventCategories),
         // By `sourceName`, like every other story: this one named the outlet
         // itself, so a nature.com paper here was "Nature" whatever its journal.
         source: sourceName(medoid),
@@ -624,7 +599,7 @@ async function main() {
       title: storyTitle,
       pubDate: primary.dateTimePub || primary.dateTime || `${eventDate}T00:00:00Z`,
       eventDate,
-      category: desk ?? mapCategory(primary.categories || eventCategories),
+      category: mapCategory(primary.categories || eventCategories),
       suggestedSlug: slugify(storyTitle, primary.dateTimePub || eventDate),
       eventUri: uri,
       eventCoverage: totalArticles,
@@ -695,22 +670,31 @@ async function main() {
   ])
   const picking = { byEvent: articlesByEvent, usedEventUris: sourcedEvents, fingerprints: storyFingerprints, fingerprintOf: sameHeadline }
   const candidates = [...standaloneArticles, ...unmatched]
-  const deskOf = new Map([...desks.tech.map(a => [a.uri, 'tech']), ...desks.economy.map(a => [a.uri, 'economy'])])
-  const { groups, untitled } = pickStandalone(candidates.filter(a => !deskOf.has(a.uri)), {
+  const queryOf = new Map(/** @type {const} */ (['wide', 'economy', 'tech']).flatMap(name => desks[name].map(a => [a.uri, name])))
+  const { groups, untitled } = pickStandalone(candidates.filter(a => !queryOf.has(a.uri)), {
     ...picking,
     isNiche: a => NICHE_SOURCES.has(a.source?.uri || ''),
   })
-  // The two desks' articles have slots of their own. In the ones above they
-  // would stand behind every outlet with a higher rank.
+  // The desks' articles have slots of their own. In the ones above they would
+  // stand behind every outlet with a higher rank.
   const ownGroups = []
   /** @type {Map<any, 'tech' | 'economy'>} */
   const filedAs = new Map()
-  for (const desk of /** @type {const} */ (['tech', 'economy'])) {
+  for (const name of /** @type {const} */ (['tech', 'economy', 'wide'])) {
     for (const group of [...groups, ...ownGroups]) for (const a of group) if (a.eventUri) sourcedEvents.add(a.eventUri)
-    const picked = pickStandalone(candidates.filter(a => deskOf.get(a.uri) === desk && isDeskReport(a)), { ...picking, isNiche: () => false, slots: DESK_SLOTS })
+    const picked = pickStandalone(candidates.filter(a => queryOf.get(a.uri) === name && isDeskReport(a)), {
+      ...picking,
+      // What several outlets have goes first.
+      isNiche: a => a.eventUri && (articlesByEvent.get(a.eventUri) || []).length > 1,
+      slots: DESK_SLOTS,
+    })
     ownGroups.push(...picked.groups)
-    // Ars Technica and IEEE Spectrum report science too, and are told apart.
-    for (const g of picked.groups) if (desk === 'economy' || mapCategory(g[0].categories) !== 'science') filedAs.set(g, desk)
+    for (const g of picked.groups) {
+      // Ars Technica and IEEE Spectrum report science too, and are told apart.
+      if (name === 'tech' && mapCategory(g[0].categories) === 'science') continue
+      const desk = deskOf(g[0].categories, name === 'wide' ? undefined : name)
+      if (desk) filedAs.set(g, desk)
+    }
   }
   for (const group of [...groups, ...ownGroups]) {
     const [a] = group
@@ -733,7 +717,7 @@ async function main() {
       sentimentDivergence: undefined,
     }))
   }
-  console.error(`Event panels led by an article under ${MAX_FEED_AGE_MS / 3_600_000} h: ${livePanels}; standalone stories: ${groups.length} (${groups.filter(g => g.length > 1).length} with sibling articles), ${ownGroups.length} more from the economy and technology desks`)
+  console.error(`Event panels led by an article under ${MAX_FEED_AGE_MS / 3_600_000} h: ${livePanels}; standalone stories: ${groups.length} (${groups.filter(g => g.length > 1).length} with sibling articles), ${ownGroups.length} more from the economy and technology desks (${ownGroups.filter(g => g.length > 1).length})`)
   if (untitled > 0) console.error(`Standalone: ${untitled} article(s) with no title left out`)
 
   const withSources = stories.filter(s => s.sources.length > 0).length

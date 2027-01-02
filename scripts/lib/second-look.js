@@ -9,7 +9,9 @@
 // each goes to a story that will be written. 313 of those 320 calls gave the
 // event three articles or more.
 //
-// The ceiling is the cycle's, as it was: never more than `PANEL_CALLS`.
+// The ceiling is the cycle's: never more than `PANEL_CALLS`. It was eight until
+// 2027-01-02, when three of them went to ask for economy and technology news
+// (`lib/desk-feed.js`). A cycle costs 18 tokens, as it did, and is not to cost more.
 
 import { assembleSourcePanel, countryOf, hasHeadline, sentimentSpread, toSource } from './api-feed.js'
 import { normalizeUrl } from './dedup.js'
@@ -17,7 +19,7 @@ import { relevance } from './enrich.js'
 import { MAX_WIDENED_AGE_MS, isFreshFeedItem } from './feed-age.js'
 
 /** The per-event calls of a whole cycle, a token each. */
-export const PANEL_CALLS = 8
+export const PANEL_CALLS = 5
 /** How many of them wait for the selection. */
 export const SECOND_LOOK_CALLS = 2
 /** The most outlets a story ends with, the number an event's own panel has. */
