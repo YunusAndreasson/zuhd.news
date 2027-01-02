@@ -285,7 +285,8 @@ const pct = (v: number) => num(v * 100) + '%'
                       ? day(date, { day: 'numeric', month: 'short' })
                       : day(date + '-15', { month: 'short' })}
                   </time>
-                  <a href={url(s)}>{text}</a>
+                  {/* A name such as d-you is not broken after its one letter. */}
+                  <a href={url(s)}>{text.replace(/\b(\p{L})-(?=\p{L})/gu, '$1-\u2060')}</a>
                 </li>
               ))}
             </ul>

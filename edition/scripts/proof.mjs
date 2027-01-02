@@ -81,6 +81,8 @@ const add = (file, from, kind, text, fits = () => true) => {
   const key = createHash('sha1').update(`${kind}|${own.join()}|${text}${open}`).digest('hex').slice(0, 16)
   jobs.push({ file, from, kind, text, fits, key, open })
 }
+/** A sentence that sets two accounts side by side says more than its own source, and is not read against it again. */
+const both = (file, text) => createHash('sha1').update(`both|${file}|${text}`).digest('hex').slice(0, 16)
 const short = (t) => t.split(/\s+/).length <= 15 && t.length <= 105
 for (const s of stories) {
   const d = depth[s.slug]
@@ -127,9 +129,9 @@ for (const i of away.items ?? []) {
   add('since', [i.slug], 'what happened then', i.text)
   if (i.now) add('since', [i.now.slug, i.slug], 'what is so now', i.now.text)
 }
-const live = new Set(jobs.map((j) => j.key))
+const live = new Set(jobs.flatMap((j) => [j.key, both(j.file, j.text)]))
 const done = Object.fromEntries(Object.entries(read).filter(([key]) => live.has(key)))
-const todo = jobs.filter((j) => !done[j.key])
+const todo = jobs.filter((j) => !done[j.key] && !done[both(j.file, j.text)])
 // The outlets' pages are kept from when depth.mjs read them.
 await Promise.all(
   [...new Set(todo.flatMap((j) => j.from).filter((id) => /^https?:/.test(id)))].map(async (url) =>
@@ -243,7 +245,7 @@ await Promise.all(
 // that rose, an account that differs. What is printed about one event is read together.
 const AGREE = `Below is everything a newspaper prints today about one running event: the stories with their dates and texts, and numbered sentences from its other pages. Each may be true to its own source and still clash with another, so that a reader who sees both is left puzzled: two death tolls for one attack, two dates or states for one deal, two counts of one thing. Find only real clashes about exactly the same thing. Different attacks, periods or ways of counting are not clashes.
 
-For each clash choose the one numbered sentence that is best placed to clear it up, and rewrite it so that it says both and how they relate, such as "Officials first reported 10 dead; the governor later said 15." Say which came later only if the dates or texts show it; otherwise say that accounts differ and whose is whose. Use only what is written below, in natural English, and at most 25 words more than the sentence had. A headline is different: if it gives an older or lower figure than the latest account, give a second clash for the headline and rewrite it, in 7 to 14 words, with the latest figure and whose it is, or without the figure if accounts differ. Whenever you rewrite a headline, also rewrite that story's summary so that it gives both accounts.
+For each clash choose the one numbered sentence that is best placed to clear it up, and rewrite it so that it says both and how they relate, such as "Officials first reported 10 dead; the governor later said 15." Say which came later only if the dates or texts show it; otherwise say that accounts differ and whose is whose. Use only what is written below, in natural English, and at most 25 words more than the sentence had. A headline is different: if it gives an older or lower figure than the latest account, give a second clash for the headline and rewrite it, in 7 to 14 words, with the latest figure and whose it is, or without the figure if accounts differ. Whenever you rewrite a headline, also rewrite that story's summary so that it gives both accounts. A sentence marked "what changed" stands alone on the front page: if it gives as settled a figure or a state on which accounts differ, give a clash for it too, even where another sentence already clears it up, and rewrite it in at most 22 words so that it says whose account it is or gives both.
 
 Return only JSON: {"clashes":[{"n":1,"clash":"at most 12 words","fix":""}]}
 
@@ -269,6 +271,7 @@ const agree = async (e) => {
     for (const m of d.more ?? []) line('story', 'depth', m.text)
     for (const key of ['known', 'said', 'unknown']) line('evidence', 'depth', d.standing?.[key])
   }
+  for (const c of edit.changes ?? []) if (now.includes(c.slug)) line('what changed', 'edit', c.now, c.slug)
   for (const p of [e.lede, ...e.known, ...e.claimed, ...e.unknown, ...e.parts])
     line('event page', 'events', p?.text)
   const input =
@@ -287,7 +290,9 @@ const agree = async (e) => {
     const fix = f.fix.trim()
     if (!supported(input, fix, { dates: now.map((slug) => today.get(slug).date) })) continue
     if (l.kind === 'headline' && !short(fix)) continue
+    if (l.kind === 'what changed' && fix.length > 170) continue
     changed[l.file].set(l.was, fix)
+    done[both(l.file, fix)] = 1
     // The story's own text still gives the older account, so its page must open with both.
     if (l.kind === 'summary') settledNow.add(l.slug)
     settled++
